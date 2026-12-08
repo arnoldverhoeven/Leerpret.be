@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>TACOS</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#17264d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<style>
+@font-face{font-family:'Baloo 2';font-weight:500 700;font-display:swap;src:url('/assets/fonts/baloo2-700.woff') format('woff')}
+@font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url('/assets/fonts/baloo2-800.woff') format('woff')}
+/* VOICE vrolijk speelgoed
+   IDEA een tacokraam op de speelplaats, als speelgoedset
+   PICTURE de 3D-speelplaats zelf, schermvullend
+   COLOUR AND TYPE donkerblauw, taco-oranje, maisgeel; Baloo 2 (zelf gehost)
+   LAYOUT wereld vult alles, knoppen onderaan binnen duimbereik */
+:root{color-scheme:light;--blauw:#17264d;--blauw2:#24396f;--oranje:#ff8a1f;--diep:#c9540a;--geel:#ffd21f;--wit:#fffaf0;--inkt:#17264d;--groen:#2f9a45;--rood:#d8302a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#8cc4ec;color:var(--inkt);font:600 17px/1.35 "Baloo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--geel);outline-offset:3px}
+h1,h2,p{margin:0}
+h2{font:800 clamp(26px,5vw,36px)/1.05 "Baloo 2",sans-serif;text-wrap:balance}
+.knop{background:var(--blauw);color:#fff;border-radius:18px;padding:12px 26px;min-height:54px;font-weight:700;font-size:20px;box-shadow:0 6px 0 var(--oranje),0 12px 22px #0b153055;transition:transform .08s,box-shadow .08s}
+.knop:hover{background:var(--blauw2)}
+.knop:active{transform:translateY(5px);box-shadow:0 1px 0 var(--oranje),0 3px 8px #0b153055}
+.knop.groot{font:800 30px/1 "Baloo 2",sans-serif;padding:18px 48px;background:var(--oranje);box-shadow:0 8px 0 var(--diep),0 16px 28px #0b153066}
+.knop.groot:hover{background:#ff9838}
+.knop.groot:active{box-shadow:0 2px 0 var(--diep)}
+.knop[disabled]{opacity:.45;pointer-events:none}
+.scherm{position:fixed;inset:0;z-index:5}
+.midden{display:grid;place-items:center;padding:16px;overflow:auto}
+.paneel{background:var(--wit);border-radius:28px;padding:clamp(18px,3vw,30px);width:min(100%,720px);max-height:100%;overflow:auto;box-shadow:0 0 0 5px var(--blauw),0 11px 0 5px var(--oranje),0 26px 60px #0b153077}
+.rij{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.klein{font-size:16px;font-weight:500}
+/* titel */
+#titel{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:clamp(14px,4vh,44px) 16px clamp(22px,5vh,48px);pointer-events:none}
+#titel>*{pointer-events:auto}
+.logo{font:800 clamp(84px,17vmin,170px)/.9 "Baloo 2",sans-serif;letter-spacing:.02em;color:#fff3d0;-webkit-text-stroke:.035em var(--blauw);paint-order:stroke fill;text-shadow:0 .012em 0 #ff8a1f,0 .024em 0 #ff8a1f,0 .036em 0 #f27a12,0 .048em 0 #f27a12,0 .06em 0 #d9620a,0 .072em 0 #d9620a,0 .084em 0 #b84c06,0 .096em 0 #b84c06,0 .13em .12em #0b153088;transform:perspective(600px) rotateX(14deg)}
+#titel .rij{justify-content:center;gap:16px}
+/* spelbalk */
+#balk{position:fixed;z-index:6;top:10px;left:10px;right:126px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.pil{display:flex;align-items:center;gap:8px;background:var(--blauw);color:#fff;border-radius:99px;padding:5px 16px 5px 8px;min-height:44px;font-weight:700;font-size:19px;box-shadow:0 3px 0 var(--oranje),0 8px 18px #0b153044;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pil.tekst{padding-left:16px}
+.pil img{width:34px;height:34px;object-fit:contain}
+.pil.haast{background:var(--rood)}
+#geluid{position:fixed;z-index:4;right:10px;top:10px;background:var(--blauw);color:#fff;border-radius:14px;padding:0 14px;min-height:44px;font-size:15px;font-weight:700;box-shadow:0 3px 0 var(--oranje)}
+#melding{position:fixed;z-index:8;left:50%;top:22%;translate:-50% 0;font:800 clamp(30px,7vw,60px)/1 "Baloo 2",sans-serif;color:#fff3d0;-webkit-text-stroke:8px var(--blauw);paint-order:stroke fill;text-align:center;pointer-events:none;white-space:nowrap}
+.zweef{position:fixed;z-index:7;pointer-events:none;translate:-50% -50%;font:800 30px/1 "Baloo 2",sans-serif;color:var(--geel);-webkit-text-stroke:6px var(--blauw);paint-order:stroke fill;animation:op .9s ease-out forwards}
+.zweef.min{color:#ff9a90}
+@keyframes op{to{transform:translateY(-70px);opacity:0}}
+#stick{position:fixed;z-index:6;width:120px;height:120px;border-radius:50%;background:#17264d33;border:4px solid #ffffffaa;translate:-50% -50%;pointer-events:none}
+#stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:#fff;translate:-50% -50%;box-shadow:0 4px 0 var(--oranje)}
+/* kinderen kiezen */
+.kids{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px 0 4px}.kids .kid{width:calc(20% - 8px)}
+.kid{border-radius:20px;background:#ffe9c4;padding:4px 6px 10px;text-align:center;line-height:1.1;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.kid img{width:min(100%,104px);aspect-ratio:1;object-fit:contain;display:block}
+.kid:hover{background:#ffdc9d}
+.kid.aan{background:var(--blauw);color:#fff;box-shadow:0 4px 0 var(--oranje)}
+.kid small{font-weight:600;font-size:14px;margin-top:4px;opacity:.9}
+/* winkel */
+.koop{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0 16px;align-items:stretch}
+.ding{border-radius:18px;background:#ffe9c4;padding:12px 16px;text-align:left;display:flex;justify-content:space-between;gap:10px;align-items:center;line-height:1.2}
+.ding b{display:block}.ding small{font-weight:500;font-size:15px}
+.ding .prijs{flex:none;background:var(--blauw);color:#fff;border-radius:12px;padding:5px 10px;font-weight:700;white-space:nowrap}
+.ding[disabled]{opacity:.5;pointer-events:none}.ding.bezit{background:#cdebc4;opacity:1}.ding.bezit .prijs{background:var(--groen)}
+.teller{display:flex;align-items:center;gap:12px;background:#ffe9c4;border-radius:20px;padding:10px 14px;margin-top:14px;flex-wrap:wrap}
+.teller img{width:64px;height:64px;object-fit:contain}
+.teller output{font:800 40px/1 "Baloo 2",sans-serif;min-width:1.4em;text-align:center}
+.rond{width:52px;height:52px;border-radius:16px;background:var(--blauw);color:#fff;font-size:26px;font-weight:800;line-height:1;box-shadow:0 4px 0 var(--oranje)}
+.rond:active{transform:translateY(3px);box-shadow:none}
+/* verkoop */
+#toog{position:fixed;z-index:6;left:50%;translate:-50% 0;bottom:12px;width:min(calc(100% - 20px),760px);background:var(--wit);border-radius:26px;padding:12px 14px 14px;box-shadow:0 0 0 4px var(--blauw),0 8px 0 4px var(--oranje)}
+#toog p{text-align:center;font-size:20px;font-weight:700;margin-bottom:8px;line-height:1.2}
+.ings{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.ing{border-radius:18px;background:#ffe9c4;padding:2px 2px 6px;font-size:16px;font-weight:700;line-height:1;min-height:84px}
+.ing img{width:min(100%,72px);aspect-ratio:1;object-fit:contain;display:block;margin:0 auto}
+.ing:active{background:#ffd48a}.ing.klaar{background:#cdebc4;opacity:.6;pointer-events:none}
+.antw{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.antw button{background:var(--blauw);color:#fff;border-radius:18px;min-height:72px;font:800 32px/1 "Baloo 2",sans-serif;box-shadow:0 5px 0 var(--oranje)}
+.antw button:active{transform:translateY(4px);box-shadow:none}.antw button.fout{background:#8a8f9e;box-shadow:none;pointer-events:none}
+.wissel{display:grid;grid-template-columns:1.2fr repeat(3,1fr) auto;gap:10px;align-items:stretch}
+.wissel output{display:grid;place-items:center;border-radius:18px;border:4px dashed var(--oranje);font:800 30px/1 "Baloo 2",sans-serif;white-space:nowrap}
+.wissel .ing{min-height:92px}
+.tip{display:block;font-size:17px;font-weight:600;color:var(--diep)}
+#wolkje{position:fixed;z-index:5;translate:-50% -100%;background:#fff;border-radius:20px;padding:8px 14px 10px;box-shadow:0 0 0 4px var(--blauw);text-align:center;font-weight:700;line-height:1.15;pointer-events:none;min-width:150px}
+#wolkje::after{content:"";position:absolute;left:50%;bottom:-15px;width:22px;height:22px;z-index:-1;background:#fff;rotate:45deg;translate:-50% 0;border:solid var(--blauw);border-width:0 4px 4px 0}
+#wolkje.opzij::after{display:none}
+#wolkje .wat{display:flex;gap:2px;justify-content:center}#wolkje .wat img{width:44px;height:44px}#wolkje .wat img.ok{opacity:.25}
+#wolkje .ged{height:10px;border-radius:9px;background:#dfe3ee;overflow:hidden;margin-top:5px}#wolkje .ged i{display:block;height:100%;border-radius:9px;background:var(--groen)}
+.schud{animation:schud .35s}
+@keyframes schud{25%{transform:translateX(-9px)}50%{transform:translateX(9px)}75%{transform:translateX(-5px)}}
+/* dag en einde */
+.cijfers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.cijfers div{background:#ffe9c4;border-radius:18px;padding:12px 8px;text-align:center;line-height:1.15}
+.cijfers b{display:block;font:800 36px/1.1 "Baloo 2",sans-serif}
+.tacos3{display:flex;gap:6px;justify-content:center;margin:10px 0}.tacos3 img{width:84px;height:84px}.tacos3 img.leeg{filter:grayscale(1) opacity(.3)}
+.week{display:flex;gap:6px;margin:0 0 12px}.week span{flex:1;text-align:center;border-radius:12px;background:#ffe9c4;padding:5px 0;font-size:16px;font-weight:700}.week span.nu{background:var(--oranje);color:#2a1200}.week span.af{background:#cdebc4}
+/* kleedkamer */
+#kleed .paneel{position:absolute;right:16px;top:16px;bottom:26px;width:min(430px,46%);max-height:none}
+.stalen{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.staal{width:44px;height:44px;border-radius:14px;box-shadow:inset 0 0 0 3px #0002}.staal.aan{box-shadow:0 0 0 4px var(--wit),0 0 0 8px var(--blauw)}
+.chip{border-radius:14px;background:#ffe9c4;padding:8px 14px;min-height:44px;font-weight:700;font-size:16px}.chip.aan{background:var(--blauw);color:#fff;box-shadow:0 3px 0 var(--oranje)}
+label,.lab{display:block;font-weight:800}
+@media(max-width:640px){
+ .pil{font-size:17px;padding:3px 12px 3px 6px;min-height:40px}.pil.tekst{padding-left:12px}.pil img{width:28px;height:28px}
+ .kids{gap:8px}.kids .kid{width:calc(33.33% - 6px);font-size:15px}.kid img{width:78px}
+ .ings{grid-template-columns:repeat(3,1fr)}.ing img{width:56px}
+ .wissel{grid-template-columns:repeat(3,1fr)}.wissel output{grid-column:1/3;min-height:54px}.wissel .knop{grid-column:3;grid-row:1;padding:6px 10px;font-size:17px}
+ #toog p{font-size:18px}.paneel{border-radius:24px}
+ #kleed .paneel{left:12px;right:12px;width:auto;top:42%;bottom:20px}
+ #titel{padding-top:72px}.cijfers b{font-size:28px}.cijfers div{font-size:15px}
+}
+@media(max-height:520px){.logo{font-size:88px}#toog p{font-size:17px;margin-bottom:4px}.ing{min-height:60px}.ing img{width:44px}.antw button{min-height:54px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D-speelplaats"></canvas>
+
+<section id="titel" class="scherm">
+  <h1 class="logo">TACOS</h1>
+  <div class="rij">
+    <button class="knop groot" id="bSpeel">Spelen</button>
+    <button class="knop" id="bVerder" hidden>Verder spelen</button>
+    <button class="knop" id="bKleed">Kleedkamer</button>
+  </div>
+</section>
+
+<section id="kies" class="scherm midden" hidden><div class="paneel">
+  <h2 id="kTitel">Wie raapt de blaadjes?</h2>
+  <div class="kids" id="kGrid"></div>
+</div></section>
+
+<section id="uitleg" class="scherm midden" hidden><div class="paneel">
+  <div class="week" id="uWeek"></div>
+  <h2 id="uTitel"></h2>
+  <p id="uTekst" style="margin:10px 0 18px;font-weight:500;font-size:19px"></p>
+  <button class="knop groot" id="bStart">Start</button>
+</div></section>
+
+<section id="winkel" class="scherm midden" hidden><div class="paneel">
+  <div class="rij" style="justify-content:space-between"><h2>Inkopen doen</h2><div class="pil" id="wGeld"></div></div>
+  <p style="margin-top:8px;font-weight:500">Eén tacobakje kost 1 euro. Je verkoopt een taco voor 3 euro.</p>
+  <div class="teller"><img id="wImg" alt=""><button class="rond" id="wMin" aria-label="Minder bakjes">−</button><output id="wN">0</output><button class="rond" id="wPlus" aria-label="Meer bakjes">+</button><span id="wTxt" style="flex:1;min-width:170px"></span></div>
+  <h2 style="font-size:24px;margin-top:18px">Iets extra voor de kraam</h2>
+  <div class="koop" id="wKoop"></div>
+  <button class="knop groot" id="bOpen">Kraam openen</button>
+</div></section>
+
+<section id="dag" class="scherm midden" hidden><div class="paneel" style="text-align:center">
+  <h2 id="dTitel"></h2><div class="tacos3" id="dSter"></div><div class="cijfers" id="dCijf"></div>
+  <p id="dTekst" style="margin-bottom:16px;font-weight:500"></p>
+  <button class="knop groot" id="bDag">Volgende dag</button>
+</div></section>
+
+<section id="kleed" class="scherm" hidden><div class="paneel">
+  <div class="rij" style="justify-content:space-between;margin-bottom:10px"><button class="rond" id="klV" aria-label="Vorige">‹</button><h2 id="klNaam" style="font-size:26px;flex:1;text-align:center"></h2><button class="rond" id="klN" aria-label="Volgende">›</button></div>
+  <div id="klOpt"></div>
+  <button class="knop" id="klKlaar">Klaar</button>
+</div></section>
+
+<div id="balk" hidden></div>
+<div id="melding" hidden></div>
+<div id="stick" hidden><i></i></div>
+<div id="wolkje" hidden></div>
+<div id="toog" hidden></div>
+<button id="geluid">Geluid aan</button>
+
+<script src="/tacos/engine.js"></script>
+<script src="/tacos/models.js"></script>
+<script src="/tacos/game.js"></script>
+</body>
+</html>
