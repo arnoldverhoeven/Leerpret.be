@@ -46,7 +46,8 @@ Maandag en dinsdag zijn gratis. Woensdag tot vrijdag ontgrendel je met één een
 
 - Product-ID (Apple en Google): `be.agvit.tacotime.volledig`
 - Prijs: €2,99
-- Voor de aankoop moet een ouder een rekensom oplossen (ouderslot). Er is ook een knop **Aankoop herstellen**.
+- Tik op **Ontgrendel**: meteen het aankoopvenster van Apple of Google (geen extra ouderslot in het spel). Er is ook een knop **Aankoop herstellen**.
+- **Ik heb een code**: met de beoordelingscode (zie de instructies voor de beoordelaars in Play Console en App Store Connect) wordt alles ontgrendeld zonder te betalen.
 - Samen spelen blijft gratis. Op leerpret.be/tacos is alles gratis.
 - Om geld te ontvangen moeten de *Overeenkomst voor betaalde apps* (Apple) en het *betalingsprofiel* (Google) in orde zijn.
 
@@ -72,7 +73,7 @@ Speel een hele schoolweek van maandag tot het grote tacofeest op vrijdag. Elke d
 
 Kies in de kleedkamer haar, kleren en superkrachten voor negen kinderen.
 
-Maandag en dinsdag zijn gratis. Met één aankoop speel je de hele week; een ouder bevestigt de aankoop.
+Maandag en dinsdag zijn gratis. Met één aankoop speel je de hele week.
 
 Gemaakt in België voor kinderen van 6 tot 10 jaar. Geen reclame, geen chat en geen account nodig.
 

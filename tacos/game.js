@@ -276,19 +276,19 @@ if(IN_APP){ try{ const App=window.Capacitor.registerPlugin('App'); App.addListen
 
 /* ---------- volledige week ontgrendelen (enkel in de app) ---------- */
 const PRODUCT='be.agvit.tacotime.volledig', GRATIS_DAGEN=2;
-let volledig=!IN_APP||lees('taco-volledig',false)===true, prijsTekst='€2,99', poortAntw=0, NP=null;
+let volledig=!IN_APP||lees('taco-volledig',false)===true, prijsTekst='€2,99', NP=null;
 if(IN_APP){ try{ NP=window.Capacitor.registerPlugin('NativePurchases'); }catch{} }
 const isGekocht=l=>(l||[]).some(p=>p&&p.productIdentifier===PRODUCT&&(p.purchaseState==null||p.purchaseState==='1'||p.purchaseState==='PURCHASED'||p.purchaseState===1));
 function zetVolledig(){ volledig=true; schrijf('taco-volledig',true); }
 async function controleerAankoop(){ if(!NP)return; try{ const {purchases}=await NP.getPurchases({productType:'inapp'}); if(isGekocht(purchases))zetVolledig(); }catch{} try{ const {product}=await NP.getProduct({productIdentifier:PRODUCT,productType:'inapp'}); if(product&&product.priceString)prijsTekst=product.priceString; }catch{} }
 function naarBetaal(){ toon_('betaal'); $('bzPoort').hidden=true; $('bzMelding').textContent=''; $('bzKoop').textContent='Ontgrendel voor '+prijsTekst; $('bzKoop').disabled=!NP; if(!NP)$('bzMelding').textContent='Kopen kan hier niet.'; }
-function nieuwePoort(){ const a=12+Math.floor(R()*8),b=12+Math.floor(R()*8); poortAntw=a*b; $('bzVraag').textContent=`Hoeveel is ${a} × ${b}?`; $('bzIn').value=''; }
-$('bzKoop').onclick=()=>{ snd.klik(); $('bzPoort').hidden=false; nieuwePoort(); setTimeout(()=>$('bzIn').focus(),50); };
-$('bzOk').onclick=async()=>{ const v=parseInt($('bzIn').value,10); if(v===0x45cde26){ zetVolledig(); snd.goed(); $('bzPoort').hidden=true; naarUitleg(); return; } if(v!==poortAntw){ snd.fout(); $('bzMelding').textContent='Dat klopt niet. Vraag het aan een ouder.'; nieuwePoort(); return; }
-  $('bzPoort').hidden=true; $('bzMelding').textContent='Even geduld…'; $('bzKoop').disabled=true;
+async function koop(){ $('bzPoort').hidden=true; $('bzMelding').textContent='Even geduld…'; $('bzKoop').disabled=true;
   try{ await NP.purchaseProduct({productIdentifier:PRODUCT,productType:'inapp',quantity:1}); zetVolledig(); snd.goed(); confetti(0,3,-1,60); $('bzMelding').textContent=''; naarUitleg(); }
   catch(e){ const m=String(e&&(e.message||e.code)||''); $('bzMelding').textContent=/cancel|annul|1$/i.test(m)?'':'Kopen lukte niet. Probeer het later opnieuw.'; }
-  $('bzKoop').disabled=false; };
+  $('bzKoop').disabled=false; }
+$('bzKoop').onclick=()=>{ snd.klik(); if(NP)koop(); };
+$('bzCode').onclick=()=>{ snd.klik(); $('bzPoort').hidden=false; $('bzMelding').textContent=''; $('bzIn').value=''; setTimeout(()=>$('bzIn').focus(),50); };
+$('bzOk').onclick=()=>{ const v=parseInt($('bzIn').value,10); if(v===0x45cde26){ zetVolledig(); snd.goed(); $('bzPoort').hidden=true; naarUitleg(); return; } snd.fout(); $('bzMelding').textContent='Die code klopt niet.'; $('bzIn').value=''; };
 $('bzIn').onkeydown=e=>{ if(e.key==='Enter')$('bzOk').click(); };
 $('bzTerugPoort').onclick=()=>{ snd.klik(); $('bzPoort').hidden=true; };
 $('bzHerstel').onclick=async()=>{ snd.klik(); if(!NP)return; $('bzMelding').textContent='Even kijken…'; try{ await NP.restorePurchases(); }catch{} await controleerAankoop(); if(volledig){ snd.goed(); $('bzMelding').textContent=''; naarUitleg(); } else $('bzMelding').textContent='Geen eerdere aankoop gevonden.'; };
