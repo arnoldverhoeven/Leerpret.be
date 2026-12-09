@@ -81,7 +81,7 @@ jobs:
       run:
         working-directory: taco-time
     env:
-      HAS_ASC: ${{ secrets.ASC_KEY_P8_BASE64 != '' && secrets.ASC_KEY_ID != '' && secrets.ASC_ISSUER_ID != '' && secrets.APPLE_TEAM_ID != '' }}
+      HAS_ASC: ${{ (secrets.ASC_KEY_P8 != '' || secrets.ASC_KEY_P8_BASE64 != '') && secrets.ASC_KEY_ID != '' && secrets.ASC_ISSUER_ID != '' && secrets.APPLE_TEAM_ID != '' }}
     steps:
       - uses: actions/checkout@v5
       - uses: maxim-lobanov/setup-xcode@v1
@@ -105,9 +105,11 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_P8_B64: ${{ secrets.ASC_KEY_P8_BASE64 }}
         run: |
           KEY="$RUNNER_TEMP/AuthKey.p8"
-          echo "${{ secrets.ASC_KEY_P8_BASE64 }}" | base64 --decode > "$KEY"
+          if [ -n "$ASC_P8" ]; then printf '%s\n' "$ASC_P8" > "$KEY"; else echo "$ASC_P8_B64" | base64 --decode > "$KEY"; fi
           VERSION=$(node -p "require('../../package.json').version")
           AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
           xcodebuild -project App.xcodeproj -scheme App -configuration Release \

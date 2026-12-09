@@ -24,7 +24,7 @@ Ga naar **Settings → Secrets and variables → Actions → New repository secr
 |---|---|
 | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD`, `ANDROID_KEY_ALIAS` | Uit het zip-bestand met de Android-sleutel (`Taco-Time-GitHub-geheimen.txt`) |
 | `ASC_KEY_ID`, `ASC_ISSUER_ID` | App Store Connect → Gebruikers en toegang → Integraties → App Store Connect API → sleutel met rol **Admin** |
-| `ASC_KEY_P8_BASE64` | Het gedownloade `.p8`-bestand in base64. In PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("AuthKey_XXXX.p8")) \| Set-Clipboard` |
+| `ASC_KEY_P8` | De volledige inhoud van het gedownloade `AuthKey_XXXX.p8` (open met Kladblok, alles kopiëren) |
 | `APPLE_TEAM_ID` | developer.apple.com → Account → Membership details |
 | `PLAY_SERVICE_ACCOUNT_JSON` | Pas na de eerste release, voor automatisch uploaden. Maak in Google Cloud een serviceaccount met een JSON-sleutel en geef dat account in Play Console toegang tot de app. |
 
@@ -39,6 +39,16 @@ Ga naar **Settings → Secrets and variables → Actions → New repository secr
 2. Start de workflow en download het `.aab`-bestand onder *Artifacts*.
 3. Zet de eerste versie zelf online: Testen → Interne test → Nieuwe release → upload het `.aab`-bestand en aanvaard **Play App Signing**.
 4. Vul de winkelvermelding, de contentclassificatie, de doelgroep en de gegevensbeveiliging in (zie hieronder) en zet daarna een release in Productie.
+
+## Betalen vanaf dag 3
+
+Maandag en dinsdag zijn gratis. Woensdag tot vrijdag ontgrendel je met één eenmalige aankoop (in-app, niet-verbruikbaar):
+
+- Product-ID (Apple en Google): `be.agvit.tacotime.volledig`
+- Prijs: €2,99
+- Voor de aankoop moet een ouder een rekensom oplossen (ouderslot). Er is ook een knop **Aankoop herstellen**.
+- Samen spelen blijft gratis. Op leerpret.be/tacos is alles gratis.
+- Om geld te ontvangen moeten de *Overeenkomst voor betaalde apps* (Apple) en het *betalingsprofiel* (Google) in orde zijn.
 
 ## Winkelteksten
 
@@ -61,6 +71,8 @@ Speel een hele schoolweek van maandag tot het grote tacofeest op vrijdag. Elke d
 **Samen spelen:** daag een vriend uit met een code van 4 letters. Jullie rapen samen blaadjes op dezelfde speelplaats en verkopen daarna om het snelst. Wie het meeste euro heeft, wint!
 
 Kies in de kleedkamer haar, kleren en superkrachten voor negen kinderen.
+
+Maandag en dinsdag zijn gratis. Met één aankoop speel je de hele week; een ouder bevestigt de aankoop.
 
 Gemaakt in België voor kinderen van 6 tot 10 jaar. Geen reclame, geen chat en geen account nodig.
 

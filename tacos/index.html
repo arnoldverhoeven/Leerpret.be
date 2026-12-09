@@ -133,6 +133,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;overscroll-beha
 .spelers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .speler{background:#ffe9c4;border-radius:18px;padding:8px;text-align:center;font-weight:700;line-height:1.15}.speler img{width:84px;height:84px;display:block;margin:0 auto}.speler.leeg{opacity:.55;font-weight:600}
 .mini{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 14px}.mini button{width:58px;border-radius:14px;background:#ffe9c4;padding:2px}.mini button img{width:54px;height:54px;display:block}.mini button.aan{background:var(--blauw);box-shadow:0 3px 0 var(--oranje)}
+.poort{background:#ffe9c4;border-radius:20px;padding:14px;margin:0 0 12px}.poort .codein{max-width:240px;letter-spacing:.08em}
 .duFout{color:var(--rood);font-weight:700;margin:8px 0}
 #naamkaart{position:fixed;z-index:5;translate:-50% -100%;background:var(--blauw);color:#fff;border-radius:12px;padding:2px 10px;font-weight:700;font-size:15px;white-space:nowrap;pointer-events:none}
 .pil.ander{background:#7a4fd0}
@@ -195,6 +196,20 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;overscroll-beha
 </div></section>
 
 <section id="duel" class="scherm midden" hidden><div class="paneel" id="duPaneel"></div></section>
+
+<section id="betaal" class="scherm midden" hidden><div class="paneel" style="text-align:center">
+  <h2>Speel de hele week!</h2>
+  <p style="margin:10px 0 6px;font-weight:500">Maandag en dinsdag zijn gratis. Ontgrendel woensdag tot vrijdag: regen en plassen, harde wind en de juf met grote honger, en het grote tacofeest op vrijdag.</p>
+  <p style="margin:0 0 16px;font-weight:500">Eén keer betalen, daarna is alles voor altijd van jou. Samen spelen blijft gratis.</p>
+  <div id="bzPoort" class="poort" hidden>
+    <span class="lab">Vraag aan een ouder</span>
+    <p id="bzVraag" class="spnaam" style="margin:8px 0"></p>
+    <input id="bzIn" class="codein" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Antwoord">
+    <div class="rij" style="justify-content:center"><button class="knop groot" id="bzOk">Verder</button><button class="knop licht" id="bzTerugPoort">Annuleren</button></div>
+  </div>
+  <p id="bzMelding" class="duFout"></p>
+  <div class="rij" style="justify-content:center"><button class="knop groot" id="bzKoop">Ontgrendel</button><button class="knop" id="bzHerstel">Aankoop herstellen</button><button class="knop licht" id="bzMenu">Menu</button></div>
+</div></section>
 
 <section id="pauze" class="scherm midden" hidden><div class="paneel" style="text-align:center">
   <h2>Pauze</h2>

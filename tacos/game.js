@@ -40,7 +40,7 @@ let toest='titel', tijd=0, vorige=0, S=null, kinderen=[], juf, env=LUCHT.zon, IC
 const cam={eye:[0,4,9],at:[0,1.6,-3],fov:.8,shift:0,focus:[0,0,0],size:14};
 const doel={eye:[0,4,9],at:[0,1.6,-3],shift:0,size:14,snel:3};
 const nieuw=()=>({dag:0,euro:0,omzet:0,bakjes:0,extra:{},raper:0,verkoper:1,klanten:0});
-const SCH=['titel','kies','uitleg','winkel','dag','kleed','duel'];
+const SCH=['titel','kies','uitleg','winkel','dag','kleed','duel','betaal'];
 function toon_(naam){ SCH.forEach(s=>$(s).hidden=s!==naam); $('balk').hidden=!['jacht','verkoop'].includes(naam); $('toog').hidden=naam!=='verkoop'; $('wolkje').hidden=true; $('stick').hidden=true; $('geluid').hidden=naam!=='titel'; $('bPauze').hidden=!['jacht','verkoop'].includes(naam); $('bVol').hidden=naam!=='titel'||!kanVol(); $('naamkaart').hidden=true; sluitPauze(); toest=naam; }
 let meldT=0; function meld(t,d=1.3){ const m=$('melding'); m.textContent=t; m.hidden=false; meldT=d; }
 function zweef(t,p,min){ const q=E.project(p); const e=document.createElement('div'); e.className='zweef'+(min?' min':''); e.textContent=t; e.style.left=q.x+'px'; e.style.top=q.y+'px'; document.body.append(e); setTimeout(()=>e.remove(),950); }
@@ -80,7 +80,7 @@ function tekenKies(){
   $('kTitel').textContent=kiesStap?'Wie verkoopt de taco\'s?':'Wie raapt de blaadjes?';
   $('kGrid').replaceChildren(...KIDS.map((k,i)=>{ const b=document.createElement('button'); b.className='kid'; const kp=kiesStap?KRAAM[k.kraam]:RAAP[k.raap]; b.innerHTML=`<img alt="" src="${ICO.kid[i]}">${k.naam}<small>${kp[1]}</small>`; if(kiesStap&&i===S.raper){b.style.opacity=.35;b.disabled=true;} b.onclick=()=>{snd.klik(); if(!kiesStap){S.raper=i;kiesStap=1;tekenKies();}else{S.verkoper=i;naarUitleg();}}; return b; }));
 }
-function naarUitleg(){ const d=DAG(); env=LUCHT[d.lucht]; toon_('uitleg'); $('uWeek').innerHTML=DAGEN.map((x,i)=>`<span class="${i===S.dag?'nu':i<S.dag?'af':''}">${x.naam.slice(0,2)}</span>`).join(''); $('uTitel').textContent=d.naam; $('uTekst').textContent=d.uitleg+(matchMedia('(pointer:coarse)').matches?' Sleep met je vinger om te lopen.':' Loop met de pijltjestoetsen, of sleep met de muis.'); }
+function naarUitleg(){ if(!D&&S.dag>=GRATIS_DAGEN&&!volledig){naarBetaal();return;} const d=DAG(); env=LUCHT[d.lucht]; toon_('uitleg'); $('uWeek').innerHTML=DAGEN.map((x,i)=>`<span class="${i===S.dag?'nu':i<S.dag?'af':''}">${x.naam.slice(0,2)}</span>`).join(''); $('uTitel').textContent=d.naam; $('uTekst').textContent=d.uitleg+(matchMedia('(pointer:coarse)').matches?' Sleep met je vinger om te lopen.':' Loop met de pijltjestoetsen, of sleep met de muis.'); }
 
 /* ---------- deel 1: blaadjesjacht ---------- */
 let J=null;
@@ -274,6 +274,27 @@ $('bVol').onclick=()=>{ snd.klik(); try{ if(isVol())(document.exitFullscreen||do
 for(const t of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(t,()=>{$('bVol').textContent=isVol()?'Klein scherm':'Volledig scherm';});
 if(IN_APP){ try{ const App=window.Capacitor.registerPlugin('App'); App.addListener('backButton',()=>{ if(pauze){sluitPauze();return;} if(toest==='titel')App.exitApp(); else if(toest==='jacht'||toest==='verkoop')openPauze(); else { if(D)verlaat(); naarTitel(); } }); }catch{} }
 
+/* ---------- volledige week ontgrendelen (enkel in de app) ---------- */
+const PRODUCT='be.agvit.tacotime.volledig', GRATIS_DAGEN=2;
+let volledig=!IN_APP||lees('taco-volledig',false)===true, prijsTekst='€2,99', poortAntw=0, NP=null;
+if(IN_APP){ try{ NP=window.Capacitor.registerPlugin('NativePurchases'); }catch{} }
+const isGekocht=l=>(l||[]).some(p=>p&&p.productIdentifier===PRODUCT&&(p.purchaseState==null||p.purchaseState==='1'||p.purchaseState==='PURCHASED'||p.purchaseState===1));
+function zetVolledig(){ volledig=true; schrijf('taco-volledig',true); }
+async function controleerAankoop(){ if(!NP)return; try{ const {purchases}=await NP.getPurchases({productType:'inapp'}); if(isGekocht(purchases))zetVolledig(); }catch{} try{ const {product}=await NP.getProduct({productIdentifier:PRODUCT,productType:'inapp'}); if(product&&product.priceString)prijsTekst=product.priceString; }catch{} }
+function naarBetaal(){ toon_('betaal'); $('bzPoort').hidden=true; $('bzMelding').textContent=''; $('bzKoop').textContent='Ontgrendel voor '+prijsTekst; $('bzKoop').disabled=!NP; if(!NP)$('bzMelding').textContent='Kopen kan hier niet.'; }
+function nieuwePoort(){ const a=12+Math.floor(R()*8),b=12+Math.floor(R()*8); poortAntw=a*b; $('bzVraag').textContent=`Hoeveel is ${a} × ${b}?`; $('bzIn').value=''; }
+$('bzKoop').onclick=()=>{ snd.klik(); $('bzPoort').hidden=false; nieuwePoort(); setTimeout(()=>$('bzIn').focus(),50); };
+$('bzOk').onclick=async()=>{ const v=parseInt($('bzIn').value,10); if(v!==poortAntw){ snd.fout(); $('bzMelding').textContent='Dat klopt niet. Vraag het aan een ouder.'; nieuwePoort(); return; }
+  $('bzPoort').hidden=true; $('bzMelding').textContent='Even geduld…'; $('bzKoop').disabled=true;
+  try{ await NP.purchaseProduct({productIdentifier:PRODUCT,productType:'inapp',quantity:1}); zetVolledig(); snd.goed(); confetti(0,3,-1,60); $('bzMelding').textContent=''; naarUitleg(); }
+  catch(e){ const m=String(e&&(e.message||e.code)||''); $('bzMelding').textContent=/cancel|annul|1$/i.test(m)?'':'Kopen lukte niet. Probeer het later opnieuw.'; }
+  $('bzKoop').disabled=false; };
+$('bzIn').onkeydown=e=>{ if(e.key==='Enter')$('bzOk').click(); };
+$('bzTerugPoort').onclick=()=>{ snd.klik(); $('bzPoort').hidden=true; };
+$('bzHerstel').onclick=async()=>{ snd.klik(); if(!NP)return; $('bzMelding').textContent='Even kijken…'; try{ await NP.restorePurchases(); }catch{} await controleerAankoop(); if(volledig){ snd.goed(); $('bzMelding').textContent=''; naarUitleg(); } else $('bzMelding').textContent='Geen eerdere aankoop gevonden.'; };
+$('bzMenu').onclick=()=>{ snd.klik(); naarTitel(); };
+controleerAankoop();
+
 /* ---------- samen spelen ---------- */
 const BIJV=['Snelle','Blije','Slimme','Coole','Gekke','Dappere','Vrolijke','Stoere','Super','Turbo','Mega','Zonnige','Knappe','Grappige','Pittige','Krokante'];
 const WOORD=['Taco','Tomaat','Avocado','Burrito','Nacho','Paprika','Cactus','Lama','Tijger','Panda','Raket','Draak','Vos','Uil','Dolfijn','Komeet'];
@@ -392,7 +413,7 @@ function lus(nu){
 function stap(dt){
   tijd+=dt; if(meldT>0){meldT-=dt;if(meldT<=0)$('melding').hidden=true;}
   if(!pauze||D){ if(toest==='jacht')pasJacht(dt); if(toest==='verkoop')pasVerkoop(dt); }
-  if(toest==='titel'||toest==='kies'||toest==='duel'){const por=innerWidth<innerHeight;doel.eye=[Math.sin(tijd*.25)*(por?1.2:2.6),2.1,por?9.5:6];doel.at=[0,por?2.1:1.95,-3.6];doel.shift=por?.0:-.1;doel.size=12;doel.snel=2;cam.focus=[0,0,-2];}
+  if(toest==='titel'||toest==='kies'||toest==='duel'||toest==='betaal'){const por=innerWidth<innerHeight;doel.eye=[Math.sin(tijd*.25)*(por?1.2:2.6),2.1,por?9.5:6];doel.at=[0,por?2.1:1.95,-3.6];doel.shift=por?.0:-.1;doel.size=12;doel.snel=2;cam.focus=[0,0,-2];}
   if(toest==='kleed'){const por=innerWidth<innerHeight;doel.eye=por?[0,1.3,9.2]:[.75,1.3,8.3];doel.at=por?[0,.85,5]:[.75,.85,5];doel.shift=por?.5:0;doel.size=5;doel.snel=6;cam.focus=[0,0,5];}
   if(toest==='uitleg'){doel.eye=[0,7,14];doel.at=[0,1.5,0];doel.shift=0;doel.size=16;doel.snel=2;cam.focus=[0,0,0];}
   const k=1-Math.exp(-doel.snel*dt); cam.eye=V.mix(cam.eye,doel.eye,k);cam.at=V.mix(cam.at,doel.at,k);cam.shift+=(doel.shift-cam.shift)*k;cam.size=doel.size;
