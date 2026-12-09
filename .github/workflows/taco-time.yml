@@ -109,7 +109,8 @@ jobs:
       - name: Controlebouw (zonder ondertekening)
         if: env.UPLOAD != 'true' || env.HAS_ASC != 'true'
         working-directory: taco-time/ios/App
-        run: xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { grep -E "error" build.log | head -60; exit 1; }
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { grep -E "error" build.log | head -60; exit 1; }
           tail -n 3 build.log
       - name: Archiveren en uploaden naar TestFlight
         if: env.UPLOAD == 'true' && env.HAS_ASC == 'true'
