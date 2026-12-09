@@ -54,7 +54,7 @@ Maandag en dinsdag zijn gratis. Woensdag tot vrijdag ontgrendel je met één een
 
 **Naam:** Taco Tijd
 **Ondertitel (iOS, max. 30):** Rekenen aan de tacokraam
-**Korte beschrijving (Play, max. 80):** Raap blaadjes, verkoop taco's van 3 euro en word de rekenbaas van de speelplaats!
+**Korte beschrijving (Play, max. 80):** Raap blaadjes, verkoop taco's van 3 euro en word rekenbaas van de speelplaats!
 **Trefwoorden (iOS):** rekenen,maaltafels,tafels,geld,wisselgeld,euro,leerspel,kinderen,school,speelplaats,taco,optellen
 
 **Beschrijving:**

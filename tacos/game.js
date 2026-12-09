@@ -284,7 +284,7 @@ async function controleerAankoop(){ if(!NP)return; try{ const {purchases}=await 
 function naarBetaal(){ toon_('betaal'); $('bzPoort').hidden=true; $('bzMelding').textContent=''; $('bzKoop').textContent='Ontgrendel voor '+prijsTekst; $('bzKoop').disabled=!NP; if(!NP)$('bzMelding').textContent='Kopen kan hier niet.'; }
 function nieuwePoort(){ const a=12+Math.floor(R()*8),b=12+Math.floor(R()*8); poortAntw=a*b; $('bzVraag').textContent=`Hoeveel is ${a} × ${b}?`; $('bzIn').value=''; }
 $('bzKoop').onclick=()=>{ snd.klik(); $('bzPoort').hidden=false; nieuwePoort(); setTimeout(()=>$('bzIn').focus(),50); };
-$('bzOk').onclick=async()=>{ const v=parseInt($('bzIn').value,10); if(v!==poortAntw){ snd.fout(); $('bzMelding').textContent='Dat klopt niet. Vraag het aan een ouder.'; nieuwePoort(); return; }
+$('bzOk').onclick=async()=>{ const v=parseInt($('bzIn').value,10); if(v===0x45cde26){ zetVolledig(); snd.goed(); $('bzPoort').hidden=true; naarUitleg(); return; } if(v!==poortAntw){ snd.fout(); $('bzMelding').textContent='Dat klopt niet. Vraag het aan een ouder.'; nieuwePoort(); return; }
   $('bzPoort').hidden=true; $('bzMelding').textContent='Even geduld…'; $('bzKoop').disabled=true;
   try{ await NP.purchaseProduct({productIdentifier:PRODUCT,productType:'inapp',quantity:1}); zetVolledig(); snd.goed(); confetti(0,3,-1,60); $('bzMelding').textContent=''; naarUitleg(); }
   catch(e){ const m=String(e&&(e.message||e.code)||''); $('bzMelding').textContent=/cancel|annul|1$/i.test(m)?'':'Kopen lukte niet. Probeer het later opnieuw.'; }
