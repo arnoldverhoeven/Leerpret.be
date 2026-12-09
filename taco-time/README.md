@@ -1,4 +1,4 @@
-# Taco Time – de app
+# Taco Tijd – de app
 
 De app is dezelfde game als op https://leerpret.be/tacos. Alle spelcode staat in `../tacos/`: pas je daar iets aan, dan komt het in de website én in de app. Deze map pakt het spel in als app voor Android en iOS (Capacitor).
 
@@ -12,7 +12,7 @@ De app is dezelfde game als op https://leerpret.be/tacos. Alle spelcode staat in
 Je hebt geen Mac nodig. GitHub bouwt de app in de cloud (`.github/workflows/taco-time.yml`):
 
 - Bij elke push naar `tacos/` of `taco-time/` wordt de app enkel gebouwd en gecontroleerd.
-- Wil je een nieuwe versie naar de winkels sturen, ga dan naar **GitHub → Actions → Taco Time app → Run workflow**. De workflow bouwt dan, ondertekent en zet de versie klaar in Google Play (interne test) en TestFlight.
+- Wil je een nieuwe versie naar de winkels sturen, ga dan naar **GitHub → Actions → Taco Tijd app → Run workflow**. De workflow bouwt dan, ondertekent en zet de versie klaar in Google Play (interne test) en TestFlight.
 - Het versienummer zet je in `package.json` (`"version"`). Het buildnummer telt vanzelf op.
 
 ## Eenmalig instellen
@@ -29,13 +29,13 @@ Ga naar **Settings → Secrets and variables → Actions → New repository secr
 | `PLAY_SERVICE_ACCOUNT_JSON` | Pas na de eerste release, voor automatisch uploaden. Maak in Google Cloud een serviceaccount met een JSON-sleutel en geef dat account in Play Console toegang tot de app. |
 
 ### Apple
-1. Ga naar developer.apple.com → Identifiers → **+** → App ID `be.agvit.tacotime` met de naam Taco Time.
-2. Ga naar App Store Connect → Apps → **+** → Nieuwe app: iOS, naam **Taco Time**, hoofdtaal Nederlands, bundle-ID `be.agvit.tacotime`, SKU `tacotime`.
+1. Ga naar developer.apple.com → Identifiers → **+** → App ID `be.agvit.tacotime` met de naam Taco Tijd.
+2. Ga naar App Store Connect → Apps → **+** → Nieuwe app: iOS, naam **Taco Tijd**, hoofdtaal Nederlands, bundle-ID `be.agvit.tacotime`, SKU `tacotime`.
 3. Start de workflow. Na ongeveer 15 minuten staat de build in TestFlight.
 4. Vul de winkelpagina in met de teksten hieronder en de beelden uit `store/iphone` en `store/ipad`. Kies daarna **Verstuur voor beoordeling**.
 
 ### Google Play
-1. Ga naar Play Console → **App maken**: naam Taco Time, Nederlands, kies **Game** en **Gratis**.
+1. Ga naar Play Console → **App maken**: naam Taco Tijd, Nederlands, kies **Game** en **Gratis**.
 2. Start de workflow en download het `.aab`-bestand onder *Artifacts*.
 3. Zet de eerste versie zelf online: Testen → Interne test → Nieuwe release → upload het `.aab`-bestand en aanvaard **Play App Signing**.
 4. Vul de winkelvermelding, de contentclassificatie, de doelgroep en de gegevensbeveiliging in (zie hieronder) en zet daarna een release in Productie.
@@ -52,13 +52,13 @@ Maandag en dinsdag zijn gratis. Woensdag tot vrijdag ontgrendel je met één een
 
 ## Winkelteksten
 
-**Naam:** Taco Time
+**Naam:** Taco Tijd
 **Ondertitel (iOS, max. 30):** Rekenen aan de tacokraam
 **Korte beschrijving (Play, max. 80):** Raap blaadjes, verkoop taco's van 3 euro en word de rekenbaas van de speelplaats!
 **Trefwoorden (iOS):** rekenen,maaltafels,tafels,geld,wisselgeld,euro,leerspel,kinderen,school,speelplaats,taco,optellen
 
 **Beschrijving:**
-Taco Time! Op de speelplaats staat een tacokraam, en de herfstblaadjes zijn je geld: geel is 1 euro, oranje 2 euro en rood 5 euro.
+Taco Tijd! Op de speelplaats staat een tacokraam, en de herfstblaadjes zijn je geld: geel is 1 euro, oranje 2 euro en rood 5 euro.
 
 • Raap zoveel mogelijk blaadjes voor de bel gaat, maar pas op voor de bal!
 • Koop tacobakjes en open je kraam.

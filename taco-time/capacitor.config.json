@@ -1,6 +1,6 @@
 {
   "appId": "be.agvit.tacotime",
-  "appName": "Taco Time",
+  "appName": "Taco Tijd",
   "webDir": "www",
   "backgroundColor": "#ffcf1f",
   "android": { "backgroundColor": "#ffcf1f", "allowMixedContent": false },

@@ -1,8 +1,8 @@
-# Bouwt de Taco Time-app voor Android en iOS.
+# Bouwt de Taco Tijd-app voor Android en iOS.
 # - Bij elke push naar tacos/ of taco-time/: enkel bouwen en controleren.
-# - Handmatig starten (Actions > Taco Time app > Run workflow): bouwen, ondertekenen en
+# - Handmatig starten (Actions > Taco Tijd app > Run workflow): bouwen, ondertekenen en
 #   uploaden naar Google Play (interne test) en TestFlight, als de geheimen ingevuld zijn.
-name: Taco Time app
+name: Taco Tijd app
 
 on:
   push:
