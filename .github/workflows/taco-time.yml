@@ -146,7 +146,8 @@ jobs:
           xcodebuild -project App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
             CURRENT_PROJECT_VERSION="$VERSION_CODE" MARKETING_VERSION="$VERSION" \
-            "${AUTH[@]}" archive > "$RUNNER_TEMP/archive.log" 2>&1 || { grep -E "error|warning: .*sign|requires" "$RUNNER_TEMP/archive.log" | head -60; tail -n 60 "$RUNNER_TEMP/archive.log"; exit 1; }
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            archive > "$RUNNER_TEMP/archive.log" 2>&1 || { grep -E "error|warning: .*sign|requires" "$RUNNER_TEMP/archive.log" | head -60; tail -n 60 "$RUNNER_TEMP/archive.log"; exit 1; }
           tail -n 5 "$RUNNER_TEMP/archive.log"
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
@@ -159,5 +160,6 @@ jobs:
             <key>manageAppVersionAndBuildNumber</key><false/>
           </dict></plist>
           PLIST
+          # Het archief is niet ondertekend; Xcode ondertekent bij het exporteren met een distributiecertificaat in de cloud.
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" "${AUTH[@]}"
