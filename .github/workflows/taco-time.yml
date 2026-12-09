@@ -109,7 +109,8 @@ jobs:
       - name: Controlebouw (zonder ondertekening)
         if: env.UPLOAD != 'true' || env.HAS_ASC != 'true'
         working-directory: taco-time/ios/App
-        run: xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -n 40
+        run: xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { grep -E "error" build.log | head -60; exit 1; }
+          tail -n 3 build.log
       - name: Archiveren en uploaden naar TestFlight
         if: env.UPLOAD == 'true' && env.HAS_ASC == 'true'
         working-directory: taco-time/ios/App
@@ -128,9 +129,9 @@ jobs:
           AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
           xcodebuild -project App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
-            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
             CURRENT_PROJECT_VERSION="$VERSION_CODE" MARKETING_VERSION="$VERSION" \
-            "${AUTH[@]}" archive | tail -n 40
+            "${AUTH[@]}" archive > "$RUNNER_TEMP/archive.log" 2>&1 || { grep -E "error|warning: .*sign|requires" "$RUNNER_TEMP/archive.log" | head -60; tail -n 60 "$RUNNER_TEMP/archive.log"; exit 1; }
+          tail -n 5 "$RUNNER_TEMP/archive.log"
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
