@@ -1,0 +1,9 @@
+{
+  "appId": "be.agvit.tacotime",
+  "appName": "Taco Time",
+  "webDir": "www",
+  "backgroundColor": "#ffcf1f",
+  "android": { "backgroundColor": "#ffcf1f", "allowMixedContent": false },
+  "ios": { "contentInset": "never", "backgroundColor": "#ffcf1f", "scrollEnabled": false },
+  "plugins": { "SplashScreen": { "launchAutoHide": true, "launchShowDuration": 1200, "backgroundColor": "#ffcf1f" } }
+}

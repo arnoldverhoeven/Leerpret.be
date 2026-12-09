@@ -2,16 +2,20 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>TACOS</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Taco Time</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#17264d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Taco Time">
+<meta property="og:description" content="Raap blaadjes, verkoop taco's van 3 euro en word de rekenbaas van de speelplaats. Alleen of samen met een vriend.">
+<meta property="og:image" content="https://leerpret.be/tacos/og.jpg">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <style>
-@font-face{font-family:'Baloo 2';font-weight:500 700;font-display:swap;src:url('/assets/fonts/baloo2-700.woff') format('woff')}
-@font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url('/assets/fonts/baloo2-800.woff') format('woff')}
+@font-face{font-family:'Baloo 2';font-weight:500 700;font-display:swap;src:url('fonts/baloo2-700.woff') format('woff')}
+@font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url('fonts/baloo2-800.woff') format('woff')}
 /* VOICE vrolijk speelgoed
    IDEA een tacokraam op de speelplaats, als speelgoedset
    PICTURE de 3D-speelplaats zelf, schermvullend
@@ -41,7 +45,7 @@ h2{font:800 clamp(26px,5vw,36px)/1.05 "Baloo 2",sans-serif;text-wrap:balance}
 /* titel */
 #titel{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:clamp(14px,4vh,44px) 16px clamp(22px,5vh,48px);pointer-events:none}
 #titel>*{pointer-events:auto}
-.logo{font:800 clamp(84px,17vmin,170px)/.9 "Baloo 2",sans-serif;letter-spacing:.02em;color:#fff3d0;-webkit-text-stroke:.035em var(--blauw);paint-order:stroke fill;text-shadow:0 .012em 0 #ff8a1f,0 .024em 0 #ff8a1f,0 .036em 0 #f27a12,0 .048em 0 #f27a12,0 .06em 0 #d9620a,0 .072em 0 #d9620a,0 .084em 0 #b84c06,0 .096em 0 #b84c06,0 .13em .12em #0b153088;transform:perspective(600px) rotateX(14deg)}
+.logo{text-align:center;font:800 clamp(84px,17vmin,170px)/.9 "Baloo 2",sans-serif;letter-spacing:.02em;color:#fff3d0;-webkit-text-stroke:.035em var(--blauw);paint-order:stroke fill;text-shadow:0 .012em 0 #ff8a1f,0 .024em 0 #ff8a1f,0 .036em 0 #f27a12,0 .048em 0 #f27a12,0 .06em 0 #d9620a,0 .072em 0 #d9620a,0 .084em 0 #b84c06,0 .096em 0 #b84c06,0 .13em .12em #0b153088;transform:perspective(600px) rotateX(14deg)}
 #titel .rij{justify-content:center;gap:16px}
 /* spelbalk */
 #balk{position:fixed;z-index:6;top:10px;left:10px;right:126px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
@@ -49,7 +53,6 @@ h2{font:800 clamp(26px,5vw,36px)/1.05 "Baloo 2",sans-serif;text-wrap:balance}
 .pil.tekst{padding-left:16px}
 .pil img{width:34px;height:34px;object-fit:contain}
 .pil.haast{background:var(--rood)}
-#geluid{position:fixed;z-index:4;right:10px;top:10px;background:var(--blauw);color:#fff;border-radius:14px;padding:0 14px;min-height:44px;font-size:15px;font-weight:700;box-shadow:0 3px 0 var(--oranje)}
 #melding{position:fixed;z-index:8;left:50%;top:22%;translate:-50% 0;font:800 clamp(30px,7vw,60px)/1 "Baloo 2",sans-serif;color:#fff3d0;-webkit-text-stroke:8px var(--blauw);paint-order:stroke fill;text-align:center;pointer-events:none;white-space:nowrap}
 .zweef{position:fixed;z-index:7;pointer-events:none;translate:-50% -50%;font:800 30px/1 "Baloo 2",sans-serif;color:var(--geel);-webkit-text-stroke:6px var(--blauw);paint-order:stroke fill;animation:op .9s ease-out forwards}
 .zweef.min{color:#ff9a90}
@@ -107,6 +110,32 @@ h2{font:800 clamp(26px,5vw,36px)/1.05 "Baloo 2",sans-serif;text-wrap:balance}
 .staal{width:44px;height:44px;border-radius:14px;box-shadow:inset 0 0 0 3px #0002}.staal.aan{box-shadow:0 0 0 4px var(--wit),0 0 0 8px var(--blauw)}
 .chip{border-radius:14px;background:#ffe9c4;padding:8px 14px;min-height:44px;font-weight:700;font-size:16px}.chip.aan{background:var(--blauw);color:#fff;box-shadow:0 3px 0 var(--oranje)}
 label,.lab{display:block;font-weight:800}
+
+/* geen zoom: enkel het spel, schermvullend */
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+.paneel{touch-action:pan-y;overscroll-behavior:contain}
+/* veilige randen (notch, afgeronde hoeken) */
+#balk{top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left))}
+.hud{position:fixed;z-index:9;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));background:var(--blauw);color:#fff;border-radius:14px;padding:0 16px;min-height:44px;font-size:16px;font-weight:700;box-shadow:0 3px 0 var(--oranje)}
+#bVol{right:auto;left:calc(10px + env(safe-area-inset-left))}
+#toog{bottom:calc(12px + env(safe-area-inset-bottom))}
+.midden{padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#titel{padding-bottom:calc(clamp(22px,5vh,48px) + env(safe-area-inset-bottom))}
+.kop{display:flex;gap:12px;align-items:center}.kop h2{flex:1}
+.knop.klein{min-height:44px;padding:6px 16px;font-size:16px}
+.knop.licht{background:#ffe9c4;color:var(--inkt)}.knop.licht:hover{background:#ffdc9d}
+#uitleg .rij,#pauze .rij{gap:12px}
+/* samen spelen */
+.spnaam{font:800 clamp(30px,7vw,44px)/1.1 "Baloo 2",sans-serif;text-align:center;background:#ffe9c4;border-radius:20px;padding:18px 12px;margin:14px 0}
+.code{font:800 clamp(52px,12vw,76px)/1 "Baloo 2",sans-serif;letter-spacing:.14em;text-align:center;background:var(--blauw);color:#fff3d0;border-radius:20px;padding:12px 0 8px;margin:10px 0;box-shadow:0 6px 0 var(--oranje)}
+.codein{width:100%;font:800 48px/1 "Baloo 2",sans-serif;letter-spacing:.2em;text-align:center;text-transform:uppercase;border:4px solid var(--blauw);border-radius:20px;padding:12px 0 6px;margin:12px 0;color:var(--inkt);background:#fff}
+.codein:focus{outline:4px solid var(--geel)}
+.spelers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.speler{background:#ffe9c4;border-radius:18px;padding:8px;text-align:center;font-weight:700;line-height:1.15}.speler img{width:84px;height:84px;display:block;margin:0 auto}.speler.leeg{opacity:.55;font-weight:600}
+.mini{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 14px}.mini button{width:58px;border-radius:14px;background:#ffe9c4;padding:2px}.mini button img{width:54px;height:54px;display:block}.mini button.aan{background:var(--blauw);box-shadow:0 3px 0 var(--oranje)}
+.duFout{color:var(--rood);font-weight:700;margin:8px 0}
+#naamkaart{position:fixed;z-index:5;translate:-50% -100%;background:var(--blauw);color:#fff;border-radius:12px;padding:2px 10px;font-weight:700;font-size:15px;white-space:nowrap;pointer-events:none}
+.pil.ander{background:#7a4fd0}
 @media(max-width:640px){
  .pil{font-size:17px;padding:3px 12px 3px 6px;min-height:40px}.pil.tekst{padding-left:12px}.pil img{width:28px;height:28px}
  .kids{gap:8px}.kids .kid{width:calc(33.33% - 6px);font-size:15px}.kid img{width:78px}
@@ -123,16 +152,17 @@ label,.lab{display:block;font-weight:800}
 <canvas id="c" aria-label="3D-speelplaats"></canvas>
 
 <section id="titel" class="scherm">
-  <h1 class="logo">TACOS</h1>
+  <h1 class="logo">TACO TIME</h1>
   <div class="rij">
     <button class="knop groot" id="bSpeel">Spelen</button>
     <button class="knop" id="bVerder" hidden>Verder spelen</button>
+    <button class="knop" id="bDuel">Samen spelen</button>
     <button class="knop" id="bKleed">Kleedkamer</button>
   </div>
 </section>
 
 <section id="kies" class="scherm midden" hidden><div class="paneel">
-  <h2 id="kTitel">Wie raapt de blaadjes?</h2>
+  <div class="kop"><button class="knop klein" id="kTerug">Terug</button><h2 id="kTitel">Wie raapt de blaadjes?</h2></div>
   <div class="kids" id="kGrid"></div>
 </div></section>
 
@@ -140,7 +170,7 @@ label,.lab{display:block;font-weight:800}
   <div class="week" id="uWeek"></div>
   <h2 id="uTitel"></h2>
   <p id="uTekst" style="margin:10px 0 18px;font-weight:500;font-size:19px"></p>
-  <button class="knop groot" id="bStart">Start</button>
+  <div class="rij"><button class="knop groot" id="bStart">Start</button><button class="knop" id="uTerug">Ander kind kiezen</button><button class="knop licht" id="uMenu">Menu</button></div>
 </div></section>
 
 <section id="winkel" class="scherm midden" hidden><div class="paneel">
@@ -155,7 +185,7 @@ label,.lab{display:block;font-weight:800}
 <section id="dag" class="scherm midden" hidden><div class="paneel" style="text-align:center">
   <h2 id="dTitel"></h2><div class="tacos3" id="dSter"></div><div class="cijfers" id="dCijf"></div>
   <p id="dTekst" style="margin-bottom:16px;font-weight:500"></p>
-  <button class="knop groot" id="bDag">Volgende dag</button>
+  <div class="rij" style="justify-content:center"><button class="knop groot" id="bDag">Volgende dag</button><button class="knop licht" id="dMenu">Menu</button></div>
 </div></section>
 
 <section id="kleed" class="scherm" hidden><div class="paneel">
@@ -164,15 +194,27 @@ label,.lab{display:block;font-weight:800}
   <button class="knop" id="klKlaar">Klaar</button>
 </div></section>
 
+<section id="duel" class="scherm midden" hidden><div class="paneel" id="duPaneel"></div></section>
+
+<section id="pauze" class="scherm midden" hidden><div class="paneel" style="text-align:center">
+  <h2>Pauze</h2>
+  <p id="pTekst" style="margin:10px 0 18px;font-weight:500"></p>
+  <div class="rij" style="justify-content:center"><button class="knop groot" id="bDoor">Verder spelen</button><button class="knop" id="pGeluid">Geluid aan</button><button class="knop licht" id="bStop">Stoppen</button></div>
+</div></section>
+
 <div id="balk" hidden></div>
+<div id="naamkaart" hidden></div>
 <div id="melding" hidden></div>
 <div id="stick" hidden><i></i></div>
 <div id="wolkje" hidden></div>
 <div id="toog" hidden></div>
-<button id="geluid">Geluid aan</button>
+<button id="geluid" class="hud">Geluid aan</button>
+<button id="bPauze" class="hud" hidden>Pauze</button>
+<button id="bVol" class="hud" hidden>Volledig scherm</button>
 
-<script src="/tacos/engine.js"></script>
-<script src="/tacos/models.js"></script>
-<script src="/tacos/game.js"></script>
+<script src="engine.js"></script>
+<script src="net.js"></script>
+<script src="models.js"></script>
+<script src="game.js"></script>
 </body>
 </html>

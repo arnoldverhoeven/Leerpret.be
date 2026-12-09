@@ -49,3 +49,15 @@
   from = "/klok"
   to = "/klok.html"
   status = 200
+
+# De app-bronbestanden (taco-time/) en de bouwinstructies horen niet op de website
+[[redirects]]
+  from = "/taco-time/*"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/.github/*"
+  to = "/404"
+  status = 404
+  force = true
