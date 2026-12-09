@@ -16,8 +16,11 @@ on:
         default: true
 
 concurrency:
-  group: taco-time-${{ github.ref }}
+  group: taco-time-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
+
+permissions:
+  contents: write
 
 env:
   UPLOAD: ${{ github.event_name == 'workflow_dispatch' && inputs.upload }}
@@ -76,6 +79,18 @@ jobs:
         with:
           name: taco-time-android-${{ github.run_number }}
           path: taco-time/android/app/build/outputs/bundle/release/app-release.aab
+      - name: App-bundel klaarzetten op tak play-aab (voor de eerste upload in Play Console)
+        if: env.UPLOAD == 'true' && env.HAS_KEY == 'true'
+        working-directory: ${{ runner.temp }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir aab && cd aab
+          cp "$GITHUB_WORKSPACE/taco-time/android/app/build/outputs/bundle/release/app-release.aab" "taco-tijd-${{ github.run_number }}.aab"
+          git init -q -b play-aab
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q --allow-empty -m "AAB ${{ github.run_number }}"
+          git add . && git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "AAB ${{ github.run_number }}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" play-aab
       - name: Uploaden naar Google Play (interne test)
         if: env.UPLOAD == 'true' && env.HAS_KEY == 'true' && env.HAS_PLAY == 'true'
         uses: r0adkll/upload-google-play@v1
