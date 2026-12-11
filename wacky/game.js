@@ -13,7 +13,7 @@ let TAAL = lees('wacky-taal', /^nl/i.test(navigator.language||'')?'nl':'en');
 const TXT = {
  nl:{ speel:'Spelen', samen:'Samen spelen', kleed:'Mijn look', taal:'English', geluidAan:'Geluid aan', geluidUit:'Geluid uit', menu:'Menu',
   schelpjes:'schelpjes', wezens:'beestjes', wezen1:'beestje',
-  ei:'Eierkraam', fusie:'Mengmachine', boom:'Weetjesboom', weeg:'Weegschaal', klok:'Klokkentoren', boot:'Boot', boek:'Verzamelboek', kast:'Kledingkraam', open:'Open: {n}', volle:'Volledige versie', nieuweWereld:'{e} is open! Neem de boot.', nogNodig:'Ontdek nog {n} dieren', groot:'Grote wereld',
+  ei:'Eierkraam', fusie:'Mengmachine', boom:'Weetjesboom', weeg:'Weegschaal', klok:'Klokkentoren', boot:'Boot', boek:'Verzamelboek', kast:'Kledingkraam', open:'Open: {n}', volle:'Volledige versie', cadeau:'Cadeau geven', cadeauUit:'Geef een van je beestjes aan een vriend. Hij verhuist naar hun eiland.', cadeauNaar:'Aan wie?', cadeauWeg:'Je gaf het aan {n}!', cadeauKrijg:'Een cadeau van {n}!', cadeauGeenVriend:'Er is nog geen vriend op het eiland.', nieuweWereld:'{e} is open! Neem de boot.', nogNodig:'Ontdek nog {n} dieren', groot:'Grote wereld',
   kastTitel:'Kledingkraam', kastUit:'Kies een beestje en koop iets leuks om aan te trekken!', kastKies:'Voor wie?', kastAan:'Aan!', kastWeg:'Uittrekken', kastGeen:'Je hebt nog geen beestjes. Koop eerst een ei!', vrKast:'Je hebt {s} schelpjes. De {i} kost {p}. Hoeveel schelpjes hou je over?', kastNodig:'Je hebt {s} schelpjes, maar de {i} kost {p}. Hoeveel heb je nog nodig?', kastKlaar:'Staat goed!', eiOpen:'Ei openen!',
   welkom:'Welkom in Coconut Cove!', eersteEi:'Je eerste ei komt bijna uit. Loop naar de eierkraam!', terug:'Welkom terug! Je beestjes raapten {n} schelpjes.',
   eiTitel:'Eierkraam', eiUitleg:'Koop een ei. Na een tijdje komt er een gek beestje uit!', eiGewoon:'Verrassingsei', eiGoud:'Gouden ei', eiGoudUit:'Meer kans op snacks en kleuren', eiVol:'Je broedmachine zit vol. Wacht tot een ei uitkomt.',
@@ -36,7 +36,7 @@ const TXT = {
   spMenu:'Samen spelen', spMenuUit:'Speel samen met vrienden op hun gsm, tablet of computer. Jullie lopen samen rond op één eiland, rapen schelpjes en zwaaien naar elkaar.', spNieuw:'Mijn eiland openen', spMee:'Naar een vriend', spCode:'Typ de code van je vriend', spMeedoen:'Meedoen', spTerug:'Terug', spVerbind:'Verbinden…', spCodeGeef:'Geef deze code aan je vrienden', spSpelen:'Op het eiland: {n}', spStart:'Naar het eiland!', spStop:'Stoppen', spGeen:'Geen eiland gevonden met code {c}.', spVol:'Dit eiland is al vol (4 spelers).', spWeg:'{n} is weg.', spErbij:'{n} is er!', spGastEi:'Je ei wacht thuis op je eigen eiland.', spGastMix:'Mengen kan alleen op je eigen eiland.', spHost:'Gastheer', spHernoem:'Andere naam kiezen', spEen:'Een code heeft 4 letters.', spFout:'Verbinden lukt niet. Is er internet?', spEindeHost:'Het eiland van je vriend is gesloten.' },
  en:{ speel:'Play', samen:'Play together', kleed:'My look', taal:'Nederlands', geluidAan:'Sound on', geluidUit:'Sound off', menu:'Menu',
   schelpjes:'shells', wezens:'critters', wezen1:'critter',
-  ei:'Egg Shop', fusie:'Mix Machine', boom:'Fact Tree', weeg:'Scale', klok:'Clock Tower', boot:'Boat', boek:'Collection Book', kast:'Dress-Up Shop', open:'Open: {n}', volle:'Full version', nieuweWereld:'{e} is unlocked! Take the boat.', nogNodig:'Discover {n} more animals', groot:'Big world',
+  ei:'Egg Shop', fusie:'Mix Machine', boom:'Fact Tree', weeg:'Scale', klok:'Clock Tower', boot:'Boat', boek:'Collection Book', kast:'Dress-Up Shop', open:'Open: {n}', volle:'Full version', cadeau:'Give a gift', cadeauUit:'Give one of your critters to a friend. It moves to their island.', cadeauNaar:'To who?', cadeauWeg:'You gave it to {n}!', cadeauKrijg:'A gift from {n}!', cadeauGeenVriend:'No friend on the island yet.', nieuweWereld:'{e} is unlocked! Take the boat.', nogNodig:'Discover {n} more animals', groot:'Big world',
   kastTitel:'Dress-Up Shop', kastUit:'Pick a critter and buy something fun to wear!', kastKies:'For who?', kastAan:'On!', kastWeg:'Take off', kastGeen:'You have no critters yet. Buy an egg first!', vrKast:'You have {s} shells. The {i} costs {p}. How many shells are left?', kastNodig:'You have {s} shells, but the {i} costs {p}. How many more do you need?', kastKlaar:'Looking good!', eiOpen:'Open the egg!',
   welkom:'Welcome to Coconut Cove!', eersteEi:'Your first egg is about to hatch. Walk to the egg shop!', terug:'Welcome back! Your critters collected {n} shells.',
   eiTitel:'Egg Shop', eiUitleg:'Buy an egg. After a while a wacky critter hatches!', eiGewoon:'Surprise egg', eiGoud:'Golden egg', eiGoudUit:'Better chance of snacks and colours', eiVol:'Your incubator is full. Wait until an egg hatches.',
@@ -271,10 +271,10 @@ function openKast(){
    <div class="mix" style="grid-template-columns:1fr"><div class="vak" style="border-style:solid"><img alt="" src="${icoon(w,1)}" style="max-width:180px"><span>${esc(wezenNaam(w))}</span></div></div>
    <p class="lab">${tx('kastKies')}</p><div class="kaarten" style="grid-template-columns:repeat(auto-fill,minmax(90px,1fr))">${z.map(x=>`<button class="kaart ${x.id===w.id?'aan':''}" data-w="${x.id}"><img alt="" src="${icoon(x)}"><small>${esc(wezenNaam(x).split(' ')[0])}</small></button>`).join('')}</div>
    <div class="tabs">${SLOTS.map(sl=>`<button data-s="${sl}" class="${sl===kastSlot?'aan':''}">${SLOTNAAM[sl][TAAL]}</button>`).join('')}</div>
-   <div class="kaarten">${items.map(([k,it])=>{ const aan=w.g[kastSlot]===k; return `<button class="kaart ${aan?'aan':''}" data-k="${k}"><img alt="" src="${icoon({...w,g:{...w.g,[kastSlot]:k}})}">${esc(it[TAAL])}<span class="prijs">${aan?tx('kastWeg'):`<img alt="" src="${eiIcoon.schelp}">${it.p}`}</span></button>`; }).join('')}</div>`, openKast);
+   <div class="kaarten">${items.map(([k,it])=>{ const aan=w.g[kastSlot]===k; const dicht_=(it.n||0)>ontdekt(); return `<button class="kaart ${aan?'aan':''} ${dicht_?'slot':''}" data-k="${k}" ${dicht_?'data-dicht="'+it.n+'"':''}><img alt="" src="${icoon({...w,g:{...w.g,[kastSlot]:k}})}" ${dicht_?'style="filter:grayscale(1)"':''}>${esc(it[TAAL])}<span class="prijs">${dicht_?'🔒 '+esc(tx('nogNodig',{n:it.n-ontdekt()})):aan?tx('kastWeg'):`<img alt="" src="${eiIcoon.schelp}">${it.p}`}</span></button>`; }).join('')}</div>`, openKast);
   $('vPaneel').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ snd.klik(); kastWie=+b.dataset.w; openKast(); });
   $('vPaneel').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ snd.klik(); kastSlot=b.dataset.s; const y=$('vPaneel').scrollTop; openKast(); $('vPaneel').scrollTop=y; });
-  $('vPaneel').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ snd.klik(); const k=b.dataset.k; if(w.g[kastSlot]===k){ delete w.g[kastSlot]; bewaar(); zooVeranderd(); openKast(); return; } koopGear(w,kastSlot,k); });
+  $('vPaneel').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ snd.klik(); const k=b.dataset.k; if(b.dataset.dicht){ meld(tx('nogNodig',{n:+b.dataset.dicht-ontdekt()}),1.8); return; } if(w.g[kastSlot]===k){ delete w.g[kastSlot]; bewaar(); zooVeranderd(); openKast(); return; } koopGear(w,kastSlot,k); });
 }
 function koopGear(w,sl,k){
   const it=GEAR[sl][k], p=it.p, s=S.schelp, genoeg=s>=p, juist=genoeg?s-p:p-s, naam=it[TAAL].toLowerCase();
@@ -400,8 +400,8 @@ function reis(i){ sluit(); S.eil=EIL=i; bewaar(); bouwEiland(i); env=EILAND[i].l
 /* ---------- menu ---------- */
 function openMenu(){
   venster(`<h2>${tx('menu')}</h2><div class="rij" style="margin-top:14px;flex-direction:column;align-items:stretch">
-   <button class="knop" id="mBoek">📖 ${tx('boek')}</button><button class="knop" id="mKleed">👕 ${tx('kleed')}</button><button class="knop" id="mTaal">🌍 ${tx('taal')}</button><button class="knop" id="mGeluid">🔊 ${stil?tx('geluidUit'):tx('geluidAan')}</button>${volledig?'':`<button class="knop" id="mKoop">🏝️ ${tx('betaalTitel')}</button>`}<button class="knop licht" id="mTitel">🏠 ${D?tx('spStop'):'Wacky Isle'}</button></div>`, openMenu);
-  on('mBoek',openBoek); on('mKleed',()=>{naar('kleed');tekenKleed();}); on('mTaal',()=>{$('bTaal').click();openMenu();}); on('mGeluid',()=>{$('bGeluid').click();openMenu();}); on('mKoop',naarBetaal);
+   ${D&&Object.keys(gasten).length?`<button class="knop" id="mCadeau">🎁 ${tx('cadeau')}</button>`:''}<button class="knop" id="mBoek">📖 ${tx('boek')}</button><button class="knop" id="mKleed">👕 ${tx('kleed')}</button><button class="knop" id="mTaal">🌍 ${tx('taal')}</button><button class="knop" id="mGeluid">🔊 ${stil?tx('geluidUit'):tx('geluidAan')}</button>${volledig?'':`<button class="knop" id="mKoop">🏝️ ${tx('betaalTitel')}</button>`}<button class="knop licht" id="mTitel">🏠 ${D?tx('spStop'):'Wacky Isle'}</button></div>`, openMenu);
+  on('mBoek',openBoek); on('mCadeau',openCadeau); on('mKleed',()=>{naar('kleed');tekenKleed();}); on('mTaal',()=>{$('bTaal').click();openMenu();}); on('mGeluid',()=>{$('bGeluid').click();openMenu();}); on('mKoop',naarBetaal);
   on('mTitel',()=>{ if(D)verlaat(); naar('titel'); });
 }
 
@@ -506,12 +506,33 @@ function ontvang(p){
   else if(t==='sp'&&!D.host&&Array.isArray(p.s)&&schelpen.length<60){ const[id,x,z,v]=p.s; if(Number.isInteger(id)&&Number.isFinite(x)&&Number.isFinite(z)) schelpen.push({id,x:klem(x,-20,20),z:klem(z,-20,20),v:klem(v|0,1,8),y:1.2,vy:2.5,st:'val'}); }
   else if(t==='claim'&&D.host&&g(p.id)){ const s=schelpen.find(x=>x.id===p.s); if(s&&s.st!=='pak')pak(s,p.id); }
   else if(t==='pakt'&&!D.host){ const s=schelpen.find(x=>x.id===p.id); if(s&&s.st!=='pak'){ s.st='pak'; s.p=0; if(p.wie===ME.id){ geef(s.v,[s.x,1,s.z]); snd.schelp(); } } }
+  else if(t==='gift'&&g(p.id)) krijgCadeau(p);
 }
 function samenTik(dt){
   if(!D)return; D.posT-=dt; D.cpT-=dt;
   if(D.posT<0){ D.posT=.14; D.kamer.stuur({t:'pos',id:ME.id,p:[+P.x.toFixed(2),+P.z.toFixed(2),+P.ry.toFixed(2),P.loop?1:0]}); }
   if(D.host&&D.cpT<0&&Object.keys(gasten).length){ D.cpT=.4; D.kamer.stuur({t:'cp',c:S.zoo.slice(0,24).map(w=>{const r=RT.get(w.id);return r?[w.id,+r.x.toFixed(2),+r.z.toFixed(2)]:null;}).filter(Boolean)}); }
   for(const id in gasten){ const q=gasten[id], k=Math.min(1,dt*9); q.x+=(q.tx-q.x)*k; q.z+=(q.tz-q.z)*k; const d=((q.tr||0)-q.ry+Math.PI*3)%(Math.PI*2)-Math.PI; q.ry+=d*k; if(q.emo){q.emo.t-=dt;if(q.emo.t<=0)q.emo=null;} if(q.dans>0)q.dans-=dt; }
+}
+
+/* ---------- gifts between friends ---------- */
+let cadeauWie=null, cadeauT=0;
+function openCadeau(){
+  const vr=Object.entries(gasten); if(!vr.length||!S.zoo.length){ venster(`<h2>${tx('cadeau')}</h2><p class="vraag">${tx(S.zoo.length?'cadeauGeenVriend':'kastGeen')}</p>`); return; }
+  if(!gasten[cadeauWie])cadeauWie=vr[0][0];
+  venster(`<h2>🎁 ${tx('cadeau')}</h2><p class="sub">${tx('cadeauUit')}</p><p class="lab">${tx('cadeauNaar')}</p><div class="tabs">${vr.map(([id,g])=>`<button data-v="${esc(id)}" class="${id===cadeauWie?'aan':''}">${esc(g.naam)}</button>`).join('')}</div>
+    <div class="kaarten">${S.zoo.map(w=>`<button class="kaart" data-id="${w.id}"><img alt="" src="${icoon(w)}">${esc(wezenNaam(w))}<span class="zeld" style="background:${ZELD[zeldzaam(w)].kl}">${ZELD[zeldzaam(w)][TAAL]}</span></button>`).join('')}</div>`, openCadeau);
+  $('vPaneel').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ snd.klik(); cadeauWie=b.dataset.v; openCadeau(); });
+  $('vPaneel').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{ snd.klik(); const w=S.zoo.find(x=>x.id===+b.dataset.id), g=gasten[cadeauWie]; if(!w||!g||!D||tijd<cadeauT)return; cadeauT=tijd+3;
+    D.kamer.stuur({t:'gift',id:ME.id,naar:cadeauWie,w:[w.a,w.b,w.c,SLOTS.map(x=>w.g[x]||'').join(',')]});
+    S.zoo=S.zoo.filter(x=>x.id!==w.id); RT.delete(w.id); bewaar(); zooVeranderd(); balk(); snd.tada(); confetti(P.x,2,P.z,40);
+    venster(`<h2 style="text-align:center">${esc(tx('cadeauWeg',{n:g.naam}))}</h2><img class="groot-wezen" alt="" src="${icoon(w,1)}"><div class="rij" style="justify-content:center"><button class="knop groot" id="vOk">${tx('ok')}</button></div>`); on('vOk',sluit); });
+}
+function krijgCadeau(p){
+  if(p.naar!==ME.id||!Array.isArray(p.w))return; const gs=String(p.w[3]||'').split(','), g={}; SLOTS.forEach((x,i)=>{ if(gs[i])g[x]=gs[i]; });
+  const w=normWezen({id:S.idTel++,a:p.w[0],b:p.w[1],c:p.w[2]|0,g}); if(!w||S.zoo.length>=30)return;
+  S.zoo.push(w); S.ontdekt[w.a]=1; S.ontdekt[w.b]=1; S.mix[wezenNaam(w)]=1; bewaar(); zooVeranderd(); balk(); snd.tada(); confetti(P.x,2,P.z,60);
+  const van=gasten[p.id]?gasten[p.id].naam:'?'; toonNieuw(w, tx('cadeauKrijg',{n:van}));
 }
 
 /* ---------- namen boven gebouwen en spelers ---------- */

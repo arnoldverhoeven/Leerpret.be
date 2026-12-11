@@ -102,16 +102,16 @@ const DIEREN = Object.keys(DIER);
 
 /* ---------- gear: five slots, each with a fake-Italian word for the name ---------- */
 const GEAR = {
-  h: { top:{en:'Top hat',nl:'Hoge hoed',w:'Cappellone',p:30}, feest:{en:'Party hat',nl:'Feesthoedje',w:'Festino',p:12}, cowboy:{en:'Cowboy hat',nl:'Cowboyhoed',w:'Cowboyo',p:25},
-    muts:{en:'Beanie',nl:'Muts',w:'Berrettino',p:15}, chef:{en:'Chef hat',nl:'Koksmuts',w:'Cuochino',p:20}, piraat:{en:'Pirate hat',nl:'Piratenhoed',w:'Piratello',p:35},
-    propeller:{en:'Propeller cap',nl:'Propellerpet',w:'Elicottero',p:28}, viking:{en:'Viking helmet',nl:'Vikinghelm',w:'Vikingone',p:40}, bloem:{en:'Flower crown',nl:'Bloemenkrans',w:'Fiorello',p:18},
-    kroon:{en:'Crown',nl:'Kroon',w:'Coronato',p:60}, koptel:{en:'Headphones',nl:'Koptelefoon',w:'Cuffietto',p:32}, banaan:{en:'Banana',nl:'Banaan',w:'Bananini',p:10},
+  h: { top:{en:'Top hat',nl:'Hoge hoed',w:'Cappellone',p:30,n:6}, feest:{en:'Party hat',nl:'Feesthoedje',w:'Festino',p:12}, cowboy:{en:'Cowboy hat',nl:'Cowboyhoed',w:'Cowboyo',p:25,n:4},
+    muts:{en:'Beanie',nl:'Muts',w:'Berrettino',p:15}, chef:{en:'Chef hat',nl:'Koksmuts',w:'Cuochino',p:20,n:6}, piraat:{en:'Pirate hat',nl:'Piratenhoed',w:'Piratello',p:35,n:10},
+    propeller:{en:'Propeller cap',nl:'Propellerpet',w:'Elicottero',p:28,n:8}, viking:{en:'Viking helmet',nl:'Vikinghelm',w:'Vikingone',p:40,n:14}, bloem:{en:'Flower crown',nl:'Bloemenkrans',w:'Fiorello',p:18},
+    kroon:{en:'Crown',nl:'Kroon',w:'Coronato',p:60,n:18}, koptel:{en:'Headphones',nl:'Koptelefoon',w:'Cuffietto',p:32,n:8}, banaan:{en:'Banana',nl:'Banaan',w:'Bananini',p:10},
     ijsje:{en:'Ice cream',nl:'IJsje',w:'Gelatino',p:14}, ananas:{en:'Pineapple',nl:'Ananas',w:'Ananassa',p:16}, croissant:{en:'Croissant',nl:'Croissant',w:'Croissantino',p:12} },
-  f: { bril:{en:'Sunglasses',nl:'Zonnebril',w:'Occhialoni',p:20}, hart:{en:'Heart glasses',nl:'Hartjesbril',w:'Cuoricino',p:24}, nerd:{en:'Nerd glasses',nl:'Nerdbril',w:'Occhialino',p:16},
-    monocle:{en:'Monocle',nl:'Monocle',w:'Monoclo',p:30}, snor:{en:'Moustache',nl:'Snor',w:'Baffone',p:14} },
-  n: { strik:{en:'Bow tie',nl:'Strikje',w:'Farfallino',p:12}, sjaal:{en:'Scarf',nl:'Sjaal',w:'Sciarpetta',p:16}, medaille:{en:'Gold medal',nl:'Gouden medaille',w:'Medaglione',p:45}, lei:{en:'Flower lei',nl:'Bloemenketting',w:'Hawaiano',p:18} },
-  l: { donut:{en:'Donut float',nl:'Donutband',w:'Donutto',p:22}, cape:{en:'Hero cape',nl:'Heldencape',w:'Supereroe',p:38}, rugzak:{en:'Backpack',nl:'Rugzak',w:'Zainetto',p:20} },
-  v: { sneakers:{en:'Sneakers',nl:'Sneakers',w:'Sneakerini',p:26} }
+  f: { bril:{en:'Sunglasses',nl:'Zonnebril',w:'Occhialoni',p:20}, hart:{en:'Heart glasses',nl:'Hartjesbril',w:'Cuoricino',p:24,n:5}, nerd:{en:'Nerd glasses',nl:'Nerdbril',w:'Occhialino',p:16},
+    monocle:{en:'Monocle',nl:'Monocle',w:'Monoclo',p:30,n:10}, snor:{en:'Moustache',nl:'Snor',w:'Baffone',p:14} },
+  n: { strik:{en:'Bow tie',nl:'Strikje',w:'Farfallino',p:12}, sjaal:{en:'Scarf',nl:'Sjaal',w:'Sciarpetta',p:16}, medaille:{en:'Gold medal',nl:'Gouden medaille',w:'Medaglione',p:45,n:16}, lei:{en:'Flower lei',nl:'Bloemenketting',w:'Hawaiano',p:18} },
+  l: { donut:{en:'Donut float',nl:'Donutband',w:'Donutto',p:22,n:3}, cape:{en:'Hero cape',nl:'Heldencape',w:'Supereroe',p:38,n:12}, rugzak:{en:'Backpack',nl:'Rugzak',w:'Zainetto',p:20,n:5} },
+  v: { sneakers:{en:'Sneakers',nl:'Sneakers',w:'Sneakerini',p:26,n:3} }
 };
 const SLOTS = ['h','f','n','l','v'];
 const SLOTNAAM = {h:{en:'Hat',nl:'Hoed'},f:{en:'Face',nl:'Gezicht'},n:{en:'Neck',nl:'Nek'},l:{en:'Body',nl:'Lijf'},v:{en:'Feet',nl:'Voeten'}};

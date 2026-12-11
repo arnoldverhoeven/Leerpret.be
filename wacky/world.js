@@ -26,6 +26,7 @@ const BASIS = {
   kast:   {x: 4.2, z:-9.0, r:1.2, mat:[ 3.9,-7.3]}
 };
 let PLEK = BASIS, SCH = 1;
+const BLAD = {frost:['#e8f0f6','#ffffff','#d8e6f0'], bubble:['#ffb3d9','#c9b3ff','#b3e5ff'], rainbow:['#ffb3d9','#fff2a8','#b3e5ff'], safari:['#8aa848','#9ab854','#7a9a3c'], mushroom:['#b98cff','#e5392f','#ff8a1f'], dino:['#3f7a3a','#4f8a43','#2f6a35']};
 const BOT = []; // [x,z,r] waar je niet door kan
 const vlak = (b,w,d,x,y,z,c,aux) => b.add({p:[-w/2,0,-d/2,w/2,0,-d/2,w/2,0,d/2,-w/2,0,d/2],n:[0,1,0,0,1,0,0,1,0,0,1,0],i:[0,1,2,0,2,3]},T(x,y,z),c,aux);
 const wSPH = G.sphere(18,11), wSPHs = G.sphere(10,6);
@@ -106,8 +107,8 @@ function bouwEiland(i){
   // ---- weetjesboom ----
   { const x=PLEK.boom.x,z=PLEK.boom.z;
     b.add(G.lathe([[.9,0],[.55,.5],[.48,2.2],[.3,3.4]],14),T(x,0,z),'#7a5230');
-    for(let k=0;k<7;k++){ const a=k/7*6.28; b.add(blob(k+30,.12),T(x+Math.cos(a)*1.2,3.6+Math.sin(k*2)*.4,z+Math.sin(a)*1.2,0,k,0,1.3,1,1.3),i===2?'#e8f0f6':['#3f9a3a','#4fae43','#2f8a35'][k%3],3); }
-    b.add(blob(9,.1),T(x,4.6,z,0,0,0,1.6,1.1,1.6),i===2?'#ffffff':'#4fae43',3);
+    for(let k=0;k<7;k++){ const a=k/7*6.28; b.add(blob(k+30,.12),T(x+Math.cos(a)*1.2,3.6+Math.sin(k*2)*.4,z+Math.sin(a)*1.2,0,k,0,1.3,1,1.3),BLAD[I.id]?BLAD[I.id][k%3]:['#3f9a3a','#4fae43','#2f8a35'][k%3],3); }
+    b.add(blob(9,.1),T(x,4.6,z,0,0,0,1.6,1.1,1.6),BLAD[I.id]?BLAD[I.id][1]:'#4fae43',3);
     for(let k=0;k<6;k++){ const a=k*1.05; b.add(wSPHs,T(x+Math.cos(a)*1.9,3.2+Math.sin(k)*.6,z+Math.sin(a)*1.9,0,0,0,.18),['#ff5a8a','#ffd21f','#ff8a1f'][k%3],5); }
     BOT.push([x,z,1.1]);
   }
