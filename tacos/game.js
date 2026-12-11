@@ -436,7 +436,7 @@ async function begin(){
   try{ await Promise.race([Promise.all([document.fonts.load('800 80px "Baloo 2"'),document.fonts.load('700 20px "Baloo 2"')]),new Promise(r=>setTimeout(r,2500))]); }catch{}
   const ls=lees('tacos-looks',null); if(Array.isArray(ls))ls.forEach((x,i)=>{ if(KIDS[i]&&HAAR.includes(x.haar)&&HUID[x.huid]&&HAARKLEUR[x.hk]&&TRUI[x.trui]&&RAAP[x.raap]&&KRAAM[x.kraam])Object.assign(KIDS[i],x); });
   bouwGezichten(); bouwEten(); bouwWereld(); kinderen=KIDS.map((l,i)=>new Kid(l,i)); juf=new Kid({naam:'De juf',huid:0,haar:'knotjes',hk:3,trui:6,raap:'snel',kraam:'hulp'},12);
-  E.resize(); maakPlaatjes(); naarTitel(); window.TACOS={get S(){return S},get J(){return J},get K(){return K},get D(){return D},get toest(){return toest},stap,DAGEN,KIDS}; requestAnimationFrame(lus);
+  E.resize(); maakPlaatjes(); naarTitel(); window.TACOS={get S(){return S},get J(){return J},get K(){return K},get D(){return D},get toest(){return toest},stap,DAGEN,KIDS,stick}; requestAnimationFrame(lus);
 }
 begin();
 }
