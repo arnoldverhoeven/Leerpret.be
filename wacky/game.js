@@ -463,7 +463,7 @@ function tekenSamen(){
   on('sNieuw',()=>{ let c=''; for(let i=0;i<4;i++)c+=LETTERS[Math.floor(R()*LETTERS.length)]; startKamer(c,true); });
   on('sMee',()=>{ spView='code'; spFout=''; tekenSamen(); setTimeout(()=>{const i=$('sIn');i&&i.focus();},50); });
   on('sTerug',()=>{ spView='menu'; tekenSamen(); }); on('sJoin',doeJoin); on('sStop',()=>{ verlaat(); spView='menu'; tekenSamen(); });
-  on('sStart',()=>{ sluit(); startSpel(); });
+  on('sStart',()=>{ spView='spel'; sluit(); startSpel(); });
   const i=$('sIn'); if(i){ i.oninput=()=>{i.value=i.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);}; i.onkeydown=e=>{if(e.key==='Enter')doeJoin();}; }
 }
 async function neemNaam(){ if(bezig)return; bezig=true; spFout='';
