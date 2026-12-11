@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   video:
-    runs-on: macos-26-intel
+    runs-on: macos-26
     timeout-minutes: 60
     defaults:
       run:
