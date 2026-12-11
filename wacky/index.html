@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Wacky Isle</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#17264d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Wacky Isle">
+<meta property="og:description" content="Verzamel en meng gekke beestjes op je eigen eiland. Leer rekenen, klokkijken en weetjes over dieren, alleen of samen met vrienden.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<style>
+@font-face{font-family:'Baloo 2';font-weight:500 700;font-display:swap;src:url('fonts/baloo2-700.woff') format('woff')}
+@font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url('fonts/baloo2-800.woff') format('woff')}
+/* VOICE gek, zonnig speelgoed
+   IDEA een eigen eiland vol zelfgemengde beestjes
+   PICTURE de 3D-wereld vult alles; panelen als stevige speelgoedkaarten
+   COLOUR AND TYPE donkerblauw, koraal-oranje, zonnegeel, lagune-turkoois; Baloo 2
+   LAYOUT knoppen onderaan binnen duimbereik, tellers bovenaan */
+:root{color-scheme:light;--blauw:#17264d;--blauw2:#24396f;--oranje:#ff7a2f;--diep:#c9480a;--geel:#ffd21f;--wit:#fffaf0;--inkt:#17264d;--groen:#2f9a45;--rood:#d8302a;--turk:#1fb5c9;--zacht:#ffe9c4}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#7fd3ea;color:var(--inkt);font:600 17px/1.35 "Baloo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--geel);outline-offset:3px}
+h1,h2,h3,p{margin:0}
+h2{font:800 clamp(26px,5vw,36px)/1.05 "Baloo 2",sans-serif;text-wrap:balance}
+h3{font:800 22px/1.1 "Baloo 2",sans-serif}
+.knop{background:var(--blauw);color:#fff;border-radius:18px;padding:12px 24px;min-height:54px;font-weight:700;font-size:20px;box-shadow:0 6px 0 var(--oranje),0 12px 22px #0b153055;transition:transform .08s,box-shadow .08s}
+.knop:hover{background:var(--blauw2)}
+.knop:active{transform:translateY(5px);box-shadow:0 1px 0 var(--oranje)}
+.knop.groot{font:800 30px/1 "Baloo 2",sans-serif;padding:18px 44px;background:var(--oranje);box-shadow:0 8px 0 var(--diep),0 16px 28px #0b153066}
+.knop.groot:hover{background:#ff8c48}
+.knop.groot:active{box-shadow:0 2px 0 var(--diep)}
+.knop.licht{background:var(--zacht);color:var(--inkt);box-shadow:0 5px 0 #e3c48d}
+.knop.klein{min-height:44px;font-size:17px;padding:8px 16px}
+.knop[disabled]{opacity:.45;pointer-events:none}
+.scherm{position:fixed;inset:0;z-index:10}
+.midden{display:grid;place-items:center;padding:14px;overflow:auto}
+.paneel{background:var(--wit);border-radius:28px;padding:clamp(16px,3vw,28px);width:min(100%,720px);max-height:100%;overflow:auto;box-shadow:0 0 0 5px var(--blauw),0 11px 0 5px var(--oranje),0 26px 60px #0b153077;touch-action:pan-y;overscroll-behavior:contain}
+.rij{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.sub{font-weight:500;margin-top:4px}
+/* titel */
+#titel{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(clamp(58px,7vh,64px) + env(safe-area-inset-top)) 16px calc(clamp(22px,5vh,48px) + env(safe-area-inset-bottom));pointer-events:none}
+#titel>*{pointer-events:auto}
+.logo{text-align:center;font:800 clamp(78px,16vmin,160px)/.86 "Baloo 2",sans-serif;color:#fff3d0;-webkit-text-stroke:.035em var(--blauw);paint-order:stroke fill;text-shadow:0 .012em 0 #ff7a2f,0 .024em 0 #ff7a2f,0 .036em 0 #f0631a,0 .048em 0 #f0631a,0 .06em 0 #d4520e,0 .072em 0 #d4520e,0 .084em 0 #b44306,0 .096em 0 #b44306,0 .13em .12em #0b153088;transform:perspective(600px) rotateX(14deg) rotate(-3deg)}
+.logo span{display:block;color:var(--geel);transform:rotate(4deg) translateX(.2em)}
+#titel .rij{justify-content:center;gap:16px}
+.hoek{position:fixed;z-index:12;top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px}
+.hoek.r{right:calc(10px + env(safe-area-inset-right))}.hoek.l{left:calc(10px + env(safe-area-inset-left))}
+.hud{background:var(--blauw);color:#fff;border-radius:14px;padding:0 16px;min-height:44px;font-size:16px;font-weight:700;box-shadow:0 3px 0 var(--oranje)}
+/* spelbalk */
+#balk{position:fixed;z-index:8;top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:110px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.pil{display:flex;align-items:center;gap:8px;background:var(--blauw);color:#fff;border-radius:99px;padding:5px 16px 5px 8px;min-height:44px;font-weight:700;font-size:19px;box-shadow:0 3px 0 var(--oranje),0 8px 18px #0b153044;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pil.tekst{padding-left:16px}
+.pil img{width:34px;height:34px;object-fit:contain}
+.pil.pop{animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.15)}}
+#melding{position:fixed;z-index:9;left:50%;top:20%;translate:-50% 0;font:800 clamp(28px,6.5vw,56px)/1.05 "Baloo 2",sans-serif;color:#fff3d0;-webkit-text-stroke:8px var(--blauw);paint-order:stroke fill;text-align:center;pointer-events:none;width:min(94vw,900px);text-wrap:balance}
+.zweef{position:fixed;z-index:9;pointer-events:none;translate:-50% -50%;font:800 28px/1 "Baloo 2",sans-serif;color:var(--geel);-webkit-text-stroke:6px var(--blauw);paint-order:stroke fill;animation:op .9s ease-out forwards}
+@keyframes op{to{transform:translateY(-70px);opacity:0}}
+#stick{position:fixed;z-index:8;width:120px;height:120px;border-radius:50%;background:#17264d33;border:4px solid #ffffffaa;translate:-50% -50%;pointer-events:none}
+#stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:#fff;translate:-50% -50%;box-shadow:0 4px 0 var(--oranje)}
+/* actieknop bij een gebouw */
+#actie{position:fixed;z-index:8;left:50%;translate:-50% 0;bottom:calc(18px + env(safe-area-inset-bottom));font:800 26px/1 "Baloo 2",sans-serif;padding:16px 32px;animation:hup 1.2s ease-in-out infinite}
+@keyframes hup{50%{transform:translateY(-6px)}}
+.label{position:fixed;z-index:7;translate:-50% -100%;background:var(--blauw);color:#fff;border-radius:12px;padding:2px 12px 3px;font-weight:800;font-size:16px;white-space:nowrap;pointer-events:none;box-shadow:0 3px 0 var(--oranje)}
+.label.speler{background:#fff;color:var(--blauw);box-shadow:0 3px 0 var(--turk)}
+.label .emo{display:block;font-size:30px;line-height:1;text-align:center}
+/* panelen in het spel */
+#venster .paneel{position:relative;padding-top:clamp(20px,3vw,30px)}
+.dicht{position:absolute;right:14px;top:14px;width:48px;height:48px;border-radius:14px;background:var(--zacht);font:800 26px/1 "Baloo 2",sans-serif}
+.vraag{font:800 clamp(22px,4.2vw,30px)/1.15 "Baloo 2",sans-serif;margin:10px 50px 12px 0;text-wrap:balance}
+.antw{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.antw button{background:var(--blauw);color:#fff;border-radius:18px;min-height:70px;padding:8px;font:800 28px/1.05 "Baloo 2",sans-serif;box-shadow:0 5px 0 var(--oranje)}
+.antw.tekst button{font-size:22px}
+.antw button:active{transform:translateY(4px);box-shadow:none}
+.antw button.fout{background:#8a8f9e;box-shadow:none;pointer-events:none}
+.antw button.goed{background:var(--groen);box-shadow:0 5px 0 #1d6b2e}
+.antw button img{width:76px;height:76px;object-fit:contain;display:block;margin:0 auto -4px}
+.antw button small{display:block;font-size:16px;font-weight:700}
+.feit{margin-top:12px;background:#dff4f8;border-radius:16px;padding:10px 14px;font-weight:600}
+.voortgang{display:flex;gap:6px;margin:4px 0 0}.voortgang i{flex:1;height:10px;border-radius:9px;background:#e6dcc8}.voortgang i.g{background:var(--groen)}.voortgang i.f{background:#e8a33a}.voortgang i.nu{background:var(--blauw)}
+.kaarten{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:12px 0}
+.kaart{border-radius:20px;background:var(--zacht);padding:6px 6px 10px;text-align:center;line-height:1.1;font-weight:700;display:flex;flex-direction:column;align-items:center;position:relative}
+.kaart img{width:100%;max-width:120px;aspect-ratio:1;object-fit:contain}
+.kaart small{font-size:13px;font-weight:700;margin-top:2px}
+.kaart.aan{background:var(--blauw);color:#fff;box-shadow:0 4px 0 var(--oranje)}
+.kaart.slot{opacity:.55}
+.kaart .nr{position:absolute;top:6px;left:8px;background:var(--oranje);color:#fff;border-radius:99px;font-size:14px;padding:0 8px}
+.kaart .prijs{margin-top:6px;background:var(--blauw);color:#fff;border-radius:12px;padding:3px 10px;font-weight:800;display:inline-flex;gap:4px;align-items:center}
+.kaart.aan .prijs{background:var(--oranje)}
+.kaart .prijs img{width:22px;height:22px}
+.zeld{display:inline-block;border-radius:8px;padding:0 8px;color:#fff;font-size:13px;font-weight:800;margin-top:3px}
+.mix{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:8px;align-items:center;margin:10px 0;text-align:center;font-weight:800}
+.mix .vak{border-radius:20px;border:4px dashed #e3c48d;min-height:120px;display:grid;place-items:center;padding:4px;font-size:15px;line-height:1.1}
+.mix .vak img{width:100%;max-width:110px;aspect-ratio:1;object-fit:contain}
+.mix b{font:800 34px/1 "Baloo 2",sans-serif;color:var(--oranje)}
+.groot-wezen{display:block;width:min(70vw,260px);aspect-ratio:1;margin:0 auto;object-fit:contain}
+.klokbeeld{display:block;width:min(52vw,220px);aspect-ratio:1;margin:4px auto 10px}
+.eieren{display:flex;gap:10px;justify-content:center;margin:8px 0;flex-wrap:wrap}
+.eieren div{background:var(--zacht);border-radius:16px;padding:6px 12px;font-weight:800;text-align:center;min-width:110px;font-variant-numeric:tabular-nums}
+.eieren b{font-size:22px;display:block}
+.tabs{display:flex;gap:8px;margin:10px 0}.tabs button{flex:1;border-radius:14px;background:var(--zacht);min-height:44px;font-weight:800}.tabs button.aan{background:var(--blauw);color:#fff}
+/* samen spelen */
+.code{font:800 64px/1 "Baloo 2",sans-serif;letter-spacing:.14em;text-align:center;background:var(--blauw);color:var(--geel);border-radius:20px;padding:14px 0 10px;margin:12px 0}
+.codein{font:800 46px/1 "Baloo 2",sans-serif;letter-spacing:.2em;text-transform:uppercase;text-align:center;width:100%;border:4px solid var(--blauw);border-radius:18px;padding:10px;margin:12px 0;color:var(--inkt);background:#fff}
+.spnaam{font:800 30px/1.1 "Baloo 2",sans-serif;text-align:center;background:var(--zacht);border-radius:18px;padding:14px;margin:12px 0}
+.duFout{color:var(--rood);font-weight:700;margin:8px 0}
+.spelers{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.spelers div{background:var(--zacht);border-radius:14px;padding:6px 12px;font-weight:800}
+#emobalk{position:fixed;z-index:8;right:calc(10px + env(safe-area-inset-right));bottom:calc(110px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+#emobalk button{width:56px;height:56px;border-radius:18px;background:#fff;font-size:30px;line-height:1;box-shadow:0 4px 0 var(--turk)}
+/* kleedkamer */
+.stalen{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.staal{width:44px;height:44px;border-radius:14px;box-shadow:inset 0 0 0 3px #0002}.staal.aan{box-shadow:0 0 0 4px var(--wit),0 0 0 8px var(--blauw)}
+.chip{border-radius:14px;background:var(--zacht);padding:8px 14px;min-height:44px;font-weight:700;font-size:16px}.chip.aan{background:var(--blauw);color:#fff;box-shadow:0 3px 0 var(--oranje)}
+.lab{display:block;font-weight:800}
+#kleed .paneel{position:absolute;right:16px;top:16px;bottom:26px;width:min(430px,46%);max-height:none}
+@media (max-aspect-ratio:1/1){#kleed .paneel{left:12px;right:12px;width:auto;top:auto;bottom:16px;max-height:48%}}
+.schud{animation:schud .35s}
+@keyframes schud{25%{transform:translateX(-9px)}50%{transform:translateX(9px)}75%{transform:translateX(-5px)}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Wacky Isle"></canvas>
+
+<div id="titel" class="scherm" hidden>
+  <h1 class="logo">Wacky<span>Isle</span></h1>
+  <div class="rij">
+    <button class="knop groot" id="bSpeel"></button>
+    <button class="knop" id="bSamen"></button>
+    <button class="knop" id="bKleed"></button>
+  </div>
+</div>
+<div class="hoek r" id="hoekR"><button class="hud" id="bTaal"></button><button class="hud" id="bGeluid"></button><button class="hud" id="bMenu" hidden></button></div>
+
+<div id="balk" hidden></div>
+<div id="melding" hidden></div>
+<div id="stick" hidden><i></i></div>
+<button id="actie" class="knop groot" hidden></button>
+<div id="labels"></div>
+<div id="emobalk" hidden></div>
+
+<div id="venster" class="scherm midden" hidden><div class="paneel" id="vPaneel"></div></div>
+<div id="kleed" class="scherm" hidden><div class="paneel" id="klPaneel"></div></div>
+
+<script src="engine.js"></script>
+<script src="avatar.js"></script>
+<script src="creatures.js"></script>
+<script src="world.js"></script>
+<script src="net.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
