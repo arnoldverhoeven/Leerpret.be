@@ -1,22 +1,31 @@
 'use strict';
 /* Wacky Isle: de eilanden (zand, gras, water, bomen) en de gebouwen waar je iets leert. */
 
-const ROND = 17.5; // tot hier kan je wandelen
+let ROND = 17.5; // walkable radius (bigger on the paid worlds)
+const L_=lin;
+// k: size of the world (1 = normal, 1.25 = big). nodig: animals to discover before it opens. betaal: needs the full game
 const EILAND = [
-  {id:'sunny',  nl:'Sunny Isle',  en:'Sunny Isle',  zand:'#f3dc9a', gras:'#79c04a', gras2:'#5ea83a', water:'#2fb5d9', diep:'#1a7fb8', boom:'palm', lucht:{sun:[-.5,.85,.6], sunC:[2.1,1.85,1.45], sky:[.62,.78,1], gnd:[.4,.33,.22], top:lin('#2f9be8'), fog:lin('#bfe9f7'), fogD:.011}},
-  {id:'jungle', nl:'Jungle Isle', en:'Jungle Isle', zand:'#e7cf8a', gras:'#3f9a3a', gras2:'#2f7d2c', water:'#27a3a8', diep:'#167676', boom:'jungle', lucht:{sun:[.4,.85,.5], sunC:[1.9,1.8,1.35], sky:[.6,.78,.8], gnd:[.3,.32,.2], top:lin('#4cae9a'), fog:lin('#cfe9d8'), fogD:.013}},
-  {id:'frosty', nl:'Frosty Isle', en:'Frosty Isle', zand:'#dfe9f2', gras:'#f4f8fb', gras2:'#dce8f2', water:'#4f8fd0', diep:'#2d5f9e', boom:'den', lucht:{sun:[-.4,.7,.7], sunC:[1.9,1.9,2.05], sky:[.75,.82,.98], gnd:[.5,.55,.62], top:lin('#6aa8e6'), fog:lin('#e6f0fa'), fogD:.012}}
+  {id:'coconut', emo:'🥥', en:'Coconut Cove',          nl:'Coconut Cove',          k:1,    nodig:0,  zand:'#f3dc9a', gras:'#79c04a', gras2:'#5ea83a', diep:'#1a9fd0', pad:'#e9d7a6', boom:'palm',  deco:'bloem', lucht:{sun:[-.5,.85,.6], sunC:[2.1,1.85,1.45], sky:[.62,.78,1], gnd:[.4,.33,.22], top:L_('#2f9be8'), fog:L_('#bfe9f7'), fogD:.011}},
+  {id:'mushroom',emo:'🍄', en:'Mushroom Hollow',       nl:'Mushroom Hollow',       k:1,    nodig:3,  zand:'#c9a77a', gras:'#5fa64a', gras2:'#4c8f3c', diep:'#2a7f8a', pad:'#d9c3a0', boom:'paddo', deco:'paddo', lucht:{sun:[.3,.8,.6], sunC:[1.9,1.6,1.4], sky:[.66,.72,.95], gnd:[.35,.3,.25], top:L_('#7a8fe0'), fog:L_('#e6d8f2'), fogD:.013}},
+  {id:'bubble',  emo:'🍬', en:'Bubblegum Bay',         nl:'Bubblegum Bay',         k:1,    nodig:7,  zand:'#ffd6e8', gras:'#a8e6a0', gras2:'#ffc2dc', diep:'#5fd0e8', pad:'#fff1f7', boom:'snoep', deco:'snoep', lucht:{sun:[-.4,.85,.55], sunC:[2.1,1.8,1.8], sky:[.8,.75,1], gnd:[.45,.35,.4], top:L_('#8ec8ff'), fog:L_('#ffe1f0'), fogD:.011}},
+  {id:'jungle',  emo:'🌴', en:'Jungle Jamboree',       nl:'Jungle Jamboree',       k:1.25, nodig:10, betaal:1, zand:'#e7cf8a', gras:'#3f9a3a', gras2:'#2f7d2c', diep:'#167676', pad:'#d8c08a', boom:'jungle', deco:'bloem', lucht:{sun:[.4,.85,.5], sunC:[1.9,1.8,1.35], sky:[.6,.78,.8], gnd:[.3,.32,.2], top:L_('#4cae9a'), fog:L_('#cfe9d8'), fogD:.011}},
+  {id:'frost',   emo:'❄️', en:'Frostbite Fjord',       nl:'Frostbite Fjord',       k:1.25, nodig:14, betaal:1, zand:'#dfe9f2', gras:'#f4f8fb', gras2:'#dce8f2', diep:'#2d5f9e', pad:'#c8d6e3', boom:'den', deco:'steen', lucht:{sun:[-.4,.7,.7], sunC:[1.9,1.9,2.05], sky:[.75,.82,.98], gnd:[.5,.55,.62], top:L_('#6aa8e6'), fog:L_('#e6f0fa'), fogD:.010}},
+  {id:'safari',  emo:'🦁', en:'Sizzle Safari',         nl:'Sizzle Safari',         k:1.3,  nodig:18, betaal:1, zand:'#e8c88a', gras:'#d8b45a', gras2:'#c9a24a', diep:'#2a8fb0', pad:'#f0dcaa', boom:'acacia', deco:'steen', lucht:{sun:[-.6,.6,.55], sunC:[2.4,1.8,1.2], sky:[.8,.72,.6], gnd:[.45,.35,.22], top:L_('#f0a050'), fog:L_('#ffe2b0'), fogD:.011}},
+  {id:'dino',    emo:'🌋', en:'Dino Volcano',          nl:'Dino Volcano',          k:1.3,  nodig:22, betaal:1, zand:'#5a4a44', gras:'#4f7a3a', gras2:'#3a5f2c', diep:'#c2401a', pad:'#8a7a70', boom:'varen', deco:'rots', vulkaan:1, lucht:{sun:[.5,.6,.5], sunC:[2.2,1.4,1.0], sky:[.7,.5,.45], gnd:[.4,.2,.15], top:L_('#6a3a5a'), fog:L_('#e8a080'), fogD:.013}},
+  {id:'rainbow', emo:'🌈', en:'Rainbow Cloud Kingdom', nl:'Rainbow Cloud Kingdom', k:1.35, nodig:26, betaal:1, zand:'#ffffff', gras:'#8fd0ff', gras2:'#c9b3ff', diep:'#f4f0ff', pad:'#ffe9a8', boom:'wolk', deco:'regenboog', regenboog:1, lucht:{sun:[-.3,.9,.5], sunC:[2,1.95,2.05], sky:[.85,.85,1], gnd:[.6,.55,.7], top:L_('#9ab8ff'), fog:L_('#fbe6ff'), fogD:.009}}
 ];
-// gebouwen: plek, straal (botsen), plek van de deurmat
-const PLEK = {
+// buildings: place, radius (collisions), door mat (base size; scaled per world)
+const BASIS = {
   ei:     {x:-7.5, z:-5.5, r:2.2, mat:[-6.2,-3.4]},
   fusie:  {x: 7.5, z:-5.5, r:2.2, mat:[ 6.2,-3.4]},
   boom:   {x:-9.5, z: 4.5, r:1.6, mat:[-7.4, 4.6]},
   weeg:   {x: 9.5, z: 4.5, r:1.4, mat:[ 7.3, 4.6]},
   klok:   {x: 0,   z:-11,  r:1.7, mat:[ 0,  -8.6]},
   boot:   {x: 0,   z: 17.2,r:.1,  mat:[ 0,  15.6]},
-  boek:   {x:-3.6, z:-9.2, r:.9,  mat:[-3.6,-7.8]}
+  boek:   {x:-3.6, z:-9.2, r:.9,  mat:[-3.6,-7.8]},
+  kast:   {x: 4.2, z:-9.0, r:1.2, mat:[ 3.9,-7.3]}
 };
+let PLEK = BASIS, SCH = 1;
 const BOT = []; // [x,z,r] waar je niet door kan
 const vlak = (b,w,d,x,y,z,c,aux) => b.add({p:[-w/2,0,-d/2,w/2,0,-d/2,w/2,0,d/2,-w/2,0,d/2],n:[0,1,0,0,1,0,0,1,0,0,1,0],i:[0,1,2,0,2,3]},T(x,y,z),c,aux);
 const wSPH = G.sphere(18,11), wSPHs = G.sphere(10,6);
@@ -42,26 +51,37 @@ function den(b,x,z,s){
   for(let i=0;i<4;i++){ const y=(1+i*.75)*s, r=(1.3-i*.28)*s; b.add(G.lathe([[r,0],[0,1.1*s]],14),T(x,y,z),i%2?'#2f6d4c':'#3b7d58'); b.add(G.lathe([[r*.9,0],[0,.45*s]],14),T(x,y+.62*s,z),'#ffffff'); }
   BOT.push([x,z,.6*s]);
 }
+function paddo(b,x,z,s,r){ const h=(2+r()*1.5)*s, c=['#e5392f','#b98cff','#ff8a1f','#59c8ff'][Math.floor(r()*4)]; b.add(G.lathe([[.4*s,0],[.3*s,.3*s],[.28*s,h]],12),T(x,0,z),'#fff4e0'); b.add(G.lathe([[1.6*s,0],[1.5*s,.25*s],[1.1*s,.8*s],[.5*s,1.1*s],[0,1.2*s]],20),T(x,h-.2*s,z),c,5); for(let k=0;k<6;k++){const a=k*1.1+r(); b.add(wSPHs,T(x+Math.cos(a)*.9*s,h+.45*s,z+Math.sin(a)*.9*s,0,0,0,.18*s,.08*s,.18*s),'#ffffff');} BOT.push([x,z,.5*s]); }
+function snoep(b,x,z,s,r){ if(r()<.5){ b.add(G.cyl(.08*s,.08*s,2.6*s,8),T(x,1.3*s,z),'#ffffff'); b.add(G.cyl(.9*s,.9*s,.25*s,24),T(x,2.9*s,z,Math.PI/2,r()*3),['#ff6fb5','#59c8ff','#ffd23f'][Math.floor(r()*3)],5); for(let k=0;k<3;k++) b.add(G.torus((.25+k*.22)*s,.06*s,0,Math.PI*2,20,6),T(x,2.9*s,z,Math.PI/2,r()*3),'#ffffff',5); }
+  else { b.add(G.cyl(.12*s,.15*s,2*s,8),T(x,1*s,z),'#f4d0a0'); for(let k=0;k<5;k++) b.add(blob(k+x,.12),T(x+Math.cos(k*1.3)*.5*s,(2.4+r()*.6)*s,z+Math.sin(k*1.3)*.5*s,0,k,0,1*s),['#ffb3d9','#c9b3ff','#b3e5ff'][k%3],6); } BOT.push([x,z,.4*s]); }
+function acacia(b,x,z,s,r){ b.add(G.lathe([[.3*s,0],[.2*s,.5*s],[.16*s,2.6*s]],10),T(x,0,z,0,0,.1),'#7a5230'); for(const k of[-1,1]) b.add(G.capsule(.1*s,1.2*s,6),T(x+k*.4*s,2.7*s,z,0,0,-k*.7),'#7a5230'); b.add(blob(x,.08),T(x,3.3*s,z,0,0,0,2.2*s,.45*s,1.8*s),'#6f9a3a',3); BOT.push([x,z,.4*s]); }
+function varen(b,x,z,s,r){ for(let k=0;k<8;k++){ const a=k/8*Math.PI*2+r(); b.add(G.sheet((u,v)=>[(v-.5)*.5*s*Math.sin(u*Math.PI),u*1.6*s-u*u*1.1*s,u*1.8*s],8,3,.02),T(x,0,z,0,a),k%2?'#3f8a3a':'#4f9a43',3); } b.add(blob(x,.2),T(x+1.2*s,.4,z+.6,0,0,0,.6*s,.4*s,.6*s),'#4a3e3a'); BOT.push([x,z,.6*s]); }
+function wolkBoom(b,x,z,s,r){ for(let k=0;k<6;k++) b.add(blob(k+x,.08),T(x+Math.cos(k)*.9*s,(.8+r()*1.6)*s,z+Math.sin(k)*.9*s,0,k,0,(.9+r()*.5)*s),k%3===0?'#ffe2f4':'#ffffff',6); b.add(G.cyl(.05*s,.05*s,1*s,6),T(x,.5*s,z),'#ffd23f'); BOT.push([x,z,.7*s]); }
 const F='"Baloo 2",sans-serif';
 function bord(tekst, kleur='#ff8a1f') { const c=document.createElement('canvas'); c.width=512; c.height=160; const x=c.getContext('2d'); x.fillStyle='#17264d'; x.beginPath(); x.roundRect(4,4,504,152,36); x.fill(); x.lineWidth=10; x.strokeStyle=kleur; x.stroke(); x.fillStyle='#fff3d0'; x.textAlign='center'; x.textBaseline='middle'; let f=92; do{ x.font=`800 ${f}px ${F}`; f-=4; }while(x.measureText(tekst).width>450&&f>30); x.fillText(tekst,256,86); return E.texture(c); }
 
 const WM = {}; // wereld-meshes
 function bouwEiland(i){
-  const I=EILAND[i], b=new Build(), r=rng(1000+i*77); BOT.length=0;
-  b.add(G.disc(48),T(0,-.35,0,0,0,0,160),I.diep,5);
+  const I=EILAND[i], b=new Build(), r=rng(1000+i*77); BOT.length=0; PLEK=BASIS;
+  b.add(G.disc(48),T(0,-.35,0,0,0,0,130),I.diep,5);
   b.add(G.lathe([[23,-.6],[22,-.1],[20.5,.05],[19.2,.12],[0,.12]],64),M4.id(),I.zand,1);
   b.add(G.lathe([[18.2,.1],[17.6,.2],[16,.24],[0,.24]],64),M4.id(),I.gras,2);
   for(let k=0;k<40;k++){ const a=r()*6.28, d=r()*15; b.add(G.disc(12),T(Math.cos(a)*d,.245,Math.sin(a)*d,0,0,0,.6+r()*1.4,1,.6+r()*1.4),I.gras2,2); }
   // pad van de steiger naar het midden en naar elk gebouw
-  const pad=(x0,z0,x1,z1)=>{ const n=Math.ceil(Math.hypot(x1-x0,z1-z0)/.85); for(let k=0;k<=n;k++){const t=k/n; b.add(G.cyl(.3,.32,.06,10),T(x0+(x1-x0)*t+(r()-.5)*.15,.26,z0+(z1-z0)*t+(r()-.5)*.15,0,r()*3),i===2?'#c8d6e3':'#e9d7a6',1);} };
-  pad(0,15.2,0,2); for(const k of['ei','fusie','boom','weeg','klok']){ const p=PLEK[k]; pad(0,2,p.mat[0],p.mat[1]); }
+  const pad=(x0,z0,x1,z1)=>{ const n=Math.ceil(Math.hypot(x1-x0,z1-z0)/.85); for(let k=0;k<=n;k++){const t=k/n; b.add(G.cyl(.3,.32,.06,10),T(x0+(x1-x0)*t+(r()-.5)*.15,.26,z0+(z1-z0)*t+(r()-.5)*.15,0,r()*3),I.pad,1);} };
+  pad(0,15.2,0,2); for(const k of['ei','fusie','boom','weeg','klok','kast']){ const p=PLEK[k]; pad(0,2,p.mat[0],p.mat[1]); }
   // bloemen of stenen
   for(let k=0;k<26;k++){ const a=r()*6.28, d=3+r()*13.5, x=Math.cos(a)*d, z=Math.sin(a)*d; if(Object.values(PLEK).some(p=>Math.hypot(p.x-x,p.z-z)<p.r+1.2))continue;
-    if(i===2) b.add(blob(k,.2),T(x,.3,z,0,k,0,.3+r()*.3,.22,.3),'#c9d3dc');
+    if(I.deco==='steen'||I.deco==='rots') b.add(blob(k,.2),T(x,.3,z,0,k,0,.3+r()*.3,.22,.3),I.deco==='rots'?'#4a3e3a':'#c9d3dc');
+    else if(I.deco==='paddo'){ b.add(G.cyl(.06,.07,.3,8),T(x,.4,z),'#fff4e0'); b.add(G.lathe([[.22,0],[.2,.06],[.1,.14],[0,.16]],14),T(x,.53,z),k%2?'#e5392f':'#b98cff',5); b.add(wSPHs,T(x+.06,.64,z,0,0,0,.035),'#ffffff'); }
+    else if(I.deco==='snoep'){ b.add(G.cyl(.015,.015,.4,6),T(x,.45,z),'#ffffff'); b.add(G.cyl(.13,.13,.04,16),T(x,.7,z,Math.PI/2,r()*3),['#ff6fb5','#59c8ff','#ffd23f','#b98cff'][k%4],5); }
+    else if(I.deco==='regenboog') b.add(blob(k,.15),T(x,.4,z,0,k,0,.45,.3,.4),'#ffffff',6);
     else{ b.add(G.capsule(.02,.25,4),T(x,.37,z),'#3a8a2a'); b.add(wSPHs,T(x,.52,z,0,0,0,.1,.06,.1),['#ff5a8a','#ffd21f','#ffffff','#b98cff','#ff8a1f'][k%5],5); } }
   // bomen langs de rand
   for(let k=0;k<22;k++){ const a=k/22*Math.PI*2+r()*.15, d=15.3+r()*1.6, x=Math.cos(a)*d, z=Math.sin(a)*d; if(Math.abs(x)<2.6&&z>10)continue; if(Object.values(PLEK).some(p=>Math.hypot(p.x-x,p.z-z)<p.r+1.3))continue;
-    const s=.85+r()*.35; if(I.boom==='palm')palm(b,x,z,s,r); else if(I.boom==='jungle')jungleBoom(b,x,z,s,r); else den(b,x,z,s); }
+    const s=.85+r()*.35; ({palm:()=>palm(b,x,z,s,r),jungle:()=>jungleBoom(b,x,z,s,r),den:()=>den(b,x,z,s),paddo:()=>paddo(b,x,z,s,r),snoep:()=>snoep(b,x,z,s,r),acacia:()=>acacia(b,x,z,s,r),varen:()=>varen(b,x,z,s,r),wolk:()=>wolkBoom(b,x,z,s,r)})[I.boom](); }
+  if(I.vulkaan){ b.add(G.lathe([[14,0],[9,5],[4,11],[3,11.6],[2.6,11]],28),T(-6,-.4,-34),'#5a4a44'); b.add(G.cyl(2.9,2.9,.3,24),T(-6,11.1,-34),'#ff6a1f',4); for(let k=0;k<5;k++)b.add(G.capsule(.5,3,8),T(-6+(k-2)*1.4,9.5-Math.abs(k-2),-31.6,.3,0,(k-2)*.15),'#ff8a2a',4); }
+  if(I.regenboog) for(let k=0;k<6;k++) b.add(G.torus(26-k*1.1,.55,0,Math.PI,48,6),T(0,-2,-30),['#ff5a5a','#ff9a3a','#ffd23f','#5ee07a','#59c8ff','#b98cff'][k],4);
   // steiger
   for(let k=0;k<9;k++){ b.add(G.rbox(2.2,.12,.46,.03,1),T(0,.32,13.8+k*.5,0,(r()-.5)*.03),k%2?'#b88350':'#a5733f'); }
   for(const sx of[-1,1])for(let k=0;k<3;k++) b.add(G.cyl(.09,.09,1.3,8),T(sx*1.05,-.2,14.2+k*1.8),'#7a5230');
@@ -97,6 +117,11 @@ function bouwEiland(i){
   { const x=PLEK.klok.x,z=PLEK.klok.z; b.add(G.rbox(2.4,4.4,2.4,.1,2),T(x,2.4,z),'#f4e3c4'); b.add(G.lathe([[1.75,0],[0,1.8]],4),T(x,4.6,z,0,Math.PI/4),'#e5392f'); b.add(G.cyl(1.05,1.05,.15,32),T(x,3.4,z+1.22,Math.PI/2),'#17264d'); b.add(G.cyl(.92,.92,.16,32),T(x,3.4,z+1.24,Math.PI/2),'#fffaf0'); for(let k=0;k<12;k++){const a=k/12*6.28; b.add(G.rbox(.06,k%3?.12:.22,.04,.01,1),T(x+Math.sin(a)*.78,3.4+Math.cos(a)*.78,z+1.33,0,0,-a),'#17264d');} b.add(G.rbox(1,1.6,.1,.08,2),T(x,.8,z+1.2),'#8a5a2c'); BOT.push([x,z,1.6]); }
   // ---- boek (verzamelboek) ----
   { const x=PLEK.boek.x,z=PLEK.boek.z; b.add(G.rbox(.9,.9,.6,.08,2),T(x,.45,z),'#b8793a'); b.add(G.rbox(1.2,.16,.9,.06,2),T(x,1.0,z,-.35),'#7a4fd0'); b.add(G.rbox(1.05,.1,.8,.04,2),T(x,1.08,z,-.35),'#fffaf0'); BOT.push([x,z,.7]); }
+  // ---- dress-up shop ----
+  { const x=PLEK.kast.x,z=PLEK.kast.z; b.add(G.rbox(1.8,1.9,1.4,.12,2),T(x,1.05,z),'#b98cff'); b.add(G.lathe([[1.3,0],[0,1.1]],4),T(x,2,z,0,Math.PI/4),'#ffd23f'); b.add(G.rbox(.9,1.3,.1,.08,2),T(x,.75,z+.72),'#7a4fd0');
+    b.add(G.cyl(.32,.34,.06,18),T(x,3.25,z),'#1d1b24'); b.add(G.cyl(.2,.21,.38,18),T(x,3.47,z),'#1d1b24'); b.add(G.cyl(.212,.212,.07,18),T(x,3.33,z),'#e5392f'); BOT.push([x,z,1.2]); }
+  // scale the whole world
+  SCH=I.k; ROND=17.5*SCH; PLEK={}; for(const k in BASIS){ const p=BASIS[k]; PLEK[k]={x:p.x*SCH,z:p.z*SCH,r:p.r*SCH,mat:[p.mat[0]*SCH,p.mat[1]*SCH]}; } for(const q of BOT){ q[0]*=SCH; q[1]*=SCH; q[2]*=SCH; }
   WM.eiland?.free?.(); WM.eiland=b.mesh();
   const wit=new Build(); for(let k=0;k<70;k++){ const a=k/70*Math.PI*2; wit.add(blob(k,.2),T(Math.cos(a)*19.6,.08,Math.sin(a)*19.6,0,a,0,.9,.06,.4),'#ffffff',4); } WM.schuim=wit.mesh();
   if(!WM.wolk){ const w=new Build(); [[-24,15,-40,2.6],[4,18,-46,3.2],[26,14,-38,2.3],[-32,16,26,3],[10,17,44,3.2],[34,15,24,2.5]].forEach(([x,y,z,s],k)=>{for(let q=0;q<5;q++)w.add(blob(q+k,.06),T(x+(q-2)*1.15*s,y+Math.sin(q*2+k)*.3*s,z,0,q,0,s*(1-.16*Math.abs(q-2)),s*.62*(1-.12*Math.abs(q-2)),s*.7),'#ffffff',6);}); WM.wolk=w.mesh(); }
@@ -110,15 +135,15 @@ function bouwEiland(i){
   }
 }
 function tekenEiland(t, opt){
-  E.draw(WM.eiland,M4.id()); E.draw(WM.wolk,T(Math.sin(t*.02)*4,0,0),{noShadow:true});
-  E.draw(WM.schuim,T(0,Math.sin(t*1.2)*.02,0,0,t*.01,0,1+Math.sin(t*.9)*.006),{noShadow:true,alpha:.75});
-  E.draw(WM.boot,T(1.9,-.15+Math.sin(t*1.3)*.06,18.4,Math.sin(t*1.1)*.04,.1,Math.sin(t*.9)*.05,.9));
+  E.draw(WM.eiland,T(0,0,0,0,0,0,SCH)); E.draw(WM.wolk,T(Math.sin(t*.02)*4,0,0),{noShadow:true});
+  E.draw(WM.schuim,T(0,Math.sin(t*1.2)*.02,0,0,t*.01,0,SCH*(1+Math.sin(t*.9)*.006),1,SCH*(1+Math.sin(t*.9)*.006)),{noShadow:true,alpha:.75});
+  E.draw(WM.boot,T(1.9*SCH,-.15+Math.sin(t*1.3)*.06,18.4*SCH,Math.sin(t*1.1)*.04,.1,Math.sin(t*.9)*.05,.9));
   // klok: echte (spel)tijd
   const k=PLEK.klok, u=opt.uur, mm=opt.min;
-  E.draw(WM.wijzer,T(k.x,3.4,k.z+1.36,0,0,-(u%12+mm/60)/12*Math.PI*2,1.1,.5,1));
-  E.draw(WM.wijzer,T(k.x,3.4,k.z+1.38,0,0,-mm/60*Math.PI*2,.8,.75,1));
+  E.draw(WM.wijzer,T(k.x,3.4*SCH,k.z+1.36*SCH,0,0,-(u%12+mm/60)/12*Math.PI*2,1.1*SCH,.5*SCH,SCH));
+  E.draw(WM.wijzer,T(k.x,3.4*SCH,k.z+1.38*SCH,0,0,-mm/60*Math.PI*2,.8*SCH,.75*SCH,SCH));
   // weegschaal wiebelt
-  const w=PLEK.weeg; E.draw(WM.balk,T(w.x,2.05,w.z,0,Math.PI/2,Math.sin(t*.9)*.12));
+  const w=PLEK.weeg; E.draw(WM.balk,T(w.x,2.05*SCH,w.z,0,Math.PI/2,Math.sin(t*.9)*.12,SCH));
   // fusiemachine lampje
-  const f=PLEK.fusie, pul=.9+Math.sin(t*5)*.1; E.draw(WM.vlek,T(f.x,3.25,f.z-.5,0,0,0,.32*pul),{alpha:.35,noShadow:true});
+  const f=PLEK.fusie, pul=.9+Math.sin(t*5)*.1; E.draw(WM.vlek,T(f.x,3.25*SCH,f.z-.5*SCH,0,0,0,.32*pul*SCH),{alpha:.35,noShadow:true});
 }

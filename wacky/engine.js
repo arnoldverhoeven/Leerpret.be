@@ -194,8 +194,9 @@ void main(){if(uFlat>.5){o=vec4(uTint.rgb,1.);return;}vec3 n=normalize(vN),c=vC*
     gl.uniformMatrix4fv(u.uVP,false,VP); gl.uniformMatrix4fv(u.uLS,false,LS); gl.uniform3fv(u.uSun,sun); gl.uniform3fv(u.uSunC,env.sunC); gl.uniform3fv(u.uSky,env.sky); gl.uniform3fv(u.uGnd,env.gnd); gl.uniform3fv(u.uFog,env.fog); gl.uniform3fv(u.uEye,cam.eye);
     gl.uniform1f(u.uFogD,icon?0:env.fogD); gl.uniform1f(u.uWet,env.wet||0); gl.uniform1f(u.uTime,time); gl.uniform1f(u.uSoft,1.3); gl.uniform1i(u.uTex,0); gl.uniform1i(u.uSh,1);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,this.sTex); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,this.white);
-    const one=d=>{const o=d.o,t=o.tint;gl.uniform4f(u.uTint,t?t[0]:1,t?t[1]:1,t?t[2]:1,o.alpha??1);gl.uniform1f(u.uTexOn,o.tex?1:0);if(o.tex)gl.bindTexture(gl.TEXTURE_2D,o.tex);gl.uniformMatrix4fv(u.uM,false,d.m);gl.bindVertexArray(d.mesh.vao);gl.drawElements(gl.TRIANGLES,d.mesh.n,gl.UNSIGNED_INT,0);
-      if(o.lijn){gl.uniform1f(u.uFlat,1);gl.uniform1f(u.uPush,o.lijn);gl.uniform4f(u.uTint,o.lijnKl[0],o.lijnKl[1],o.lijnKl[2],1);gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);gl.drawElements(gl.TRIANGLES,d.mesh.n,gl.UNSIGNED_INT,0);gl.disable(gl.CULL_FACE);gl.uniform1f(u.uFlat,0);gl.uniform1f(u.uPush,0);}};
+    const one=d=>{const o=d.o,t=o.tint;gl.uniformMatrix4fv(u.uM,false,d.m);gl.bindVertexArray(d.mesh.vao);
+      if(o.lijn){gl.uniform1f(u.uFlat,1);gl.uniform1f(u.uPush,o.lijn);gl.uniform4f(u.uTint,o.lijnKl[0],o.lijnKl[1],o.lijnKl[2],1);gl.depthMask(false);gl.drawElements(gl.TRIANGLES,d.mesh.n,gl.UNSIGNED_INT,0);gl.depthMask(!(o.alpha<1||o.blend));gl.uniform1f(u.uFlat,0);gl.uniform1f(u.uPush,0);}
+      gl.uniform4f(u.uTint,t?t[0]:1,t?t[1]:1,t?t[2]:1,o.alpha??1);gl.uniform1f(u.uTexOn,o.tex?1:0);if(o.tex)gl.bindTexture(gl.TEXTURE_2D,o.tex);gl.drawElements(gl.TRIANGLES,d.mesh.n,gl.UNSIGNED_INT,0);};
     gl.uniform1f(u.uFlat,0);gl.uniform1f(u.uPush,0);
     for(const d of this.list) if(!(d.o.alpha<1)&&!d.o.blend) one(d);
     gl.enable(gl.BLEND); gl.depthMask(false);

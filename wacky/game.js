@@ -13,8 +13,9 @@ let TAAL = lees('wacky-taal', /^nl/i.test(navigator.language||'')?'nl':'en');
 const TXT = {
  nl:{ speel:'Spelen', samen:'Samen spelen', kleed:'Mijn look', taal:'English', geluidAan:'Geluid aan', geluidUit:'Geluid uit', menu:'Menu',
   schelpjes:'schelpjes', wezens:'beestjes', wezen1:'beestje',
-  ei:'Eierkraam', fusie:'Mengmachine', boom:'Weetjesboom', weeg:'Weegschaal', klok:'Klokkentoren', boot:'Boot', boek:'Verzamelboek', open:'Open: {n}', eiOpen:'Ei openen!',
-  welkom:'Welkom op Wacky Isle!', eersteEi:'Je eerste ei komt bijna uit. Loop naar de eierkraam!', terug:'Welkom terug! Je beestjes raapten {n} schelpjes.',
+  ei:'Eierkraam', fusie:'Mengmachine', boom:'Weetjesboom', weeg:'Weegschaal', klok:'Klokkentoren', boot:'Boot', boek:'Verzamelboek', kast:'Kledingkraam', open:'Open: {n}', volle:'Volledige versie', nieuweWereld:'{e} is open! Neem de boot.', nogNodig:'Ontdek nog {n} dieren', groot:'Grote wereld',
+  kastTitel:'Kledingkraam', kastUit:'Kies een beestje en koop iets leuks om aan te trekken!', kastKies:'Voor wie?', kastAan:'Aan!', kastWeg:'Uittrekken', kastGeen:'Je hebt nog geen beestjes. Koop eerst een ei!', vrKast:'Je hebt {s} schelpjes. De {i} kost {p}. Hoeveel schelpjes hou je over?', kastNodig:'Je hebt {s} schelpjes, maar de {i} kost {p}. Hoeveel heb je nog nodig?', kastKlaar:'Staat goed!', eiOpen:'Ei openen!',
+  welkom:'Welkom in Coconut Cove!', eersteEi:'Je eerste ei komt bijna uit. Loop naar de eierkraam!', terug:'Welkom terug! Je beestjes raapten {n} schelpjes.',
   eiTitel:'Eierkraam', eiUitleg:'Koop een ei. Na een tijdje komt er een gek beestje uit!', eiGewoon:'Verrassingsei', eiGoud:'Gouden ei', eiGoudUit:'Meer kans op snacks en kleuren', eiVol:'Je broedmachine zit vol. Wacht tot een ei uitkomt.',
   eiBroed:'In de broedmachine', eiKlaar:'Klaar!', eiKlokUit:'komt uit om {t}',
   vrOver:'Je hebt {s} schelpjes. Het ei kost {p}. Hoeveel schelpjes hou je over?', vrNodig:'Je hebt {s} schelpjes. Het ei kost {p}. Hoeveel schelpjes heb je nog nodig?', vrMaal:'Je koopt {n} eieren van {p} schelpjes. Hoeveel betaal je samen?',
@@ -28,15 +29,16 @@ const TXT = {
   kLees:'Hoe laat is het?', kToren:'Kijk naar de klokkentoren. Hoe laat is het daar?', kLater:'Het is {t}. Je ei komt uit over {m}. Hoe laat is dat?', kMin:'{n} minuten', kUur:'1 uur', kUren:'{n} uur', kHalf:'een half uur', kKwart:'een kwartier',
   boekTitel:'Verzamelboek', tDieren:'Dieren', tZoo:'Mijn beestjes', gevonden:'{n} van {m} dieren gevonden', mixen:'{n} gekke mengsels ontdekt', geenZoo:'Nog geen beestjes. Koop een ei!', perKeer:'{n} per keer',
   bootTitel:'Met de boot naar…', hier:'Je bent hier', varen:'Varen!', slot:'Ontgrendel', aankomst:'Welkom op {e}!',
-  betaalTitel:'Ontdek alle eilanden!', betaalUit:'Sunny Isle is gratis. Ontgrendel Jungle Isle en Frosty Isle met 12 nieuwe dieren, eenmalig betalen. Samen spelen blijft altijd gratis.', koop:'Ontgrendel voor {p}', herstel:'Aankoop herstellen', code:'Ik heb een code', codeTyp:'Typ je code', codeFout:'Die code klopt niet.', bezig:'Even geduld…', mislukt:'Kopen lukte niet. Probeer het later opnieuw.', geenAankoop:'Geen eerdere aankoop gevonden.', kanNiet:'Kopen kan hier niet.', ok:'Verder', annuleer:'Annuleren', ontgrendeld:'Alle eilanden zijn open!',
+  betaalTitel:'Ontdek alle werelden!', betaalUit:'De eerste 3 werelden zijn gratis. Ontgrendel 5 grote werelden met 23 nieuwe dieren, eenmalig betalen. Samen spelen blijft altijd gratis.', koop:'Ontgrendel voor {p}', herstel:'Aankoop herstellen', code:'Ik heb een code', codeTyp:'Typ je code', codeFout:'Die code klopt niet.', bezig:'Even geduld…', mislukt:'Kopen lukte niet. Probeer het later opnieuw.', geenAankoop:'Geen eerdere aankoop gevonden.', kanNiet:'Kopen kan hier niet.', ok:'Verder', annuleer:'Annuleren', ontgrendeld:'Alle werelden zijn open!',
   vol:'Je eiland is vol! Meng beestjes om plaats te maken.',
   klHaar:'Haar', klHaarKl:'Haarkleur', klHuid:'Huid', klTrui:'Trui', klKlaar:'Klaar',
   spNaam:'Kies je spelersnaam', spNaamUit:'Zo zien je vrienden jou. Elke naam bestaat maar één keer.', spNeem:'Deze wil ik', spAnder:'Andere naam', spBezet:'Die naam is al bezet. Kies een andere.', spGeenNet:'Geen verbinding. Samen spelen werkt alleen met internet.',
   spMenu:'Samen spelen', spMenuUit:'Speel samen met vrienden op hun gsm, tablet of computer. Jullie lopen samen rond op één eiland, rapen schelpjes en zwaaien naar elkaar.', spNieuw:'Mijn eiland openen', spMee:'Naar een vriend', spCode:'Typ de code van je vriend', spMeedoen:'Meedoen', spTerug:'Terug', spVerbind:'Verbinden…', spCodeGeef:'Geef deze code aan je vrienden', spSpelen:'Op het eiland: {n}', spStart:'Naar het eiland!', spStop:'Stoppen', spGeen:'Geen eiland gevonden met code {c}.', spVol:'Dit eiland is al vol (4 spelers).', spWeg:'{n} is weg.', spErbij:'{n} is er!', spGastEi:'Je ei wacht thuis op je eigen eiland.', spGastMix:'Mengen kan alleen op je eigen eiland.', spHost:'Gastheer', spHernoem:'Andere naam kiezen', spEen:'Een code heeft 4 letters.', spFout:'Verbinden lukt niet. Is er internet?', spEindeHost:'Het eiland van je vriend is gesloten.' },
  en:{ speel:'Play', samen:'Play together', kleed:'My look', taal:'Nederlands', geluidAan:'Sound on', geluidUit:'Sound off', menu:'Menu',
   schelpjes:'shells', wezens:'critters', wezen1:'critter',
-  ei:'Egg Shop', fusie:'Mix Machine', boom:'Fact Tree', weeg:'Scale', klok:'Clock Tower', boot:'Boat', boek:'Collection Book', open:'Open: {n}', eiOpen:'Open the egg!',
-  welkom:'Welcome to Wacky Isle!', eersteEi:'Your first egg is about to hatch. Walk to the egg shop!', terug:'Welcome back! Your critters collected {n} shells.',
+  ei:'Egg Shop', fusie:'Mix Machine', boom:'Fact Tree', weeg:'Scale', klok:'Clock Tower', boot:'Boat', boek:'Collection Book', kast:'Dress-Up Shop', open:'Open: {n}', volle:'Full version', nieuweWereld:'{e} is unlocked! Take the boat.', nogNodig:'Discover {n} more animals', groot:'Big world',
+  kastTitel:'Dress-Up Shop', kastUit:'Pick a critter and buy something fun to wear!', kastKies:'For who?', kastAan:'On!', kastWeg:'Take off', kastGeen:'You have no critters yet. Buy an egg first!', vrKast:'You have {s} shells. The {i} costs {p}. How many shells are left?', kastNodig:'You have {s} shells, but the {i} costs {p}. How many more do you need?', kastKlaar:'Looking good!', eiOpen:'Open the egg!',
+  welkom:'Welcome to Coconut Cove!', eersteEi:'Your first egg is about to hatch. Walk to the egg shop!', terug:'Welcome back! Your critters collected {n} shells.',
   eiTitel:'Egg Shop', eiUitleg:'Buy an egg. After a while a wacky critter hatches!', eiGewoon:'Surprise egg', eiGoud:'Golden egg', eiGoudUit:'Better chance of snacks and colours', eiVol:'Your incubator is full. Wait until an egg hatches.',
   eiBroed:'In the incubator', eiKlaar:'Ready!', eiKlokUit:'hatches at {t}',
   vrOver:'You have {s} shells. The egg costs {p}. How many shells are left?', vrNodig:'You have {s} shells. The egg costs {p}. How many more shells do you need?', vrMaal:'You buy {n} eggs of {p} shells. How much do you pay in total?',
@@ -50,7 +52,7 @@ const TXT = {
   kLees:'What time is it?', kToren:'Look at the clock tower. What time is it there?', kLater:'It is {t}. Your egg hatches in {m}. What time will it be?', kMin:'{n} minutes', kUur:'1 hour', kUren:'{n} hours', kHalf:'half an hour', kKwart:'a quarter of an hour',
   boekTitel:'Collection Book', tDieren:'Animals', tZoo:'My critters', gevonden:'{n} of {m} animals found', mixen:'{n} wacky mixes discovered', geenZoo:'No critters yet. Buy an egg!', perKeer:'{n} each time',
   bootTitel:'Take the boat to…', hier:'You are here', varen:'Sail!', slot:'Unlock', aankomst:'Welcome to {e}!',
-  betaalTitel:'Discover all the islands!', betaalUit:'Sunny Isle is free. Unlock Jungle Isle and Frosty Isle with 12 new animals, with a one-time payment. Playing together is always free.', koop:'Unlock for {p}', herstel:'Restore purchase', code:'I have a code', codeTyp:'Type your code', codeFout:'That code is not right.', bezig:'Just a moment…', mislukt:'The purchase did not work. Please try again later.', geenAankoop:'No earlier purchase found.', kanNiet:'Buying is not possible here.', ok:'Continue', annuleer:'Cancel', ontgrendeld:'All islands are open!',
+  betaalTitel:'Discover all the worlds!', betaalUit:'The first 3 worlds are free. Unlock 5 big worlds with 23 new animals, with one single payment. Playing together is always free.', koop:'Unlock for {p}', herstel:'Restore purchase', code:'I have a code', codeTyp:'Type your code', codeFout:'That code is not right.', bezig:'Just a moment…', mislukt:'The purchase did not work. Please try again later.', geenAankoop:'No earlier purchase found.', kanNiet:'Buying is not possible here.', ok:'Continue', annuleer:'Cancel', ontgrendeld:'All worlds are open!',
   vol:'Your island is full! Mix critters to make room.',
   klHaar:'Hair', klHaarKl:'Hair colour', klHuid:'Skin', klTrui:'Shirt', klKlaar:'Done',
   spNaam:'Pick your player name', spNaamUit:'This is how your friends see you. Every name exists only once.', spNeem:'I want this one', spAnder:'Another name', spBezet:'That name is taken. Pick another one.', spGeenNet:'No connection. Playing together needs the internet.',
@@ -58,9 +60,9 @@ const TXT = {
 };
 const tx = (k,v={}) => String(TXT[TAAL][k]??TXT.nl[k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
 const dn = id => DIER[id][TAAL];
-const ETEN = {vlees:['vlees','meat'],vis:['vis','fish'],insect:['insecten','insects'],garnaal:['garnaaltjes','tiny shrimp'],plant:['planten','plants'],fruit:['fruit','fruit'],blad:['bladeren','leaves'],bamboe:['bamboe','bamboo'],schelp:['schelpdieren','shellfish'],muis:['muizen','mice']};
-const THUIS = {rivier:['in een rivier','in a river'],zee:['in de zee','in the sea'],vijver:['in een vijver','in a pond'],meer:['bij een meer','by a lake'],jungle:['in de jungle','in the jungle'],savanne:['op de savanne','on the savanna'],bos:['in het bos','in the forest'],ijs:['op het ijs','on the ice']};
-const KAN = {zwem:['zwemmen','swim'],vlieg:['vliegen','fly'],klim:['klimmen','climb'],spring:['ver springen','jump far']};
+const ETEN = {vlees:['vlees','meat'],vis:['vis','fish'],insect:['insecten','insects'],garnaal:['garnaaltjes','tiny shrimp'],plant:['planten','plants'],fruit:['fruit','fruit'],blad:['bladeren','leaves'],bamboe:['bamboe','bamboo'],schelp:['schelpdieren','shellfish'],muis:['muizen','mice'],gras:['gras','grass'],nectar:['nectar uit bloemen','nectar from flowers']};
+const THUIS = {rivier:['in een rivier','in a river'],zee:['in de zee','in the sea'],vijver:['in een vijver','in a pond'],meer:['bij een meer','by a lake'],jungle:['in de jungle','in the jungle'],savanne:['op de savanne','on the savanna'],bos:['in het bos','in the forest'],ijs:['op het ijs','on the ice'],tuin:['in de tuin','in the garden'],weide:['in een weide','in a meadow'],strand:['op het strand','on the beach'],woestijn:['in de woestijn','in the desert'],boerderij:['op de boerderij','on the farm']};
+const KAN = {zwem:['zwemmen','swim'],vlieg:['vliegen','fly'],klim:['klimmen','climb'],spring:['ver springen','jump far'],graaf:['holen graven','dig burrows']};
 const L2 = o => o[TAAL==='nl'?0:1];
 
 /* ---------- geluid ---------- */
@@ -82,7 +84,9 @@ addEventListener('pointerdown',wek); addEventListener('keydown',wek);
 const BEGIN = () => ({schelp:20, zoo:[], eieren:[], ontdekt:{}, mix:{}, eil:0, look:{huid:Math.floor(R()*5),haar:kies(HAAR),hk:Math.floor(R()*6),trui:Math.floor(R()*8)}, goed:0, fout:0, klok:8*60, idTel:1, laatst:0, eerste:true});
 let S = Object.assign(BEGIN(), lees('wacky-spel',{}));
 if(!Array.isArray(S.zoo))S.zoo=[]; if(!Array.isArray(S.eieren))S.eieren=[];
-S.zoo=S.zoo.filter(w=>w&&DIER[w.a]&&DIER[w.b]&&SNACK[w.s]&&KLEUR[w.c]!==undefined);
+S.zoo=S.zoo.map(normWezen).filter(Boolean); S.eieren=S.eieren.filter(e=>e&&DIER[e.d]).map(e=>({...e,g:e.g||normWezen({a:e.d,b:e.d,s:e.s}).g}));
+if(S.v!==2){ S.eil=[0,3,4][S.eil|0]||0; S.v=2; }
+const puur=d=>({a:d,b:d,c:0,g:{}});
 let bewaarT=0; const bewaar=()=>{ S.laatst=Date.now(); schrijf('wacky-spel',S); };
 
 /* ---------- toestand ---------- */
@@ -150,12 +154,12 @@ function geef(n,p){ S.schelp=Math.max(0,S.schelp+n); balk(); if(p&&n)zweef((n>0?
 /* ---------- spel starten ---------- */
 function startSpel(){
   if(D&&!D.host){}else if(EIL!==S.eil){ EIL=S.eil; bouwEiland(EIL); }
-  env=EILAND[EIL].lucht; naar('spel'); P.x=0;P.z=12;P.ry=Math.PI; plaatsZoo(true);
-  if(S.eerste){ S.eerste=false; S.eieren.push({d:'kroko',s:'geen',c:0,klaar:Date.now()+6000,goud:0}); bewaar(); setTimeout(()=>meld(tx('eersteEi'),3.5),400); meld(tx('welkom'),2.5); }
+  env=EILAND[EIL].lucht; naar('spel'); P.x=0;P.z=12*SCH;P.ry=Math.PI; plaatsZoo(true);
+  if(S.eerste){ S.eerste=false; S.eieren.push({d:'kroko',g:{},c:0,klaar:Date.now()+6000,goud:0}); bewaar(); setTimeout(()=>meld(tx('eersteEi'),3.5),400); meld(tx('welkom'),2.5); }
   else if(S.laatst&&!D){ const min=Math.min(120,(Date.now()-S.laatst)/60000), inc=S.zoo.reduce((a,w)=>a+inkomen(w),0), n=Math.floor(min*inc*.5); if(n>0){ geef(n); meld(tx('terug',{n}),3); } }
   balk();
 }
-function vrijePlek(r=12){ for(let k=0;k<40;k++){ const a=R()*Math.PI*2, d=2+R()*r, x=Math.cos(a)*d, z=Math.sin(a)*d; if(!BOT.some(([bx,bz,br])=>Math.hypot(bx-x,bz-z)<br+1))return [x,z]; } return [0,4]; }
+function vrijePlek(r=12*SCH){ for(let k=0;k<40;k++){ const a=R()*Math.PI*2, d=2+R()*r, x=Math.cos(a)*d, z=Math.sin(a)*d; if(!BOT.some(([bx,bz,br])=>Math.hypot(bx-x,bz-z)<br+1))return [x,z]; } return [0,4]; }
 function plaatsZoo(alles){ for(const w of ZOO()){ if(!alles&&RT.has(w.id))continue; const [x,z]=vrijePlek(); RT.set(w.id,{x,z,ry:R()*6,tx:x,tz:z,wacht:R()*3,loop:false,prod:R()*8,juich:0}); } }
 
 /* ---------- beweging ---------- */
@@ -176,7 +180,7 @@ function pasZoo(dt){
     if(r.juich>0)r.juich-=dt;
     if(host){
       if(r.wacht>0){ r.wacht-=dt; r.loop=false; }
-      else { const dx=r.tx-r.x,dz=r.tz-r.z,d=Math.hypot(dx,dz); if(d<.15){ r.wacht=1.5+R()*4; const a=R()*6.28,k=2+R()*4; r.tx=klem(r.x+Math.cos(a)*k,-14,14); r.tz=klem(r.z+Math.sin(a)*k,-14,14); if(Math.hypot(r.tx,r.tz)>14){r.tx*=.7;r.tz*=.7;} }
+      else { const dx=r.tx-r.x,dz=r.tz-r.z,d=Math.hypot(dx,dz); if(d<.15){ r.wacht=1.5+R()*4; const a=R()*6.28,k=2+R()*4; r.tx=klem(r.x+Math.cos(a)*k,-14*SCH,14*SCH); r.tz=klem(r.z+Math.sin(a)*k,-14*SCH,14*SCH); if(Math.hypot(r.tx,r.tz)>14*SCH){r.tx*=.7;r.tz*=.7;} }
         else { const sp=Math.min(1.6,.6+Math.log10(DIER[w.a].snel+1)*.45); r.x+=dx/d*sp*dt; r.z+=dz/d*sp*dt; r.loop=true; const doel=Math.atan2(dx,dz); let df=((doel-r.ry+Math.PI*3)%(Math.PI*2))-Math.PI; r.ry+=df*Math.min(1,dt*6); const ox=r.x,oz=r.z; botsen(r,.5); if(Math.hypot(ox-r.x,oz-r.z)>.01){ r.wacht=.2; r.tx=r.x+(R()-.5)*3; r.tz=r.z+(R()-.5)*3; } } }
       // schelpjes maken
       if(toest==='spel')r.prod-=dt; if(r.prod<=0){ r.prod=9+R()*3; if(schelpen.length<45){ const s={id:schelpId++,x:r.x+(R()-.5)*.8,z:r.z+(R()-.5)*.8,v:inkomen(w),y:1.2,vy:2.5,st:'val'}; schelpen.push(s); if(D&&D.host)D.kamer.stuur({t:'sp',s:[s.id,+s.x.toFixed(2),+s.z.toFixed(2),s.v]}); } }
@@ -198,7 +202,7 @@ function pak(s,wie){ s.st='pak'; s.p=0; s.wie=wie;
   if(D&&D.host) D.kamer.stuur({t:'pakt',id:s.id,wie:wie==='ik'?speler.id:wie}); }
 
 /* ---------- gebouwen ---------- */
-const GEB=['ei','fusie','boom','weeg','klok','boot','boek'];
+const GEB=['ei','fusie','boom','weeg','klok','boot','boek','kast'];
 let dichtbij=null;
 function pasActie(){
   let best=null,bd=1.7; for(const k of GEB){ const m=PLEK[k].mat, d=Math.hypot(P.x-m[0],P.z-m[1]); if(d<bd){bd=d;best=k;} }
@@ -206,10 +210,10 @@ function pasActie(){
   if(best!==dichtbij){ dichtbij=best; const a=$('actie'); if(best&&!open){ a.hidden=false; a.textContent=best==='eiOpen'?tx('eiOpen'):tx('open',{n:tx(best)}); } else a.hidden=true; }
   if(open&&!$('actie').hidden)$('actie').hidden=true; if(!open&&dichtbij&&$('actie').hidden){ dichtbij=null; }
 }
-$('actie').onclick=()=>{ snd.klik(); const k=dichtbij; dichtbij=null; ({ei:openEi,eiOpen:broedUit,fusie:openFusie,boom:()=>startRonde('boom'),weeg:()=>startRonde('weeg'),klok:()=>startRonde('klok'),boot:openBoot,boek:openBoek})[k]?.(); };
+$('actie').onclick=()=>{ snd.klik(); const k=dichtbij; dichtbij=null; ({ei:openEi,eiOpen:broedUit,fusie:openFusie,boom:()=>startRonde('boom'),weeg:()=>startRonde('weeg'),klok:()=>startRonde('klok'),boot:openBoot,boek:openBoek,kast:openKast})[k]?.(); };
 
 /* ---------- eieren ---------- */
-const EIPRIJS=[10,25,50];
+const EIPRIJS=[10,16,24,36,48,60,75,90];
 const eiKlaar=()=>S.eieren.some(e=>e.klaar<=Date.now());
 const kl2=m=>{ const h=Math.floor(m/60)%12||12, mm=Math.floor(m%60); return h+':'+String(mm).padStart(2,'0'); };
 function openEi(){
@@ -240,10 +244,11 @@ function koopEi(p,goud){
   };
   toonV(null);
 }
-function nieuwEi(goud){ const lijst=DIEREN.filter(d=>DIER[d].eil===EIL); return {d:kies(lijst), s:R()<(goud?.65:.25)?kies(SNACKS):'geen', c:R()<(goud?.35:.08)?1+Math.floor(R()*5):0, klaar:Date.now()+(goud?75000:45000), goud}; }
+function randGear(n){ const g={}; for(let i=0;i<n;i++){ const [sl,k]=kies(ALLEGEAR); g[sl]=k; } return g; }
+function nieuwEi(goud){ const lijst=DIEREN.filter(d=>DIER[d].eil===EIL); return {d:kies(lijst), g:randGear(R()<(goud?.7:.3)?(goud&&R()<.35?2:1):0), c:R()<(goud?.35:.08)?1+Math.floor(R()*5):0, klaar:Date.now()+(goud?75000:45000), goud}; }
 function broedUit(){
   const i=S.eieren.findIndex(e=>e.klaar<=Date.now()); if(i<0)return; const e=S.eieren.splice(i,1)[0];
-  const w={id:S.idTel++,a:e.d,b:e.d,s:e.s,c:e.c}; S.ontdekt[e.d]=1; S.mix[wezenNaam(w)]=1;
+  const voor=ontdekt(); const w={id:S.idTel++,a:e.d,b:e.d,g:{...(e.g||{})},c:e.c}; S.ontdekt[e.d]=1; { const na=ontdekt(); const nw=EILAND.find(I=>I.nodig>voor&&I.nodig<=na); if(nw)setTimeout(()=>meld(`${nw.emo} ${tx('nieuweWereld',{e:nw[TAAL]})}`,3.5),900); } S.mix[wezenNaam(w)]=1;
   if(D&&!D.host){ S.zoo.push(w); bewaar(); toonNieuw(w,tx('spGastEi')); return; }
   S.zoo.push(w); bewaar(); const p=PLEK.ei; RT.set(w.id,{x:p.mat[0],z:p.mat[1]+.6,ry:0,tx:p.mat[0],tz:p.mat[1]+2,wacht:2,loop:false,prod:5,juich:2.5});
   confetti(p.mat[0],1.5,p.mat[1],60); snd.krak(); setTimeout(()=>snd.tada(),250); toonNieuw(w); zooVeranderd(); balk();
@@ -256,6 +261,32 @@ function toonNieuw(w, extra){
   on('vOk',sluit);
 }
 
+/* ---------- dress-up shop ---------- */
+let kastWie=null, kastSlot='h';
+function openKast(){
+  const z=ZOO()===S.zoo?S.zoo:S.zoo; if(!z.length){ venster(`<h2>${tx('kastTitel')}</h2><p class="vraag">${tx('kastGeen')}</p>`); return; }
+  let w=z.find(x=>x.id===kastWie)||z[0]; kastWie=w.id;
+  const items=Object.entries(GEAR[kastSlot]);
+  venster(`<h2>${tx('kastTitel')}</h2><p class="sub">${tx('kastUit')}</p>
+   <div class="mix" style="grid-template-columns:1fr"><div class="vak" style="border-style:solid"><img alt="" src="${icoon(w,1)}" style="max-width:180px"><span>${esc(wezenNaam(w))}</span></div></div>
+   <p class="lab">${tx('kastKies')}</p><div class="kaarten" style="grid-template-columns:repeat(auto-fill,minmax(90px,1fr))">${z.map(x=>`<button class="kaart ${x.id===w.id?'aan':''}" data-w="${x.id}"><img alt="" src="${icoon(x)}"><small>${esc(wezenNaam(x).split(' ')[0])}</small></button>`).join('')}</div>
+   <div class="tabs">${SLOTS.map(sl=>`<button data-s="${sl}" class="${sl===kastSlot?'aan':''}">${SLOTNAAM[sl][TAAL]}</button>`).join('')}</div>
+   <div class="kaarten">${items.map(([k,it])=>{ const aan=w.g[kastSlot]===k; return `<button class="kaart ${aan?'aan':''}" data-k="${k}"><img alt="" src="${icoon({...w,g:{...w.g,[kastSlot]:k}})}">${esc(it[TAAL])}<span class="prijs">${aan?tx('kastWeg'):`<img alt="" src="${eiIcoon.schelp}">${it.p}`}</span></button>`; }).join('')}</div>`, openKast);
+  $('vPaneel').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ snd.klik(); kastWie=+b.dataset.w; openKast(); });
+  $('vPaneel').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ snd.klik(); kastSlot=b.dataset.s; const y=$('vPaneel').scrollTop; openKast(); $('vPaneel').scrollTop=y; });
+  $('vPaneel').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ snd.klik(); const k=b.dataset.k; if(w.g[kastSlot]===k){ delete w.g[kastSlot]; bewaar(); zooVeranderd(); openKast(); return; } koopGear(w,kastSlot,k); });
+}
+function koopGear(w,sl,k){
+  const it=GEAR[sl][k], p=it.p, s=S.schelp, genoeg=s>=p, juist=genoeg?s-p:p-s, naam=it[TAAL].toLowerCase();
+  const vraag=genoeg?tx('vrKast',{s,p,i:naam}):tx('kastNodig',{s,p,i:naam}), ops=opties(juist,Math.max(3,Math.ceil(juist*.3)));
+  const toonV=fout=>{ venster(`<h2>${tx('kastTitel')}</h2><p class="vraag">${esc(vraag)}</p>${fout?`<p class="feit">${esc(tx('bijna'))}</p>`:''}<div class="antw">${ops.map(o=>`<button data-v="${o}" ${fout&&fout.includes(o)?'class="fout"':''}>${o}</button>`).join('')}</div>`,()=>toonV(fout));
+    $('vPaneel').querySelectorAll('.antw button').forEach(b=>b.onclick=()=>{ const v=+b.dataset.v;
+      if(v===juist){ S.goed++; snd.goed(); if(genoeg){ geef(-p); w.g[sl]=k; S.mix[wezenNaam(w)]=1; bewaar(); zooVeranderd(); const r=RT.get(w.id); if(r)r.juich=2; snd.tada(); venster(`<h2 style="text-align:center">${tx('kastKlaar')}</h2><img class="groot-wezen" alt="" src="${icoon(w,1)}"><h2 style="text-align:center;color:var(--oranje)">${esc(wezenNaam(w))}</h2><div class="rij" style="justify-content:center;margin-top:10px"><button class="knop groot" id="vOk">${tx('ok')}</button></div>`); on('vOk',openKast); }
+        else { geef(2); venster(`<h2>👍</h2><p class="vraag">${tx('nodigGoed')}</p><div class="rij"><button class="knop" id="vOk">${tx('ok')}</button></div>`); on('vOk',sluit); } }
+      else { S.fout++; snd.fout(); toonV([...(fout||[]),v]); } }); };
+  toonV(null);
+}
+
 /* ---------- mengmachine ---------- */
 const MENGPRIJS=20; let keuze=[];
 function openFusie(){
@@ -263,7 +294,7 @@ function openFusie(){
   const z=S.zoo; if(z.length<2){ venster(`<h2>${tx('fusieTitel')}</h2><p class="vraag">${tx('weinig')}</p><div class="rij"><button class="knop" id="vOk">${tx('ok')}</button></div>`); on('vOk',sluit); return; }
   keuze=keuze.filter(id=>z.some(w=>w.id===id)).slice(0,2);
   const A=z.find(w=>w.id===keuze[0]), B=z.find(w=>w.id===keuze[1]);
-  const res=A&&B?{a:A.a,b:B.b,s:'geen',c:0}:null;
+  const res=A&&B?{a:A.a,b:B.b,c:0,g:{}}:null;
   const vak=(w,l)=>`<div class="vak">${w?`<img alt="" src="${icoon(w)}">`:''}<span>${l}${w?'<br>'+esc(wezenNaam(w)):''}</span></div>`;
   venster(`<h2>${tx('fusieTitel')}</h2><p class="sub">${tx('fusieUitleg')}</p>
     <div class="mix">${vak(A,tx('lijf'))}<b>+</b>${vak(B,tx('kop'))}<b>=</b><div class="vak">${res?`<img alt="" src="${icoon(res)}" style="filter:brightness(0) opacity(.75)">`:''}<span>${res?esc(wezenNaam(res).split(' ')[0])+' ?':'?'}</span></div></div>
@@ -274,8 +305,8 @@ function openFusie(){
   on('fMeng',()=>{ if(S.schelp<MENGPRIJS){ meld(tx('teWeinig',{p:MENGPRIJS})); return; } meng(A,B); });
 }
 function meng(A,B){
-  geef(-MENGPRIJS); const s=R()<.35?kies(SNACKS):(A.s!=='geen'?A.s:B.s), c=R()<.25?1+Math.floor(R()*5):(A.c||B.c);
-  const w={id:S.idTel++,a:A.a,b:B.b,s,c}; const ra=RT.get(A.id);
+  geef(-MENGPRIJS); const g={}; for(const sl of SLOTS){ const k=R()<.5?(A.g[sl]||B.g[sl]):(B.g[sl]||A.g[sl]); if(k)g[sl]=k; } if(R()<.35){ const [sl,k]=kies(ALLEGEAR); g[sl]=k; } const c=R()<.25?1+Math.floor(R()*6):(A.c||B.c);
+  const w={id:S.idTel++,a:A.a,b:B.b,g,c}; const ra=RT.get(A.id);
   S.zoo=S.zoo.filter(x=>x.id!==A.id&&x.id!==B.id); RT.delete(A.id); RT.delete(B.id); S.zoo.push(w); S.mix[wezenNaam(w)]=1; keuze=[]; bewaar();
   const p=PLEK.fusie; RT.set(w.id,{x:p.mat[0],z:p.mat[1]+.4,ry:0,tx:p.mat[0]-1,tz:p.mat[1]+2.5,wacht:2.5,loop:false,prod:5,juich:2.5});
   snd.meng(); sluit(); mengShow=1.4; setTimeout(()=>{ confetti(p.x,3,p.z,80); snd.tada(); toonNieuw(w); },1400); zooVeranderd();
@@ -285,14 +316,14 @@ let mengShow=0;
 /* ---------- lesrondes: weetjes, weegschaal, klok ---------- */
 let RONDE=null;
 function startRonde(soort){ RONDE={soort,i:0,n:5,goed:0,uit:[]}; volgende(); }
-function dierenVoorVragen(){ const open_=DIEREN.filter(d=>DIER[d].eil===EIL||S.ontdekt[d]); return open_.length>=3?open_:DIEREN.filter(d=>DIER[d].eil===0); }
+function dierenVoorVragen(soort){ const ok=d=>!DIER[d].fantasie&&!(soort==='boom'&&DIER[d].oud); let open_=DIEREN.filter(d=>ok(d)&&(DIER[d].eil===EIL||S.ontdekt[d])); if(open_.length<3)open_=DIEREN.filter(d=>ok(d)&&DIER[d].eil<=Math.max(2,EIL)); return open_; }
 function maakVraag(soort){
-  const pool=dierenVoorVragen();
+  const pool=dierenVoorVragen(soort);
   if(soort==='boom'){
     const d=kies(pool), A=DIER[d], tp=kies(['eet','thuis','kan']);
-    if(tp==='eet'){ const fout=schud(Object.keys(ETEN).filter(k=>k!==A.eten)).slice(0,3); return {v:tx('wEet',{d:dn(d).toLowerCase()}),tekst:1,ops:schud([A.eten,...fout]).map(k=>({l:L2(ETEN[k]),ok:k===A.eten})),feit:A.feit[TAAL],img:icoon({a:d,b:d,s:'geen',c:0})}; }
-    if(tp==='thuis'){ const fout=schud(Object.keys(THUIS).filter(k=>k!==A.thuis)).slice(0,3); return {v:tx('wThuis',{d:dn(d).toLowerCase()}),tekst:1,ops:schud([A.thuis,...fout]).map(k=>({l:L2(THUIS[k]),ok:k===A.thuis})),feit:A.feit[TAAL],img:icoon({a:d,b:d,s:'geen',c:0})}; }
-    const k=kies(Object.keys(KAN)), ja=A.kan.includes(k); return {v:tx('wKan',{d:dn(d).toLowerCase(),k:L2(KAN[k])}),tekst:1,ops:[{l:tx('ja'),ok:ja},{l:tx('nee'),ok:!ja}],feit:A.feit[TAAL],img:icoon({a:d,b:d,s:'geen',c:0})};
+    if(tp==='eet'){ const fout=schud(Object.keys(ETEN).filter(k=>k!==A.eten)).slice(0,3); return {v:tx('wEet',{d:dn(d).toLowerCase()}),tekst:1,ops:schud([A.eten,...fout]).map(k=>({l:L2(ETEN[k]),ok:k===A.eten})),feit:A.feit[TAAL],img:icoon(puur(d))}; }
+    if(tp==='thuis'){ const fout=schud(Object.keys(THUIS).filter(k=>k!==A.thuis)).slice(0,3); return {v:tx('wThuis',{d:dn(d).toLowerCase()}),tekst:1,ops:schud([A.thuis,...fout]).map(k=>({l:L2(THUIS[k]),ok:k===A.thuis})),feit:A.feit[TAAL],img:icoon(puur(d))}; }
+    const k=kies(Object.keys(KAN)), ja=A.kan.includes(k); return {v:tx('wKan',{d:dn(d).toLowerCase(),k:L2(KAN[k])}),tekst:1,ops:[{l:tx('ja'),ok:ja},{l:tx('nee'),ok:!ja}],feit:A.feit[TAAL],img:icoon(puur(d))};
   }
   if(soort==='weeg'){
     const tp=kies(['gewicht','snel','groot']), hoog=R()<.6, n=S.goed>12&&R()<.5?3:2;
@@ -301,7 +332,7 @@ function maakVraag(soort){
     const best=ds.reduce((a,b)=>(hoog?DIER[b][tp]>DIER[a][tp]:DIER[b][tp]<DIER[a][tp])?b:a);
     const v={gewicht:hoog?'vZwaar':'vLicht',snel:hoog?'vSnel':'vTraag',groot:hoog?'vGroot':'vKlein'}[tp];
     const volg=ds.slice().sort((a,b)=>DIER[b][tp]-DIER[a][tp]).map(dn).join('  >  ');
-    return {v:tx(v),ops:ds.map(d=>({l:dn(d),img:icoon({a:d,b:d,s:'geen',c:0}),ok:d===best})),feit:tx({gewicht:'volgZwaar',snel:'volgSnel',groot:'volgGroot'}[tp])+': '+volg};
+    return {v:tx(v),ops:ds.map(d=>({l:dn(d),img:icoon(puur(d)),ok:d===best})),feit:tx({gewicht:'volgZwaar',snel:'volgSnel',groot:'volgGroot'}[tp])+': '+volg};
   }
   // klok
   const lv=S.goed<10?0:S.goed<25?1:S.goed<45?2:3, stapM=[60,30,15,5][lv];
@@ -348,19 +379,23 @@ function rondeKlaar(){
 let boekTab='dieren';
 function openBoek(){
   const n=Object.keys(S.ontdekt).filter(d=>DIER[d]).length, mx=Object.keys(S.mix).length;
-  const dieren=DIEREN.map(d=>{ const ok=S.ontdekt[d], A=DIER[d], slot=A.eil>0&&!volledig; return `<div class="kaart ${ok?'':'slot'}"><img alt="" src="${icoon({a:d,b:d,s:'geen',c:0})}" ${ok?'':'style="filter:brightness(0) opacity(.35)"'}>${ok?esc(dn(d)):'?'}<small>${slot?'🔒 ':''}${esc(EILAND[A.eil][TAAL])}</small></div>`; }).join('');
+  const dieren=DIEREN.map(d=>{ const ok=S.ontdekt[d], A=DIER[d], slot=wereldStatus(A.eil)!=='open'; return `<div class="kaart ${ok?'':'slot'}"><img alt="" src="${icoon(puur(d))}" ${ok?'':'style="filter:brightness(0) opacity(.35)"'}>${ok?esc(dn(d)):'?'}<small>${slot?'🔒 ':''}${EILAND[A.eil].emo} ${esc(EILAND[A.eil][TAAL])}</small></div>`; }).join('');
   const zoo=S.zoo.length?S.zoo.slice().sort((a,b)=>zeldzaam(b)-zeldzaam(a)).map(w=>`<div class="kaart"><img alt="" src="${icoon(w)}">${esc(wezenNaam(w))}<span class="zeld" style="background:${ZELD[zeldzaam(w)].kl}">${ZELD[zeldzaam(w)][TAAL]}</span><small>${esc(tx('perKeer',{n:inkomen(w)}))}</small></div>`).join(''):`<p class="vraag">${tx('geenZoo')}</p>`;
   venster(`<h2>${tx('boekTitel')}</h2><p class="sub">${esc(tx('gevonden',{n,m:DIEREN.length}))} · ${esc(tx('mixen',{n:mx}))}</p><div class="tabs"><button id="tD" class="${boekTab==='dieren'?'aan':''}">${tx('tDieren')}</button><button id="tZ" class="${boekTab==='zoo'?'aan':''}">${tx('tZoo')}</button></div><div class="kaarten">${boekTab==='dieren'?dieren:''}</div>${boekTab==='zoo'?`<div class="kaarten">${zoo}</div>`:''}`, openBoek);
   on('tD',()=>{boekTab='dieren';openBoek();}); on('tZ',()=>{boekTab='zoo';openBoek();});
 }
 
 /* ---------- boot ---------- */
+const ontdekt=()=>Object.keys(S.ontdekt).filter(d=>DIER[d]).length;
+function wereldStatus(i){ const I=EILAND[i]; if(I.betaal&&!volledig)return 'betaal'; if(ontdekt()<I.nodig&&!S.open?.[i])return 'nodig'; return 'open'; }
 function openBoot(){
   if(D&&!D.host){ venster(`<h2>${tx('bootTitel')}</h2><p class="vraag">${tx('spGastMix')}</p>`); return; }
-  venster(`<h2>${tx('bootTitel')}</h2><div class="kaarten">${EILAND.map((I,i)=>{ const slot=i>0&&!volledig; return `<button class="kaart ${i===EIL?'aan':''} ${slot?'slot':''}" data-i="${i}"><img alt="" src="${icoon({a:DIEREN.find(d=>DIER[d].eil===i),b:DIEREN.filter(d=>DIER[d].eil===i)[1],s:i===2?'kroon':i===1?'banaan':'bril',c:0})}">${esc(I[TAAL])}<small>${i===EIL?tx('hier'):slot?'🔒 '+tx('slot'):tx('varen')}</small></button>`; }).join('')}</div>`, openBoot);
-  $('vPaneel').querySelectorAll('.kaart').forEach(b=>b.onclick=()=>{ snd.klik(); const i=+b.dataset.i; if(i===EIL)return; if(i>0&&!volledig){ naarBetaal(); return; } reis(i); });
+  const n=ontdekt();
+  venster(`<h2>${tx('bootTitel')}</h2><p class="sub">${esc(tx('gevonden',{n,m:DIEREN.length}))}</p><div class="kaarten">${EILAND.map((I,i)=>{ const st=wereldStatus(i), ds=DIEREN.filter(d=>DIER[d].eil===i);
+    return `<button class="kaart ${i===EIL?'aan':''} ${st!=='open'?'slot':''}" data-i="${i}"><img alt="" src="${icoon({a:ds[0],b:ds[1],c:0,g:{h:['bloem','muts','feest','propeller','viking','cowboy','piraat','kroon'][i]}})}"><span>${I.emo} ${esc(I[TAAL])}</span><small>${i===EIL?tx('hier'):st==='betaal'?'💎 '+tx('volle'):st==='nodig'?'🔒 '+esc(tx('nogNodig',{n:I.nodig-n})):ds.length+' '+tx('tDieren').toLowerCase()}</small>${I.k>1?`<small>⭐ ${tx('groot')}</small>`:''}</button>`; }).join('')}</div>`, openBoot);
+  $('vPaneel').querySelectorAll('.kaart').forEach(b=>b.onclick=()=>{ snd.klik(); const i=+b.dataset.i; if(i===EIL)return; const st=wereldStatus(i); if(st==='betaal'){ naarBetaal(); return; } if(st==='nodig'){ meld(tx('nogNodig',{n:EILAND[i].nodig-ontdekt()}),2); return; } reis(i); });
 }
-function reis(i){ sluit(); S.eil=EIL=i; bewaar(); bouwEiland(i); env=EILAND[i].lucht; schelpen.length=0; P.x=0;P.z=14;P.ry=Math.PI; plaatsZoo(true); meld(tx('aankomst',{e:EILAND[i][TAAL]}),2.2); snd.tada(); balk(); labelsOpnieuw(); zooVeranderd(); }
+function reis(i){ sluit(); S.eil=EIL=i; bewaar(); bouwEiland(i); env=EILAND[i].lucht; schelpen.length=0; P.x=0;P.z=14*SCH;P.ry=Math.PI; plaatsZoo(true); meld(tx('aankomst',{e:EILAND[i][TAAL]}),2.2); snd.tada(); balk(); labelsOpnieuw(); zooVeranderd(); }
 
 /* ---------- menu ---------- */
 function openMenu(){
@@ -389,8 +424,8 @@ const isGekocht=l=>(l||[]).some(p=>p&&p.productIdentifier===PRODUCT&&(p.purchase
 function zetVolledig(){ volledig=true; schrijf('wacky-volledig',true); }
 async function controleerAankoop(){ if(!NP)return; try{ const {purchases}=await NP.getPurchases({productType:'inapp'}); if(isGekocht(purchases))zetVolledig(); }catch{} try{ const {product}=await NP.getProduct({productIdentifier:PRODUCT,productType:'inapp'}); if(product&&product.priceString)prijsTekst=product.priceString; }catch{} }
 function naarBetaal(melding=''){
-  const kaart=i=>`<div class="kaart"><img alt="" src="${icoon({a:DIEREN.filter(d=>DIER[d].eil===i)[0],b:DIEREN.filter(d=>DIER[d].eil===i)[2],s:i===1?'ananas':'kroon',c:0})}">${esc(EILAND[i][TAAL])}<small>6 ${tx('tDieren').toLowerCase()}</small></div>`;
-  venster(`<h2>${tx('betaalTitel')}</h2><p class="sub">${tx('betaalUit')}</p><div class="kaarten" style="grid-template-columns:1fr 1fr">${kaart(1)}${kaart(2)}</div>
+  const kaart=i=>{ const ds=DIEREN.filter(d=>DIER[d].eil===i); return `<div class="kaart"><img alt="" src="${icoon({a:ds[0],b:ds[0],c:0,g:{h:['','','','kroon','viking','cowboy','top','bloem'][i]}})}">${EILAND[i].emo} ${esc(EILAND[i][TAAL])}<small>${ds.length} ${tx('tDieren').toLowerCase()}</small></div>`; };
+  venster(`<h2>${tx('betaalTitel')}</h2><p class="sub">${tx('betaalUit')}</p><div class="kaarten">${EILAND.map((I,i)=>I.betaal?kaart(i):'').join('')}</div>
    <div id="bzPoort" hidden><p class="lab">${tx('codeTyp')}</p><input class="codein" id="bzIn" inputmode="numeric" maxlength="8" autocomplete="off"><div class="rij"><button class="knop" id="bzOk">${tx('ok')}</button><button class="knop licht" id="bzTerug">${tx('annuleer')}</button></div></div>
    <p class="duFout" id="bzMelding">${esc(melding)}</p>
    <div class="rij" id="bzKnoppen"><button class="knop groot" id="bzKoop" ${NP?'':'disabled'}>${esc(tx('koop',{p:prijsTekst}))}</button><button class="knop licht klein" id="bzHerstel">${tx('herstel')}</button><button class="knop licht klein" id="bzCode">${tx('code')}</button></div>`, ()=>naarBetaal());
@@ -459,13 +494,13 @@ function ledenSync(st){
   gasten=nieuw; if(D.host&&Object.keys(nieuw).length)stuurZoo(); labelsOpnieuw(); balk(); if(open&&spView==='lobby')tekenSamen();
 }
 function geldigLook(l){ l=l||{}; return {huid:klem(l.huid|0,0,4),haar:HAAR.includes(l.haar)?l.haar:'kort',hk:klem(l.hk|0,0,5),trui:klem(l.trui|0,0,7)}; }
-function stuurZoo(){ if(!D||!D.host)return; D.kamer.stuur({t:'zoo',eil:EIL,w:S.zoo.slice(0,24).map(w=>[w.id,w.a,w.b,w.s,w.c])}); }
+function stuurZoo(){ if(!D||!D.host)return; D.kamer.stuur({t:'zoo',eil:EIL,w:S.zoo.slice(0,24).map(w=>[w.id,w.a,w.b,w.c,SLOTS.map(x=>w.g[x]||'').join(',')])}); }
 function zooVeranderd(){ if(D&&D.host)stuurZoo(); }
 function ontvang(p){
   const t=p.t, g=id=>gasten[id];
   if(t==='pos'&&typeof p.id==='string'&&g(p.id)&&Array.isArray(p.p)){ const[x,z,r,l]=p.p; if(Number.isFinite(x)&&Number.isFinite(z)){ const q=g(p.id); q.tx=klem(x,-25,25); q.tz=klem(z,-25,25); q.tr=Number.isFinite(r)?r:0; q.loop=l===1; } }
   else if(t==='emo'&&g(p.id)){ const i=p.e|0; if(EMO[i]){ g(p.id).emo={e:EMO[i],t:2.2}; if(i===1)g(p.id).dans=2.2; } }
-  else if(t==='zoo'&&!D.host&&Array.isArray(p.w)){ const e=klem(p.eil|0,0,2); const lijst=p.w.slice(0,24).map(a=>Array.isArray(a)?{id:a[0]|0,a:a[1],b:a[2],s:a[3],c:a[4]|0}:null).filter(w=>w&&DIER[w.a]&&DIER[w.b]&&SNACK[w.s]&&KLEUR[w.c]!==undefined);
+  else if(t==='zoo'&&!D.host&&Array.isArray(p.w)){ const e=klem(p.eil|0,0,EILAND.length-1); const lijst=p.w.slice(0,24).map(a=>{ if(!Array.isArray(a))return null; const gs=String(a[4]||'').split(','), g={}; SLOTS.forEach((x,i)=>{ if(gs[i])g[x]=gs[i]; }); return normWezen({id:a[0]|0,a:a[1],b:a[2],c:a[3]|0,g}); }).filter(Boolean);
     const eerst=!D.zoo; D.zoo=lijst; clearTimeout(D.tm); if(EIL!==e||eerst){ EIL=e; bouwEiland(e); env=EILAND[e].lucht; RT.clear(); schelpen.length=0; } plaatsZoo(false); for(const id of [...RT.keys()]) if(!lijst.some(w=>w.id===id))RT.delete(id); if(open&&spView==='lobby')tekenSamen(); balk(); }
   else if(t==='cp'&&!D.host&&Array.isArray(p.c)){ for(const a of p.c){ if(!Array.isArray(a))continue; const r=RT.get(a[0]|0); if(r&&Number.isFinite(a[1])&&Number.isFinite(a[2])){ r.nx=a[1]; r.nz=a[2]; } } }
   else if(t==='sp'&&!D.host&&Array.isArray(p.s)&&schelpen.length<60){ const[id,x,z,v]=p.s; if(Number.isInteger(id)&&Number.isFinite(x)&&Number.isFinite(z)) schelpen.push({id,x:klem(x,-20,20),z:klem(z,-20,20),v:klem(v|0,1,8),y:1.2,vy:2.5,st:'val'}); }
@@ -486,8 +521,8 @@ function label(k,tekst,p,cls=''){ let e=LAB.get(k); if(!e){ e=document.createEle
   if(e.dataset.t!==tekst){ e.dataset.t=tekst; e.innerHTML=tekst; } const q=E.project(p); const zie=q.ok&&q.x>-50&&q.x<innerWidth+50&&q.y>-50&&q.y<innerHeight+50; e.hidden=!zie; if(zie){ e.style.left=q.x+'px'; e.style.top=q.y+'px'; } return e; }
 function tekenLabels(){
   if(toest!=='spel'){ for(const e of LAB.values())e.hidden=true; return; }
-  const hoog={ei:3.4,fusie:3.9,boom:5.6,weeg:2.6,klok:6.6,boot:2.2,boek:1.9};
-  for(const k of GEB){ const p=PLEK[k]; label('g'+k,esc(tx(k)),[k==='boot'?1.9:p.x,hoog[k],k==='boot'?18.4:p.z]); }
+  const hoog={ei:3.4,fusie:3.9,boom:5.6,weeg:2.6,klok:6.6,boot:2.2,boek:1.9,kast:4.1};
+  for(const k of GEB){ const p=PLEK[k]; label('g'+k,esc(tx(k)),[k==='boot'?1.9*SCH:p.x,hoog[k]*SCH,k==='boot'?18.4*SCH:p.z]); }
   if(mijnEmo) label('mij','<span class="emo">'+mijnEmo.e+'</span>',[P.x,2.3,P.z],'speler'); else if(LAB.has('mij')){LAB.get('mij').remove();LAB.delete('mij');}
   for(const id in gasten){ const q=gasten[id]; label('s'+id,(q.emo?'<span class="emo">'+q.emo.e+'</span>':'')+esc(q.naam),[q.x,2.3,q.z],'speler'); }
   for(const k of [...LAB.keys()]) if(k[0]==='s'&&!gasten[k.slice(1)]){ LAB.get(k).remove(); LAB.delete(k); }
@@ -531,9 +566,9 @@ function stap(dt){
 async function begin(){
   if(!E.init(cv)){ $('titel').hidden=false; $('titel').innerHTML='<div class="paneel"><h2>3D?</h2><p>Probeer het in een recente versie van Chrome, Safari, Edge of Firefox.</p></div>'; return; }
   try{ await Promise.race([Promise.all([document.fonts.load('800 80px "Baloo 2"'),document.fonts.load('700 20px "Baloo 2"')]),new Promise(r=>setTimeout(r,2500))]); }catch{}
-  S.look=geldigLook(S.look); bouwGezichten(); EIL=S.eil=klem(S.eil|0,0,2); if(EIL>0&&!volledig)EIL=S.eil=0; bouwEiland(EIL); env=EILAND[EIL].lucht; E.resize(); maakEiIconen();
+  S.look=geldigLook(S.look); bouwGezichten(); EIL=S.eil=klem(S.eil|0,0,EILAND.length-1); if(EILAND[EIL].betaal&&!volledig)EIL=S.eil=0; bouwEiland(EIL); env=EILAND[EIL].lucht; E.resize(); maakEiIconen();
   // op het titelscherm lopen er altijd een paar gekke beestjes rond
-  if(!S.zoo.length) TITELZOO=[{id:9001,a:'haai',b:'kroko',s:'sneakers',c:0},{id:9002,a:'olifant',b:'kikker',s:'kroon',c:0},{id:9003,a:'pinguin',b:'tijger',s:'bril',c:2},{id:9004,a:'giraf',b:'haai',s:'donut',c:0},{id:9005,a:'schild',b:'aap',s:'ijsje',c:1},{id:9006,a:'flamingo',b:'flamingo',s:'banaan',c:0}];
+  if(!S.zoo.length) TITELZOO=[{id:9001,a:'haai',b:'kroko',c:0,g:{v:'sneakers',h:'propeller'}},{id:9002,a:'olifant',b:'kikker',c:0,g:{h:'kroon'}},{id:9003,a:'pinguin',b:'tijger',c:2,g:{f:'bril'}},{id:9004,a:'giraf',b:'haai',c:0,g:{l:'donut'}},{id:9005,a:'capy',b:'capy',c:0,g:{h:'cowboy',f:'snor'}},{id:9006,a:'flamingo',b:'flamingo',c:0,g:{h:'feest'}},{id:9007,a:'draak',b:'aap',c:0,g:{f:'bril'}},{id:9008,a:'konijn',b:'axolotl',c:1,g:{h:'bloem'}}];
   plaatsZoo(true); naar('titel'); teksten();
   window.WACKY={get S(){return S},get P(){return P},get toest(){return toest},stap,stick,RT,get D(){return D},openEi,openFusie,startRonde,openBoek,openBoot,broedUit,naarBetaal,reis};
   requestAnimationFrame(lus);
