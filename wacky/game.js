@@ -29,7 +29,7 @@ const TXT = {
   kLees:'Hoe laat is het?', kToren:'Kijk naar de klokkentoren. Hoe laat is het daar?', kLater:'Het is {t}. Je ei komt uit over {m}. Hoe laat is dat?', kMin:'{n} minuten', kUur:'1 uur', kUren:'{n} uur', kHalf:'een half uur', kKwart:'een kwartier',
   boekTitel:'Verzamelboek', tDieren:'Dieren', tZoo:'Mijn beestjes', gevonden:'{n} van {m} dieren gevonden', mixen:'{n} gekke mengsels ontdekt', geenZoo:'Nog geen beestjes. Koop een ei!', perKeer:'{n} per keer',
   bootTitel:'Met de boot naar…', hier:'Je bent hier', varen:'Varen!', slot:'Ontgrendel', aankomst:'Welkom op {e}!',
-  betaalTitel:'Ontdek alle werelden!', betaalUit:'De eerste 3 werelden zijn gratis. Ontgrendel 5 grote werelden met 23 nieuwe dieren, eenmalig betalen. Samen spelen blijft altijd gratis.', koop:'Ontgrendel voor {p}', herstel:'Aankoop herstellen', code:'Ik heb een code', codeTyp:'Typ je code', codeFout:'Die code klopt niet.', bezig:'Even geduld…', mislukt:'Kopen lukte niet. Probeer het later opnieuw.', geenAankoop:'Geen eerdere aankoop gevonden.', kanNiet:'Kopen kan hier niet.', ok:'Verder', annuleer:'Annuleren', ontgrendeld:'Alle werelden zijn open!',
+  betaalTitel:'Ontdek alle werelden!', betaalUit:'De eerste 3 werelden zijn gratis. Ontgrendel 5 grote werelden met 25 nieuwe dieren, eenmalig betalen. Samen spelen blijft altijd gratis.', koop:'Ontgrendel voor {p}', herstel:'Aankoop herstellen', code:'Ik heb een code', codeTyp:'Typ je code', codeFout:'Die code klopt niet.', bezig:'Even geduld…', mislukt:'Kopen lukte niet. Probeer het later opnieuw.', geenAankoop:'Geen eerdere aankoop gevonden.', kanNiet:'Kopen kan hier niet.', ok:'Verder', annuleer:'Annuleren', ontgrendeld:'Alle werelden zijn open!',
   vol:'Je eiland is vol! Meng beestjes om plaats te maken.',
   klHaar:'Haar', klHaarKl:'Haarkleur', klHuid:'Huid', klTrui:'Trui', klKlaar:'Klaar',
   spNaam:'Kies je spelersnaam', spNaamUit:'Zo zien je vrienden jou. Elke naam bestaat maar één keer.', spNeem:'Deze wil ik', spAnder:'Andere naam', spBezet:'Die naam is al bezet. Kies een andere.', spGeenNet:'Geen verbinding. Samen spelen werkt alleen met internet.',
@@ -52,7 +52,7 @@ const TXT = {
   kLees:'What time is it?', kToren:'Look at the clock tower. What time is it there?', kLater:'It is {t}. Your egg hatches in {m}. What time will it be?', kMin:'{n} minutes', kUur:'1 hour', kUren:'{n} hours', kHalf:'half an hour', kKwart:'a quarter of an hour',
   boekTitel:'Collection Book', tDieren:'Animals', tZoo:'My critters', gevonden:'{n} of {m} animals found', mixen:'{n} wacky mixes discovered', geenZoo:'No critters yet. Buy an egg!', perKeer:'{n} each time',
   bootTitel:'Take the boat to…', hier:'You are here', varen:'Sail!', slot:'Unlock', aankomst:'Welcome to {e}!',
-  betaalTitel:'Discover all the worlds!', betaalUit:'The first 3 worlds are free. Unlock 5 big worlds with 23 new animals, with one single payment. Playing together is always free.', koop:'Unlock for {p}', herstel:'Restore purchase', code:'I have a code', codeTyp:'Type your code', codeFout:'That code is not right.', bezig:'Just a moment…', mislukt:'The purchase did not work. Please try again later.', geenAankoop:'No earlier purchase found.', kanNiet:'Buying is not possible here.', ok:'Continue', annuleer:'Cancel', ontgrendeld:'All worlds are open!',
+  betaalTitel:'Discover all the worlds!', betaalUit:'The first 3 worlds are free. Unlock 5 big worlds with 25 new animals, with one single payment. Playing together is always free.', koop:'Unlock for {p}', herstel:'Restore purchase', code:'I have a code', codeTyp:'Type your code', codeFout:'That code is not right.', bezig:'Just a moment…', mislukt:'The purchase did not work. Please try again later.', geenAankoop:'No earlier purchase found.', kanNiet:'Buying is not possible here.', ok:'Continue', annuleer:'Cancel', ontgrendeld:'All worlds are open!',
   vol:'Your island is full! Mix critters to make room.',
   klHaar:'Hair', klHaarKl:'Hair colour', klHuid:'Skin', klTrui:'Shirt', klKlaar:'Done',
   spNaam:'Pick your player name', spNaamUit:'This is how your friends see you. Every name exists only once.', spNeem:'I want this one', spAnder:'Another name', spBezet:'That name is taken. Pick another one.', spGeenNet:'No connection. Playing together needs the internet.',
@@ -118,8 +118,8 @@ function confetti(x,y,z,n=40){ for(let i=0;i<n;i++)conf.push({x,y,z,vx:(R()-.5)*
 const ICO=new Map(); let lichtIcoon=null;
 function icoon(w, groot){
   const k=wezenSleutel(w)+(groot?'G':''); if(ICO.has(k))return ICO.get(k);
-  const m=wezenMesh(w), Sc=schaalVan(w), h=m.hoogte*Sc, l=(m.L.r||.5)*Sc*1.6+.5, d=Math.max(h*1.05,l)*1.7+.7;
-  const url=E.icon(()=>tekenWezen(w,{x:0,z:0,ry:.55,t:1.3,id:3,aura:false}),{eye:[d*.42,h*.5+d*.22,d],at:[0,h*.46,0],fov:.55,shift:0,size:Math.max(3,d),focus:[0,h*.4,0]},lichtIcoon,groot?360:200);
+  const m=wezenMesh(w), Sc=schaalVan(w), hoed=w.g&&w.g.h?({top:.75,chef:.8,kroon:.55,ananas:.8,ijsje:.75,feest:.7,propeller:.6,viking:.55,koptel:.6}[w.g.h]||.45):0, h=(m.hoogte+hoed)*Sc, l=(m.L.r||.5)*Sc*1.6+.5, d=Math.max(h*1.12,l)*1.75+.8;
+  const url=E.icon(()=>tekenWezen(w,{x:0,z:0,ry:.55,t:1.3,id:3,aura:false}),{eye:[d*.42,h*.5+d*.22,d],at:[0,h*.46,0],fov:.55,shift:0,size:Math.max(3,d),focus:[0,h*.4,0]},lichtIcoon,groot?360:240);
   ICO.set(k,url); return url;
 }
 const eiIcoon={};
@@ -721,7 +721,7 @@ async function begin(){
   // op het titelscherm lopen er altijd een paar gekke beestjes rond
   if(!S.zoo.length) TITELZOO=[{id:9001,a:'haai',b:'kroko',c:0,g:{v:'sneakers',h:'propeller'}},{id:9002,a:'olifant',b:'kikker',c:0,g:{h:'kroon'}},{id:9003,a:'pinguin',b:'tijger',c:2,g:{f:'bril'}},{id:9004,a:'giraf',b:'haai',c:0,g:{l:'donut'}},{id:9005,a:'capy',b:'capy',c:0,g:{h:'cowboy',f:'snor'}},{id:9006,a:'flamingo',b:'flamingo',c:0,g:{h:'feest'}},{id:9007,a:'draak',b:'aap',c:0,g:{f:'bril'}},{id:9008,a:'konijn',b:'axolotl',c:1,g:{h:'bloem'}}];
   plaatsZoo(true); naar('titel'); teksten();
-  window.WACKY={get S(){return S},get KIST(){return KIST},openKist,kistNu(){kistT=0},get P(){return P},get toest(){return toest},stap,stick,RT,get D(){return D},openEi,openFusie,startRonde,openBoek,openBoot,broedUit,naarBetaal,reis};
+  window.WACKY={get S(){return S},icoon,get KIST(){return KIST},openKist,kistNu(){kistT=0},get P(){return P},get toest(){return toest},stap,stick,RT,get D(){return D},openEi,openFusie,startRonde,openBoek,openBoot,broedUit,naarBetaal,reis};
   requestAnimationFrame(lus);
 }
 let TITELZOO=null; const _zoo=ZOO; ZOO=()=>toest==='titel'&&TITELZOO&&!S.zoo.length?TITELZOO:_zoo();

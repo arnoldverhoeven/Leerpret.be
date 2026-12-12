@@ -1,0 +1,9 @@
+{
+  "appId": "be.agvit.wackyisle",
+  "appName": "Wacky Isle",
+  "webDir": "www",
+  "backgroundColor": "#5fc4ec",
+  "android": { "backgroundColor": "#5fc4ec", "allowMixedContent": false },
+  "ios": { "contentInset": "never", "backgroundColor": "#5fc4ec", "scrollEnabled": false },
+  "plugins": { "SplashScreen": { "launchAutoHide": true, "launchShowDuration": 1200, "backgroundColor": "#5fc4ec" } }
+}
