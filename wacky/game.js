@@ -169,7 +169,7 @@ function plaatsZoo(alles){ for(const w of ZOO()){ if(!alles&&RT.has(w.id))contin
 /* ---------- beweging ---------- */
 function botsen(o,r=.45){
   for(const[bx,bz,br]of BOT){ const dx=o.x-bx,dz=o.z-bz,d=Math.hypot(dx,dz),m=br+r; if(d<m&&d>1e-4){ o.x=bx+dx/d*m; o.z=bz+dz/d*m; } }
-  const d=Math.hypot(o.x,o.z); if(d>ROND){ o.x*=ROND/d; o.z*=ROND/d; }
+  const d=Math.hypot(o.x,o.z), m=ROND*vorm(Math.atan2(o.z,o.x)); if(d>m){ o.x*=m/d; o.z*=m/d; }
 }
 function pasSpeler(dt){
   let x=(toets.arrowright||toets.d?1:0)-(toets.arrowleft||toets.a||toets.q?1:0), z=(toets.arrowdown||toets.s?1:0)-(toets.arrowup||toets.w||toets.z?1:0);
