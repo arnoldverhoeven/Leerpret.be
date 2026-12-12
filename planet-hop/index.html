@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Planet Hop: Space Math Adventure</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0d1233">
+<meta property="og:title" content="Planet Hop: Space Math Adventure">
+<meta property="og:description" content="Fly your own little rocket through space, visit wacky planets, rescue lost space sheep and fill your fuel tank with math.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<style>
+@font-face{font-family:'Baloo 2';font-weight:500 700;font-display:swap;src:url('fonts/baloo2-700.woff') format('woff')}
+@font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url('fonts/baloo2-800.woff') format('woff')}
+/* VOICE silly, bouncy cartoon space
+   IDEA a pocket-sized galaxy you can really fly through
+   PICTURE the 3D universe fills the screen; panels are chunky toy cards
+   COLOUR AND TYPE deep space navy, rocket orange, star yellow, alien green; Baloo 2
+   LAYOUT steering bottom-left, boost bottom-right, counters at the top */
+:root{--navy:#141a46;--navy2:#222b6b;--oranje:#ff7a2f;--diep:#c9480a;--geel:#ffd21f;--groen:#4fdc6a;--wit:#fffaf0;--inkt:#141a46;--roze:#ff5fa8;--cyaan:#38d6ff;--zacht:#ffe9c4}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#05071a;color:var(--inkt);font:600 17px/1.35 "Baloo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--geel);outline-offset:3px}
+h1,h2,h3,p{margin:0}
+.knop{background:var(--navy);color:#fff;border-radius:18px;padding:12px 24px;min-height:54px;font-weight:700;font-size:20px;box-shadow:0 6px 0 var(--oranje),0 12px 22px #00000066;transition:transform .08s,box-shadow .08s}
+.knop:active{transform:translateY(5px);box-shadow:0 1px 0 var(--oranje)}
+.knop.groot{font:800 30px/1 "Baloo 2",sans-serif;padding:18px 44px;background:var(--oranje);box-shadow:0 8px 0 var(--diep),0 16px 28px #00000077}
+.knop.groot:active{box-shadow:0 2px 0 var(--diep)}
+.knop.licht{background:var(--zacht);color:var(--inkt);box-shadow:0 5px 0 #e3c48d}
+.scherm{position:fixed;inset:0;z-index:10}
+/* title */
+#titel{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(clamp(40px,7vh,70px) + env(safe-area-inset-top)) 16px calc(clamp(26px,6vh,56px) + env(safe-area-inset-bottom));pointer-events:none}
+#titel>*{pointer-events:auto}
+.logo{text-align:center;font:800 clamp(70px,15vmin,150px)/.86 "Baloo 2",sans-serif;color:#fff3d0;-webkit-text-stroke:.035em var(--navy);paint-order:stroke fill;text-shadow:0 .015em 0 #ff7a2f,0 .03em 0 #ff7a2f,0 .045em 0 #f0631a,0 .06em 0 #d4520e,0 .075em 0 #b4440b,0 .14em .2em #000a;transform:rotate(-3deg)}
+.logo span{display:block;color:var(--groen);transform:rotate(5deg) translateX(.25em)}
+.ondertitel{margin-top:18px;text-align:center;font:800 clamp(20px,3.6vmin,30px)/1 "Baloo 2",sans-serif;color:var(--geel);letter-spacing:.04em;text-shadow:0 3px 0 var(--navy),0 6px 14px #000}
+#titel .tip{color:#cfd6ff;font-weight:600;font-size:16px;text-align:center;margin-top:14px;text-shadow:0 2px 6px #000}
+/* top bar */
+#balk{position:fixed;z-index:8;top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.pil{display:flex;align-items:center;gap:8px;background:var(--navy);color:#fff;border-radius:99px;padding:5px 16px 5px 10px;min-height:44px;font-weight:700;font-size:19px;box-shadow:0 3px 0 var(--oranje),0 8px 18px #0006;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pil .ik{font-size:24px;line-height:1}
+.pil.pop{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.18)}}
+#brandstof{min-width:190px}
+.tank{position:relative;flex:1;height:16px;border-radius:9px;background:#0a0e2e;box-shadow:inset 0 0 0 2px #3a4596;overflow:hidden;min-width:100px}
+.tank i{position:absolute;inset:0 auto 0 0;width:50%;background:linear-gradient(90deg,#ff4f2f,#ffb02e 45%,#4fdc6a);border-radius:9px;transition:width .25s}
+.tank.laag i{animation:knipper .6s infinite alternate}
+@keyframes knipper{to{opacity:.35}}
+/* markers */
+#merkers{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.merk{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;font-weight:700;font-size:15px;text-shadow:0 2px 4px #000,0 0 10px #000;white-space:nowrap;transition:opacity .2s}
+.merk b{font-weight:800;font-size:17px}
+.merk small{font-size:14px;color:var(--geel)}
+.merk .pijl{width:0;height:0;border:9px solid transparent;border-top:12px solid var(--geel);filter:drop-shadow(0 2px 3px #000)}
+.merk.rand{transform:translate(-50%,-50%)}
+.merk.rand .pijl{display:none}
+.merk.doel b{color:var(--groen)}
+/* controls */
+#stuur{position:fixed;z-index:9;left:calc(18px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#ffffff14,#ffffff08 60%,#ffffff1c);box-shadow:inset 0 0 0 3px #ffffff40;touch-action:none}
+#knuppel{position:absolute;left:50%;top:50%;width:66px;height:66px;margin:-33px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb47a,var(--oranje) 55%,var(--diep));box-shadow:0 6px 14px #0008}
+#turbo{position:fixed;z-index:9;right:calc(20px + env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom));width:118px;height:118px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff07a,var(--geel) 55%,#d9a100);color:var(--navy);font:800 22px/1 "Baloo 2",sans-serif;box-shadow:0 8px 0 #b37f00,0 14px 24px #0008;touch-action:none}
+#turbo.aan{transform:translateY(6px) scale(.97);box-shadow:0 2px 0 #b37f00}
+#land{position:fixed;z-index:9;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--groen);color:var(--navy);box-shadow:0 7px 0 #219a3a,0 14px 26px #0008;font:800 24px/1 "Baloo 2",sans-serif;padding:16px 30px;border-radius:20px;white-space:nowrap;animation:wiebel 1.2s infinite}
+@keyframes wiebel{50%{transform:translateX(-50%) scale(1.06)}}
+/* speech */
+#praat{position:fixed;z-index:7;left:0;top:0;max-width:min(300px,70vw);background:#fff;color:var(--inkt);border-radius:20px;padding:10px 16px;font-weight:700;font-size:18px;line-height:1.25;box-shadow:0 0 0 4px var(--navy),0 10px 24px #0008;transform:translate(-50%,-100%);pointer-events:none}
+#praat::after{content:"";position:absolute;left:50%;bottom:-14px;margin-left:-10px;border:10px solid transparent;border-top:14px solid #fff}
+#praat.pop{animation:praatpop .3s}
+@keyframes praatpop{0%{transform:translate(-50%,-100%) scale(.6)}70%{transform:translate(-50%,-100%) scale(1.06)}}
+#melding{position:fixed;z-index:9;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:16px;padding:10px 20px;font-weight:700;font-size:19px;box-shadow:0 4px 0 var(--oranje),0 10px 22px #0008;max-width:min(560px,90vw);text-align:center;pointer-events:none;transition:opacity .3s}
+/* quiz */
+#quiz{position:fixed;z-index:11;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:min(430px,calc(100vw - 28px));background:var(--wit);border-radius:26px;padding:18px;box-shadow:0 0 0 5px var(--navy),0 10px 0 5px var(--oranje),0 24px 50px #000a}
+#quiz .kop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;color:var(--diep);font-size:16px;text-transform:uppercase;letter-spacing:.05em}
+#vraag{font:800 clamp(24px,4.4vmin,34px)/1.15 "Baloo 2",sans-serif;margin:8px 0 14px;text-wrap:balance}
+#vraag.lang{font-size:clamp(19px,3.2vmin,24px)}
+#antw{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#antw button{background:var(--navy);color:#fff;border-radius:18px;min-height:64px;font:800 28px/1 "Baloo 2",sans-serif;box-shadow:0 6px 0 var(--cyaan);transition:transform .08s}
+#antw button.klein{font-size:20px}
+#antw button:active{transform:translateY(4px)}
+#antw button.goed{background:var(--groen);color:var(--navy);box-shadow:0 6px 0 #219a3a}
+#antw button.fout{background:#e2433a;box-shadow:0 6px 0 #9b231c;animation:schud .35s}
+@keyframes schud{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#quiz .tank{height:20px;margin-top:14px}
+#quiz .onder{display:flex;gap:10px;margin-top:14px}
+#quiz .onder .knop{flex:1}
+#slot{position:fixed;z-index:11;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:min(420px,calc(100vw - 28px));background:var(--wit);border-radius:26px;padding:20px;box-shadow:0 0 0 5px var(--navy),0 10px 0 5px var(--oranje),0 24px 50px #000a}
+#slot h3{font:800 28px/1.05 "Baloo 2",sans-serif}
+#slot p{margin:8px 0 16px;font-weight:600}
+#slot .knop{width:100%;margin-top:10px}
+@media (max-width:640px){#stuur{width:124px;height:124px}#turbo{width:100px;height:100px;font-size:19px}.pil{font-size:16px;min-height:38px;padding:3px 12px 3px 8px}#brandstof{min-width:150px}}
+@media (max-height:560px){#quiz{padding:12px}#vraag{margin:4px 0 8px}#antw button{min-height:50px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="merkers"></div>
+<div id="balk" hidden>
+  <div class="pil" id="brandstof"><span class="ik">⛽</span><div class="tank" id="tank"><i></i></div></div>
+  <div class="pil" id="sterren"><span class="ik">⭐</span><span id="sterN">0</span></div>
+  <div class="pil" id="schapen"><span class="ik">🐑</span><span id="schaapN">0/10</span></div>
+</div>
+<div id="melding" hidden></div>
+<div id="praat" hidden></div>
+<div id="stuur" hidden><div id="knuppel"></div></div>
+<button id="turbo" hidden aria-label="Boost">BOOST</button>
+<button id="land" hidden></button>
+
+<div id="quiz" hidden>
+  <div class="kop"><span id="qTitel">Fuel up!</span><span id="qTeller"></span></div>
+  <p id="vraag"></p>
+  <div id="antw"></div>
+  <div class="tank" id="qTank"><i></i></div>
+  <div class="onder"><button class="knop licht" id="opstijgen">🚀 Take off</button></div>
+</div>
+
+<div id="slot" hidden>
+  <h3 id="slotTitel"></h3>
+  <p id="slotTekst"></p>
+  <button class="knop groot" id="slotKoop">🌌 Unlock the whole galaxy</button>
+  <button class="knop licht" id="slotTerug">🚀 Back to space</button>
+</div>
+
+<div id="titel" class="scherm">
+  <div>
+    <h1 class="logo">Planet<span>Hop!</span></h1>
+    <p class="ondertitel">SPACE MATH ADVENTURE</p>
+  </div>
+  <div style="text-align:center">
+    <button class="knop groot" id="start">🚀 Blast off!</button>
+    <p class="tip" id="tip">Steer with the stick or the arrow keys · hold BOOST or the space bar to zoom</p>
+  </div>
+</div>
+
+<script src="engine.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
