@@ -12,7 +12,7 @@ const EILAND = [
   {id:'frost',   emo:'❄️', en:'Frostbite Fjord',       nl:'Frostbite Fjord',       k:1.25, nodig:14, betaal:1, zand:'#dfe9f2', gras:'#f4f8fb', gras2:'#dce8f2', diep:'#2d5f9e', pad:'#c8d6e3', boom:'den', deco:'steen', lucht:{sun:[-.4,.7,.7], sunC:[1.9,1.9,2.05], sky:[.75,.82,.98], gnd:[.5,.55,.62], top:L_('#6aa8e6'), fog:L_('#e6f0fa'), fogD:.010}},
   {id:'safari',  emo:'🦁', en:'Sizzle Safari',         nl:'Sizzle Safari',         k:1.3,  nodig:18, betaal:1, zand:'#e8c88a', gras:'#d8b45a', gras2:'#c9a24a', diep:'#2a8fb0', pad:'#f0dcaa', boom:'acacia', deco:'steen', lucht:{sun:[-.6,.6,.55], sunC:[2.4,1.8,1.2], sky:[.8,.72,.6], gnd:[.45,.35,.22], top:L_('#f0a050'), fog:L_('#ffe2b0'), fogD:.011}},
   {id:'dino',    emo:'🌋', en:'Dino Volcano',          nl:'Dino Volcano',          k:1.3,  nodig:22, betaal:1, zand:'#5a4a44', gras:'#4f7a3a', gras2:'#3a5f2c', diep:'#c2401a', pad:'#8a7a70', boom:'varen', deco:'rots', vulkaan:1, lucht:{sun:[.5,.6,.5], sunC:[2.2,1.4,1.0], sky:[.7,.5,.45], gnd:[.4,.2,.15], top:L_('#6a3a5a'), fog:L_('#e8a080'), fogD:.013}},
-  {id:'rainbow', emo:'🌈', en:'Rainbow Cloud Kingdom', nl:'Rainbow Cloud Kingdom', k:1.35, nodig:26, betaal:1, zand:'#ffffff', gras:'#8fd0ff', gras2:'#c9b3ff', diep:'#f4f0ff', pad:'#ffe9a8', boom:'wolk', deco:'regenboog', regenboog:1, lucht:{sun:[-.3,.9,.5], sunC:[2,1.95,2.05], sky:[.85,.85,1], gnd:[.6,.55,.7], top:L_('#9ab8ff'), fog:L_('#fbe6ff'), fogD:.009}}
+  {id:'rainbow', emo:'🌈', en:'Rainbow Cloud Kingdom', nl:'Rainbow Cloud Kingdom', k:1.35, nodig:26, betaal:1, zand:'#ffc4e6', gras:'#8fe08a', gras2:['#ff7a7a','#ffb35c','#ffe066','#6fe08a','#6cc8ff','#b98cff'], diep:'#d9c8ff', pad:['#ff5a5a','#ff9a3c','#ffd23f','#4fd36a','#3fb0ff','#9b6bff'], boom:'wolk', deco:'regenboog', regenboog:1, lucht:{sun:[-.3,.9,.5], sunC:[2,1.9,1.85], sky:[.58,.7,1], gnd:[.55,.6,.5], top:L_('#4f86ec'), fog:L_('#c9d8ff'), fogD:.007}}
 ];
 // buildings: place, radius (collisions), door mat (base size; scaled per world)
 const BASIS = {
@@ -71,7 +71,8 @@ function snoep(b,x,z,s,r){ if(r()<.5){ b.add(G.cyl(.08*s,.08*s,2.6*s,8),T(x,1.3*
   else { b.add(G.cyl(.12*s,.15*s,2*s,8),T(x,1*s,z),'#f4d0a0'); for(let k=0;k<5;k++) b.add(blob(k+x,.12),T(x+Math.cos(k*1.3)*.5*s,(2.4+r()*.6)*s,z+Math.sin(k*1.3)*.5*s,0,k,0,1*s),['#ffb3d9','#c9b3ff','#b3e5ff'][k%3],6); } BOT.push([x,z,.4*s]); }
 function acacia(b,x,z,s,r){ b.add(G.lathe([[.3*s,0],[.2*s,.5*s],[.16*s,2.6*s]],10),T(x,0,z,0,0,.1),'#7a5230'); for(const k of[-1,1]) b.add(G.capsule(.1*s,1.2*s,6),T(x+k*.4*s,2.7*s,z,0,0,-k*.7),'#7a5230'); b.add(blob(x,.08),T(x,3.3*s,z,0,0,0,2.2*s,.45*s,1.8*s),'#6f9a3a',3); BOT.push([x,z,.4*s]); }
 function varen(b,x,z,s,r){ for(let k=0;k<8;k++){ const a=k/8*Math.PI*2+r(); b.add(G.sheet((u,v)=>[(v-.5)*.5*s*Math.sin(u*Math.PI),u*1.6*s-u*u*1.1*s,u*1.8*s],8,3,.02),T(x,0,z,0,a),k%2?'#3f8a3a':'#4f9a43',3); } b.add(blob(x,.2),T(x+1.2*s,.4,z+.6,0,0,0,.6*s,.4*s,.6*s),'#4a3e3a'); BOT.push([x,z,.6*s]); }
-function wolkBoom(b,x,z,s,r){ for(let k=0;k<6;k++) b.add(blob(k+x,.08),T(x+Math.cos(k)*.9*s,(.8+r()*1.6)*s,z+Math.sin(k)*.9*s,0,k,0,(.9+r()*.5)*s),k%3===0?'#ffe2f4':'#ffffff',6); b.add(G.cyl(.05*s,.05*s,1*s,6),T(x,.5*s,z),'#ffd23f'); BOT.push([x,z,.7*s]); }
+const REGEN=['#ff9aa8','#ffc27a','#fff08a','#9df0a6','#9ed8ff','#c9a8ff']; let wolkN=0;
+function wolkBoom(b,x,z,s,r){ const c=REGEN[wolkN++%6], c2=REGEN[(wolkN+1)%6]; for(let k=0;k<6;k++) b.add(blob(k+x,.08),T(x+Math.cos(k)*.9*s,(.8+r()*1.6)*s,z+Math.sin(k)*.9*s,0,k,0,(.9+r()*.5)*s),k%3===0?c2:c,6); b.add(G.cyl(.05*s,.05*s,1*s,6),T(x,.5*s,z),'#ffd23f'); BOT.push([x,z,.7*s]); }
 const F='"Baloo 2",sans-serif';
 function bord(tekst, kleur='#ff8a1f') { const c=document.createElement('canvas'); c.width=512; c.height=160; const x=c.getContext('2d'); x.fillStyle='#17264d'; x.beginPath(); x.roundRect(4,4,504,152,36); x.fill(); x.lineWidth=10; x.strokeStyle=kleur; x.stroke(); x.fillStyle='#fff3d0'; x.textAlign='center'; x.textBaseline='middle'; let f=92; do{ x.font=`800 ${f}px ${F}`; f-=4; }while(x.measureText(tekst).width>450&&f>30); x.fillText(tekst,256,86); return E.texture(c); }
 
@@ -127,14 +128,14 @@ function bouwEiland(i){
   const V=(x,z)=>{ const k=vorm(Math.atan2(z,x)); return [x*k,z*k]; };
   if(I.regenboog){ // floating island: rocky underside, a sea of clouds far below
     b.add(kust(G.lathe([[23,-.6],[19,-3.5],[12,-7.5],[5,-10.5],[0,-11.5]],96)),M4.id(),'#b9a6e8',6);
-    for(let k=0;k<26;k++){ const a=k/26*6.28; b.add(blob(k,.1),T(Math.cos(a)*(34+k%3*12),-16+Math.sin(k)*1.5,Math.sin(a)*(34+k%3*12),0,k,0,9,2.4,7),k%4?'#ffffff':'#ffe8fb',6); }
+    for(let k=0;k<26;k++){ const a=k/26*6.28; b.add(blob(k,.1),T(Math.cos(a)*(34+k%3*12),-16+Math.sin(k)*1.5,Math.sin(a)*(34+k%3*12),0,k,0,9,2.4,7),['#ffd9e8','#ffe9c9','#fff7c2','#d9f7dc','#d6ecff','#e9dcff'][k%6],6); }
     b.add(G.disc(48),T(0,-17,0,0,0,0,130),'#f6ecff',6);
   } else b.add(G.disc(48),T(0,-.35,0,0,0,0,130),I.diep,5);
   b.add(kust(G.lathe([[23,-.6],[22,-.1],[20.5,.05],[19.2,.12],[0,.12]],128)),M4.id(),I.zand,1);
   b.add(kust(G.lathe([[18.2,.1],[17.6,.2],[16,.24],[0,.24]],128)),M4.id(),I.gras,2);
-  for(let k=0;k<40;k++){ const a=r()*6.28, d=r()*15*vorm(a); b.add(G.disc(12),T(Math.cos(a)*d,.245,Math.sin(a)*d,0,0,0,.6+r()*1.4,1,.6+r()*1.4),I.gras2,2); }
+  for(let k=0;k<40;k++){ const a=r()*6.28, d=r()*15*vorm(a); b.add(G.disc(12),T(Math.cos(a)*d,.245,Math.sin(a)*d,0,0,0,.6+r()*1.4,1,.6+r()*1.4),Array.isArray(I.gras2)?I.gras2[k%I.gras2.length]:I.gras2,2); }
   // pad van de steiger naar het midden en naar elk gebouw
-  const pad=(x0,z0,x1,z1)=>{ const n=Math.ceil(Math.hypot(x1-x0,z1-z0)/.85); for(let k=0;k<=n;k++){const t=k/n; b.add(G.cyl(.3,.32,.06,10),T(x0+(x1-x0)*t+(r()-.5)*.15,.26,z0+(z1-z0)*t+(r()-.5)*.15,0,r()*3),I.pad,1);} };
+  const pad=(x0,z0,x1,z1)=>{ const n=Math.ceil(Math.hypot(x1-x0,z1-z0)/.85); for(let k=0;k<=n;k++){const t=k/n; b.add(G.cyl(.3,.32,.06,10),T(x0+(x1-x0)*t+(r()-.5)*.15,.26,z0+(z1-z0)*t+(r()-.5)*.15,0,r()*3),Array.isArray(I.pad)?I.pad[k%I.pad.length]:I.pad,Array.isArray(I.pad)?5:1);} };
   pad(0,15.2,0,2); for(const k of['ei','fusie','boom','weeg','klok','kast']){ const p=PLEK[k]; pad(0,2,p.mat[0],p.mat[1]); }
   // bloemen of stenen
   for(let k=0;k<34;k++){ const a=r()*6.28, d=3+r()*13.5*vorm(a), x=Math.cos(a)*d, z=Math.sin(a)*d; if(Object.values(PLEK).some(p=>Math.hypot(p.x-x,p.z-z)<p.r+1.2))continue;
