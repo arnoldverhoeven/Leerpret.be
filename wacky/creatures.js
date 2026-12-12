@@ -164,12 +164,13 @@ function bouwLijf(b, A, w, mat) {
     add(cSPH,T(0,y,0,0,0,0,p.w,p.ht,L),c0);
     if(p.panda){ add(cSPH,T(0,y+.02,-L*.05,0,0,0,p.w*1.02,p.ht*.7,L*.42),lin('#1d1b1e')); }
     else if(!p.wol) add(cSPH,T(0,y-p.ht*.35,L*.1,0,0,0,p.w*.8,p.ht*.6,L*.75),c1);
+    if(p.rug&&p.staart==='lang') for(let i=0;i<5;i++) add(G.torus(1,.012,Math.PI*1.2,Math.PI*1.8,10,3),T(0,y-p.ht*.35,-L*.4+i*L*.22,0,0,0,p.w*.8,p.ht*.6,.4),mix(K[1],'#6a7a2a',.4));
     if(p.wol) for(let i=0;i<26;i++){ const a=i*2.39, u=(i%9)/9*2-1, rr=Math.sqrt(1-Math.min(.9,u*u)); add(cSPH,T(Math.cos(a)*p.w*.85*rr,y+Math.abs(Math.sin(a))*p.ht*.75*rr+.02,u*L*.85,0,0,0,.17,.15,.17),c0); }
     if(p.streep) for(let i=0;i<4;i++){ const z=-L*.55+i*L*.36; for(const sd of[-1,1]) add(G.torus(1,.035,sd>0?-.1:Math.PI*.55,sd>0?Math.PI*.45:Math.PI*1.1,10,5),T(0,y,z,0,0,0,p.w*1.02,p.ht*1.03,.6),c2); }
     if(p.vlek) for(let i=0;i<16;i++){ const a=(i*2.39)%(Math.PI), u=((i*.618)%1)*2-1, sx=Math.cos(a), sy=Math.sin(a); add(cSPHs,T(sx*p.w*.97,y+sy*p.ht*.97,u*L*.8,0,0,-(a-Math.PI/2),.075,.02,.08),p.vlekkl?lin(p.vlekkl):c2); }
     if(p.plooi) for(const z of[-L*.35,L*.25]) add(G.torus(1,.025,Math.PI*.05,Math.PI*.95,14,5),T(0,y,z,0,0,0,p.w*1.01,p.ht*1.02,.5),mix(K[0],'#000000',.2));
     if(p.stekel) for(let i=0;i<46;i++){ const a=(i*2.39)%(Math.PI*.95)+.05, u=((i*.618)%1)*1.7-.95, sx=Math.cos(a), sy=Math.sin(a); add(kegel(.045,.17,6),M4.mul(T(sx*p.w*.9,y+sy*p.ht*.9,u*L*.85),T(0,0,0,-.5,0,-(a-Math.PI/2))),i%3?c2:mix(K[2],'#ffffff',.35)); }
-    if(p.rug) for(let i=0;i<6;i++){ const z=-L*.8+i*L*.33; add(kegel(.06,.12,4),T(0,y+p.ht*.95,z,-.3),c2); }
+    if(p.rug){ for(let i=0;i<6;i++){ const z=-L*.8+i*L*.33; add(kegel(.06,.12,4),T(0,y+p.ht*.95,z,-.3),c2); } if(A===DIER.kroko) for(let i=0;i<14;i++){ const a=Math.PI*(.3+(i%4)*.13), z=-L*.75+Math.floor(i/4)*L*.42+(i%2)*.06; for(const sd of[-1,1]) add(cSPHs,T(sd*Math.cos(a)*p.w*.98,y+Math.sin(a)*p.ht*.98,z,0,0,0,.05,.025,.06),mix(K[0],'#1a3a10',.35)); } }
     if(p.bamboe){ add(G.cyl(.03,.03,.7,8),T(p.w*.7,y+.05,L*.55,.9,0,-.3),lin('#7cc04a')); add(G.sheet((u,v)=>[u*.18,v*.05,Math.sin(u*3)*.03],6,2,.01),T(p.w*.75,y+.3,L*.75,0,.5,.3),lin('#4fae43')); }
     for(const sx of[-1,1])for(const sz of[-1,1]) out.voet.push([sx*p.w*.6,0,sz*L*.62]);
     let nek=[0,y+p.ht*.55,L*.92];
@@ -194,9 +195,9 @@ function bouwLijf(b, A, w, mat) {
     else if(!p.streep) add(cSPH,T(0,y-.04,p.w*.25,0,0,0,p.w*.7,p.h*.35,p.w*.7),c1);
     if(p.vacht) for(let i=0;i<18;i++){ const a=i*2.39, u=(i%6)/6*2-1; add(cSPHs,T(Math.cos(a)*p.w*.85,y+u*p.h*.4,Math.sin(a)*p.w*.8,0,a,0,.1,.12,.06),c0); }
     if(p.streep) for(let i=0;i<3;i++){ const yy=-p.h*.25+i*p.h*.2; add(G.torus(1,.06,0,Math.PI*2,20,6),T(0,y+yy,0,Math.PI/2,0,0,p.w*.98*Math.sqrt(1-Math.pow(yy/(p.h*.5),2)),p.w*.9,1),c2); }
-    if(p.vleugel===1) for(const s of[-1,1]) add(cSPH,T(s*p.w*.92,y+.02,-.02,.2,0,s*.25,.08,p.h*.36,.2),lin(A.kl[1]));
+    if(p.vleugel===1) for(const s of[-1,1]){ add(cSPH,T(s*p.w*.92,y+.02,-.02,.2,0,s*.25,.08,p.h*.36,.2),lin(A.kl[1])); add(cSPH,T(s*p.w*.95,y-.08,-.06,.3,0,s*.25,.07,p.h*.26,.16),lin(A.kl[2])); add(cSPH,T(s*p.w*.9,y+.1,0,.15,0,s*.25,.075,p.h*.14,.16),lin('#3fa34d')); }
     if(p.vleugel===2) for(const s of[-1,1]) add(cSPH,T(s*p.w*.95,y-.02,0,0,0,s*.3,.06,p.h*.38,.16),c0);
-    if(p.vleugel===3) for(const s of[-1,1]) add(cSPH,T(s*p.w*.9,y,-.05,.1,0,s*.15,.1,p.h*.4,.24),lin(A.kl[2]));
+    if(p.vleugel===3){ for(const s of[-1,1]) add(cSPH,T(s*p.w*.9,y,-.05,.1,0,s*.15,.1,p.h*.4,.24),lin(A.kl[2])); for(let i=0;i<3;i++)for(let j=-1;j<=1;j++) add(G.torus(.035,.01,Math.PI*1.15,Math.PI*1.85,6,3),T(j*.09+(i%2)*.045,y+.06-i*.09,p.w*.88,.1),lin(A.kl[2])); }
     if(p.vleugel===4) for(const s of[-1,1]) add(cSPH,T(s*p.w*.85,y+.02,-.05,.3,0,s*.2,.07,p.h*.38,.2),lin(A.kl[2]));
     if(p.vleugel>=5) vleugels(y+p.h*.2,-.08,p.vleugel===5?1.1:.9,p.vleugel);
     if(p.armen) for(const s of[-1,1]){ add(G.capsule(.07,p.lang?.48:.34,8),T(s*(p.w+.04),y-.05,.05,.35,0,s*.35),c0); if(p.klauw) for(let k=-1;k<=1;k++) add(kegel(.018,.07,5),T(s*(p.w+.14)+k*.025,y-.26-(p.lang?.08:0),.16,1.8,0,0),lin(NAGEL)); }
@@ -228,7 +229,7 @@ function bouwLijf(b, A, w, mat) {
     add(G.lathe([[0,0],[p.w*.98,0],[p.w,.05],[p.w*.85,p.h*.6],[p.w*.45,p.h*.95],[0,p.h]],20),T(0,y,0,0,0,0,1,1,L/p.w*1.1),c0);
     for(let i=0;i<7;i++){ const a=i/7*Math.PI*2; add(cSPH,T(Math.cos(a)*p.w*.55,y+p.h*.55,Math.sin(a)*L*.6,0,0,0,.14,.05,.14),c2); }
     add(cSPH,T(0,y+p.h*.95,0,0,0,0,.18,.06,.18),c2);
-    add(G.cyl(p.w*.98,p.w*.98,.06,20),T(0,y+.01,0,0,0,0,1,1,L/p.w*1.1),c1);
+    add(G.cyl(p.w*.98,p.w*.98,.06,20),T(0,y+.01,0,0,0,0,1,1,L/p.w*1.1),c1); for(let i=0;i<14;i++){ const a=i/14*Math.PI*2; add(cSPHs,T(Math.cos(a)*p.w*.97,y+.07,Math.sin(a)*L*1.07,0,-a,0,.07,.05,.06),mix(K[0],'#ffffff',.15)); }
     add(kegel(.05,.12,6),T(0,y+.04,-L*1.1,-Math.PI/2),lin(A.kl[1]));
     for(const sx of[-1,1])for(const sz of[-1,1]) out.voet.push([sx*p.w*.65,0,sz*L*.65]);
     out.poot=.22; out.nek=[0,y+.1,L*1.05]; out.top=y+p.h; out.hy=y; out.r=Math.max(p.w,L); out.rug=[0,y+p.h,0];
@@ -258,9 +259,10 @@ function bouwPoot(b, A, w, lengte, sneak, dun) {
   const kl=dun?lin(A.kl[2]):c;
   if(p.oranjevoet) b.add(cSPHs,T(0,-lengte+.03,.06,0,0,0,.09,.04,.13),kl);
   else b.add(G.capsule(r,Math.max(.01,lengte-r*2),8),T(0,-lengte/2,0),p.sok?lin(A.kl[2]):kl);
+  if(p.streep&&!dun) for(let i=0;i<2;i++) b.add(G.torus(r*1.02,r*.25,0,Math.PI*2,12,4),T(0,-lengte*(.35+i*.25),0,Math.PI/2,0,0,1,1,.6),lin(A.kl[2]));
   if(sneak){ b.add(G.rbox(.16,.1,.24,.05,2),T(0,-lengte+.03,.04),lin(['#e5392f','#2f6fe0','#ffd21f','#3fa34d'][w.c%4])); b.add(G.rbox(.17,.035,.25,.015,1),T(0,-lengte-.005,.04),'#ffffff'); b.add(G.rbox(.1,.02,.06,.01,1),T(0,-lengte+.085,.1),'#ffffff'); return; }
   if(p.hoef) b.add(G.cyl(r*1.05,r*1.15,.07,10),T(0,-lengte+.03,0),lin('#3a3036'));
-  else if(!p.oranjevoet){ b.add(cSPHs,T(0,-lengte+.02,.03,0,0,0,r*1.25,.04,r*1.6),kl); if(p.nagel) for(let k=-1;k<=1;k++) b.add(cSPHs,T(k*r*.55,-lengte+.02,.03+r*1.35,0,0,0,r*.3,.025,r*.25),lin(NAGEL),5); }
+  else if(!p.oranjevoet){ b.add(cSPHs,T(0,-lengte+.02,.03,0,0,0,r*1.25,.04,r*1.6),kl); if(!p.nagel&&!dun) for(let k=-1;k<=1;k++) b.add(cSPHs,T(k*r*.6,-lengte+.03,.03+r*1.3,0,0,0,r*.42,r*.35,r*.42),A===DIER.kikker?lin('#ffd84a'):kl); if(p.nagel) for(let k=-1;k<=1;k++) b.add(cSPHs,T(k*r*.55,-lengte+.02,.03+r*1.35,0,0,0,r*.3,.025,r*.25),lin(NAGEL),5); }
 }
 // head: pivot = neck. Returns {oog, top, mond}
 function bouwKop(b, A, w, s=1, ogen=b) {
@@ -268,6 +270,10 @@ function bouwKop(b, A, w, s=1, ogen=b) {
   const add=(g,m,c,aux=0)=>b.add(g,M4.mul(T(0,0,0,0,0,0,s),m),c,aux);
   const oa=(g,m,c,aux=0)=>ogen.add(g,M4.mul(T(0,0,0,0,0,0,s),m),c,aux);
   const blos = !['haai','kroko','trex','draak','krab'].includes(p.k);
+  const wenk = !['uil','haai','krab','slak','octo','snavel','eend','ptero','schaap','bij'].includes(p.k), wenkKl = mix(K[0],'#1a1018',.6);
+  const wimper = ['giraf','konijn','paard','varken','schaap','olifant'].includes(p.k)||(p.k==='snavel'&&p.klein);
+  const neus=(x,y,z,r,kl='#1d1512')=>{ add(cSPHs,T(x,y,z,0,0,0,r,r*.75,r*.7),kl,5); add(cSPHs,T(x+r*.3,y+r*.35,z+r*.55,0,0,0,r*.28,r*.2,r*.15),'#ffffff',4); };
+  const wangpluis=(x,y,z,kl)=>{ for(const k2 of[-1,1]) for(let i=0;i<2;i++) add(kegel(.035,.09,6),T(k2*(x+.02),y-i*.05,z,0,0,-k2*(1.9+i*.3)),kl); };
   const oog=(x,y,z,r=.07,slaap=0)=>{ r*=1.32; for(const k of[-1,1]){ const X=k*x;
       oa(cSPHs,T(X,y,z,0,0,0,r,r*1.08,r*.78),WIT,5);
       oa(cSPHs,T(X+k*r*.04,y-r*.06,z+r*.5,0,0,0,r*.68,r*.76,r*.42),'#3a2618',5);
@@ -275,6 +281,8 @@ function bouwKop(b, A, w, s=1, ogen=b) {
       oa(cSPHs,T(X+r*.24,y+r*.26,z+r*.86,0,0,0,r*.22,r*.24,r*.12),WIT,4);
       oa(cSPHs,T(X-r*.2,y-r*.3,z+r*.8,0,0,0,r*.1,r*.1,r*.08),WIT,4);
       if(slaap) add(cSPHs,T(X,y+r*.32,z+r*.08,-.35,0,0,r*1.06,r*.7,r*.85),c0);
+      if(wenk) add(G.capsule(r*.13,r*.75,6),T(X+k*r*.05,y+r*1.28,z+r*.35,0,0,Math.PI/2+k*.22),wenkKl,6);
+      if(wimper) for(let i=-1;i<=1;i++) add(G.capsule(r*.06,r*.38,4),T(X+k*r*(.55+i*.22)+i*r*.05,y+r*.95,z+r*.42,-.35,0,k*(.55+i*.35)),'#1d1512');
       if(blos) add(cSPHs,T(X*1.08+k*r*.35,y-r*1.25,z+r*.15,0,k*.5,0,r*.55,r*.32,r*.18),'#ff8fa3',6); } };
   const steeloog=(x,y,z,h=.14)=>{ for(const k of[-1,1]) add(G.capsule(.025,h,6),T(k*x,y+h/2,z),c0); oog(x,y+h+.04,z+.02,.06); };
   const glimlach=(y,z,r=.06,kl='#3a2216')=>add(G.torus(r,.012,Math.PI*1.15,Math.PI*1.85,12,5),T(0,y,z,.2),kl);
@@ -310,7 +318,7 @@ function bouwKop(b, A, w, s=1, ogen=b) {
     add(cSPH,T(0,.18,0,0,0,0,.24,.23,.22),c0); add(cSPH,T(0,.14,.12,0,0,0,.18,.16,.13),c1); add(cSPH,T(0,.06,.2,0,0,0,.13,.08,.08),c1);
     for(const k2 of[-1,1]){ add(cSPH,T(k2*.25,.2,-.02,0,0,0,.09,.1,.04),c0); add(cSPH,T(k2*.25,.2,0,0,0,0,.06,.07,.03),c1); }
     for(let i=0;i<3;i++) add(G.capsule(.025,.1,6),T((i-1)*.04,.41,.02,0,0,(i-1)*.4),c0);
-    oog(.08,.21,.2,.05); glimlach(.08,.27,.06); o={oog:[.08,.21,.24],top:[0,.43,0],mond:[0,.07,.27]};
+    oog(.08,.21,.2,.05); add(cSPHs,T(0,.07,.265,0,0,0,.055,.035,.02),'#5a1a1a'); add(cSPHs,T(0,.055,.272,0,0,0,.035,.018,.012),'#ff7a8a'); o={oog:[.08,.21,.24],top:[0,.43,0],mond:[0,.07,.27]};
   } else if(k==='olifant'){
     add(cSPH,T(0,.22,.05,0,0,0,.32,.3,.3),c0);
     for(const k2 of[-1,1]){ add(cSPH,T(k2*.36,.2,-.06,0,k2*.3,0,.06,.3,.26),c0); add(cSPH,T(k2*.37,.2,-.04,0,k2*.3,0,.04,.22,.19),lin('#e8b7c2')); }
@@ -325,13 +333,14 @@ function bouwKop(b, A, w, s=1, ogen=b) {
     const vos=k==='vos', beer=k==='beer', lw=k==='leeuw', st=k==='stok', r=beer?.26:lw?.25:st?.19:.23;
     if(lw) for(let i=0;i<14;i++){ const a=i/14*Math.PI*2; add(cSPH,T(Math.cos(a)*r*1.05,.18+Math.sin(a)*r*1.05,-.06,0,0,a,.13,.11,.1),c2); }
     add(cSPH,T(0,.18,0,0,0,0,r,r*.95,r*.95),c0);
-    if(vos||st){ add(kegel(st?.09:.12,st?.18:.24,12),T(0,.13,.14,Math.PI/2),c0); add(cSPH,T(0,.1,.1,0,0,0,.14,.08,.14),c1); add(cSPHs,T(0,.13,st?.33:.39,0,0,0,.035),'#1d1512'); }
-    else { add(cSPH,T(0,.1,r*.75,0,0,0,r*.55,r*.38,r*.4),p.panda?lin('#f7f5f0'):c1); add(cSPH,T(0,.16,r*1.08,0,0,0,.05,.035,.035),'#1d1512'); glimlach(.06,r*1.07,.04); }
+    if(vos||st){ add(kegel(st?.09:.12,st?.18:.24,12),T(0,.13,.14,Math.PI/2),c0); add(cSPH,T(0,.1,.1,0,0,0,.14,.08,.14),c1); neus(0,.13,st?.33:.39,.04); }
+    else { add(cSPH,T(0,.1,r*.75,0,0,0,r*.55,r*.38,r*.4),p.panda?lin('#f7f5f0'):c1); neus(0,.16,r*1.08,.05); glimlach(.06,r*1.07,.04); add(G.capsule(.008,.05,4),T(0,.11,r*1.07),'#3a2216'); }
     for(const k2 of[-1,1]){ if(vos||k==='kat'){ add(G.lathe([[.08,0],[0,.16]],8),T(k2*.14,.36,-.02,0,0,-k2*.3,1,1,.5),c0); add(G.lathe([[.05,0],[0,.1]],8),T(k2*.14,.37,-.005,0,0,-k2*.3,1,1,.3),lin('#ffd1dc')); }
       else add(cSPH,T(k2*(st?.15:.18),st?.3:.38,-.02,0,0,0,.08,.08,.04),p.panda?lin('#1d1b1e'):c0); }
     if(p.panda) for(const k2 of[-1,1]) add(cSPH,T(k2*.1,.22,r*.82,0,0,k2*.5,.08,.1,.04),'#1d1b1e');
     if(st) for(const k2 of[-1,1]) add(cSPH,T(k2*.08,.22,r*.8,0,0,0,.06,.06,.03),c2);
     if(p.streep){ for(const k2 of[-1,1]) for(let i=0;i<2;i++) add(G.rbox(.03,.12,.04,.01,1),T(k2*(.2-i*.04),.24,.08+i*.02,0,0,k2*.4),c2); for(let i=0;i<3;i++) add(G.rbox(.025,.1,.03,.01,1),T((i-1)*.06,.38,.08,-.3,0,(i-1)*.2),c2); }
+    if(k==='kat'||vos||lw) wangpluis(r*.78,.12,r*.35,vos?lin(K[1]):c0);
     if(k==='kat'||lw) for(const k2 of[-1,1]) for(let i=0;i<3;i++) add(G.capsule(.005,.14,4),T(k2*.13,.12+(i-1)*.025,r*.95,0,k2*.4,Math.PI/2+k2*(i-1)*.12),WIT);
     oog(vos?.08:st?.07:.09,.23,r*.85,st?.05:.055); o={oog:[vos?.08:.09,.23,r*.9],top:[0,.18+r,0],mond:[0,.08,r*1.05]};
   } else if(k==='luiaard'){
@@ -354,7 +363,7 @@ function bouwKop(b, A, w, s=1, ogen=b) {
   } else if(k==='konijn'){
     add(cSPH,T(0,.16,0,0,0,0,.22,.2,.2),c0); add(cSPH,T(0,.1,.12,0,0,0,.14,.1,.1),lin(WIT));
     for(const k2 of[-1,1]){ add(cSPH,T(k2*.09,.48,-.02,-.1,0,k2*.15,.06,.24,.035),c0); add(cSPH,T(k2*.09,.48,0,-.1,0,k2*.15,.035,.19,.02),lin(K[1])); }
-    add(cSPHs,T(0,.14,.21,0,0,0,.035,.025,.025),lin('#ff7a9a')); add(G.rbox(.06,.05,.015,.008,1),T(0,.04,.205),WIT,5);
+    neus(0,.14,.21,.035,lin('#ff7a9a')); for(const k2 of[-1,1]) for(let i=0;i<2;i++) add(G.capsule(.005,.13,4),T(k2*.1,.12+i*.03,.19,0,k2*.3,Math.PI/2+k2*(i-.5)*.25),'#ffffff'); add(G.rbox(.06,.05,.015,.008,1),T(0,.04,.205),WIT,5);
     oog(.09,.2,.15,.05); o={oog:[.09,.2,.19],top:[0,.36,-.02],mond:[0,.07,.21]};
   } else if(k==='slak'){
     add(cSPH,T(0,.08,0,0,0,0,.16,.14,.16),c0); steeloog(.07,.12,.06,.16); glimlach(.05,.15,.05,'#3a5a16');
