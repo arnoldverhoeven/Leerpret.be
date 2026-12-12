@@ -148,16 +148,16 @@ const REGENBOOG=['#ff5a5a','#ff9a3a','#ffd23f','#5ee07a','#59c8ff','#b98cff'];
 function buis(b, punten, r0, r1, kl, mat=M4.id(), aux=0){ for(let i=0;i<punten.length;i++){ const t=i/(punten.length-1), r=r0+(r1-r0)*t, p=punten[i]; b.add(cSPHs,M4.mul(mat,T(p[0],p[1],p[2],0,0,0,r)),kl,aux); } }
 
 // body: returns {nek, voet[], poot, top, hy, r, rug}
-function bouwLijf(b, A, w, mat) {
+function bouwLijf(b, A, w, mat, X={}) {
   const p=A.body, K=A.kl, c0=kleurVan(K[0],w), c1=kleurVan(K[1],w,1), c2=lin(K[2]);
-  const add=(g,m,c,aux=0)=>b.add(g,M4.mul(mat,m),c,aux);
+  let doel=null; const add=(g,m,c,aux=0)=>(doel||b).add(g,M4.mul(mat,m),c,aux);
   const out={voet:[],poot:p.poot||.15,dun:p.dun?1:0,dik:p.dik?1:0,top:0};
   const vleugels=(y,z,s,soort)=>{
-    for(const k of[-1,1]){
+    for(const k of[-1,1]){ doel=k<0?X.vL:X.vR;
       if(soort===5) add(G.sheet((u,v)=>[k*(.05+u*.75*s),.15*Math.sin(u*2.5)*s+v*.45*s*(1-u*.55),-v*.35*s-u*.12],12,6,.02),T(0,y,z,0,0,k*.35),c2);
       if(soort===6) add(cSPH,T(k*.22*s,y+.18,z-.05,0,k*.4,k*.6,.32*s,.05,.18*s),lin('#dff6ff'),4);
       if(soort===7) add(G.sheet((u,v)=>[k*(.05+u*.4*s),.05*Math.sin(u*3)+v*.25*s*(1-u*.4),-v*.12],10,4,.02),T(0,y,z,0,0,k*.5),WIT,5);
-    }
+    } doel=null; out.vP=[.05,y,z];
   };
   if(p.k==='vier'){
     const y=p.poot+p.ht*.8, L=p.len/2;
@@ -176,6 +176,7 @@ function bouwLijf(b, A, w, mat) {
     let nek=[0,y+p.ht*.55,L*.92];
     if(p.nek){ for(let i=0;i<7;i++){ const t=i/6; add(G.capsule(p.w*.42*(1-t*.3),.12,10),T(0,y+p.ht*.5+t*p.nek,L*.8+t*.12),c0); if(p.vlek&&i%2) add(cSPHs,T(p.w*.3,y+p.ht*.5+t*p.nek,L*.85+t*.12,0,0,0,.05,.07,.05),c2); } nek=[0,y+p.ht*.5+p.nek+.08,L*.8+.18]; }
     if(p.manen){ const top=p.nek?p.nek:.15; for(let i=0;i<7;i++){ const t=i/6; add(cSPH,T(0,y+p.ht*.75+t*top,L*.6+t*(p.nek?.1:.3)-(p.nek?0:.1),0,0,0,.05,.09,.07),p.manen===2?lin(REGENBOOG[i%6]):c2); } }
+    doel=X.st; out.stP=[0,y,-L*.9];
     if(p.staart==='lang') for(let i=0;i<6;i++){ const t=i/5; add(cSPHs,T(0,y-t*p.ht*.4,-L-t*.45,0,0,0,(.14-t*.1)*(p.w/.34),(.1-t*.07)*(p.w/.34),.14),c0); }
     if(p.staart==='kort') add(cSPHs,T(0,y+p.ht*.2,-L*.98,0,0,0,.08,.08,.06),c0);
     if(p.staart==='kwast'){ add(G.capsule(.025,.4,6),T(0,y-.05,-L-.05,-.6),c0); add(cSPHs,T(0,y-.25,-L-.18,0,0,0,.06,.1,.06),c2); }
@@ -186,6 +187,7 @@ function bouwLijf(b, A, w, mat) {
     if(p.staart==='krul') add(G.torus(.09,.025,0,Math.PI*1.6,14,6),T(0,y+.08,-L-.05,0,Math.PI/2),c0);
     if(p.staart==='draak'){ for(let i=0;i<8;i++){ const t=i/7; add(cSPHs,T(0,y-.05+Math.sin(t*3)*.1,-L-t*.75,0,0,0,.13-t*.09,.11-t*.08,.13),c0); if(i%2)add(kegel(.04,.09,4),T(0,y+.05+Math.sin(t*3)*.1-t*.04,-L-t*.75,-.3),c2); } add(G.lathe([[.1,0],[0,.18]],4),T(0,y-.05,-L-.85,-Math.PI/2,0,0,1,1,.4),c2); }
     if(p.staart==='regenboog') for(let i=0;i<6;i++) add(G.capsule(.03,.45,6),T((i-2.5)*.025,y-.05,-L-.08,-.5-i*.06,0,(i-2.5)*.1),lin(REGENBOOG[i]));
+    doel=null;
     if(p.vleugel) vleugels(y+p.ht*.6,-.05,1,p.vleugel);
     out.nek=nek; out.top=y+p.ht; out.hy=y; out.r=Math.max(p.w,L*.8); out.rug=[0,y+p.ht,-.05];
   } else if(p.k==='twee'){
@@ -195,20 +197,23 @@ function bouwLijf(b, A, w, mat) {
     else if(!p.streep) add(cSPH,T(0,y-.04,p.w*.25,0,0,0,p.w*.7,p.h*.35,p.w*.7),c1);
     if(p.vacht) for(let i=0;i<18;i++){ const a=i*2.39, u=(i%6)/6*2-1; add(cSPHs,T(Math.cos(a)*p.w*.85,y+u*p.h*.4,Math.sin(a)*p.w*.8,0,a,0,.1,.12,.06),c0); }
     if(p.streep) for(let i=0;i<3;i++){ const yy=-p.h*.25+i*p.h*.2; add(G.torus(1,.06,0,Math.PI*2,20,6),T(0,y+yy,0,Math.PI/2,0,0,p.w*.98*Math.sqrt(1-Math.pow(yy/(p.h*.5),2)),p.w*.9,1),c2); }
-    if(p.vleugel===1) for(const s of[-1,1]){ add(cSPH,T(s*p.w*.92,y+.02,-.02,.2,0,s*.25,.08,p.h*.36,.2),lin(A.kl[1])); add(cSPH,T(s*p.w*.95,y-.08,-.06,.3,0,s*.25,.07,p.h*.26,.16),lin(A.kl[2])); add(cSPH,T(s*p.w*.9,y+.1,0,.15,0,s*.25,.075,p.h*.14,.16),lin('#3fa34d')); }
-    if(p.vleugel===2) for(const s of[-1,1]) add(cSPH,T(s*p.w*.95,y-.02,0,0,0,s*.3,.06,p.h*.38,.16),c0);
-    if(p.vleugel===3){ for(const s of[-1,1]) add(cSPH,T(s*p.w*.9,y,-.05,.1,0,s*.15,.1,p.h*.4,.24),lin(A.kl[2])); for(let i=0;i<3;i++)for(let j=-1;j<=1;j++) add(G.torus(.035,.01,Math.PI*1.15,Math.PI*1.85,6,3),T(j*.09+(i%2)*.045,y+.06-i*.09,p.w*.88,.1),lin(A.kl[2])); }
-    if(p.vleugel===4) for(const s of[-1,1]) add(cSPH,T(s*p.w*.85,y+.02,-.05,.3,0,s*.2,.07,p.h*.38,.2),lin(A.kl[2]));
+    if(p.vleugel===1) for(const s of[-1,1]){ doel=s<0?X.vL:X.vR; add(cSPH,T(s*p.w*.92,y+.02,-.02,.2,0,s*.25,.08,p.h*.36,.2),lin(A.kl[1])); add(cSPH,T(s*p.w*.95,y-.08,-.06,.3,0,s*.25,.07,p.h*.26,.16),lin(A.kl[2])); add(cSPH,T(s*p.w*.9,y+.1,0,.15,0,s*.25,.075,p.h*.14,.16),lin('#3fa34d')); }
+    if(p.vleugel===2) for(const s of[-1,1]){ doel=s<0?X.vL:X.vR; add(cSPH,T(s*p.w*.95,y-.02,0,0,0,s*.3,.06,p.h*.38,.16),c0); }
+    if(p.vleugel===3){ for(const s of[-1,1]){ doel=s<0?X.vL:X.vR; add(cSPH,T(s*p.w*.9,y,-.05,.1,0,s*.15,.1,p.h*.4,.24),lin(A.kl[2])); } doel=null; for(let i=0;i<3;i++)for(let j=-1;j<=1;j++) add(G.torus(.035,.01,Math.PI*1.15,Math.PI*1.85,6,3),T(j*.09+(i%2)*.045,y+.06-i*.09,p.w*.88,.1),lin(A.kl[2])); }
+    if(p.vleugel===4) for(const s of[-1,1]){ doel=s<0?X.vL:X.vR; add(cSPH,T(s*p.w*.85,y+.02,-.05,.3,0,s*.2,.07,p.h*.38,.2),lin(A.kl[2])); }
+    doel=null; if(p.vleugel&&p.vleugel<5) out.vP=[p.w*.8,y+p.h*.3,0];
     if(p.vleugel>=5) vleugels(y+p.h*.2,-.08,p.vleugel===5?1.1:.9,p.vleugel);
     if(p.armen) for(const s of[-1,1]){ add(G.capsule(.07,p.lang?.48:.34,8),T(s*(p.w+.04),y-.05,.05,.35,0,s*.35),c0); if(p.klauw) for(let k=-1;k<=1;k++) add(kegel(.018,.07,5),T(s*(p.w+.14)+k*.025,y-.26-(p.lang?.08:0),.16,1.8,0,0),lin(NAGEL)); }
     if(p.armpjes) for(const s of[-1,1]) add(G.capsule(.04,.14,6),T(s*p.w*.7,y+p.h*.15,p.w*.75,1.2,0,s*.3),c0);
     if(p.rug) for(let i=0;i<5;i++) add(kegel(.06,.13,4),T(0,y+p.h*.42-i*.1,-p.w*.75-i*.02,-1.1),c2);
     if(p.angel) add(kegel(.04,.14,6),T(0,y-p.h*.25,-p.w*.85,-2.3),c2);
+    doel=X.st; out.stP=[0,y-.05,-p.w*.8];
     if(p.staart==='krul') add(G.torus(.14,.035,0,Math.PI*1.5,14,6),T(0,y-.05,-p.w-.12,0,Math.PI/2),c0);
     if(p.staart==='veer') for(let i=-1;i<=1;i++) add(G.capsule(.04,.36,6),T(i*.05,y-p.h*.35,-p.w*.8,-.9,0,i*.25),lin(A.kl[i===0?1:2]));
     if(p.staart==='eend') add(kegel(.08,.14,8),T(0,y+.02,-p.w*.85,-1.9),c0);
     if(p.staart==='dun') add(G.capsule(.03,.4,6),T(0,y-p.h*.3,-p.w-.05,-.9),c0);
     if(p.staart==='dino') for(let i=0;i<7;i++){ const t=i/6; add(cSPHs,T(0,y-p.h*.2+t*.05,-p.w*.6-t*.75,0,0,0,.2-t*.15,.17-t*.13,.2),c0); }
+    doel=null;
     for(const s of[-1,1]) out.voet.push([s*p.w*.42,0,.02]);
     out.nek=[0,y+p.h*.42,p.w*.12+(p.nek?.05:0)];
     if(p.dino) out.nek=[0,y+p.h*.38,p.w*.45];
@@ -265,9 +270,9 @@ function bouwPoot(b, A, w, lengte, sneak, dun) {
   else if(!p.oranjevoet){ b.add(cSPHs,T(0,-lengte+.02,.03,0,0,0,r*1.25,.04,r*1.6),kl); if(!p.nagel&&!dun) for(let k=-1;k<=1;k++) b.add(cSPHs,T(k*r*.6,-lengte+.03,.03+r*1.3,0,0,0,r*.42,r*.35,r*.42),A===DIER.kikker?lin('#ffd84a'):kl); if(p.nagel) for(let k=-1;k<=1;k++) b.add(cSPHs,T(k*r*.55,-lengte+.02,.03+r*1.35,0,0,0,r*.3,.025,r*.25),lin(NAGEL),5); }
 }
 // head: pivot = neck. Returns {oog, top, mond}
-function bouwKop(b, A, w, s=1, ogen=b) {
+function bouwKop(b, A, w, s=1, ogen=b, X={}) {
   const p=A.kop, K=A.kl, c0=kleurVan(K[0],w), c1=kleurVan(K[1],w,1), c2=lin(K[2]);
-  const add=(g,m,c,aux=0)=>b.add(g,M4.mul(T(0,0,0,0,0,0,s),m),c,aux);
+  let doel=null; const add=(g,m,c,aux=0)=>(doel||b).add(g,M4.mul(T(0,0,0,0,0,0,s),m),c,aux);
   const oa=(g,m,c,aux=0)=>ogen.add(g,M4.mul(T(0,0,0,0,0,0,s),m),c,aux);
   const blos = !['haai','kroko','trex','draak','krab'].includes(p.k);
   const wenk = !['uil','haai','krab','slak','octo','snavel','eend','ptero','schaap','bij'].includes(p.k), wenkKl = mix(K[0],'#1a1018',.6);
@@ -321,7 +326,7 @@ function bouwKop(b, A, w, s=1, ogen=b) {
     oog(.08,.21,.2,.05); add(cSPHs,T(0,.07,.265,0,0,0,.055,.035,.02),'#5a1a1a'); add(cSPHs,T(0,.055,.272,0,0,0,.035,.018,.012),'#ff7a8a'); o={oog:[.08,.21,.24],top:[0,.43,0],mond:[0,.07,.27]};
   } else if(k==='olifant'){
     add(cSPH,T(0,.22,.05,0,0,0,.32,.3,.3),c0);
-    for(const k2 of[-1,1]){ add(cSPH,T(k2*.36,.2,-.06,0,k2*.3,0,.06,.3,.26),c0); add(cSPH,T(k2*.37,.2,-.04,0,k2*.3,0,.04,.22,.19),lin('#e8b7c2')); }
+    for(const k2 of[-1,1]){ doel=k2<0?X.oL:X.oR; add(cSPH,T(k2*.36,.2,-.06,0,k2*.3,0,.06,.3,.26),c0); add(cSPH,T(k2*.37,.2,-.04,0,k2*.3,0,.04,.22,.19),lin('#e8b7c2')); } doel=null; X.oorP=[.3*s,.2*s,-.06*s]; X.oorS='flap';
     for(let i=0;i<7;i++){ const t=i/6; add(G.capsule(.075-.03*t,.09,8),T(0,.15-t*.42,.32+Math.sin(t*1.5)*.12,.2+t*.6),c0); }
     for(const k2 of[-1,1]) add(kegel(.035,.22,8),T(k2*.12,.05,.3,1.9,0,0),lin(NAGEL),5);
     oog(.17,.28,.27,.055); o={oog:[.17,.28,.32],top:[0,.52,.05],mond:[0,-.02,.3]};
@@ -335,8 +340,8 @@ function bouwKop(b, A, w, s=1, ogen=b) {
     add(cSPH,T(0,.18,0,0,0,0,r,r*.95,r*.95),c0);
     if(vos||st){ add(kegel(st?.09:.12,st?.18:.24,12),T(0,.13,.14,Math.PI/2),c0); add(cSPH,T(0,.1,.1,0,0,0,.14,.08,.14),c1); neus(0,.13,st?.33:.39,.04); }
     else { add(cSPH,T(0,.1,r*.75,0,0,0,r*.55,r*.38,r*.4),p.panda?lin('#f7f5f0'):c1); neus(0,.16,r*1.08,.05); glimlach(.06,r*1.07,.04); add(G.capsule(.008,.05,4),T(0,.11,r*1.07),'#3a2216'); }
-    for(const k2 of[-1,1]){ if(vos||k==='kat'){ add(G.lathe([[.08,0],[0,.16]],8),T(k2*.14,.36,-.02,0,0,-k2*.3,1,1,.5),c0); add(G.lathe([[.05,0],[0,.1]],8),T(k2*.14,.37,-.005,0,0,-k2*.3,1,1,.3),lin('#ffd1dc')); }
-      else add(cSPH,T(k2*(st?.15:.18),st?.3:.38,-.02,0,0,0,.08,.08,.04),p.panda?lin('#1d1b1e'):c0); }
+    for(const k2 of[-1,1]){ doel=k2<0?X.oL:X.oR; if(vos||k==='kat'){ add(G.lathe([[.08,0],[0,.16]],8),T(k2*.14,.36,-.02,0,0,-k2*.3,1,1,.5),c0); add(G.lathe([[.05,0],[0,.1]],8),T(k2*.14,.37,-.005,0,0,-k2*.3,1,1,.3),lin('#ffd1dc')); }
+      else add(cSPH,T(k2*(st?.15:.18),st?.3:.38,-.02,0,0,0,.08,.08,.04),p.panda?lin('#1d1b1e'):c0); } doel=null; X.oorP=[.15*s,.33*s,-.02*s]; X.oorS='tril';
     if(p.panda) for(const k2 of[-1,1]) add(cSPH,T(k2*.1,.22,r*.82,0,0,k2*.5,.08,.1,.04),'#1d1b1e');
     if(st) for(const k2 of[-1,1]) add(cSPH,T(k2*.08,.22,r*.8,0,0,0,.06,.06,.03),c2);
     if(p.streep){ for(const k2 of[-1,1]) for(let i=0;i<2;i++) add(G.rbox(.03,.12,.04,.01,1),T(k2*(.2-i*.04),.24,.08+i*.02,0,0,k2*.4),c2); for(let i=0;i<3;i++) add(G.rbox(.025,.1,.03,.01,1),T((i-1)*.06,.38,.08,-.3,0,(i-1)*.2),c2); }
@@ -362,7 +367,7 @@ function bouwKop(b, A, w, s=1, ogen=b) {
     oog(.08,.17,.16,.045); glimlach(.06,.22,.04); o={oog:[.08,.17,.2],top:[0,.32,-.04],mond:[0,.05,.25]};
   } else if(k==='konijn'){
     add(cSPH,T(0,.16,0,0,0,0,.22,.2,.2),c0); add(cSPH,T(0,.1,.12,0,0,0,.14,.1,.1),lin(WIT));
-    for(const k2 of[-1,1]){ add(cSPH,T(k2*.09,.48,-.02,-.1,0,k2*.15,.06,.24,.035),c0); add(cSPH,T(k2*.09,.48,0,-.1,0,k2*.15,.035,.19,.02),lin(K[1])); }
+    for(const k2 of[-1,1]){ doel=k2<0?X.oL:X.oR; add(cSPH,T(k2*.09,.48,-.02,-.1,0,k2*.15,.06,.24,.035),c0); add(cSPH,T(k2*.09,.48,0,-.1,0,k2*.15,.035,.19,.02),lin(K[1])); } doel=null; X.oorP=[.09*s,.3*s,-.02*s]; X.oorS='hang';
     neus(0,.14,.21,.035,lin('#ff7a9a')); for(const k2 of[-1,1]) for(let i=0;i<2;i++) add(G.capsule(.005,.13,4),T(k2*.1,.12+i*.03,.19,0,k2*.3,Math.PI/2+k2*(i-.5)*.25),'#ffffff'); add(G.rbox(.06,.05,.015,.008,1),T(0,.04,.205),WIT,5);
     oog(.09,.2,.15,.05); o={oog:[.09,.2,.19],top:[0,.36,-.02],mond:[0,.07,.21]};
   } else if(k==='slak'){
@@ -438,7 +443,7 @@ function bouwKop(b, A, w, s=1, ogen=b) {
     oog(.08,.18,.16,.05); glimlach(.07,.2,.04); o={oog:[.08,.18,.2],top:[0,.34,0],mond:[0,.07,.2]};
   } else if(k==='varken'){
     add(cSPH,T(0,.16,0,0,0,0,.24,.22,.22),c0); add(G.cyl(.09,.09,.08,16),T(0,.12,.22,Math.PI/2),c1); for(const k2 of[-1,1]) add(cSPHs,T(k2*.035,.12,.265,0,0,0,.02,.025,.01),'#c2506e');
-    for(const k2 of[-1,1]) add(G.lathe([[.07,0],[0,.14]],6),T(k2*.16,.35,0,.5,0,-k2*.5,1,1,.4),c0);
+    for(const k2 of[-1,1]){ doel=k2<0?X.oL:X.oR; add(G.lathe([[.07,0],[0,.14]],6),T(k2*.16,.35,0,.5,0,-k2*.5,1,1,.4),c0); } doel=null; X.oorP=[.16*s,.35*s,0]; X.oorS='flap';
     oog(.1,.22,.17,.05); glimlach(.05,.21,.05,'#c2506e'); o={oog:[.1,.22,.21],top:[0,.38,0],mond:[0,.05,.22]};
   }
   // gear on the head and face
@@ -469,7 +474,8 @@ function bouwKop(b, A, w, s=1, ogen=b) {
 // all together: meshes for body, head, eyes and one leg
 function bouwWezen(w) {
   const A=DIER[w.a], B=DIER[w.b], lijf=new Build(), kop=new Build(), poot=new Build(), ogen=new Build();
-  const L=bouwLijf(lijf, A, w, M4.id()), g=w.g||{};
+  const X={st:new Build(),vL:new Build(),vR:new Build(),oL:new Build(),oR:new Build()};
+  const L=bouwLijf(lijf, A, w, M4.id(), X), g=w.g||{};
   const nr=Math.max(.13,(L.r||.4)*.42);
   if(g.l==='donut'){ const r=(L.r||.4)*1.05; lijf.add(G.torus(r,.09,0,Math.PI*2,24,10),T(0,L.hy,0,Math.PI/2),'#f2a65a'); lijf.add(G.torus(r,.075,0,Math.PI*2,24,10),T(0,L.hy+.04,0,Math.PI/2,0,0,1,1,.8),'#ff7fb8'); for(let i=0;i<10;i++){const a=i/10*Math.PI*2; lijf.add(G.rbox(.05,.012,.015,.005,1),T(Math.cos(a)*r,L.hy+.1,Math.sin(a)*r,0,a*1.7),REGENBOOG[i%6]);} }
   if(g.l==='cape') lijf.add(G.sheet((u,v)=>{const a=(u-.5)*1.6;return[Math.sin(a)*(.15+v*.35),-v*(L.nek[1]-.1)*.9,-Math.cos(a)*(.1+v*.25)-v*.05];},10,8,.02),T(L.nek[0],L.nek[1]-.02,L.nek[2]-.12),'#e5392f');
@@ -480,28 +486,49 @@ function bouwWezen(w) {
   if(g.n==='medaille'){ lijf.add(G.torus(nr*.9,.015,Math.PI*1.1,Math.PI*1.9,16,5),T(nx,ny,nz+.02,-.5),'#e5392f'); lijf.add(G.cyl(.07,.07,.02,16),T(nx,ny-nr*.9-.02,nz+nr*.75,Math.PI/2-.3),'#ffc21f',5); }
   if(g.n==='lei') for(let i=0;i<14;i++){ const a=i/14*Math.PI*2; lijf.add(cSPH,T(nx+Math.cos(a)*nr*1.05,ny-.06+Math.sin(a)*.03,nz-.02+Math.sin(a)*nr*1.05,0,0,0,.045,.03,.045),['#ff6fb5','#ffd23f','#ff7a3d','#ffffff'][i%4],5); }
   const ks = (A.body.k==='twee' ? .95 : (A.body.dik?1.2:1.05)) * 1.3 * (['krab','slak','octo'].includes(A.body.k)?.85:1);
-  const K=bouwKop(kop, B, w, ks, ogen);
+  const K=bouwKop(kop, B, w, ks, ogen, X);
   if(!L.geenPoot) bouwPoot(poot, A, w, L.poot, g.v==='sneakers', L.dun);
   const hoogte = Math.max(L.top, L.nek[1]+K.top[1]*ks);
-  return {lijf:lijf.mesh(), kop:kop.mesh(), poot:poot.mesh(), ogen:ogen.mesh(), oogY:K.oog[1]*ks, L, hoogte, vrij(){this.lijf.free();this.kop.free();this.poot.free();this.ogen.free();}};
+  const m_=b=>b.v.length?b.mesh():null;
+  const dl={st:m_(X.st),vL:m_(X.vL),vR:m_(X.vR),oL:m_(X.oL),oR:m_(X.oR)};
+  return {lijf:lijf.mesh(), kop:kop.mesh(), poot:poot.mesh(), ogen:ogen.mesh(), dl, oorP:X.oorP, oorS:X.oorS, oogY:K.oog[1]*ks, L, hoogte, vlieg:!!A.body.vleugel, vrij(){for(const k of['lijf','kop','poot','ogen'])this[k].free(); for(const k in this.dl)this.dl[k]&&this.dl[k].free();}};
 }
 const WCACHE = new Map();
 function wezenMesh(w){ const k=wezenSleutel(w); let m=WCACHE.get(k); if(!m){ m=bouwWezen(w); WCACHE.set(k,m); if(WCACHE.size>140){ const [k0,m0]=WCACHE.entries().next().value; m0.vrij(); WCACHE.delete(k0); } } return m; }
 // draw with animation: o = {x,z,ry,t,loop,s,juich,id,aura}
 const AURA = {}; const LIJNKL = lin('#1a1230');
+// rotate around a pivot point
+const om=(m,px,py,pz,rx,ry,rz)=>M4.mul(M4.mul(m,T(px,py,pz,rx,ry,rz)),T(-px,-py,-pz));
+// o.actie: 'dans' | 'tol' | 'hop' | 'slaap' | 'blij' ; o.at: time in the action
 function tekenWezen(w, o) {
-  const m=wezenMesh(w), L=m.L, S=(o.s||1)*schaalVan(w), t=o.t||0, lp=o.loop?1:0, nr=(o.id||0)*1.618;
-  const sp=Math.sin(t*9), hopV=lp?Math.abs(sp)*.07:0, juich=o.juich?Math.abs(Math.sin(t*7)):0;
-  const adem=Math.sin(t*2.4+nr)*.02, sq=1+adem+(lp?Math.cos(t*18)*.035:0)-(o.juich?(1-juich)*.12:0);
-  const y=(o.y||0)+hopV+juich*.45, wieg=lp?sp*.08:Math.sin(t*1.3+nr)*.025;
-  const root=T(o.x,y,o.z,0,o.ry||0,wieg,S,S*sq,S*(2-sq)), opt=o.lijn===false?o.opt:{...(o.opt||{}),lijn:.016/S*(o.dik||1),lijnKl:LIJNKL};
+  const m=wezenMesh(w), L=m.L, S=(o.s||1)*schaalVan(w), t=o.t||0, lp=o.loop?1:0, nr=(o.id||0)*1.618, ac=o.actie, at=o.at||0;
+  const sp=Math.sin(t*9), hopV=lp?Math.abs(sp)*.07:0, juich=(o.juich||ac==='blij')?Math.abs(Math.sin(t*7)):0;
+  let adem=Math.sin(t*2.4+nr)*.02, sq=1+adem+(lp?Math.cos(t*18)*.035:0)-((o.juich||ac==='blij')?(1-juich)*.12:0);
+  let y=(o.y||0)+hopV+juich*.45, wieg=lp?sp*.08:Math.sin(t*1.3+nr)*.025, ry=o.ry||0, kant=0, voor=0;
+  if(ac==='dans'){ wieg=Math.sin(at*10)*.22; y+=Math.abs(Math.sin(at*10))*.12; ry+=Math.sin(at*5)*.5; }
+  if(ac==='tol'){ const k=Math.min(1,at/1.2); ry+=k*k*(3-2*k)*Math.PI*2; y+=Math.sin(k*Math.PI)*.35; }
+  if(ac==='hop'){ const h=Math.abs(Math.sin(at*6)); y+=h*.5; sq=1+(h<.15?-.18:.08); }
+  if(ac==='slaap'){ const k=Math.min(1,at*1.5); sq=1-.12*k+Math.sin(t*1.5)*.025*k; voor=.12*k; }
+  const root=T(o.x,y,o.z,voor,ry,wieg,S,S*sq,S*(2-sq)), opt=o.lijn===false?o.opt:{...(o.opt||{}),lijn:.016/S*(o.dik||1),lijnKl:LIJNKL};
   if(o.aura!==false){ const z=zeldzaam(w); if(z>=2) tekenAura(w,o,z,S,t); }
   E.draw(m.lijf,root,opt);
-  if(!L.geenPoot) L.voet.forEach(([x,,z],i)=>{ const sw=lp?Math.sin(t*9+((i+(i>1?1:0))%2?Math.PI:0))*.65:0; E.draw(m.poot,M4.mul(root,T(x,L.poot,z,sw)),opt); });
-  const kijk=Math.sin(t*.7+nr)*.35+Math.sin(t*1.9+nr*2)*.12, kn=lp?sp*.06:Math.sin(t*1.1+nr)*.07-(o.juich?.15:0);
-  const kop=M4.mul(root,T(L.nek[0],L.nek[1],L.nek[2],kn,o.kijk??kijk,Math.sin(t*.9+nr)*.06));
+  if(!L.geenPoot) L.voet.forEach(([x,,z],i)=>{ const fase=((i+(i>1?1:0))%2?Math.PI:0); let sw=lp?Math.sin(t*9+fase)*.65:0; if(ac==='dans')sw=Math.sin(at*10+fase)*.35; if(ac==='slaap')sw=(z>0?-.6:.5)*Math.min(1,at*1.5); E.draw(m.poot,M4.mul(root,T(x,L.poot,z,sw)),opt); });
+  // tail: wags fast when happy, slow when idle, lies still when asleep
+  const blij=o.juich||ac==='blij'||ac==='dans'||ac==='hop';
+  if(m.dl.st&&L.stP){ const [px,py,pz]=L.stP, kw=ac==='slaap'?0:blij?Math.sin(t*16)*.55:lp?Math.sin(t*9)*.25:Math.sin(t*2.2+nr)*.18; E.draw(m.dl.st,om(root,px,py,pz,ac==='slaap'?-.2:Math.sin(t*1.7+nr)*.06,kw,0),opt); }
+  // wings: flap when walking or happy, a lazy flap now and then
+  if(m.dl.vL&&L.vP){ const [vx,vy,vz]=L.vP, f=ac==='slaap'?0:(blij?Math.sin(t*22)*.6:lp?Math.sin(t*14)*.35:Math.max(0,Math.sin(t*1.1+nr))**8*.5*Math.sin(t*20));
+    E.draw(m.dl.vL,om(root,-vx,vy,vz,0,0,f),opt); E.draw(m.dl.vR,om(root,vx,vy,vz,0,0,-f),opt); }
+  const kijk=o.kijk??(Math.sin(t*.7+nr)*.35+Math.sin(t*1.9+nr*2)*.12), kn=ac==='slaap'?.35:lp?sp*.06:ac==='dans'?Math.sin(at*10)*.15:Math.sin(t*1.1+nr)*.07-(o.juich?.15:0);
+  const kop=M4.mul(root,T(L.nek[0],L.nek[1],L.nek[2],kn,kijk,(ac==='dans'?Math.sin(at*5)*.25:Math.sin(t*.9+nr)*.06)));
   E.draw(m.kop,kop,opt);
-  const kp=((t+nr*3)%4.2)<.13, oy=m.oogY;
+  // ears: elephants flap, bunnies flop, cats twitch
+  if(m.dl.oL&&m.oorP){ const [ex,ey,ez]=m.oorP, s_=m.oorS; let a=0, b=0;
+    if(s_==='flap'){ a=Math.sin(t*(blij?9:3)+nr)*(blij?.5:.2); }
+    if(s_==='hang'){ b=.1+Math.sin(t*(blij?8:1.6)+nr)*(blij?.35:.12)+(ac==='slaap'?.9:0); }
+    if(s_==='tril'){ const tr=((t+nr)%3.1)<.25; a=tr?Math.sin(t*60)*.25:0; b=blij?Math.sin(t*10)*.15:0; }
+    E.draw(m.dl.oL,om(kop,-ex,ey,ez,b,-a,0),opt); E.draw(m.dl.oR,om(kop,ex,ey,ez,b,a,0),opt); }
+  const kp=ac==='slaap'||((t+nr*3)%4.2)<.13, oy=m.oogY;
   E.draw(m.ogen, kp?M4.mul(M4.mul(kop,T(0,oy,0,0,0,0,1,.12,1)),T(0,-oy,0)):kop, o.opt);
 }
 function tekenAura(w,o,z,S,t){

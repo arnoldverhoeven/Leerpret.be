@@ -103,6 +103,7 @@ let volledig=!IN_APP||lees('wacky-volledig',false)===true;
 
 function meld(t,d=1.6){ const m=$('melding'); m.textContent=t; m.hidden=false; meldT=d; } let meldT=0;
 function zweef(t,p){ const q=E.project(p); if(!q.ok)return; const e=document.createElement('div'); e.className='zweef'; e.textContent=t; e.style.left=q.x+'px'; e.style.top=q.y+'px'; document.body.append(e); setTimeout(()=>e.remove(),950); }
+const harten=[]; function hartjes(x,y,z,n=1){ for(let i=0;i<n;i++)harten.push({x:x+(R()-.5)*.4,y,z:z+(R()-.5)*.4,t:1.6+i*.2,f:R()*6}); }
 function confetti(x,y,z,n=40){ for(let i=0;i<n;i++)conf.push({x,y,z,vx:(R()-.5)*6,vy:3+R()*5,vz:(R()-.5)*6,a:R()*6,b:R()*6,m:kies(WM.conf),t:2.4}); }
 
 /* ---------- plaatjes van beestjes (voor knoppen en kaarten) ---------- */
@@ -126,7 +127,10 @@ addEventListener('keydown',e=>{ const k=e.key.toLowerCase(); toets[k]=1; if(toes
 addEventListener('keyup',e=>{toets[e.key.toLowerCase()]=0;}); addEventListener('blur',()=>{for(const k in toets)toets[k]=0;});
 cv.addEventListener('pointerdown',e=>{ if(toest!=='spel'||open)return; stick.aan=true;stick.id=e.pointerId;stick.ox=e.clientX;stick.oy=e.clientY;stick.x=stick.y=0; const s=$('stick'); s.hidden=false;s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';s.firstChild.style.transform=''; try{cv.setPointerCapture(e.pointerId);}catch{} });
 cv.addEventListener('pointermove',e=>{ if(!stick.aan||e.pointerId!==stick.id)return; let x=(e.clientX-stick.ox)/52,y=(e.clientY-stick.oy)/52; const l=Math.hypot(x,y); if(l>1){x/=l;y/=l;} stick.x=x;stick.y=y; $('stick').firstChild.style.transform=`translate(${x*46}px,${y*46}px)`; });
-for(const t of['pointerup','pointercancel'])cv.addEventListener(t,()=>{stick.aan=false;stick.x=stick.y=0;$('stick').hidden=true;});
+for(const t of['pointerup','pointercancel'])cv.addEventListener(t,e=>{ const tik=stick.aan&&t==='pointerup'&&Math.hypot(e.clientX-stick.ox,e.clientY-stick.oy)<12; stick.aan=false;stick.x=stick.y=0;$('stick').hidden=true; if(tik)aai(e.clientX,e.clientY); });
+// tap a critter to pet it
+function aai(px,py){ if(toest!=="spel"||!$("venster").hidden)return; let best=null,bd=80; for(const w of ZOO()){ const r=RT.get(w.id); if(!r)continue; const q=E.project([r.x,.6*schaalVan(w),r.z]); if(!q.ok)continue; const d=Math.hypot(q.x-px,q.y-py); if(d<bd){bd=d;best=[w,r];} }
+  if(!best)return; const [w,r]=best; r.actie='blij'; r.at=0; r.dur=1.6; hartjes(r.x,1.2,r.z,3); snd.boing(); if((r.aai||0)<tijd){ r.aai=tijd+15; geef(1,[r.x,1.6,r.z]); } }
 
 /* ---------- schermen ---------- */
 function teksten(){
@@ -178,8 +182,14 @@ function pasZoo(dt){
   const host=!D||D.host;
   for(const w of ZOO()){ let r=RT.get(w.id); if(!r){ plaatsZoo(false); r=RT.get(w.id); }
     if(r.juich>0)r.juich-=dt;
+    // little moods: dance, spin, hop, nap; look at the player; say hello when you come close
+    if(r.actie){ r.at+=dt; if(r.at>r.dur){ r.actie=null; } else if(r.actie==='slaap'&&Math.floor(r.at/1.6)!==Math.floor((r.at-dt)/1.6)) zweef('💤',[r.x,1.4,r.z]); }
+    else if(!r.loop&&toest==='spel'&&R()<dt*.07){ const a=kies(['dans','tol','hop','slaap','dans','hop']); r.actie=a; r.at=0; r.dur={dans:2.6,tol:1.2,hop:1.7,slaap:7}[a]; if(a!=='slaap'&&R()<.5)hartjes(r.x,1.2,r.z,1); }
+    const dP=Math.hypot(P.x-r.x,P.z-r.z);
+    if(dP<3.2&&r.actie!=='slaap'){ const a=Math.atan2(P.x-r.x,P.z-r.z); let df=((a-r.ry+Math.PI*3)%(Math.PI*2))-Math.PI; r.kijk=klem(df,-1.1,1.1); } else r.kijk=null;
+    if(dP<1.4&&toest==='spel'&&(r.groet||0)<tijd){ r.groet=tijd+10; if(r.actie==='slaap'){ r.actie=null; } r.actie='blij'; r.at=0; r.dur=1.4; hartjes(r.x,1.2,r.z,2); snd.boing(); }
     if(host){
-      if(r.wacht>0){ r.wacht-=dt; r.loop=false; }
+      if(r.wacht>0||r.actie){ if(!r.actie)r.wacht-=dt; r.loop=false; }
       else { const dx=r.tx-r.x,dz=r.tz-r.z,d=Math.hypot(dx,dz); if(d<.15){ r.wacht=1.5+R()*4; const a=R()*6.28,k=2+R()*4; r.tx=klem(r.x+Math.cos(a)*k,-14*SCH,14*SCH); r.tz=klem(r.z+Math.sin(a)*k,-14*SCH,14*SCH); if(Math.hypot(r.tx,r.tz)>14*SCH){r.tx*=.7;r.tz*=.7;} }
         else { const sp=Math.min(1.6,.6+Math.log10(DIER[w.a].snel+1)*.45); r.x+=dx/d*sp*dt; r.z+=dz/d*sp*dt; r.loop=true; const doel=Math.atan2(dx,dz); let df=((doel-r.ry+Math.PI*3)%(Math.PI*2))-Math.PI; r.ry+=df*Math.min(1,dt*6); const ox=r.x,oz=r.z; botsen(r,.5); if(Math.hypot(ox-r.x,oz-r.z)>.01){ r.wacht=.2; r.tx=r.x+(R()-.5)*3; r.tz=r.z+(R()-.5)*3; } } }
       // schelpjes maken
@@ -567,10 +577,12 @@ function stap(dt){
   else if(toest==='kleed'){ doel.eye=por?[P.x,1.9,P.z+5.4]:[P.x+1.1,1.6,P.z+4.4]; doel.at=por?[P.x,-.35,P.z]:[P.x+1.1,.95,P.z]; doel.shift=por?.0:0; doel.size=5; doel.snel=6; cam.focus=[P.x,0,P.z]; }
   else { const a=tijd*.06; doel.eye=[Math.sin(a)*(por?20:17),por?11:8,Math.cos(a)*(por?20:17)]; doel.at=[0,por?3:2,0]; doel.shift=0; doel.size=18; doel.snel=2; cam.focus=[0,0,0]; }
   const k=1-Math.exp(-doel.snel*dt); cam.eye=V.mix(cam.eye,doel.eye,k); cam.at=V.mix(cam.at,doel.at,k); cam.size=doel.size;
+  for(const h of harten)h.t-=dt; for(let i=harten.length;i--;)if(harten[i].t<0)harten.splice(i,1);
   for(const c of conf){c.t-=dt;c.vy-=9*dt;c.vx*=.98;c.vz*=.98;c.x+=c.vx*dt;c.y=Math.max(.3,c.y+c.vy*dt);c.z+=c.vz*dt;c.a+=dt*7;c.b+=dt*5;} for(let i=conf.length;i--;)if(conf[i].t<0)conf.splice(i,1);
   // tekenen
   E.resize(); tekenEiland(tijd,{uur:Math.floor(S.klok/60),min:S.klok%60});
-  for(const w of ZOO()){ const r=RT.get(w.id); if(r) tekenWezen(w,{x:r.x,z:r.z,ry:r.ry,t:tijd,loop:r.loop,id:w.id,juich:r.juich>0}); }
+  for(const w of ZOO()){ const r=RT.get(w.id); if(r) tekenWezen(w,{x:r.x,z:r.z,ry:r.ry,t:tijd,loop:r.loop,id:w.id,juich:r.juich>0,actie:r.actie,at:r.at,kijk:r.kijk}); }
+  for(const h of harten){ E.draw(WM.hart,T(h.x+Math.sin(h.t*4+h.f)*.15,h.y+(1.6-h.t)*1.1,h.z,0,h.t*2,0,.9*Math.min(1,h.t*2)),{noShadow:true}); }
   // eieren in de broedmachine
   const e=WM.eiPos; if(e&&(!D||D.host)) S.eieren.forEach((ei,i)=>{ const kl=ei.klaar<=Date.now(), wb=kl?Math.sin(tijd*14)*.25:Math.sin(tijd*2+i)*.05; const x=PLEK.ei.mat[0]-1.2+i*.95, z=PLEK.ei.mat[1]-.2; E.draw(WM.ei,T(x,.25,z,0,0,wb,1.3),{tint:ei.goud?lin('#ffd23f'):undefined,lijn:.02,lijnKl:lin('#1a1230')}); if(kl)E.draw(WM.ring,T(x,.27,z,0,0,0,1+Math.sin(tijd*5)*.1),{noShadow:true,alpha:.8}); });
   // schelpjes
