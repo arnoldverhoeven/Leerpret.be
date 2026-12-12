@@ -58,11 +58,11 @@ const TXT = {
   spNaam:'Pick your player name', spNaamUit:'This is how your friends see you. Every name exists only once.', spNeem:'I want this one', spAnder:'Another name', spBezet:'That name is taken. Pick another one.', spGeenNet:'No connection. Playing together needs the internet.',
   spMenu:'Play together', spMenuUit:'Play with friends on their phone, tablet or computer. You walk around one island together, collect shells and wave at each other.', spNieuw:'Open my island', spMee:'Visit a friend', spCode:'Type your friend\'s code', spMeedoen:'Join', spTerug:'Back', spVerbind:'Connecting…', spCodeGeef:'Give this code to your friends', spSpelen:'On the island: {n}', spStart:'To the island!', spStop:'Stop', spGeen:'No island found with code {c}.', spVol:'This island is full (4 players).', spWeg:'{n} left.', spErbij:'{n} is here!', spGastEi:'Your egg is waiting on your own island.', spGastMix:'Mixing only works on your own island.', spHost:'Host', spHernoem:'Pick another name', spEen:'A code has 4 letters.', spFout:'Could not connect. Is there internet?', spEindeHost:'Your friend\'s island has closed.' }
 };
-Object.assign(TXT.nl,{ kist:'Schatkist', kistTitel:'Schatkist!', kistUit:'De kist gaat open als je de reeks afmaakt.', kistVraag:'Welk getal komt hierna?', kistBuit:'Je vindt {n} schelpjes!', kistEi:'…en een gouden ei!', kistKomt:'Er ligt ergens een schatkist! ✨', t_kist:'Open {n} schatkist', taken:'Dagopdrachten', takenUit:'Elke dag 3 nieuwe opdrachten. Doe ze alle 3 voor een gouden ei!', takAlles:'Alle 3 klaar! Je krijgt een gouden ei 🥚', takNieuw:'Nieuwe dagopdrachten!', takGedaan:'Opdracht klaar: {n}', reeks:'{n} dagen op rij 🔥', morgen:'Morgen zijn er nieuwe opdrachten.',
+Object.assign(TXT.nl,{ kijk:'👀 Even kijken', kijkUit:'Wandel 1 minuut rond in {w} en zie welke gekke dieren daar wonen. Spelen kan pas als de wereld open is.', kijkSlot:'Dit is maar een kijkje!', kijkSlotBetaal:'Ontgrendel {w} om hier eitjes te kopen, te mengen en al deze dieren te verzamelen.', kijkSlotNodig:'Vind nog {n} dieren en {w} gaat open! Dan kan je hier alles doen.', kijkOp:'Het kijkje is voorbij!', kijkTerug:'⛵ Terug naar {w}', kijkWild:'Wild', kijkBalk:'👀 Kijkje', kijkKomt:'Welkom in {w}! Kijk maar even rond 👀', kijkSoon:'Bijna open!', kijkTip:'⛵ Tip: met de boot kan je al eens gaan kijken in de andere werelden!', kist:'Schatkist', kistTitel:'Schatkist!', kistUit:'De kist gaat open als je de reeks afmaakt.', kistVraag:'Welk getal komt hierna?', kistBuit:'Je vindt {n} schelpjes!', kistEi:'…en een gouden ei!', kistKomt:'Er ligt ergens een schatkist! ✨', t_kist:'Open {n} schatkist', taken:'Dagopdrachten', takenUit:'Elke dag 3 nieuwe opdrachten. Doe ze alle 3 voor een gouden ei!', takAlles:'Alle 3 klaar! Je krijgt een gouden ei 🥚', takNieuw:'Nieuwe dagopdrachten!', takGedaan:'Opdracht klaar: {n}', reeks:'{n} dagen op rij 🔥', morgen:'Morgen zijn er nieuwe opdrachten.',
   t_ei:'Laat {n} ei(eren) uitkomen', t_goed:'Geef {n} juiste antwoorden', t_klok:'{n} klokvragen juist', t_weeg:'{n} weegvragen juist', t_boom:'{n} weetjes juist', t_aai:'Aai {n} beestjes (tik erop)', t_mix:'Meng {n} beestje', t_schelp:'Raap {n} schelpjes', t_kleed:'Koop {n} kledingstuk', t_reis:'Vaar naar een andere wereld',
   stickers:'Stickers', stNieuw:'Nieuwe sticker: {n}!', stAantal:'{n} van {m} stickers',
   ruil:'Ruilen', ruilUit:'Bied een van je beestjes aan. Je vriend kiest er een terug.', ruilNaar:'Ruilen met', ruilBied:'{n} wil ruilen!', ruilBiedUit:'{n} biedt je {w} aan. Kies een van jouw beestjes om terug te geven.', ruilNee:'Nee, bedankt', ruilWacht:'Wachten op {n}…', ruilWeg:'{n} wil niet ruilen.', ruilKlaar:'Geruild met {n}!', ruilGeen:'Je hebt nog geen beestje om terug te geven.' });
-Object.assign(TXT.en,{ kist:'Treasure chest', kistTitel:'Treasure chest!', kistUit:'The chest opens when you finish the pattern.', kistVraag:'Which number comes next?', kistBuit:'You find {n} shells!', kistEi:'…and a golden egg!', kistKomt:'A treasure chest appeared somewhere! ✨', t_kist:'Open {n} treasure chest', taken:'Daily quests', takenUit:'3 new quests every day. Finish all 3 for a golden egg!', takAlles:'All 3 done! You get a golden egg 🥚', takNieuw:'New daily quests!', takGedaan:'Quest done: {n}', reeks:'{n} days in a row 🔥', morgen:'New quests tomorrow.',
+Object.assign(TXT.en,{ kijk:'👀 Take a peek', kijkUit:'Walk around {w} for 1 minute and see which wacky animals live there. You can play here once the world is open.', kijkSlot:'This is just a peek!', kijkSlotBetaal:'Unlock {w} to buy eggs, mix critters and collect all these animals here.', kijkSlotNodig:'Find {n} more animals and {w} opens! Then you can do everything here.', kijkOp:'The peek is over!', kijkTerug:'⛵ Back to {w}', kijkWild:'Wild', kijkBalk:'👀 Peek', kijkKomt:'Welcome to {w}! Have a look around 👀', kijkSoon:'Almost open!', kijkTip:'⛵ Tip: take the boat to peek at the other worlds!', kist:'Treasure chest', kistTitel:'Treasure chest!', kistUit:'The chest opens when you finish the pattern.', kistVraag:'Which number comes next?', kistBuit:'You find {n} shells!', kistEi:'…and a golden egg!', kistKomt:'A treasure chest appeared somewhere! ✨', t_kist:'Open {n} treasure chest', taken:'Daily quests', takenUit:'3 new quests every day. Finish all 3 for a golden egg!', takAlles:'All 3 done! You get a golden egg 🥚', takNieuw:'New daily quests!', takGedaan:'Quest done: {n}', reeks:'{n} days in a row 🔥', morgen:'New quests tomorrow.',
   t_ei:'Hatch {n} egg(s)', t_goed:'Give {n} right answers', t_klok:'{n} clock questions right', t_weeg:'{n} scale questions right', t_boom:'{n} facts right', t_aai:'Pet {n} critters (tap them)', t_mix:'Mix {n} critter', t_schelp:'Collect {n} shells', t_kleed:'Buy {n} outfit item', t_reis:'Sail to another world',
   stickers:'Stickers', stNieuw:'New sticker: {n}!', stAantal:'{n} of {m} stickers',
   ruil:'Trade', ruilUit:'Offer one of your critters. Your friend picks one to give back.', ruilNaar:'Trade with', ruilBied:'{n} wants to trade!', ruilBiedUit:'{n} offers you {w}. Pick one of your critters to give back.', ruilNee:'No, thanks', ruilWacht:'Waiting for {n}…', ruilWeg:'{n} does not want to trade.', ruilKlaar:'Traded with {n}!', ruilGeen:'You have no critter to give back yet.' });
@@ -105,7 +105,8 @@ const schelpen=[]; let schelpId=1;
 const conf=[];
 const cam={eye:[0,10,20],at:[0,1,0],fov:.8,shift:0,focus:[0,0,0],size:16}, doel={eye:[0,10,20],at:[0,1,0],shift:0,size:16,snel:3};
 let EIL=0; // eiland dat je nu ziet (bij samen spelen: dat van de gastheer)
-let ZOO=()=>D&&!D.host&&D.zoo?D.zoo:S.zoo;
+let KIJK=null; // kijkje in een wereld die nog dicht is
+let ZOO=()=>KIJK?KIJK.zoo:D&&!D.host&&D.zoo?D.zoo:S.zoo;
 let D=null; // samen spelen
 let volledig=!IN_APP||lees('wacky-volledig',false)===true;
 
@@ -138,7 +139,7 @@ cv.addEventListener('pointermove',e=>{ if(!stick.aan||e.pointerId!==stick.id)ret
 for(const t of['pointerup','pointercancel'])cv.addEventListener(t,e=>{ const tik=stick.aan&&t==='pointerup'&&Math.hypot(e.clientX-stick.ox,e.clientY-stick.oy)<12; stick.aan=false;stick.x=stick.y=0;$('stick').hidden=true; if(tik)aai(e.clientX,e.clientY); });
 // tap a critter to pet it
 function aai(px,py){ if(toest!=="spel"||!$("venster").hidden)return; let best=null,bd=80; for(const w of ZOO()){ const r=RT.get(w.id); if(!r)continue; const q=E.project([r.x,.6*schaalVan(w),r.z]); if(!q.ok)continue; const d=Math.hypot(q.x-px,q.y-py); if(d<bd){bd=d;best=[w,r];} }
-  if(!best)return; const [w,r]=best; r.actie='blij'; r.at=0; r.dur=1.6; hartjes(r.x,1.2,r.z,3); snd.boing(); if((r.aai||0)<tijd){ taak('aai'); r.aai=tijd+15; geef(1,[r.x,1.6,r.z]); } }
+  if(!best)return; const [w,r]=best; r.actie='blij'; r.at=0; r.dur=1.6; hartjes(r.x,1.2,r.z,3); snd.boing(); if(!KIJK&&(r.aai||0)<tijd){ taak('aai'); r.aai=tijd+15; geef(1,[r.x,1.6,r.z]); } }
 
 /* ---------- schermen ---------- */
 function teksten(){
@@ -160,7 +161,7 @@ const on=(id,fn)=>{ const e=$(id); if(e) e.onclick=ev=>{ snd.klik(); fn(ev); }; 
 
 /* ---------- spelbalk ---------- */
 let laatsteSchelp=-1;
-function balk(){ if(toest!=='spel')return; const b=$('balk'); b.innerHTML=`<span class="pil" id="pS"><img alt="" src="${eiIcoon.schelp||''}">${S.schelp}</span><span class="pil tekst">${esc(EILAND[EIL][TAAL])}</span><span class="pil tekst">${ZOO().length} ${ZOO().length===1?tx('wezen1'):tx('wezens')}</span>`+(D?`<span class="pil tekst">👥 ${1+Object.keys(gasten).length}</span>`:'')+(()=>{ const T=dagTaken(), k=T.m.filter(m=>m.n>=m.doel&&!m.ok).length, n=T.m.filter(m=>m.n>=m.doel).length; return `<button class="pil tekst knopPil ${k?'gloei':''}" id="pT">📋 ${n}/3${k?' !':''}</button>`; })(); $('pT').onclick=()=>{ snd.klik(); openTaken(); }; if(laatsteSchelp>=0&&laatsteSchelp!==S.schelp){ const p=$('pS'); p.classList.add('pop'); } laatsteSchelp=S.schelp; }
+function balk(){ if(toest!=='spel')return; const b=$('balk'); b.innerHTML=`<span class="pil" id="pS"><img alt="" src="${eiIcoon.schelp||''}">${S.schelp}</span><span class="pil tekst">${esc(EILAND[EIL][TAAL])}</span><span class="pil tekst">${ZOO().length} ${ZOO().length===1?tx('wezen1'):tx('wezens')}</span>`+(D?`<span class="pil tekst">👥 ${1+Object.keys(gasten).length}</span>`:'')+(KIJK?`<button class="pil tekst knopPil gloei" id="pK">${tx('kijkBalk')} ${Math.ceil(KIJK.t)}s</button>`:'')+(KIJK?'':(()=>{ const T=dagTaken(), k=T.m.filter(m=>m.n>=m.doel&&!m.ok).length, n=T.m.filter(m=>m.n>=m.doel).length; return `<button class="pil tekst knopPil ${k?'gloei':''}" id="pT">📋 ${n}/3${k?' !':''}</button>`; })()); if($('pT'))$('pT').onclick=()=>{ snd.klik(); openTaken(); }; if($('pK'))$('pK').onclick=()=>{ snd.klik(); kijkSlot(); }; if(laatsteSchelp>=0&&laatsteSchelp!==S.schelp){ const p=$('pS'); p.classList.add('pop'); } laatsteSchelp=S.schelp; }
 function geef(n,p){ S.schelp=Math.max(0,S.schelp+n); balk(); if(p&&n)zweef((n>0?'+':'')+n,p); bewaar(); }
 
 /* ---------- daily quests ---------- */
@@ -254,7 +255,7 @@ function pasZoo(dt){
     } else if(r.nx!=null){ const k=Math.min(1,dt*5); const ox=r.x,oz=r.z; r.x+=(r.nx-r.x)*k; r.z+=(r.nz-r.z)*k; const v=Math.hypot(r.x-ox,r.z-oz)/Math.max(dt,1e-3); r.loop=v>.2; if(r.loop){ const doel=Math.atan2(r.x-ox,r.z-oz); let df=((doel-r.ry+Math.PI*3)%(Math.PI*2))-Math.PI; r.ry+=df*Math.min(1,dt*6);} }
   }
 }
-function pasSchelpen(dt){
+function pasSchelpen(dt){ if(KIJK){ schelpen.length=0; return; }
   for(const s of schelpen){
     if(s.st==='val'){ s.vy-=12*dt; s.y=Math.max(.3,s.y+s.vy*dt); if(s.y<=.3){ s.st='grond'; s.y=.3; } }
     if(s.st==='pak'){ s.p+=dt*4; continue; }
@@ -278,12 +279,12 @@ function pasActie(){
   if(best!==dichtbij){ dichtbij=best; const a=$('actie'); if(best&&!open){ a.hidden=false; a.textContent=best==='eiOpen'?tx('eiOpen'):tx('open',{n:tx(best)}); } else a.hidden=true; }
   if(open&&!$('actie').hidden)$('actie').hidden=true; if(!open&&dichtbij&&$('actie').hidden){ dichtbij=null; }
 }
-$('actie').onclick=()=>{ snd.klik(); const k=dichtbij; dichtbij=null; ({ei:openEi,eiOpen:broedUit,fusie:openFusie,boom:()=>startRonde('boom'),weeg:()=>startRonde('weeg'),klok:()=>startRonde('klok'),boot:openBoot,boek:openBoek,kast:openKast,kist:openKist})[k]?.(); };
+$('actie').onclick=()=>{ snd.klik(); const k=dichtbij; dichtbij=null; if(KIJK){ kijkSlot(); return; } ({ei:openEi,eiOpen:broedUit,fusie:openFusie,boom:()=>startRonde('boom'),weeg:()=>startRonde('weeg'),klok:()=>startRonde('klok'),boot:openBoot,boek:openBoek,kast:openKast,kist:openKist})[k]?.(); };
 
 /* ---------- treasure chests with number patterns ---------- */
 let KIST=null, kistT=25;
 function pasKist(dt){
-  if(D&&!D.host){ KIST=null; return; }
+  if((D&&!D.host)||KIJK){ KIST=null; return; }
   if(!KIST){ kistT-=dt; if(kistT<=0){ const [x,z]=vrijePlek(15*SCH); KIST={x,z,t:0}; kistT=80+R()*40; meld(tx('kistKomt'),2.4); snd.boing(); } }
   else KIST.t+=dt;
 }
@@ -489,16 +490,40 @@ function openBoot(){
   const n=ontdekt();
   venster(`<h2>${tx('bootTitel')}</h2><p class="sub">${esc(tx('gevonden',{n,m:DIEREN.length}))}</p><div class="kaarten">${EILAND.map((I,i)=>{ const st=wereldStatus(i), ds=DIEREN.filter(d=>DIER[d].eil===i);
     return `<button class="kaart ${i===EIL?'aan':''} ${st!=='open'?'slot':''}" data-i="${i}"><img alt="" src="${icoon({a:ds[0],b:ds[1],c:0,g:{h:['bloem','muts','feest','propeller','viking','cowboy','piraat','kroon'][i]}})}"><span>${I.emo} ${esc(I[TAAL])}</span><small>${i===EIL?tx('hier'):st==='betaal'?'💎 '+tx('volle'):st==='nodig'?'🔒 '+esc(tx('nogNodig',{n:I.nodig-n})):ds.length+' '+tx('tDieren').toLowerCase()}</small>${I.k>1?`<small>⭐ ${tx('groot')}</small>`:''}</button>`; }).join('')}</div>`, openBoot);
-  $('vPaneel').querySelectorAll('.kaart').forEach(b=>b.onclick=()=>{ snd.klik(); const i=+b.dataset.i; if(i===EIL)return; const st=wereldStatus(i); if(st==='betaal'){ naarBetaal(); return; } if(st==='nodig'){ meld(tx('nogNodig',{n:EILAND[i].nodig-ontdekt()}),2); return; } reis(i); });
+  $('vPaneel').querySelectorAll('.kaart').forEach(b=>b.onclick=()=>{ snd.klik(); const i=+b.dataset.i; if(i===EIL)return; const st=wereldStatus(i); if(st!=='open'){ toonWereld(i); return; } reis(i); });
 }
-function reis(i){ sluit(); KIST=null; kistT=20; S.eil=EIL=i; bewaar(); bouwEiland(i); env=EILAND[i].lucht; schelpen.length=0; P.x=0;P.z=14*SCH;P.ry=Math.PI; plaatsZoo(true); meld(tx('aankomst',{e:EILAND[i][TAAL]}),2.2); snd.tada(); balk(); labelsOpnieuw(); zooVeranderd(); taak('reis'); }
+function toonWereld(i){
+  const I=EILAND[i], st=wereldStatus(i), ds=DIEREN.filter(d=>DIER[d].eil===i), nog=I.nodig-ontdekt();
+  venster(`<h2 style="text-align:center">${I.emo} ${esc(I[TAAL])}</h2><div class="kaarten">${ds.map((d,k)=>`<div class="kaart"><img alt="" src="${icoon({a:d,b:d,c:0,g:k%2?{}:{h:['bloem','muts','feest','propeller','viking','cowboy','piraat','kroon'][i]}})}">${esc(DIER[d][TAAL])}</div>`).join('')}</div>
+   <p class="vraag" style="text-align:center;margin-right:0">${st==='betaal'?'💎 '+esc(tx('kijkSlotBetaal',{w:I[TAAL]})):'🔒 '+esc(tx('kijkSlotNodig',{n:nog,w:I[TAAL]}))}</p>
+   <div class="rij" style="justify-content:center"><button class="knop groot" id="wKijk">${tx('kijk')}</button>${st==='betaal'?`<button class="knop groot licht" id="wKoop">💎 ${tx('koop')}</button>`:''}</div><p class="sub" style="text-align:center">${esc(tx('kijkUit',{w:I[TAAL]}))}</p>`, ()=>toonWereld(i));
+  on('wKijk',()=>{ if(D){ meld(tx('spGastMix'),2); return; } kijkje(i); }); on('wKoop',()=>naarBetaal());
+}
+function kijkje(i){
+  const ds=schud(DIEREN.filter(d=>DIER[d].eil===i));
+  const zoo=ds.concat(ds).slice(0,Math.max(6,ds.length)).map((d,k)=>({id:9000+k,a:d,b:k<ds.length?d:ds[(k+1)%ds.length],c:k>=ds.length?1+(k%4):0,g:randGear(k%3?1:2),wild:1}));
+  const van=KIJK?KIJK.van:EIL; KIJK={van,i,t:60,zoo}; reis(i,true); meld(tx('kijkKomt',{w:EILAND[i][TAAL]}),3);
+  zoo.forEach((w,k)=>{ const r=RT.get(w.id); if(!r)return; const a=-1.2+k/(zoo.length-1||1)*2.4; r.x=P.x+Math.sin(a)*(3+k%2*1.4); r.z=P.z-4.5+Math.cos(a)*-1.5-(k%2)*1.2; r.wacht=2+k*.7; r.actie=k%3?'blij':'dans'; r.at=0; r.dur=3; });
+}
+function kijkSlot(){
+  const I=EILAND[KIJK.i], st=wereldStatus(KIJK.i);
+  venster(`<h2 style="text-align:center">👀 ${tx('kijkSlot')}</h2><p class="vraag" style="text-align:center;margin-right:0">${st==='betaal'?esc(tx('kijkSlotBetaal',{w:I[TAAL]})):esc(tx('kijkSlotNodig',{n:I.nodig-ontdekt(),w:I[TAAL]}))}</p><div class="rij" style="justify-content:center">${st==='betaal'?`<button class="knop groot" id="kKoop">💎 ${tx('koop')}</button>`:''}<button class="knop groot licht" id="kTerug">${esc(tx('kijkTerug',{w:EILAND[KIJK.van][TAAL]}))}</button></div>`, kijkSlot);
+  on('kKoop',()=>naarBetaal()); on('kTerug',eindKijk);
+}
+function eindKijk(){ if(!KIJK)return; const v=KIJK.van; KIJK=null; reis(v,true); }
+let tipT=150; function pasTip(dt){ if(KIJK||D||open||toest!=='spel'||tipT<0)return; tipT-=dt; if(tipT<0&&EILAND.some((_,i)=>wereldStatus(i)!=='open')){ meld(tx('kijkTip'),4); snd.boing(); } }
+function pasKijk(dt){ if(!KIJK)return; const voor=Math.ceil(KIJK.t); KIJK.t-=dt; if(Math.ceil(KIJK.t)!==voor)balk();
+  if(KIJK.t<=0){ const wi=KIJK.i, I=EILAND[wi], st=wereldStatus(wi), d0=DIEREN.filter(d=>DIER[d].eil===wi); KIJK.t=0; eindKijk();
+    venster(`<h2 style="text-align:center">👀 ${tx('kijkOp')}</h2><img class="groot-wezen" alt="" src="${icoon({a:d0[0],b:d0[1]||d0[0],c:0,g:{h:'kroon'}},1)}"><p class="vraag" style="text-align:center;margin-right:0">${st==='betaal'?esc(tx('kijkSlotBetaal',{w:I[TAAL]})):esc(tx('kijkSlotNodig',{n:I.nodig-ontdekt(),w:I[TAAL]}))}</p><div class="rij" style="justify-content:center">${st==='betaal'?`<button class="knop groot" id="kKoop">💎 ${tx('koop')}</button>`:''}<button class="knop groot licht" id="vOk">${tx('ok')}</button></div>`);
+    on('kKoop',()=>naarBetaal()); on('vOk',sluit); } }
+function reis(i,stil){ sluit(); KIST=null; kistT=20; EIL=i; if(!KIJK){ S.eil=i; } bewaar(); bouwEiland(i); env=EILAND[i].lucht; schelpen.length=0; P.x=0;P.z=14*SCH;P.ry=Math.PI; plaatsZoo(true); if(!KIJK)meld(tx('aankomst',{e:EILAND[i][TAAL]}),2.2); snd.tada(); balk(); labelsOpnieuw(); zooVeranderd(); if(!stil)taak('reis'); }
 
 /* ---------- menu ---------- */
 function openMenu(){
   venster(`<h2>${tx('menu')}</h2><div class="rij" style="margin-top:14px;flex-direction:column;align-items:stretch">
    <button class="knop" id="mTaken">📋 ${tx('taken')}</button>${D&&Object.keys(gasten).length?`<button class="knop" id="mRuil">🔄 ${tx('ruil')}</button><button class="knop" id="mCadeau">🎁 ${tx('cadeau')}</button>`:''}<button class="knop" id="mBoek">📖 ${tx('boek')}</button><button class="knop" id="mKleed">👕 ${tx('kleed')}</button><button class="knop" id="mTaal">🌍 ${tx('taal')}</button><button class="knop" id="mGeluid">🔊 ${stil?tx('geluidUit'):tx('geluidAan')}</button>${volledig?'':`<button class="knop" id="mKoop">🏝️ ${tx('betaalTitel')}</button>`}<button class="knop licht" id="mTitel">🏠 ${D?tx('spStop'):'Wacky Isle'}</button></div>`, openMenu);
   on('mBoek',openBoek); on('mCadeau',openCadeau); on('mTaken',openTaken); on('mRuil',openRuil); on('mKleed',()=>{naar('kleed');tekenKleed();}); on('mTaal',()=>{$('bTaal').click();openMenu();}); on('mGeluid',()=>{$('bGeluid').click();openMenu();}); on('mKoop',naarBetaal);
-  on('mTitel',()=>{ if(D)verlaat(); naar('titel'); });
+  on('mTitel',()=>{ if(D)verlaat(); if(KIJK){ const v=KIJK.van; KIJK=null; EIL=v; } naar('titel'); });
 }
 
 /* ---------- kleedkamer ---------- */
@@ -688,7 +713,7 @@ function lus(nu){
 }
 function stap(dt){
   tijd+=dt; if(meldT>0){meldT-=dt;if(meldT<=0)$('melding').hidden=true;}
-  if(toest==='spel'){ S.klok=(S.klok+dt)%1440; pasSpeler(dt); pasZoo(dt); pasSchelpen(dt); pasKist(dt); pasActie(); samenTik(dt); if(mijnEmo){mijnEmo.t-=dt;if(mijnEmo.t<=0)mijnEmo=null;} if(P.dans>0)P.dans-=dt; bewaarT-=dt; if(bewaarT<0){bewaarT=5;bewaar();} if(mengShow>0)mengShow-=dt; }
+  if(toest==='spel'){ S.klok=(S.klok+dt)%1440; pasSpeler(dt); pasZoo(dt); pasSchelpen(dt); pasKist(dt); pasKijk(dt); pasTip(dt); pasActie(); samenTik(dt); if(mijnEmo){mijnEmo.t-=dt;if(mijnEmo.t<=0)mijnEmo=null;} if(P.dans>0)P.dans-=dt; bewaarT-=dt; if(bewaarT<0){bewaarT=5;bewaar();} if(mengShow>0)mengShow-=dt; }
   else pasZoo(dt);
   const por=innerWidth<innerHeight;
   if(toest==='spel'){ doel.eye=por?[P.x,8.6,P.z+8.4]:[P.x,9.5,P.z+10]; doel.at=[P.x,.7,P.z-(por?.6:.5)]; doel.shift=0; doel.size=14; doel.snel=5; cam.focus=[P.x,0,P.z-2]; }
@@ -721,7 +746,7 @@ async function begin(){
   // op het titelscherm lopen er altijd een paar gekke beestjes rond
   if(!S.zoo.length) TITELZOO=[{id:9001,a:'haai',b:'kroko',c:0,g:{v:'sneakers',h:'propeller'}},{id:9002,a:'olifant',b:'kikker',c:0,g:{h:'kroon'}},{id:9003,a:'pinguin',b:'tijger',c:2,g:{f:'bril'}},{id:9004,a:'giraf',b:'haai',c:0,g:{l:'donut'}},{id:9005,a:'capy',b:'capy',c:0,g:{h:'cowboy',f:'snor'}},{id:9006,a:'flamingo',b:'flamingo',c:0,g:{h:'feest'}},{id:9007,a:'draak',b:'aap',c:0,g:{f:'bril'}},{id:9008,a:'konijn',b:'axolotl',c:1,g:{h:'bloem'}}];
   plaatsZoo(true); naar('titel'); teksten();
-  window.WACKY={get S(){return S},icoon,get KIST(){return KIST},openKist,kistNu(){kistT=0},get P(){return P},get toest(){return toest},stap,stick,RT,get D(){return D},openEi,openFusie,startRonde,openBoek,openBoot,broedUit,naarBetaal,reis};
+  window.WACKY={get S(){return S},balk,get KIJK(){return KIJK},kijkje,toonWereld,icoon,get KIST(){return KIST},openKist,kistNu(){kistT=0},get P(){return P},get toest(){return toest},stap,stick,RT,get D(){return D},openEi,openFusie,startRonde,openBoek,openBoot,broedUit,naarBetaal,reis,nieuwEi,toonNieuw,openKast,openTaken,sluit,meld};
   requestAnimationFrame(lus);
 }
 let TITELZOO=null; const _zoo=ZOO; ZOO=()=>toest==='titel'&&TITELZOO&&!S.zoo.length?TITELZOO:_zoo();
