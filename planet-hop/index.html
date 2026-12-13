@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Planet Hop: Space Math Adventure</title>
+<title>Planet Hop: Educational Game · Space Math Adventure</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d1233">
 <meta property="og:title" content="Planet Hop: Space Math Adventure">
@@ -71,6 +71,21 @@ h1,h2,h3,p{margin:0}
 .ding2.op .kn{background:var(--groen);color:var(--navy)}
 .ding2.duur .kn{background:#bbb;color:#fff}
 #kast .knop{width:100%}
+#samenB{pointer-events:auto;cursor:pointer;background:var(--navy2)}
+#samen{position:fixed;z-index:14;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;background:var(--wit);border-radius:26px;padding:20px;text-align:center;box-shadow:0 0 0 5px var(--navy),0 10px 0 5px var(--oranje),0 24px 50px #000a}
+#samen h3{font:800 28px/1.05 "Baloo 2",sans-serif}
+#samen p{margin:8px 0}
+#samen .naam{font:800 30px/1.1 "Baloo 2",sans-serif;color:var(--diep);margin:12px 0}
+#samen .code{font:800 64px/1 "Baloo 2",sans-serif;letter-spacing:.12em;color:var(--navy);margin:8px 0}
+#samen .rij{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+#samen .lijst{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+#samen .lijst div{background:#fff;border-radius:12px;padding:8px;font-weight:700;box-shadow:0 0 0 2px #e8dcc4}
+#samen .fout{color:#c42222;font-weight:700}
+#samen input{font:800 44px/1 "Baloo 2",sans-serif;text-align:center;letter-spacing:.2em;width:100%;border-radius:16px;border:4px solid var(--navy);padding:6px;text-transform:uppercase}
+#emo{position:fixed;z-index:9;right:calc(14px + env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}
+#emo button{width:54px;height:54px;border-radius:50%;background:var(--wit);font-size:28px;box-shadow:0 0 0 3px var(--navy),0 4px 0 3px var(--oranje)}
+.merk.vriend b{background:var(--navy2);color:#fff;border-radius:10px;padding:0 8px;font-size:14px}
+.merk.vriend .e{font-size:34px;display:block;text-align:center}
 /* top bar */
 #balk{position:fixed;z-index:8;top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
 .pil{display:flex;align-items:center;gap:8px;background:var(--navy);color:#fff;border-radius:99px;padding:5px 16px 5px 10px;min-height:44px;font-weight:700;font-size:19px;box-shadow:0 3px 0 var(--oranje),0 8px 18px #0006;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -135,7 +150,8 @@ h1,h2,h3,p{margin:0}
   <div class="pil" id="sterren"><span class="ik">⭐</span><span id="sterN">0</span></div>
   <div class="pil" id="schapen"><span class="ik">🐑</span><span id="schaapN">0/10</span></div>
   <div class="pil" id="stickers"><span class="ik">🏅</span><span id="stickerN">0/7</span></div>
-  <button class="pil" id="kastB" aria-label="Wardrobe and rank"><span class="ik">🎩</span><span>Shop</span></button>
+  <button class="pil" id="samenB" aria-label="Play together"><span class="ik">🤝</span><span id="samenN">Friends</span></button>
+  <button class="pil" id="kastB" aria-label="Wardrobe and rank"><span class="ik">🎩</span><span>Wardrobe</span></button>
   <div class="pil" id="kijk" hidden><span class="ik">👀</span><span id="kijkN">0:45</span></div>
 </div>
 <div id="missie" hidden><span class="ik" id="mIk">🧀</span><div><b id="mTitel"></b><span id="mTekst"></span></div></div>
@@ -161,10 +177,12 @@ h1,h2,h3,p{margin:0}
   <button class="knop licht" id="slotTerug">🚀 Back to space</button>
 </div>
 
+<div id="samen" hidden><div id="samenIn"></div></div>
+<div id="emo" hidden></div>
 <div id="kast" hidden>
-  <div class="kop2"><h3>🎩 Blip's wardrobe</h3><span class="pil" id="kastSter">⭐ 0</span></div>
+  <div class="kop2"><h3>🎩 Wardrobe</h3><span class="pil" id="kastSter">⭐ 0</span></div>
   <p id="rang"></p>
-  <div class="tabs"><button class="tab aan" data-t="hat">🎩 Hats</button><button class="tab" data-t="paint">🚀 Rocket paint</button></div>
+  <div class="tabs"><button class="tab aan" data-t="pilot">🧑‍🚀 Pilots</button><button class="tab" data-t="hat">🎩 Hats</button><button class="tab" data-t="paint">🚀 Paint</button></div>
   <div id="kastGrid"></div>
   <button class="knop licht" id="kastDicht">✔ Done</button>
 </div>
@@ -176,11 +194,13 @@ h1,h2,h3,p{margin:0}
   </div>
   <div style="text-align:center">
     <button class="knop groot" id="start">🚀 Blast off!</button>
+    <p style="margin-top:14px"><button class="knop" id="startSamen">🤝 Play with friends</button></p>
     <p class="tip" id="tip">Fly between planets, land, explore and help the locals!</p>
   </div>
 </div>
 
 <script src="engine.js"></script>
+<script src="net.js"></script>
 <script src="chars.js"></script>
 <script src="world.js"></script>
 <script src="game.js"></script>

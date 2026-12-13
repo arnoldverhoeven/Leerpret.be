@@ -71,19 +71,66 @@ const blipTorso = mk(b => {
 const blipLeg = mk(b => { b.add(G.cyl(.075, .075, .28, 8), T(0, -.14, 0), '#4fb84a', 6); b.add(G.sphere(12, 8), T(0, -.3, .06, 0, 0, 0, .12, .07, .17), '#ff7a2f', 5); });
 const blipArm = mk(b => { b.add(G.capsule(.06, .22, 8), T(0, -.17, 0), '#6fe06a', 6); b.add(G.sphere(10, 7), T(0, -.34, 0, 0, 0, 0, .085), '#6fe06a', 6); });
 const blipAnt = mk(b => { b.add(G.cyl(.025, .025, .45, 8), T(0, .22, 0), '#4fb84a', 6); b.add(G.sphere(12, 8), T(0, .48, 0, 0, 0, 0, .09), '#ff4a3a', 5); });
-// o: {wob, body, walk (phase), mv (0..1), wave, air, spin}
+// pilots: every character shares the same little rig (torso, legs, arms) so they can all walk, jump and fly
+function rig(c1, c2, shoe, belly) {
+  return {
+    torso: mk(b => { b.add(G.capsule(.26, .28, 14), T(0, -.38, 0), c1, 6); b.add(G.sphere(14, 9), T(0, -.42, .17, 0, 0, 0, .18, .2, .12), belly || c2, 6); b.add(G.torus(.27, .05, 0, TAU, 20, 6), T(0, -.6, 0, Math.PI / 2), shoe, 5); }),
+    leg: mk(b => { b.add(G.cyl(.075, .075, .28, 8), T(0, -.14, 0), c2, 6); b.add(G.sphere(12, 8), T(0, -.3, .06, 0, 0, 0, .12, .07, .17), shoe, 5); }),
+    arm: mk(b => { b.add(G.capsule(.06, .22, 8), T(0, -.17, 0), c1, 6); b.add(G.sphere(10, 7), T(0, -.34, 0, 0, 0, 0, .085), c1, 6); })
+  };
+}
+const eye1 = (b, x, y, z, r) => { b.add(G.sphere(14, 9), T(x, y, z, 0, 0, 0, r, r, r * .8), '#ffffff', 5); b.add(G.sphere(10, 7), T(x, y + .01, z + r * .7, 0, 0, 0, r * .45, r * .45, r * .3), '#151530', 5); b.add(G.sphere(6, 4), T(x + r * .2, y + r * .25, z + r * .9, 0, 0, 0, r * .15), '#ffffff', 4); };
+const smile = (b, y, z, col = '#3a1a2a', w = .15) => b.add(G.torus(w, .03, Math.PI * 1.15, Math.PI * 1.85, 12, 6), T(0, y, z), col, 6);
+const PILOTS = {
+  blip: { name: 'Blip', em: '👽', head: blipHead, ant: blipAnt, antY: .92, ...rig('#6fe06a', '#4fb84a', '#ff7a2f', '#b7f5a8') },
+  zuzu: { name: 'Zuzu', em: '🐰', need: { visits: 3 },
+    head: mk(b => { b.add(G.sphere(24, 16), T(0, .45, 0, 0, 0, 0, .46, .44, .44), '#ff9cc8', 6); for (const s of [-1, 1]) { eye1(b, s * .16, .52, .3, .13); b.add(G.sphere(10, 6), T(s * .3, .36, .32, 0, 0, 0, .07, .045, .04), '#ff5fa8', 6); }
+      b.add(G.sphere(10, 7), T(0, .4, .43, 0, 0, 0, .06, .045, .04), '#c42a6a', 5); smile(b, .3, .4); for (const s of [-1, 1]) b.add(G.rbox(.07, .12, .03, .02), T(s * .04, .22, .42), '#ffffff', 5); }),
+    ant: mk(b => { for (const s of [-1, 1]) { b.add(G.capsule(.09, .5, 10), T(s * .16, .32, 0, 0, 0, s * -.2, 1, 1, .6), '#ff9cc8', 6); b.add(G.capsule(.05, .38, 8), T(s * .16, .32, .04, 0, 0, s * -.2, 1, 1, .4), '#ffd8ea', 6); } }), antY: .78,
+    ...rig('#ff9cc8', '#ff7ab0', '#38d6ff', '#ffffff') },
+  robo: { name: 'Robo Rob', em: '🤖', need: { missions: 5 },
+    head: mk(b => { b.add(G.rbox(.8, .62, .62, .14), T(0, .45, 0), '#c9d2e8', 5); b.add(G.rbox(.62, .4, .05, .08), T(0, .45, .31), '#1a2040', 5);
+      for (const s of [-1, 1]) { b.add(G.sphere(10, 7), T(s * .14, .5, .33, 0, 0, 0, .08, .08, .03), '#38d6ff', 4); b.add(G.cyl(.08, .08, .1, 12), T(s * .42, .45, 0, 0, 0, Math.PI / 2), '#ff7a2f', 5); }
+      b.add(G.torus(.1, .025, Math.PI * 1.1, Math.PI * 1.9, 10, 5), T(0, .37, .33), '#38d6ff', 4); }),
+    ant: mk(b => { b.add(G.cyl(.025, .025, .3, 8), T(0, .15, 0), '#8a93a8', 5); b.add(G.sphere(10, 7), T(0, .32, 0, 0, 0, 0, .08), '#ff4a3a', 4); }), antY: .76,
+    ...rig('#c9d2e8', '#8a93a8', '#ff7a2f', '#38d6ff') },
+  cat: { name: 'Astro Cat', em: '🐱', need: { sheep: 5 },
+    head: mk(b => { b.add(G.sphere(24, 16), T(0, .45, 0, 0, 0, 0, .46, .42, .44), '#ff9a3a', 6); for (const s of [-1, 1]) { b.add(G.cyl(.16, 0, .26, 4), T(s * .25, .85, 0, 0, Math.PI / 4, s * -.3), '#ff9a3a', 6); b.add(G.sphere(12, 8), T(s * .15, .5, .33, 0, 0, 0, .12, .14, .09), '#7ad85a', 5); b.add(G.sphere(8, 6), T(s * .15, .5, .42, 0, 0, 0, .04, .1, .03), '#151530', 5);
+        for (const k of [-1, 1]) b.add(G.cyl(.008, .008, .4, 4), T(s * .3, .36 + k * .04, .35, 0, 0, Math.PI / 2 + k * .15 * s), '#ffffff', 4); }
+      b.add(G.sphere(12, 8), T(0, .36, .38, 0, 0, 0, .18, .12, .1), '#fff3e0', 6); b.add(G.sphere(8, 6), T(0, .42, .46, 0, 0, 0, .05, .04, .03), '#ff5fa8', 5); }),
+    ant: null, ...rig('#ffffff', '#d8dde8', '#38d6ff', '#38d6ff') },
+  dex: { name: 'Dino Dex', em: '🦕', need: { days: 3 },
+    head: mk(b => { b.add(G.sphere(24, 16), T(0, .45, .04, 0, 0, 0, .44, .42, .5), '#7ad85a', 6); b.add(G.sphere(16, 10), T(0, .36, .38, 0, 0, 0, .3, .2, .22), '#9be87a', 6);
+      for (const s of [-1, 1]) { eye1(b, s * .17, .58, .3, .12); b.add(G.sphere(6, 4), T(s * .08, .38, .58, 0, 0, 0, .03), '#2a5a1a', 5); } smile(b, .28, .5, '#2a5a1a', .12);
+      for (let k = 0; k < 4; k++) b.add(G.cyl(.08, 0, .16, 4), T(0, .86 - k * .05, -.05 - k * .14, -.4 - k * .3), '#ffb02e', 6); }),
+    ant: null, ...rig('#7ad85a', '#5fc04a', '#ffb02e', '#d8f5b0') },
+  sparkle: { name: 'Sparkle', em: '🦄', need: { stickers: 3 },
+    head: mk(b => { b.add(G.sphere(24, 16), T(0, .45, 0, 0, 0, 0, .44, .42, .44), '#ffffff', 6); b.add(G.sphere(16, 10), T(0, .34, .32, 0, 0, 0, .24, .18, .18), '#ffe8f2', 6);
+      for (const s of [-1, 1]) { eye1(b, s * .17, .52, .32, .12); b.add(G.cyl(.08, 0, .2, 8), T(s * .25, .85, -.05, 0, 0, s * -.4), '#ffffff', 6); }
+      ['#ff5fa8', '#b46bff', '#38d6ff'].forEach((c, i) => b.add(G.sphere(12, 8), T(0, .78 - i * .14, -.2 - i * .1, 0, 0, 0, .14, .14, .14), c, 6)); smile(b, .27, .43); }),
+    ant: mk(b => { b.add(G.cyl(.07, .05, .14, 10), T(0, .07, 0), '#ff5fa8', 5); b.add(G.cyl(.05, .03, .14, 10), T(0, .2, 0), '#ffd21f', 5); b.add(G.cyl(.03, 0, .16, 10), T(0, .34, 0), '#38d6ff', 5); }), antY: .82,
+    ...rig('#ffffff', '#f0e6ff', '#b46bff', '#ffd8ea') },
+  glorp: { name: 'Glorp', em: '🟣', need: { missions: 15 },
+    head: mk(b => { b.add(G.lathe([[0, 0], [.5, .05], [.52, .35], [.38, .7], [.15, .95], [0, 1.02]], 22), T(0, .02, 0), '#9b5cff', 5); for (const [x, y, r] of [[-.2, .5, .11], [.2, .5, .11], [0, .7, .13]]) eye1(b, x, y, .34 - (y - .5) * .4, r); smile(b, .28, .45, '#3a1a5a', .17); }),
+    ant: null, ...rig('#9b5cff', '#7d45e0', '#4fdc6a', '#c9a8ff') },
+  nova: { name: 'Nova', em: '⭐', need: { days: 7 },
+    head: mk(b => { b.add(starGeo(.62, .34, .26), T(0, .5, 0), '#ffd21f', 5); for (const s of [-1, 1]) eye1(b, s * .12, .56, .24, .1); smile(b, .4, .27, '#8a4a0a', .1); for (const s of [-1, 1]) b.add(G.sphere(8, 6), T(s * .24, .44, .22, 0, 0, 0, .06, .04, .03), '#ff8f6a', 6); }),
+    ant: null, ...rig('#ffb02e', '#ff9a2a', '#ff5fa8', '#fff3a0') }
+};
+// o: {pilot, wob, body, walk (phase), mv (0..1), wave, air, hat}
 function drawBlip(W, t, o = {}) {
+  const P = PILOTS[o.pilot] || PILOTS.blip;
   const mv = o.mv || 0, ph = o.walk || 0, sw = Math.sin(ph) * .7 * mv;
   if (o.body) {
-    part(W, blipTorso);
-    for (const s of [-1, 1]) part(W, blipLeg, T(s * .13, -.62, 0, o.air ? -.6 : sw * s, 0, 0));
+    part(W, P.torso);
+    for (const s of [-1, 1]) part(W, P.leg, T(s * .13, -.62, 0, o.air ? -.6 : sw * s, 0, 0));
     for (const s of [-1, 1]) { const wv = o.wave && s > 0;
-      part(W, blipArm, T(s * .27, -.22, 0, wv ? 0 : -sw * s * .8, 0, wv ? 2.6 + Math.sin(t * 12) * .35 : s * (o.air ? 1.9 : .35))); }
+      part(W, P.arm, T(s * .27, -.22, 0, wv ? 0 : -sw * s * .8, 0, wv ? 2.6 + Math.sin(t * 12) * .35 : s * (o.air ? 1.9 : .35))); }
   }
   const bob = o.body ? Math.abs(Math.sin(ph)) * .06 * mv : 0;
-  part(W, blipHead, T(0, bob, 0, 0, 0, Math.sin(ph) * .06 * mv));
-  if (o.hat) { part(W, o.hat.m, T(0, .86 + bob, 0, 0, 0, Math.sin(ph) * .06 * mv)); if (o.hat.prop) part(W, o.hat.prop, T(0, .86 + bob, 0, 0, t * 14, 0)); }
-  part(W, blipAnt, T(0, .92 + bob, 0, Math.sin(t * 7) * (.15 + (o.wob || 0)) + mv * .3, 0, Math.sin(t * 5.3) * (.2 + (o.wob || 0))));
+  part(W, P.head, T(0, bob, 0, 0, 0, Math.sin(ph) * .06 * mv));
+  if (o.hat) { part(W, o.hat.m, T(0, .9 + bob, 0, 0, 0, Math.sin(ph) * .06 * mv)); if (o.hat.prop) part(W, o.hat.prop, T(0, .9 + bob, 0, 0, t * 14, 0)); }
+  if (P.ant) part(W, P.ant, T(0, P.antY + bob, 0, Math.sin(t * 7) * (.15 + (o.wob || 0)) * (P === PILOTS.blip ? 1 : .4) + mv * .2, 0, Math.sin(t * 5.3) * (.2 + (o.wob || 0)) * (P === PILOTS.blip ? 1 : .4)));
 }
 
 /* ---------- residents with silly gimmicks ---------- */
