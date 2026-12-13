@@ -138,7 +138,7 @@ h1,h2,h3,p{margin:0}
 #slot h3{font:800 28px/1.05 "Baloo 2",sans-serif}
 #slot p{margin:8px 0 16px;font-weight:600}
 #slot .knop{width:100%;margin-top:10px}
-@media (max-width:640px){#stuur{width:124px;height:124px}#turbo{width:100px;height:100px;font-size:19px}.pil{font-size:16px;min-height:38px;padding:3px 12px 3px 8px}#brandstof{min-width:150px}}
+@media (max-width:640px){#samenB span:not(.ik),#kastB span:not(.ik){display:none}#samenB,#kastB{padding:5px 10px}#balk{gap:6px}#brandstof{min-width:120px!important}.tank{min-width:70px}#stuur{width:124px;height:124px}#turbo{width:100px;height:100px;font-size:19px}.pil{font-size:16px;min-height:38px;padding:3px 12px 3px 8px}#brandstof{min-width:150px}}
 @media (max-height:560px){#quiz{padding:12px}#vraag{margin:4px 0 8px}#antw button{min-height:50px}}
 </style>
 </head>
@@ -174,6 +174,9 @@ h1,h2,h3,p{margin:0}
   <h3 id="slotTitel"></h3>
   <p id="slotTekst"></p>
   <button class="knop groot" id="slotKoop">🌌 Unlock the whole galaxy</button>
+  <p id="slotMsg" style="color:#c42222;font-weight:700;min-height:1.2em;margin:6px 0 0"></p>
+  <div id="slotCode" hidden><input id="slotIn" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="Code" style="font:800 30px/1 'Baloo 2',sans-serif;text-align:center;width:100%;border-radius:14px;border:4px solid var(--navy);padding:6px;margin-top:8px"><button class="knop" id="slotOk" style="margin-top:8px">OK</button></div>
+  <div style="display:flex;gap:8px"><button class="knop licht" id="slotHerstel" style="flex:1;font-size:15px">↺ Restore purchase</button><button class="knop licht" id="slotCodeB" style="flex:1;font-size:15px">🔑 Code</button></div>
   <button class="knop licht" id="slotTerug">🚀 Back to space</button>
 </div>
 

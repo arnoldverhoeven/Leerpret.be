@@ -1,0 +1,9 @@
+{
+  "appId": "be.agvit.planethop",
+  "appName": "Planet Hop",
+  "webDir": "www",
+  "backgroundColor": "#141a46",
+  "android": { "backgroundColor": "#141a46", "allowMixedContent": false },
+  "ios": { "contentInset": "never", "backgroundColor": "#141a46", "scrollEnabled": false },
+  "plugins": { "SplashScreen": { "launchAutoHide": true, "launchShowDuration": 1200, "backgroundColor": "#141a46" } }
+}

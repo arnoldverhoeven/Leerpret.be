@@ -101,7 +101,7 @@ const PILOTS = {
     ant: null, ...rig('#ffffff', '#d8dde8', '#38d6ff', '#38d6ff') },
   dex: { name: 'Dino Dex', em: '🦕', need: { days: 3 },
     head: mk(b => { b.add(G.sphere(24, 16), T(0, .45, .04, 0, 0, 0, .44, .42, .5), '#7ad85a', 6); b.add(G.sphere(16, 10), T(0, .36, .38, 0, 0, 0, .3, .2, .22), '#9be87a', 6);
-      for (const s of [-1, 1]) { eye1(b, s * .17, .58, .3, .12); b.add(G.sphere(6, 4), T(s * .08, .38, .58, 0, 0, 0, .03), '#2a5a1a', 5); } smile(b, .28, .5, '#2a5a1a', .12);
+      for (const s of [-1, 1]) { eye1(b, s * .17, .58, .45, .12); b.add(G.sphere(6, 4), T(s * .08, .38, .58, 0, 0, 0, .03), '#2a5a1a', 5); } smile(b, .28, .5, '#2a5a1a', .12);
       for (let k = 0; k < 4; k++) b.add(G.cyl(.08, 0, .16, 4), T(0, .86 - k * .05, -.05 - k * .14, -.4 - k * .3), '#ffb02e', 6); }),
     ant: null, ...rig('#7ad85a', '#5fc04a', '#ffb02e', '#d8f5b0') },
   sparkle: { name: 'Sparkle', em: '🦄', need: { stickers: 3 },
@@ -301,7 +301,7 @@ const pennyBody = mk(b => {
   sph(b, 0, 1.62, .05, .38, '#22284a', 6, .36, .36);
   sph(b, 0, 1.55, .22, .27, '#ffffff', 6, .24, .2);
   b.add(G.cyl(.09, 0, .26, 10), T(0, 1.5, .44, Math.PI / 2), '#ff9a2a', 5);
-  eyes(b, .13, 1.66, .3, .1);
+  eyes(b, .13, 1.66, .37, .1);
   b.add(G.torus(.36, .08, 0, TAU, 22, 8), T(0, 1.32, 0, Math.PI / 2), '#ff5fa8', 6);
   b.add(G.rbox(.16, .4, .08, .04), T(.22, 1.08, .32, 0, 0, .2), '#ff5fa8', 6);
   b.add(G.cyl(.32, .3, .32, 18), T(0, 2.08, 0), '#ffffff', 6); sph(b, 0, 2.3, 0, .36, '#ffffff', 6, .22, .36);
@@ -319,8 +319,8 @@ const terryBody = mk(b => {
   sph(b, 0, 1.78, .3, .44, '#5fc95a', 6, .38, .55);
   sph(b, 0, 1.58, .55, .36, '#5fc95a', 6, .18, .36);
   for (let k = 0; k < 6; k++) b.add(G.cyl(.035, 0, .1, 5), T(-.25 + k * .1, 1.5, .78 - Math.abs(k - 2.5) * .05, Math.PI), '#ffffff', 5);
-  eyes(b, .2, 1.95, .5, .12);
-  for (const s of [-1, 1]) sph(b, s * .2, 2.12, .45, .12, '#2f8f3a', 6, .04, .06);
+  eyes(b, .2, 1.95, .7, .12);
+  for (const s of [-1, 1]) sph(b, s * .2, 2.12, .66, .12, '#2f8f3a', 6, .04, .06);
 });
 const terryArm = mk(b => { b.add(G.capsule(.05, .12, 8), T(0, -.1, 0), '#5fc95a', 6); for (const k of [-1, 1]) b.add(G.cyl(.02, 0, .07, 5), T(k * .03, -.24, 0, Math.PI), '#ffffff', 5); });
 const flakeM = mk(b => sph(b, 0, 0, 0, 1, '#ffffff', 4));

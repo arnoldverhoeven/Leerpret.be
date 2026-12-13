@@ -25,6 +25,8 @@ S = Object.assign({ stars: 0, sheep: [], fuel: 100, visited: {}, quest: {}, secr
 S.visited.cheese = 1;
 let saveT = 0; const save = () => { saveT = .5; };
 const reallySave = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const IN_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+if (!IN_APP) S.unlocked = true; // on leerpret.be everything is free; in the app the far planets are a one-time purchase
 const open_ = p => p.free || S.unlocked;
 const qs = p => (S.quest[p.id] = S.quest[p.id] || { i: 0, got: [] });
 const curQ = p => p.quests[qs(p).i] || null;
@@ -198,7 +200,24 @@ landB.addEventListener('click', () => {
   if (RK.mode === 'walk' && use) use.go();
 });
 $('#slotTerug').addEventListener('click', () => { $('#slot').hidden = true; takeOff(); });
-$('#slotKoop').addEventListener('click', () => hint('The full galaxy is coming soon! 🚀', 3));
+/* ---------- buying the whole galaxy (app only) ---------- */
+const PRODUCT = 'be.agvit.planethop.galaxy'; let priceTxt = '€2.99', NP = null;
+if (IN_APP) { try { NP = window.Capacitor.registerPlugin('NativePurchases'); } catch (e) {} }
+const owns = l => (l || []).some(p => p && p.productIdentifier === PRODUCT && (p.purchaseState == null || p.purchaseState === '1' || p.purchaseState === 'PURCHASED' || p.purchaseState === 1));
+function unlockAll() { S.unlocked = true; save(); reallySave(); }
+async function checkBuy() { if (!NP) return; try { const { purchases } = await NP.getPurchases({ productType: 'inapp' }); if (owns(purchases)) unlockAll(); } catch (e) {}
+  try { const { product } = await NP.getProduct({ productIdentifier: PRODUCT, productType: 'inapp' }); if (product && product.priceString) { priceTxt = product.priceString; $('#slotKoop').textContent = `🌌 Unlock the whole galaxy · ${priceTxt}`; } } catch (e) {} }
+function bought() { unlockAll(); $('#slot').hidden = true; SND.win(); banner('The whole galaxy is yours! 🌌', 'All planets unlocked'); peekT = 0; $('#kijk').hidden = true; W.frozen = false; missionCard(); markers(); }
+$('#slotKoop').addEventListener('click', async () => {
+  const m = $('#slotMsg'); if (!NP) { m.textContent = 'Buying works in the app.'; return; }
+  m.textContent = 'One moment…'; $('#slotKoop').disabled = true;
+  try { await NP.purchaseProduct({ productIdentifier: PRODUCT, productType: 'inapp', quantity: 1 }); m.textContent = ''; bought(); }
+  catch (e) { const t = String(e && (e.message || e.code) || ''); m.textContent = /cancel|1$/i.test(t) ? '' : 'That didn\'t work. Please try again.'; }
+  $('#slotKoop').disabled = false; });
+$('#slotHerstel').addEventListener('click', async () => { const m = $('#slotMsg'); if (!NP) return; m.textContent = 'Checking…'; try { await NP.restorePurchases(); } catch (e) {} await checkBuy(); if (S.unlocked) { m.textContent = ''; bought(); } else m.textContent = 'No purchase found.'; });
+$('#slotCodeB').addEventListener('click', () => { $('#slotCode').hidden = false; setTimeout(() => $('#slotIn').focus(), 50); });
+$('#slotOk').addEventListener('click', () => { if (parseInt($('#slotIn').value, 10) === 58204617) { bought(); } else { SND.bad(); $('#slotMsg').textContent = 'That code is not right.'; $('#slotIn').value = ''; } });
+checkBuy();
 
 /* ---------- quiz panel: fuel pump and mission questions ---------- */
 let QZ = null;
@@ -418,6 +437,8 @@ function drawKast() {
   $('#rang').innerHTML = `Pilot rank<b>🎖️ ${rk[1]}</b>${n} of ${TOTAL_M} missions done${nx ? ` · ${nx[0] - n} more to become <u>${nx[1]}</u>` : ' · you are a legend!'}<i style="--w:${Math.round(n / TOTAL_M * 100)}%"></i>`;
   document.querySelectorAll('#kast .tab').forEach(b => b.classList.toggle('aan', b.dataset.t === kastTab));
   const grid = $('#kastGrid'); grid.innerHTML = '';
+  if (!S.unlocked) { const u = document.createElement('button'); u.className = 'knop groot'; u.style.cssText = 'grid-column:1/-1;font-size:20px'; u.textContent = '🌌 Unlock all planets';
+    u.onclick = () => { $('#kast').hidden = true; $('#slotTitel').textContent = 'Unlock the whole galaxy'; $('#slotTekst').textContent = `7 more planets with 31 missions, golden stickers, a toy train, pirate cannons, a rainbow race and lots more. One purchase, no ads, no subscriptions.`; $('#slot').hidden = false; }; grid.append(u); }
   for (const it of SHOP[kastTab]) {
     if (kastTab === 'pilot') { const open = S.pilots.includes(it.id) || pilotOpen(it.id), on = S.pilot === it.id, el = document.createElement('div');
       let need = ''; if (!open) { const [k, n] = Object.entries(it.need)[0]; need = `<small>🔒 ${NEEDTXT[k].replace('{n}', n)} (${Math.min(needHave(k), n)}/${n})</small>`; }
