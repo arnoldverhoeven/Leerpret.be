@@ -8,7 +8,10 @@ const PL = [
   { id: 'disco', name: 'Disco Planet', pos: [-780, -40, -580], r: 50, free: false, who: 'dave', grav: 1 },
   { id: 'volcano', name: 'Volcano Planet', pos: [720, -60, -820], r: 52, free: false, who: 'harry', grav: 1 },
   { id: 'icecream', name: 'Ice Cream Planet', pos: [60, 170, -1040], r: 48, free: false, who: 'penny', grav: .9, slippy: true },
-  { id: 'dino', name: 'Dino Planet', pos: [-400, -140, -1220], r: 55, free: false, who: 'terry', grav: 1.1 }
+  { id: 'dino', name: 'Dino Planet', pos: [-400, -140, -1220], r: 55, free: false, who: 'terry', grav: 1.1 },
+  { id: 'pirate', name: 'Pirate Cove', pos: [560, 120, -1560], r: 64, free: false, who: 'squawk', grav: 1 },
+  { id: 'toy', name: 'Toy Planet', pos: [-720, 60, -1820], r: 72, free: false, who: 'teddy', grav: .95 },
+  { id: 'rainbow', name: 'Rainbow Planet', pos: [90, -80, -2250], r: 84, free: false, who: 'bubbles', grav: .8 }
 ];
 const D2R = Math.PI / 180;
 const dirAt = (lat, lon) => [Math.sin(lat * D2R) * Math.cos(lon * D2R), Math.cos(lat * D2R), Math.sin(lat * D2R) * Math.sin(lon * D2R)];
@@ -80,7 +83,7 @@ const QUESTS = {
     { title: 'Dragon eggs', icon: '🥚', type: 'collect', mesh: 'egg', need: 3, far: true, text: n => `Find Harry's dragon eggs (${n}/3)`,
       intro: 'My 3 dragon eggs rolled away! *hic* Please find them, they\'re hatching soon!',
       ask() { return { q: 'Each egg hatches 2 baby dragons. You found 3 eggs. How many baby dragons?', a: 6, step: 2 }; } },
-    { title: 'Fire gems', icon: '💎', type: 'collect', mesh: 'gem', need: 5, high: true, text: n => `Ride the lava geysers to the fire gems (${n}/5)`,
+    { title: 'Fire gems', icon: '💎', type: 'collect', mesh: 'fire', need: 5, high: true, text: n => `Ride the lava geysers to the fire gems (${n}/5)`,
       intro: 'Jump in a geyser to fly up high and grab 5 fire gems! *hic*',
       ask() { const k = R_(3, 6); return { q: `You have 5 fire gems. Harry hiccups and burns ${k > 4 ? 2 : 1}. How many are left?`, a: 5 - (k > 4 ? 2 : 1), step: 1 }; } },
     { title: 'Baby dragons', icon: '🐉', type: 'visit', mesh: 'babydragon', need: 3, text: n => `Help the baby dragons with their homework (${n}/3)`,
@@ -108,6 +111,56 @@ const QUESTS = {
     { title: 'The big egg', icon: '🥚', type: 'find', mesh: 'egg', need: 1, far: true, text: () => 'Find the biggest dino egg ever',
       intro: 'Somewhere on this planet is the BIGGEST dino egg. Find it before it hatches!',
       ask() { const s = R_(1, 9), d = R_(1, 3); return { q: `The egg hatches at ${s + d} o'clock. It is ${s} o'clock now. How many hours to wait?`, a: d, step: 1, fmt: v => v + (v === 1 ? ' hour' : ' hours') }; } }
+  ],
+  pirate: [
+    { title: 'Pieces of eight', icon: '🪙', type: 'collect', mesh: 'coin', need: 12, text: n => `Collect gold coins for the Captain (${n}/12)`,
+      intro: 'Squawk! My gold coins are all over the beach! Find 12 of them! 12 of them!',
+      ask() { const k = R_(4, 9); return { q: `Captain Squawk has 12 coins and finds ${k} more. How many coins now?`, a: 12 + k, step: 1 }; } },
+    { title: 'X marks the spot', icon: '❌', type: 'collect', mesh: 'chest', need: 3, far: true, text: n => `Dig up the treasure chests at the red X marks (${n}/3)`,
+      intro: 'Arrr! There are 3 treasure chests buried under the red X marks. Dig them up! Dig them up!',
+      ask() { return { q: 'Each chest has 5 gold bars. You found 3 chests. How many gold bars?', a: 15, step: 5 }; } },
+    { title: 'Cannonball ride', icon: '💥', type: 'collect', mesh: 'gem', need: 1, cannon: true, text: () => 'Jump in the cannon and grab the ruby in the sky!',
+      intro: 'See that big cannon? Hop in and BOOM! Grab the ruby up in the sky! Up in the sky!',
+      ask() { const a = R_(3, 6) * 10, b = R_(1, 4) * 5; return { q: `The cannon shot you ${a} metres high. Then you bounced ${b} metres higher. How high was that?`, a: a + b, step: 5, fmt: v => v + ' m' }; } },
+    { title: 'Parrot school', icon: '🦜', type: 'visit', mesh: 'parrot', need: 3, text: n => `Help the little parrots with their sums (${n}/3)`,
+      intro: 'My little parrots are learning to count. Help all 3! Help all 3!',
+      ask() { const a = R_(12, 45), b = R_(10, 30); return { q: `Squawk! What is ${a} + ${b}? ${a} + ${b}?`, a: a + b, step: 1 }; } },
+    { title: 'The secret map', icon: '🗺️', type: 'collect', mesh: 'map', need: 4, far: true, text: n => `Find the 4 pieces of the secret map (${n}/4)`,
+      intro: 'The wind blew my treasure map into 4 pieces! Find them all and the map is yours!',
+      ask() { return { q: 'The map has 4 pieces. Each piece shows 2 islands. How many islands?', a: 8, step: 2 }; } }
+  ],
+  toy: [
+    { title: 'Block party', icon: '🧱', type: 'collect', mesh: 'block', need: 10, text: n => `Collect toy blocks for Teddy's tower (${n}/10)`,
+      intro: '*click-click* I want to build the tallest tower ever! Bring me 10 blocks!',
+      ask() { const k = R_(2, 5); return { q: `Teddy stacks 10 blocks. ${k} fall over. How many are still standing?`, a: 10 - k, step: 1 }; } },
+    { title: 'Rubber ducks', icon: '🦆', type: 'collect', mesh: 'duck', need: 4, far: true, text: n => `Find the runaway rubber ducks (${n}/4)`,
+      intro: 'Oh no, my 4 rubber ducks waddled away! Can you find them?',
+      ask() { return { q: 'Each duck says QUACK 3 times. You found 4 ducks. How many quacks?', a: 12, step: 3 }; } },
+    { title: 'All aboard!', icon: '🚂', type: 'ride', need: 1, text: () => 'Hop on the toy train and ride all the way around the planet!',
+      intro: 'Toot toot! Jump on my toy train and ride all the way around Toy Planet!',
+      ask() { return { q: 'The train has 3 wagons. Each wagon has 4 seats. How many seats?', a: 12, step: 4 }; } },
+    { title: 'Balloon pop', icon: '🎈', type: 'collect', mesh: 'balloon', need: 6, high: true, text: n => `Bounce on the springs and pop the balloons (${n}/6)`,
+      intro: 'My balloons floated up high! Use the big springs to bounce up and pop all 6!',
+      ask() { const k = R_(1, 3); return { q: `There were 6 balloons. You popped them all, but Teddy blew up ${k} new ones. How many balloons now?`, a: k, step: 1 }; } },
+    { title: 'Toy soldiers', icon: '💂', type: 'visit', mesh: 'soldier', need: 4, text: n => `Help the toy soldiers count their marching steps (${n}/4)`,
+      intro: 'My toy soldiers are practising their marching. Help all 4 count their steps!',
+      ask() { const t = R_(2, 10), a = R_(2, 10); return { q: `Left, right! We march ${a} rows of ${t} steps. How many steps?`, a: a * t, step: t }; } }
+  ],
+  rainbow: [
+    { title: 'Seven colours', icon: '💎', type: 'collect', mesh: 'gem', need: 7, rainbow: true, text: n => `Collect all 7 rainbow crystals (${n}/7)`,
+      intro: 'My rainbow lost its colours! Find all 7 crystals: red, orange, yellow, green, blue, indigo and violet!',
+      ask() { return { q: 'A rainbow has 7 colours. You see 3 rainbows. How many colours is that?', a: 21, step: 7 }; } },
+    { title: 'Ring jumper', icon: '⭕', type: 'collect', mesh: 'ring', need: 6, high: true, text: n => `Bounce on the clouds and jump through the rings (${n}/6)`,
+      intro: 'Bounce on my fluffy clouds and fly through all 6 golden rings! Wheee!',
+      ask() { return { q: 'You flew through 6 rings. Each ring gives 5 points. How many points?', a: 30, step: 5 }; } },
+    { title: 'Glow-bug lights', icon: '✨', type: 'visit', mesh: 'bug', need: 4, text: n => `Help the glow-bugs light up (${n}/4)`,
+      intro: 'The glow-bugs can\'t glow until they solve their sums! Help all 4!',
+      ask() { const t = R_(3, 9), a = R_(3, 9); return { q: `Blink blink! ${a} × ${t} = ?`, a: a * t, step: t }; } },
+    { title: 'Baby Bubbles', icon: '🐋', type: 'find', mesh: 'babywhale', need: 1, far: true, text: () => 'Find Baby Bubbles somewhere on Rainbow Planet',
+      intro: 'My baby went exploring and hasn\'t come back! Can you find Baby Bubbles?',
+      ask() { const s = R_(1, 6), d = R_(2, 4); return { q: `Baby Bubbles swam off at ${s} o'clock and you found her at ${s + d} o'clock. How many hours was she gone?`, a: d, step: 1, fmt: v => v + ' hours' }; } },
+    { title: 'The Grand Rainbow Race', icon: '🏁', type: 'race', need: 10, time: 75, text: n => `Grab all 10 stars before the time runs out! (${n}/10)`,
+      intro: 'Time for the Grand Rainbow Race! Grab 10 stars as fast as you can. Talk to me when you\'re ready!' }
   ]
 };
 
@@ -179,6 +232,33 @@ for (const p of PL) {
       p.solids.push({ c: wp(p, top, 4), r: 6.5 });
       for (const a of [0, 120, 240]) { const n = V.norm(add(top, mul(V.norm(V.cross(top, dirAt(90, a))), .17))); b.add(G.cyl(1.4, 1.4, 1.2, 20), onS(n, r, .6), '#ffe8f2', 6); bouncer(n, 1.5, 31, 'mallow'); p.sundaeB = p.sundaeB || n; }
       for (const n of free(p, 5, 16, 140, 12)) { b.add(G.cyl(1.4, 1.4, 1.2, 20), onS(n, r, .6), '#ffe8f2', 6); bouncer(n, 1.5, 22, 'mallow'); }
+    } else if (p.id === 'pirate') {
+      b.add(G.sphere(110, 70), T(0, 0, 0, 0, 0, 0, r), '#f2d08a', 8);
+      for (const n of free(p, 9, 20, 172, 16)) { const s2 = 7 + R() * 6; b.add(G.disc(28), X(onS(n, r, .03), T(0, 0, 0, 0, R() * 6, 0, s2, 1, s2 * .7)), '#3fb6e8', 5); b.add(G.disc(28), X(onS(n, r, .015), T(0, 0, 0, 0, 0, 0, s2 * 1.12, 1, s2 * .8)), '#bff0ff', 5); }
+      for (const n of free(p, 30, 14, 174, 7)) { PALM(b, n, r, 4 + R() * 3, R); solid(n, .7); }
+      for (const n of free(p, 2, 30, 150, 20)) { const m = onS(n, r, 0, R() * 6); b.add(G.rbox(4, 2.2, 10, .8), X(m, T(0, .8, 0, 0, 0, .35)), '#7a4a2a', 6); b.add(G.cyl(.25, .25, 8, 8), X(m, T(0, 4.5, 1, 0, 0, .35)), '#5a3a2a', 6); b.add(G.rbox(.1, 4, 3.5, .05), X(m, T(.6, 5.5, 1, 0, 0, .35)), '#fff6e8', 6); solid(n, 4.5); }
+      const skull = free(p, 1, 60, 100, 20)[0]; p.skull = skull; const sm = onS(skull, r, 4);
+      b.add(G.sphere(28, 18), X(sm, T(0, 0, 0, 0, 0, 0, 6, 5.5, 5.5)), '#9a96a6', 8); for (const s2 of [-1, 1]) b.add(G.sphere(16, 10), X(sm, T(s2 * 2.2, 1, 4.6, 0, 0, 0, 1.4, 1.6, 1)), '#2a2440', 6); b.add(G.sphere(12, 8), X(sm, T(0, -1, 5.1, 0, 0, 0, .7, .6, .5)), '#2a2440', 6);
+      p.solids.push({ c: wp(p, skull, 4), r: 6.2 });
+    } else if (p.id === 'toy') {
+      for (let k = 0; k < 72; k++) p.used.push(dirAt(90, k * 5));
+      b.add(G.sphere(110, 70), T(0, 0, 0, 0, 0, 0, r), '#9fd8ff', 8);
+      const bc = ['#ff4a4a', '#ffd21f', '#4fdc6a', '#38b6ff', '#b46bff', '#ff9a2a'];
+      for (const n of free(p, 22, 14, 172, 8)) { const s2 = 1.6 + R() * 1.6, h = 1 + Math.floor(R() * 3); for (let k = 0; k < h; k++) b.add(G.rbox(1, 1, 1, .12), X(onS(n, r, s2 * (k + .5), R() * .4), T(0, 0, 0, 0, 0, 0, s2)), bc[Math.floor(R() * 6)], 5); solid(n, s2 * .75); }
+      b.add(G.torus(r + .05, .35, 0, TAU, 220, 6), T(0, 0, 0, Math.PI / 2), '#8a5a3a', 6);
+      for (let k = 0; k < 140; k++) { const n = dirAt(90, k / 140 * 360); b.add(G.rbox(.25, .1, 2.2, .03), basis(mul(n, r + .03), n, [0, 1, 0]), '#5a3a2a', 6); }
+      for (const n of free(p, 6, 18, 165, 12)) { prop(springM, onS(n, r, 0)); bouncer(n, 1.3, 27, 'spring'); }
+      for (const n of free(p, 5, 18, 165, 10)) { p.anim.push({ k: 'top', n, ph: R() * 6 }); solid(n, 1.4); }
+      for (const n of free(p, 10, 14, 172, 5)) b.add(G.cyl(.6, .6, .1, 16), onS(n, r, .05), bc[Math.floor(R() * 6)], 5);
+      p.train = true;
+    } else if (p.id === 'rainbow') {
+      b.add(G.sphere(120, 76), T(0, 0, 0, 0, 0, 0, r), '#e6d8ff', 8);
+      const rc = ['#ff4a4a', '#ff9a2a', '#ffd21f', '#4fdc6a', '#38b6ff', '#5a5aff', '#b46bff'];
+      for (const n of free(p, 13, 14, 170, 14)) { const m = onS(n, r, -1, R() * 6); rc.forEach((c, i) => b.add(G.torus(9 - i * .7, .35, 0, Math.PI, 40, 6), X(m, T(0, 0, 0, 0, 0, 0)), c, 6)); }
+      for (const n of free(p, 34, 12, 172, 6)) { const c = rc[Math.floor(R() * 7)], m = onS(n, r, 0, R() * 6); for (let k = 0; k < 3; k++) b.add(G.cyl(.5, 0, 2 + k * .8, 6), X(m, T((k - 1) * .6, 1 + k * .4, (k % 2) * .4, 0, 0, (k - 1) * .3)), c, 5); solid(n, 1.1); }
+      for (let k = 0; k < 500; k++) { const n = dirAt(4 + R() * 174, R() * 360); b.add(G.sphere(6, 4), X(onS(n, r, .05), T(0, 0, 0, 0, 0, 0, .18, .08, .18)), rc[k % 7], 4); }
+      for (const n of free(p, 12, 12, 170, 10)) { prop(cloudM, onS(n, r, -.2)); bouncer(n, 2, 26, 'cloud'); }
+      for (let k = 0; k < 16; k++) p.anim.push({ k: 'float', n: dirAt(10 + R() * 160, R() * 360), ph: R() * 6, c: k % 7 });
     } else {
       b.add(G.sphere(96, 60), T(0, 0, 0, 0, 0, 0, r), '#7cc35a', 8);
       for (const n of free(p, 26, 14, 172, 7)) { PALM(b, n, r, 4 + R() * 3, R); solid(n, .7); }
@@ -190,6 +270,12 @@ for (const p of PL) {
       for (let k = 0; k < 18; k++) { const n = dirAt(10 + R() * 165, R() * 360); b.add(G.disc(12), X(onS(n, r, .03, R() * 6), T(0, 0, 0, 0, 0, 0, .9, 1, 1.3)), '#5a9a3a', 6); }
     }
   });
+  if (p.id === 'pirate') { // a cannon that aims at the sky near Skull Rock
+    const cn = dirAt(30, 0); const to = V.norm(V.sub(wp(p, p.skull), wp(p, cn))), dir = V.norm(V.sub(to, mul(cn, V.dot(to, cn))));
+    p.props.push({ mesh: cannonM, m: X(T(...p.pos), basis(mul(cn, r), cn, dir)) }); p.bounce.push({ n: cn, c: wp(p, cn), r: 1.6, pow: 25, kind: 'cannon', dir, t: 9 });
+    const apexD = 17 * (25 / 24), an = V.norm(add(cn, mul(dir, apexD / r))); p.cannonItem = { n: an, h: 12 };
+    p.xMarks = free(p, 3, 95, 172, 14); for (const n of p.xMarks) p.props.push({ mesh: xM, m: X(T(...p.pos), onS(n, r, 0)) });
+  }
   p.padPos = add(p.pos, [0, r + .25, 0]);
   p.charPos = wp(p, RES_N);
   p.pumpPos = wp(p, PUMP_N);
@@ -199,9 +285,9 @@ for (const p of PL) {
   p.quests = (QUESTS[p.id] || []).map((q, qi) => {
     const Q = { ...q, qi, items: [] };
     if (q.type === 'collect' || q.type === 'find' || q.type === 'visit') {
-      const ns = q.high ? (p.sundaeB ? [p.sundaeB] : p.bounce.map(b => b.n)) : q.type === 'visit' ? free(p, q.need, 15, 75, 8) : free(p, q.need, q.far ? 90 : 18, q.far ? 176 : 160, 6);
+      const ns = q.cannon ? [p.cannonItem.n] : q.mesh === 'chest' && p.xMarks ? p.xMarks : q.high ? (p.sundaeB ? [p.sundaeB] : p.bounce.map(b => b.n)) : q.type === 'visit' ? free(p, q.need, 15, 75, 8) : free(p, q.need, q.far ? 90 : 18, q.far ? 176 : 160, 6);
       for (let i = 0; i < q.need; i++) { const n = ns[i % ns.length], hi = q.high ? (p.sundaeB ? 13 : 7 + (i % 3) * 2.5) : (q.mesh === 'bubble' ? 1.3 + (i % 3) * .9 : 0);
-        Q.items.push({ n, h: hi, got: false }); }
+        Q.items.push({ n, h: q.cannon ? p.cannonItem.h : hi, got: false, col: q.rainbow ? i : null }); }
     }
     return Q;
   });

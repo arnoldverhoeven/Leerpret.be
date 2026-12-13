@@ -82,6 +82,7 @@ function drawBlip(W, t, o = {}) {
   }
   const bob = o.body ? Math.abs(Math.sin(ph)) * .06 * mv : 0;
   part(W, blipHead, T(0, bob, 0, 0, 0, Math.sin(ph) * .06 * mv));
+  if (o.hat) { part(W, o.hat.m, T(0, .86 + bob, 0, 0, 0, Math.sin(ph) * .06 * mv)); if (o.hat.prop) part(W, o.hat.prop, T(0, .86 + bob, 0, 0, t * 14, 0)); }
   part(W, blipAnt, T(0, .92 + bob, 0, Math.sin(t * 7) * (.15 + (o.wob || 0)) + mv * .3, 0, Math.sin(t * 5.3) * (.2 + (o.wob || 0))));
 }
 
@@ -332,3 +333,110 @@ const speakerM = mk(b => { b.add(G.rbox(2, 3, 1.6, .2), T(0, 1.5, 0), '#2a2440',
 const nestM = mk(b => { b.add(G.torus(1.2, .4, 0, TAU, 20, 8), T(0, .3, 0, Math.PI / 2), '#9a7a5a', 3); b.add(G.disc(20), T(0, .1, 0, 0, 0, 0, 1.1), '#6a4a3a', 6); });
 const flagM = mk(b => { b.add(G.cyl(.06, .06, 3, 8), T(0, 1.5, 0), '#c9d2e8', 5); b.add(G.rbox(1.2, .7, .05, .05), T(.62, 2.6, 0), '#ff7a2f', 6); });
 const ringM = mk(b => b.add(G.torus(1, .1, 0, TAU, 32, 6), T(), '#ffffff', 4));
+
+/* ---------- three faraway residents ---------- */
+// Captain Squawk — a pirate parrot who repeats everything twice
+const squawkBody = mk(b => {
+  sph(b, 0, .9, 0, .5, '#2fbf4a', 6, .62, .48); sph(b, 0, .85, .25, .32, '#ffd36b', 6, .45, .25);
+  sph(b, 0, 1.55, .05, .38, '#ff4a3a', 6, .36, .38);
+  b.add(G.cyl(.15, 0, .38, 10), T(0, 1.42, .42, 2.1), '#ffcf3a', 5);
+  sph(b, .15, 1.62, .3, .11, '#ffffff', 5); sph(b, .16, 1.63, .4, .055, '#151530', 5);
+  b.add(G.cyl(.12, .12, .03, 14), T(-.15, 1.62, .34, Math.PI / 2 - .3), '#151530', 5); b.add(G.torus(.38, .02, 0, TAU, 20, 5), T(0, 1.62, .02, .25, 0, .2), '#151530', 5);
+  b.add(G.rbox(.95, .08, .5, .04), T(0, 1.86, 0, 0, 0, 0), '#22223a', 5); sph(b, 0, 1.92, 0, .3, '#22223a', 5, .22, .3); sph(b, 0, 1.95, .27, .07, '#ffffff', 4);
+  b.add(G.cyl(.05, .05, .35, 8), T(.15, .2, .05), '#ff9a2a', 6); b.add(G.cyl(.06, .04, .4, 8), T(-.15, .2, .05), '#8a5a3a', 6);
+  for (const [c, a] of [['#38b6ff', -.25], ['#ff4a3a', 0], ['#ffd21f', .25]]) b.add(G.capsule(.06, .45, 6), T(a * .5, .5, -.45, .9, 0, a), c, 6);
+});
+const wingP = mk(b => b.add(G.rbox(.12, .55, .35, .08), T(0, -.22, 0), '#38b6ff', 6));
+// Teddy Bonkers — a wind-up teddy who keeps running out of steam
+const teddyBody = mk(b => {
+  sph(b, 0, .85, 0, .55, '#b8794a', 6, .6, .5); sph(b, 0, .82, .25, .36, '#f2d0a8', 6, .42, .28);
+  for (const s of [-1, 1]) { sph(b, s * .28, .2, .1, .2, '#b8794a', 6, .2, .26); sph(b, s * .28, .14, .32, .1, '#f2d0a8', 6, .1, .04); }
+  sph(b, -.13, 1.25, .45, .1, '#e8332a', 5, .09, .06); sph(b, .13, 1.25, .45, .1, '#e8332a', 5, .09, .06); sph(b, 0, 1.25, .48, .05, '#c42222', 5);
+  sph(b, 0, 1.68, 0, .45, '#b8794a', 6, .42, .42); sph(b, 0, 1.6, .38, .2, '#f2d0a8', 6, .15, .14); sph(b, 0, 1.66, .53, .07, '#22171a', 5, .05, .04);
+  for (const s of [-1, 1]) { sph(b, s * .33, 2.0, 0, .15, '#b8794a', 6); sph(b, s * .33, 2.0, .06, .08, '#f2d0a8', 6); sph(b, s * .16, 1.8, .38, .07, '#151530', 5); sph(b, s * .16 + .02, 1.83, .44, .02, '#ffffff', 4); }
+  b.add(G.torus(.07, .02, Math.PI * 1.1, Math.PI * 1.9, 10, 5), T(0, 1.52, .5), '#22171a', 5);
+});
+const teddyArm = mk(b => b.add(G.capsule(.11, .3, 8), T(0, -.22, 0), '#b8794a', 6));
+const keyM = mk(b => { b.add(G.cyl(.04, .04, .3, 8), T(0, 0, -.15, Math.PI / 2), '#c9d2e8', 5); for (const s of [-1, 1]) b.add(G.torus(.13, .04, 0, TAU, 14, 6), T(s * .14, 0, -.32, 0, Math.PI / 2, 0), '#ffd21f', 5); });
+// Bubbles the Space Whale — floats around and sprays rainbows
+const whaleBody = mk(b => {
+  sph(b, 0, 2.2, 0, 1.1, '#4f8ff0', 6, .9, 1.7); sph(b, 0, 1.85, .25, .9, '#bfe0ff', 6, .55, 1.4);
+  for (const s of [-1, 1]) { sph(b, s * .72, 2.35, 1.05, .2, '#ffffff', 5); sph(b, s * .8, 2.36, 1.15, .1, '#151530', 5); sph(b, s * .82, 2.42, 1.2, .03, '#ffffff', 4); sph(b, s * .65, 2.05, 1.25, .12, '#ff8fb3', 6, .07, .06);
+    b.add(G.rbox(.7, .1, .35, .05), T(s * 1.1, 1.75, .4, 0, s * .4, s * -.5), '#3f7fe0', 6); }
+  b.add(G.torus(.35, .05, Math.PI * 1.15, Math.PI * 1.85, 14, 6), T(0, 2.0, 1.55, -.4), '#22223a', 5);
+  b.add(G.cyl(.12, .12, .1, 12), T(0, 3.08, .4), '#2f5fb0', 5);
+});
+const tailM = mk(b => { b.add(G.cyl(.35, .18, 1.1, 12), T(0, 0, -.5, Math.PI / 2), '#4f8ff0', 6); b.add(G.rbox(1.6, .12, .6, .1), T(0, 0, -1.15), '#3f7fe0', 6); });
+const archM = mk(b => ['#ff4a4a', '#ff9a2a', '#ffd21f', '#4fdc6a', '#38b6ff', '#5a5aff', '#b46bff'].forEach((c, i) => b.add(G.torus(1.4 - i * .12, .06, 0, Math.PI, 20, 5), T(), c, 4)));
+Object.assign(CH, {
+  squawk: { name: 'Captain Squawk', snd: 'squawk',
+    greet: ['Squawk! Ahoy, matey! Welcome to Pirate Cove! Pirate Cove!', 'Arrr! A new pirate! A new pirate! Squawk!'],
+    good: ['Squawk! Correct! Correct!', 'Shiver me timbers, that\'s right! That\'s right!', 'Pieces of eight! Pieces of eight!', 'Arrr-mazing! Arrr-mazing!'],
+    bad: ['Squawk! Wrong way, matey! Try again!', 'Arrr, not quite! Not quite!'],
+    draw(W, t, act) {
+      const fly = act >= 0 ? Math.sin(Math.PI * act) * 1.8 : 0, fl = act >= 0 ? 24 : 4;
+      const B = X(W, T(0, fly + Math.abs(Math.sin(t * 2)) * .05, 0, 0, act >= 0 ? TAU * ease(act) : Math.sin(t * .7) * .3, Math.sin(t * 1.4) * .06));
+      part(B, squawkBody);
+      for (const s of [-1, 1]) part(B, wingP, T(s * .48, 1.15, -.05, 0, 0, s * (.25 + Math.abs(Math.sin(t * fl)) * (act >= 0 ? 1.3 : .2))));
+    } },
+  teddy: { name: 'Teddy Bonkers', snd: 'wind',
+    greet: ['Hello! I\'m Teddy Bonkers! Welcome to Toy Planet! *click-click-click*', 'Hiya! Wind me up and let\'s play!'],
+    good: ['Wind me up, that\'s RIGHT!', 'Toy-tally awesome!', 'Bonkers good!', '*squeak* Correct!'],
+    bad: ['Oops, my gears say no! Try again.', 'Hmm, not quite. Give it another spin!'],
+    draw(W, t, act) {
+      const cyc = t % 9, droop = act < 0 && cyc > 6.5 && cyc < 8.6 ? Math.min(1, (cyc - 6.5) * 2) : 0, jolt = act < 0 && cyc >= 8.6 ? Math.sin((cyc - 8.6) / .4 * Math.PI) * .4 : 0;
+      const jig = act >= 0 ? Math.sin(act * 30) : 0;
+      const B = X(W, T(jig * .25, act >= 0 ? Math.abs(Math.sin(act * 15)) * .45 : jolt, 0, droop * .35, Math.sin(t * .5) * .2, jig * .2));
+      part(B, teddyBody);
+      for (const s of [-1, 1]) part(B, teddyArm, T(s * .52, 1.2, .05, act >= 0 ? -2.6 + jig * .4 : -droop * .3, 0, s * (act >= 0 ? .4 : .35 - droop * .2)));
+      part(B, keyM, T(0, 1.0, -.48, 0, 0, t * (act >= 0 ? 18 : droop ? .2 : 2)));
+    } },
+  bubbles: { name: 'Bubbles the Space Whale', snd: 'whale',
+    greet: ['Hellooooo, little astronaut! I\'m Bubbles! Welcome to Rainbow Planet!', 'Blub blub! You came all this way? You\'re amazing!'],
+    good: ['Whale done!', 'That\'s fin-tastic!', 'Splash-tastic!', 'You\'re a rainbow superstar!'],
+    bad: ['Ooh, not quite. Let\'s try again, sweetie!', 'Blub blub... have another go!'],
+    draw(W, t, act) {
+      const B = X(W, T(0, .6 + Math.sin(t * 1.2) * .35, 0, Math.sin(t * .9) * .05, Math.sin(t * .3) * .35, act >= 0 ? Math.sin(act * TAU) * .5 : Math.sin(t * .8) * .06));
+      part(B, whaleBody); part(B, tailM, T(0, 2.2, -1.6, Math.sin(t * 2.5) * .3, 0, 0));
+      if (act >= 0) { for (let k = 0; k < 8; k++) { const ph = (act * 2.5 + k / 8) % 1; E.draw(bubbleM, X(B, T(Math.sin(k * 2.3) * ph, 3.2 + ph * 2.2, .4 + Math.cos(k * 1.9) * ph, 0, 0, 0, .12 + ph * .12)), { alpha: .6 * (1 - ph), noShadow: true }); }
+        E.draw(archM, X(B, T(0, 4.2, .4, 0, 0, 0, 1.4 * Math.min(1, act * 3))), { noShadow: true, alpha: Math.min(1, (1 - act) * 3) }); }
+      else { const ph = (t * .8) % 1; E.draw(bubbleM, X(B, T(0, 3.2 + ph * 1.2, .4, 0, 0, 0, .1)), { alpha: .5 * (1 - ph), noShadow: true }); }
+    } }
+});
+
+/* ---------- things on the faraway planets ---------- */
+const duckM = mk(b => { sph(b, 0, .35, 0, .38, '#ffd21f', 6, .3, .45); sph(b, 0, .7, .18, .25, '#ffd21f', 6); b.add(G.cyl(.1, .02, .2, 8), T(0, .66, .45, Math.PI / 2), '#ff7a2f', 5); for (const s of [-1, 1]) sph(b, s * .11, .78, .36, .05, '#151530', 5); });
+const blockM = mk(b => { b.add(G.rbox(1, 1, 1, .12), T(0, .5, 0), '#ffffff', 5); for (const [rx, ry] of [[0, 0], [0, Math.PI / 2], [0, Math.PI], [0, -Math.PI / 2]]) b.add(G.rbox(.5, .5, .04, .05), X(T(0, .5, 0, rx, ry, 0), T(0, 0, .51)), '#fff6d8', 5); });
+const balloonM = mk(b => { sph(b, 0, 1.1, 0, .6, '#ff4a4a', 5, .75, .6); b.add(G.cyl(.08, .02, .14, 8), T(0, .32, 0), '#ff4a4a', 5); b.add(G.cyl(.01, .01, .9, 4), T(0, -.2, 0), '#ffffff', 6); });
+const coinM = mk(b => { b.add(G.cyl(.45, .45, .1, 22), T(0, 0, 0, Math.PI / 2), '#ffcf3a', 5); b.add(G.torus(.38, .04, 0, TAU, 20, 5), T(0, 0, .05), '#e0a92c', 5); });
+const chestM = mk(b => { b.add(G.rbox(1.2, .7, .8, .08), T(0, .35, 0), '#8a5a3a', 6); b.add(G.cyl(.4, .4, 1.2, 16, 0, Math.PI), T(0, .7, 0, 0, 0, Math.PI / 2), '#a0683f', 6); b.add(G.rbox(1.24, .1, .84, .03), T(0, .65, 0), '#ffcf3a', 5); b.add(G.rbox(.16, .22, .06, .03), T(0, .6, .42), '#ffcf3a', 5); });
+const mapM = mk(b => { b.add(G.rbox(1, .04, .8, .02), T(0, .1, 0, 0, .3, 0), '#f2e2b8', 6); b.add(G.rbox(.3, .06, .06, .02), T(.1, .13, 0, 0, .8, 0), '#e8332a', 4); b.add(G.rbox(.3, .06, .06, .02), T(.1, .13, 0, 0, -.8, 0), '#e8332a', 4); });
+const soldierM = mk(b => { b.add(G.cyl(.25, .25, .6, 14), T(0, .7, 0), '#e8332a', 5); b.add(G.cyl(.22, .22, .5, 14), T(0, .25, 0), '#2a3a8a', 5); sph(b, 0, 1.2, 0, .22, '#ffd8b8', 6); b.add(G.cyl(.2, .2, .45, 14), T(0, 1.55, 0), '#151530', 5); sph(b, 0, 1.2, .2, .04, '#151530', 5); for (const s of [-1, 1]) sph(b, s * .08, 1.25, .19, .03, '#151530', 5); b.add(G.rbox(.06, .5, .06, .02), T(.12, .7, .26, 0, 0, .7), '#ffffff', 5); });
+const bugM = mk(b => { sph(b, 0, .4, 0, .22, '#fff07a', 4); sph(b, 0, .42, .2, .14, '#3a3a55', 6); for (const s of [-1, 1]) { sph(b, s * .2, .55, -.05, .18, '#dff7ff', 5, .04, .12); sph(b, s * .06, .46, .32, .03, '#ffffff', 4); } });
+const gemM = mk(b => { b.add(G.cyl(.45, 0, .6, 6), T(0, .9, 0), '#ffffff', 5); b.add(G.cyl(0, .45, .5, 6), T(0, .35, 0), '#ffffff', 5); });
+const locoM = mk(b => {
+  b.add(G.rbox(1.6, .5, 3.2, .1), T(0, .5, 0), '#e8332a', 5); b.add(G.cyl(.6, .6, 2, 18), T(0, 1.2, .5, Math.PI / 2), '#2a6ad8', 5);
+  b.add(G.cyl(.22, .32, .7, 12), T(0, 2.0, 1.1), '#151530', 5); b.add(G.rbox(1.5, 1.4, 1, .1), T(0, 1.4, -1.05), '#ffd21f', 5); b.add(G.rbox(1.7, .15, 1.2, .05), T(0, 2.15, -1.05), '#e8332a', 5);
+  for (const s of [-1, 1]) for (const z of [-1, 0, 1.1]) b.add(G.cyl(.38, .38, .2, 16), T(s * .82, .38, z, 0, 0, Math.PI / 2), '#151530', 5);
+  sph(b, 0, 1.2, 1.55, .25, '#fff3a0', 4);
+});
+const wagonM = mk(b => { b.add(G.rbox(1.6, .9, 2.4, .12), T(0, .75, 0), '#ffffff', 5); b.add(G.rbox(1.3, .2, 2.1, .05), T(0, 1.15, 0), '#fff6d8', 6); for (const s of [-1, 1]) for (const z of [-.8, .8]) b.add(G.cyl(.32, .32, .2, 14), T(s * .82, .32, z, 0, 0, Math.PI / 2), '#151530', 5); });
+const topM = mk(b => { b.add(G.lathe([[0, 0], [.6, .5], [1.4, 1.1], [1.2, 1.5], [.2, 1.7], [.15, 2.3], [0, 2.3]], 22), T(), '#ffffff', 5); b.add(G.torus(1.35, .12, 0, TAU, 22, 6), T(0, 1.2, 0, Math.PI / 2), '#ff5fa8', 5); });
+const cannonM = mk(b => { b.add(G.rbox(1.6, .5, 2, .1), T(0, .35, 0), '#8a5a3a', 6); b.add(G.cyl(.5, .38, 2.4, 16), T(0, 1.05, .2, -1.0), '#2a2a3a', 5); b.add(G.torus(.42, .08, 0, TAU, 14, 6), T(0, 1.65, 1.15, -1.0 + Math.PI / 2), '#ffcf3a', 5); for (const s of [-1, 1]) for (const z of [-.6, .6]) b.add(G.cyl(.35, .35, .15, 14), T(s * .85, .35, z, 0, 0, Math.PI / 2), '#5a3a2a', 6); });
+const springM = mk(b => { for (let k = 0; k < 5; k++) b.add(G.torus(.9, .1, 0, TAU, 20, 6), T(0, .15 + k * .25, 0, Math.PI / 2), '#c9d2e8', 5); b.add(G.cyl(1.2, 1.2, .2, 22), T(0, 1.4, 0), '#ff5fa8', 5); });
+const cloudM = mk(b => { for (const [x, y, z, r] of [[0, .6, 0, 1.4], [1.2, .5, .2, 1], [-1.2, .5, -.1, 1.05], [.4, 1.1, -.5, .9], [-.4, 1.0, .6, .85]]) sph(b, x, y, z, r, '#ffffff', 3); });
+const xM = mk(b => { b.add(G.rbox(2.2, .08, .4, .05), T(0, .04, 0, 0, .78, 0), '#e8332a', 4); b.add(G.rbox(2.2, .08, .4, .05), T(0, .04, 0, 0, -.78, 0), '#e8332a', 4); });
+
+/* ---------- hats for Blip ---------- */
+const HAT = {
+  party: { m: mk(b => { b.add(G.cyl(.3, 0, .7, 16), T(0, .38, 0), '#ff5fa8', 5); b.add(G.torus(.2, .04, 0, TAU, 14, 5), T(0, .25, 0, Math.PI / 2), '#ffd21f', 5); b.add(G.torus(.12, .035, 0, TAU, 14, 5), T(0, .5, 0, Math.PI / 2), '#38d6ff', 5); sph(b, 0, .76, 0, .09, '#ffd21f', 5); }) },
+  crown: { m: mk(b => { b.add(G.cyl(.32, .32, .25, 20), T(0, .15, 0), '#ffcf3a', 5); for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; b.add(G.cyl(.07, 0, .22, 6), T(Math.cos(a) * .3, .38, Math.sin(a) * .3), '#ffcf3a', 5); sph(b, Math.cos(a) * .32, .16, Math.sin(a) * .32, .05, ['#e8332a', '#38d6ff', '#4fdc6a'][k % 3], 5); } }) },
+  pirate: { m: mk(b => { b.add(G.rbox(.95, .08, .5, .04), T(0, .1, 0), '#22223a', 5); sph(b, 0, .18, 0, .3, '#22223a', 5, .22, .3); sph(b, 0, .2, .27, .06, '#ffffff', 4); }) },
+  cowboy: { m: mk(b => { b.add(G.cyl(.62, .62, .05, 24), T(0, .08, 0), '#a0683f', 6); b.add(G.cyl(.3, .26, .35, 18), T(0, .27, 0), '#a0683f', 6); b.add(G.cyl(.31, .31, .07, 18), T(0, .14, 0), '#22223a', 6); }) },
+  chef: { m: mk(b => { b.add(G.cyl(.3, .3, .3, 18), T(0, .16, 0), '#ffffff', 6); for (const [x, z] of [[0, 0], [.15, .1], [-.15, .1], [.1, -.15], [-.1, -.15]]) sph(b, x, .42, z, .2, '#ffffff', 6); }) },
+  propeller: { m: mk(b => { sph(b, 0, .06, 0, .38, '#e8332a', 5, .2, .38); b.add(G.rbox(.3, .04, .25, .02), T(0, .02, .38), '#38d6ff', 5); b.add(G.cyl(.03, .03, .2, 6), T(0, .3, 0), '#c9d2e8', 5); }),
+    prop: mk(b => { b.add(G.rbox(.9, .03, .12, .02), T(0, .4, 0), '#ffd21f', 5); b.add(G.rbox(.12, .03, .9, .02), T(0, .4, 0), '#4fdc6a', 5); }) },
+  wizard: { m: mk(b => { b.add(G.cyl(.55, .55, .05, 22), T(0, .06, 0), '#5a3ad8', 5); b.add(G.cyl(.28, .02, .9, 16), T(0, .5, -.05, -.15), '#5a3ad8', 5); for (let k = 0; k < 3; k++) b.add(starGeo(.1, .045, .03), T(Math.cos(k * 2) * .18, .3 + k * .18, .2), '#ffd21f', 4); }) },
+  helmet: { m: mk(b => { b.add(G.torus(.42, .06, 0, TAU, 22, 6), T(0, -.02, 0, Math.PI / 2), '#c9d2e8', 5); }), glass: true }
+};
+const helmetGlass = mk(b => sph(b, 0, .5, 0, .62, '#cdeeff', 5));

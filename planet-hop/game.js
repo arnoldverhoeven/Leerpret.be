@@ -11,7 +11,7 @@ PL.slice(1).forEach((q, qi) => {
   for (let k = 3; k <= 15; k++) STARS.push({ p: bez(a, c, b, k / 18), got: 0 });
   SHEEP.push({ id: SHEEP.length, p: add(bez(a, c, b, .55), add(mul(side, (rnd() - .5) * 60), [0, (rnd() - .5) * 30, 0])), ph: rnd() * TAU });
 });
-SHEEP.push({ id: 6, p: [90, 60, 140], ph: 1 }, { id: 7, p: [-260, 160, -560], ph: 2 }, { id: 8, p: [420, -40, -620], ph: 3 }, { id: 9, p: [-120, 40, -760], ph: 4 });
+for (const [p, ph] of [[[90, 60, 140], 1], [[-260, 160, -560], 2], [[420, -40, -620], 3], [[-120, 40, -760], 4], [[300, 200, -1300], 5], [[-500, 0, -2000], 6]]) SHEEP.push({ id: SHEEP.length, p, ph });
 for (let k = 0; k < 60; k++) { const a = rnd() * TAU, d = 110 + rnd() * 60;
   ROCKS.push({ p: [Math.cos(a) * d, (rnd() - .5) * 34, Math.sin(a) * d], s: 2 + rnd() * 3.5, m: rockMs[k % 3], ax: [rnd() * TAU, rnd() * TAU], sp: (rnd() - .5) * .8 }); }
 const DUST = Array.from({ length: 110 }, () => [rnd() * 90 - 45, rnd() * 60 - 30, rnd() * 90 - 45]);
@@ -20,7 +20,7 @@ const sheepTotal = SHEEP.length;
 /* ---------- saved progress ---------- */
 const KEY = 'planethop-v2';
 let S = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } })() || {};
-S = Object.assign({ stars: 0, sheep: [], fuel: 100, visited: {}, quest: {}, secrets: [], unlocked: false }, S);
+S = Object.assign({ stars: 0, sheep: [], fuel: 100, visited: {}, quest: {}, secrets: [], unlocked: false, hat: null, paint: null, owned: [], best: {} }, S);
 S.visited.cheese = 1;
 let saveT = 0; const save = () => { saveT = .5; };
 const reallySave = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -58,6 +58,11 @@ const SND = {
   hot() { tone(900, 400, .3, 'sawtooth', .06, 0, 20); },
   note(i) { const f = [523, 587, 659, 698, 784, 880, 988, 1046][i % 8]; tone(f, f, .25, 'triangle', .14); },
   land() { tone(300, 120, .6, 'triangle', .12); },
+  squawk() { tone(900, 1300, .12, 'square', .07); tone(1100, 700, .15, 'square', .07, .14); tone(900, 1300, .12, 'square', .06, .4); },
+  wind() { for (let i = 0; i < 6; i++) tone(2000, 1800, .03, 'square', .05, i * .07); tone(300, 900, .3, 'sine', .1, .45, 12); },
+  whale() { tone(220, 330, .9, 'sine', .15, 0, 3); tone(330, 180, .8, 'sine', .1, .5); },
+  toot() { tone(392, 392, .25, 'square', .07); tone(523, 523, .4, 'square', .07, .28); },
+  buy() { tone(523, 1046, .15, 'triangle', .12); tone(784, 1568, .2, 'triangle', .12, .1); },
   lift() { tone(80, 260, 1.2, 'sawtooth', .06); }
 };
 let hum = null;
@@ -85,7 +90,7 @@ function hud() {
   $('#qTank i').style.width = S.fuel + '%';
   $('#sterN').textContent = S.stars; $('#schaapN').textContent = S.sheep.length + '/' + sheepTotal; $('#stickerN').textContent = S.secrets.length + '/' + PL.length;
 }
-const progress = (p, q) => q.type === 'tiles' ? (q.step || 0) : qs(p).got.length;
+const progress = (p, q) => q.type === 'tiles' ? (q.step || 0) : q.type === 'race' ? (RACE ? RACE.got : 0) : qs(p).got.length;
 const ready = (p, q) => (q.type === 'collect' || q.type === 'find') && qs(p).got.length >= q.need;
 function missionCard() {
   if (RK.mode !== 'walk') { missie.hidden = true; return; }
@@ -93,7 +98,7 @@ function missionCard() {
   if (!open_(p)) { $('#mIk').textContent = '🔒'; $('#mTitel').textContent = 'Just peeking'; $('#mTekst').textContent = `Missions on ${p.name} open with the full galaxy`; return; }
   const q = curQ(p);
   if (!q) { $('#mIk').textContent = '🏆'; $('#mTitel').textContent = 'All missions done!'; $('#mTekst').textContent = S.secrets.includes(p.id) ? 'You found everything here. Fly on!' : 'Can you find the secret golden sticker?'; return; }
-  $('#mIk').textContent = q.icon; $('#mTitel').textContent = `Mission ${q.qi + 1}/3 · ${q.title}`;
+  $('#mIk').textContent = q.icon; $('#mTitel').textContent = `Mission ${q.qi + 1}/${p.quests.length} · ${q.title}`;
   $('#mTekst').textContent = ready(p, q) ? `Go back to ${CH[p.who].name.split(' ')[0]}! 💬` : q.text(progress(p, q));
 }
 
@@ -135,8 +140,8 @@ function fly(dt) {
   RK.pitch = clamp(RK.pitch - sy * 1.1 * dt, -1.05, 1.05);
   if (Math.abs(sy) < .1) RK.pitch *= 1 - .35 * dt;
   RK.roll = lerp(RK.roll, sx * .65, 1 - Math.exp(-dt * 5));
-  RK.speed = lerp(RK.speed, boosting ? 70 : 24, 1 - Math.exp(-dt * (boosting ? 1.6 : 1.2)));
-  if (len(RK.pos) > 1700) { const to = V.norm(mul(RK.pos, -1)); RK.yaw += angDiff(Math.atan2(to[0], to[2]), RK.yaw) * (1 - Math.exp(-dt * 1.5)); if (warnCD <= 0) { say('Whoa, that\'s the edge of the galaxy! Turning back...', 'blip', 3); warnCD = 8; } }
+  RK.speed = lerp(RK.speed, boosting ? 85 : 26, 1 - Math.exp(-dt * (boosting ? 1.6 : 1.2)));
+  if (len(RK.pos) > 2700) { const to = V.norm(mul(RK.pos, -1)); RK.yaw += angDiff(Math.atan2(to[0], to[2]), RK.yaw) * (1 - Math.exp(-dt * 1.5)); if (warnCD <= 0) { say('Whoa, that\'s the edge of the galaxy! Turning back...', 'blip', 3); warnCD = 8; } }
   const f = fwd(RK.yaw, RK.pitch);
   RK.pos = add(RK.pos, mul(add(mul(f, RK.speed), RK.push), dt));
   RK.push = mul(RK.push, Math.exp(-dt * 2.5));
@@ -162,6 +167,7 @@ function startLanding(p) {
 }
 function landed() {
   const p = RK.at; RK.speed = 0; RK.push = [0, 0, 0]; RK.pos = landedPos(p); RK.pitch = Math.PI / 2;
+  W.ride = null; RACE = null; $('#kijk .ik').textContent = '👀';
   W.p = p; W.n = START_N; W.h = 2; W.vh = 6; W.air = true; W.vel = [0, 0, 0]; W.frozen = false;
   W.f = tang(V.sub(p.charPos, wp(p, START_N)), START_N); W.cf = W.f;
   RK.mode = 'walk'; controls('walk'); syncItems(p); tilesSetup(p);
@@ -180,6 +186,7 @@ function landed() {
   missionCard();
 }
 function takeOff() {
+  W.ride = null; RACE = null;
   closePanels(); praat.hidden = true; sayT = 0; melding.hidden = true; hintT = 0; $('#kijk').hidden = true; peekT = 0;
   const p = RK.at, g = goal(), tgt = g && g !== p ? g.pos : (p === PL[0] ? PL[1].pos : PL[0].pos), d = V.sub(tgt, p.pos);
   RK.mode = 'takeoff'; RK.t = 0; RK.from = { yaw: RK.yaw, toYaw: Math.atan2(d[0], d[2]) }; act = { who: null, t: -1 }; p.hi = 1;
@@ -244,7 +251,8 @@ function makeQ(p) {
 
 /* ---------- missions ---------- */
 function missionDone(p, q) {
-  const st = qs(p); st.i++; st.got = []; S.stars += 5; S.fuel = 100; save(); hud(); syncItems(p); tilesSetup(p);
+  const before = rankOf(doneCount()); const st = qs(p); st.i++; st.got = []; S.stars += 5;
+  const after = rankOf(doneCount()); if (after !== before) setTimeout(() => { banner(`New rank! 🎖️`, after[1]); SND.win(); }, 2600); S.fuel = 100; save(); hud(); syncItems(p); tilesSetup(p);
   SND.win(); banner('Mission complete!', '+5 ⭐ and a full tank'); burst(blipPos(), W.n); act = { who: p.who, t: 0 };
   const nq = curQ(p);
   say(nq ? `Thank you!! ${CH[p.who].good[0]} I have another job for you...` : 'You did ALL my missions! You\'re a superstar!', p.who, 3.5);
@@ -255,6 +263,9 @@ function talkResident(p) {
   const ch = CH[p.who]; act = { who: p.who, t: 0 }; SND[ch.snd]();
   if (!open_(p)) return say(`${pick(ch.greet)} Unlock the full galaxy and I'll have missions for you!`, p.who, 4);
   const q = curQ(p);
+  const rq = p.quests.find(x => x.type === 'race');
+  if (q && q.type === 'race' && !RACE) { say('Ready? Go go GO!', p.who, 2); return startRace(p, q); }
+  if (!q && rq && !RACE) { say(`Race again? Your record is ${S.best[p.id]} seconds!`, p.who, 2.5); return startRace(p, rq); }
   if (!q) return say(pick(ch.good) + ' Have you found my secret golden sticker yet?', p.who, 3.5);
   if (ready(p, q)) return openMission(p, q, () => missionDone(p, q));
   if (q.type === 'visit') return say(`${q.intro} You've helped ${qs(p).got.length} so far.`, p.who, 4);
@@ -270,7 +281,7 @@ function pickUp(p, q, i) {
 }
 function talkNpc(p, q, i) {
   npcAct[i] = 0;
-  if (q.mesh === 'mouse') SND.squeak(); else if (q.mesh === 'chick') SND.brr(); else SND.hic();
+  ({ mouse: SND.squeak, chick: SND.brr, babydragon: SND.hic, parrot: SND.squawk, soldier: SND.wind, bug: () => SND.note(4) })[q.mesh]();
   openMission(p, q, () => { const st = qs(p); st.got.push(i); q.items[i].got = true; save(); npcAct[i] = 0; burst(wp(p, q.items[i].n, 1), q.items[i].n, 12);
     say(pick(['Thank you!', 'Yummy! Thanks!', 'Hooray!', 'You\'re the best!']), 'npc', 2, wp(p, q.items[i].n, 2.6));
     if (st.got.length >= q.need) setTimeout(() => missionDone(p, q), 900); else { missionCard(); pop(missie); } }, 'npc');
@@ -293,16 +304,18 @@ function stepTiles(p, pos) {
 }
 
 /* ---------- walking on a planet ---------- */
-let use = null, blipHop = -1;
+let use = null, blipHop = -1, RACE = null;
+const NPCNAME = { mouse: 'mouse', chick: 'chick', babydragon: 'baby dragon', parrot: 'little parrot', soldier: 'toy soldier', bug: 'glow-bug' };
 function walk(dt) {
   const p = W.p;
+  if (W.ride) rideStep(p, dt); else {
   const [sx, sy] = W.frozen ? [0, 0] : stickXY();
   W.cf = tang(W.cf, W.n);
   const cr = V.norm(V.cross(W.cf, W.n));
   let mv = add(mul(W.cf, -sy), mul(cr, sx)); const m = Math.min(1, len(mv));
   if (m > .08) { mv = V.norm(mv); W.f = tang(mix3(W.f, mv, 1 - Math.exp(-dt * 12)), W.n); }
   const target = mul(m > .08 ? mv : [0, 0, 0], 9 * m);
-  W.vel = mix3(W.vel, target, 1 - Math.exp(-dt * (p.slippy && W.h < .1 ? 1.3 : 12)));
+  W.vel = mix3(W.vel, W.air && len(W.vel) > 9.5 ? add(W.vel, mul(target, .2)) : target, 1 - Math.exp(-dt * (W.air ? 2.2 : p.slippy ? 1.3 : 12)));
   W.mv = lerp(W.mv, Math.min(1, len(W.vel) / 8), 1 - Math.exp(-dt * 10)); W.ph += dt * 11 * W.mv;
   const R = p.r + W.h;
   W.n = V.norm(add(W.n, mul(W.vel, dt / R)));
@@ -310,29 +323,33 @@ function walk(dt) {
   if (m > .08 && V.dot(mv, W.cf) > -.4) W.cf = tang(mix3(W.cf, W.f, 1 - Math.exp(-dt * 1.8 * m)), W.n);
   // jump & gravity
   const g = 24 * p.grav;
-  if (input.jumpHit && !W.air && !W.frozen) { W.vh = 9.5; W.air = true; SND.jump(); }
+  if (input.jumpHit && !W.air && !W.frozen && !W.ride) { W.vh = S.hat === 'propeller' ? 12.5 : 9.5; W.air = true; SND.jump(); }
   input.jumpHit = false;
   W.vh -= g * dt; W.h += W.vh * dt;
   if (W.h <= 0) { W.h = 0; if (W.vh < -2 && W.air) shake = Math.min(.15, -W.vh * .008); W.vh = 0; W.air = false; }
+  }
   // bouncy things
-  for (const b of p.bounce) if (W.h < .9 && W.vh <= 0 && dist(wp(p, b.n), wp(p, W.n)) < b.r) { W.vh = b.pow; W.air = true; b.t = 0; SND.boing();
-    if (bonkCD <= 0) { bonkCD = 1.5; say(pick(b.kind === 'geyser' ? ['Wheeee!', 'Fizzy ride!'] : b.kind === 'lava' ? ['WHOOSH!', 'Hot air ride!'] : b.kind === 'bass' ? ['BOOM! Feel the bass!', 'Boogie bounce!'] : ['Boing!', 'Boing boing!', 'Wheee!']), 'blip', 1.4); } }
+  for (const b of p.bounce) if (!W.ride && W.h < .9 && W.vh <= 0 && dist(wp(p, b.n), wp(p, W.n)) < b.r) { W.vh = b.pow; W.air = true; b.t = 0; if (b.kind === 'cannon') { W.vel = mul(b.dir, 17); W.f = b.dir; W.cf = b.dir; SND.bonk(); shake = .5; } SND.boing();
+    if (bonkCD <= 0) { bonkCD = 1.5; say(pick(b.kind === 'geyser' ? ['Wheeee!', 'Fizzy ride!'] : b.kind === 'lava' ? ['WHOOSH!', 'Hot air ride!'] : b.kind === 'bass' ? ['BOOM! Feel the bass!', 'Boogie bounce!'] : b.kind === 'cannon' ? ['KA-BOOOM!', 'I\'m a cannonball!'] : b.kind === 'cloud' ? ['So fluffy!', 'Cloud jump!'] : ['Boing!', 'Boing boing!', 'Wheee!']), 'blip', 1.4); } }
   // solid things push you away
   const solids = [...p.solids, { c: p.padPos, r: 1.4 }, { c: p.charPos, r: 1.1 }];
-  for (const s of solids) { const d = V.sub(wp(p, W.n), s.c), l = len(d); if (l < s.r + .5 && l > 1e-4) { const np = add(s.c, mul(d, (s.r + .5) / l)); W.n = V.norm(V.sub(np, p.pos)); } }
+  if (p.train && !W.ride) for (let k = 0; k < 4; k++) { const c = wp(p, carDir(k)), d = V.sub(wp(p, W.n), c), l = len(d); if (l < 2.3) { W.n = V.norm(V.sub(add(c, mul(d, 2.3 / Math.max(l, .01))), p.pos)); if (bonkCD <= 0) { bonkCD = 2; SND.toot(); say('Toot toot! Hop ON the train, not in front of it!', 'blip', 2); } } }
+  if (!W.ride) for (const s of solids) { const d = V.sub(wp(p, W.n), s.c), l = len(d); if (l < s.r + .5 && l > 1e-4) { const np = add(s.c, mul(d, (s.r + .5) / l)); W.n = V.norm(V.sub(np, p.pos)); } }
   for (const h of p.hot) if (W.h < .2 && dist(wp(p, W.n), h.c) < h.r && hotCD <= 0) { hotCD = 1; W.vh = 11; W.air = true; SND.hot(); shake = .2; say(pick(['Hot hot HOT!', 'Ouchie, lava!', 'Toasty toes!']), 'blip', 1.4); }
   const pos = blipPos();
   stepTiles(p, wp(p, W.n));
   // pick things up
   const q = curQ(p), canPlay = open_(p);
-  if (canPlay && q && (q.type === 'collect' || q.type === 'find')) q.items.forEach((it, i) => { if (!it.got && dist(pos, wp(p, it.n, it.h + .6)) < 2.4) pickUp(p, q, i); });
+  if (canPlay && q && (q.type === 'collect' || q.type === 'find')) q.items.forEach((it, i) => { if (!it.got && dist(pos, wp(p, it.n, it.h + .6)) < (it.h > 3 ? 3.4 : 2.4)) pickUp(p, q, i); });
   if (canPlay && !S.secrets.includes(p.id) && dist(pos, wp(p, p.secret, 1.2)) < 2.4) { S.secrets.push(p.id); save(); hud(); pop($('#stickers')); SND.win(); burst(pos, W.n, 30); banner('Secret sticker! 🏅', `${S.secrets.length} of ${PL.length} found`); say('A golden sticker! Shiny!', 'blip', 2.5); }
+  if (RACE && RACE.p === p) raceStep(p, pos, dt);
   // what can I use here?
   use = null; let bd = 3.6; const opts = [];
   opts.push({ c: p.charPos, label: `💬 Talk to ${CH[p.who].name.split(' ')[0]}`, go: () => talkResident(p) });
   opts.push({ c: p.pumpPos, label: '⛽ Fuel pump', go: () => openFuel(p) });
   opts.push({ c: p.padPos, label: '🚀 Take off', go: takeOff, r: 4 });
-  if (canPlay && q && q.type === 'visit') q.items.forEach((it, i) => { if (!it.got) opts.push({ c: wp(p, it.n), label: `💬 Talk to the ${q.mesh === 'mouse' ? 'mouse' : q.mesh === 'chick' ? 'chick' : 'baby dragon'}`, go: () => talkNpc(p, q, i) }); });
+  if (p.train && !W.ride) { let bk = 0, bdd = 1e9; for (let k = 1; k < 4; k++) { const d = dist(wp(p, W.n), wp(p, carDir(k))); if (d < bdd) { bdd = d; bk = k; } } if (bdd < 4.2) opts.push({ c: wp(p, carDir(bk)), label: '🚂 Hop on the train!', go: () => startRide(p), r: 4.2 }); }
+  if (canPlay && q && q.type === 'visit') q.items.forEach((it, i) => { if (!it.got) opts.push({ c: wp(p, it.n), label: `💬 Talk to the ${NPCNAME[q.mesh]}`, go: () => talkNpc(p, q, i) }); });
   for (const o of opts) { const d = dist(wp(p, W.n), o.c); if (d < (o.r || bd)) { bd = d; use = o; } }
   if (use && !W.frozen) { landB.hidden = false; landB.textContent = use.label; } else landB.hidden = true;
   if (!canPlay && peekT > 0) { peekT -= dt; $('#kijkN').textContent = `0:${String(Math.max(0, Math.ceil(peekT))).padStart(2, '0')}`;
@@ -342,6 +359,73 @@ function walk(dt) {
 }
 const randDirM = () => { const u = Math.random() * 2 - 1, a = Math.random() * TAU, s = Math.sqrt(1 - u * u); return [s * Math.cos(a), u, s * Math.sin(a)]; };
 function burst(at, n, count = 24) { for (let i = 0; i < count; i++) { const d = V.norm(add(randDirM(), mul(n, 1.2))); confetti.push({ p: [...at], v: mul(d, 5 + Math.random() * 6), t: 0, c: pick([[1, .85, .2], [1, .4, .7], [.3, .85, 1], [.4, 1, .5]]), n }); } }
+
+/* ---------- toy train ---------- */
+const TRAIN_SPD = 15;
+const trainLon = () => (time * TRAIN_SPD) % 360;
+const carDir = k => dirAt(90, trainLon() - k * 3.4);
+const carTan = lon => [-Math.sin(lon * D2R), 0, Math.cos(lon * D2R)];
+function startRide(p) { W.ride = { acc: 0 }; W.vel = [0, 0, 0]; SND.toot(); say('All aboard! Toot toot!', 'blip', 2); hint('Hold on tight! Press JUMP to hop off.', 3); }
+function rideStep(p, dt) {
+  const L = trainLon() - 3.4; W.n = dirAt(90, L); W.h = .95; W.vh = 0; W.air = false; W.mv = 0; W.f = carTan(L);
+  W.cf = tang(mix3(W.cf, W.f, 1 - Math.exp(-dt * 3)), W.n); W.ride.acc += dt * TRAIN_SPD;
+  if (input.jumpHit) { input.jumpHit = false; W.ride = null; W.n = dirAt(87, L); W.vh = 8; W.air = true; return; }
+  if (W.ride.acc >= 360) { W.ride = null; W.n = dirAt(86.5, L); W.h = .3; W.vh = 6; W.air = true; banner('Round the world! 🌍'); SND.win();
+    const q = curQ(p); if (open_(p) && q && q.type === 'ride') setTimeout(() => openMission(p, q, () => missionDone(p, q)), 900); else say('What a ride! Again? Toot toot!', 'blip', 2.5); }
+}
+/* ---------- the Grand Rainbow Race ---------- */
+function startRace(p, q) {
+  const items = []; for (let i = 0; i < q.need; i++) items.push({ n: dirAt(14 + Math.random() * 62, Math.random() * 360), got: false });
+  RACE = { p, q, t: q.time, t0: q.time, items, got: 0 }; $('#kijk').hidden = false; $('#kijk .ik').textContent = '⏱';
+  banner('Ready, set, GO! 🏁'); SND.win(); missionCard();
+}
+function raceStep(p, pos, dt) {
+  RACE.t -= dt; $('#kijkN').textContent = `${Math.floor(Math.max(0, RACE.t) / 60)}:${String(Math.ceil(Math.max(0, RACE.t)) % 60).padStart(2, '0')}`;
+  RACE.items.forEach(it => { if (!it.got && dist(pos, wp(p, it.n, 1.6)) < 2.8) { it.got = true; RACE.got++; S.stars++; save(); hud(); SND.star(); burst(wp(p, it.n, 1.6), it.n, 10); missionCard(); } });
+  if (RACE.got >= RACE.q.need) {
+    const used = Math.round(RACE.t0 - RACE.t), best = S.best[p.id], rec = !best || used < best; if (rec) S.best[p.id] = used; save();
+    const q = RACE.q; RACE = null; $('#kijk').hidden = true;
+    banner(rec ? 'NEW RECORD! 🏆' : 'You made it! 🏁', `${used} seconds${rec || !best ? '' : ` · record: ${best} s`}`); SND.win(); burst(pos, W.n, 40);
+    if (curQ(p) === q) setTimeout(() => missionDone(p, q), 1500); else say(rec ? 'WOW! A new record! Splash-tastic!' : `Great race! Can you beat ${best} seconds?`, p.who, 3);
+    missionCard();
+  } else if (RACE.t <= 0) { const n = RACE.got; RACE = null; $('#kijk').hidden = true; SND.bad(); banner('Time\'s up! ⏱', `You got ${n} of 10`); say('So close! Talk to me to try again!', p.who, 3); missionCard(); }
+}
+/* ---------- wardrobe, rocket paint and pilot rank ---------- */
+const SHOP = {
+  hat: [{ id: null, em: '🙂', name: 'No hat', price: 0 }, { id: 'party', em: '🥳', name: 'Party hat', price: 10 }, { id: 'cowboy', em: '🤠', name: 'Cowboy hat', price: 15 }, { id: 'chef', em: '👨‍🍳', name: 'Chef\'s hat', price: 15 },
+    { id: 'pirate', em: '🏴‍☠️', name: 'Pirate hat', price: 20 }, { id: 'propeller', em: '🚁', name: 'Propeller cap', price: 30, note: 'Jump higher!' }, { id: 'wizard', em: '🧙', name: 'Wizard hat', price: 35 },
+    { id: 'helmet', em: '👩‍🚀', name: 'Space helmet', price: 40 }, { id: 'crown', em: '👑', name: 'Golden crown', price: 60 }],
+  paint: [{ id: null, em: '🚀', name: 'Classic', price: 0 }, { id: 'mint', em: '🟢', name: 'Mint', price: 15, tint: [.65, 1.2, .9] }, { id: 'pink', em: '🩷', name: 'Bubblegum', price: 15, tint: [1.3, .65, 1.0] },
+    { id: 'gold', em: '🟡', name: 'Gold', price: 25, tint: [1.25, 1.0, .45] }, { id: 'galaxy', em: '🟣', name: 'Galaxy', price: 30, tint: [.75, .6, 1.35] }, { id: 'ninja', em: '⚫', name: 'Ninja', price: 40, tint: [.42, .42, .52] }]
+};
+const RANKS = [[0, 'Space Cadet'], [3, 'Rocket Rookie'], [6, 'Star Pilot'], [10, 'Planet Explorer'], [15, 'Moon Master'], [21, 'Galaxy Hero'], [28, 'Captain of the Cosmos'], [36, 'Legend of the Galaxy']];
+const TOTAL_M = PL.reduce((a, p) => a + p.quests.length, 0);
+const doneCount = () => PL.reduce((a, p) => a + Math.min((S.quest[p.id] || { i: 0 }).i, p.quests.length), 0);
+const rankOf = n => RANKS.reduce((r, x) => n >= x[0] ? x : r, RANKS[0]);
+let kastTab = 'hat', paused = false;
+function openKast() {
+  paused = true; W.frozen = true; $('#kast').hidden = false; drawKast();
+}
+function drawKast() {
+  const n = doneCount(), rk = rankOf(n), nx = RANKS.find(x => x[0] > n);
+  $('#kastSter').textContent = `⭐ ${S.stars}`;
+  $('#rang').innerHTML = `Pilot rank<b>🎖️ ${rk[1]}</b>${n} of ${TOTAL_M} missions done${nx ? ` · ${nx[0] - n} more to become <u>${nx[1]}</u>` : ' · you are a legend!'}<i style="--w:${Math.round(n / TOTAL_M * 100)}%"></i>`;
+  document.querySelectorAll('#kast .tab').forEach(b => b.classList.toggle('aan', b.dataset.t === kastTab));
+  const grid = $('#kastGrid'); grid.innerHTML = '';
+  for (const it of SHOP[kastTab]) {
+    const own = it.price === 0 || S.owned.includes(kastTab + ':' + it.id), on = S[kastTab] === it.id, el = document.createElement('div');
+    el.className = 'ding2' + (on ? ' op' : '') + (!own && S.stars < it.price ? ' duur' : '');
+    el.innerHTML = `<span class="em">${it.em}</span><span>${it.name}</span>${it.note ? `<small>${it.note}</small>` : ''}<button class="kn">${on ? '✔ Wearing' : own ? 'Wear' : `⭐ ${it.price}`}</button>`;
+    el.querySelector('button').onclick = () => {
+      if (!own) { if (S.stars < it.price) { hint(`You need ${it.price - S.stars} more ⭐ — do missions and catch stars!`, 3); SND.bad(); return; }
+        S.stars -= it.price; S.owned.push(kastTab + ':' + it.id); SND.buy(); hud(); }
+      S[kastTab] = it.id; save(); SND.pick(); drawKast(); };
+    grid.append(el);
+  }
+}
+document.querySelectorAll('#kast .tab').forEach(b => b.onclick = () => { kastTab = b.dataset.t; drawKast(); });
+$('#kastB').addEventListener('click', openKast);
+$('#kastDicht').addEventListener('click', () => { $('#kast').hidden = true; paused = false; W.frozen = !!QZ; });
 
 /* ---------- start ---------- */
 $('#start').addEventListener('click', () => {
@@ -382,6 +466,7 @@ function markers() {
         if (onScr || off++ < 1) place(poolEl(`<b>${q.icon}</b>`, 'ding'), w, true); }); }
     }
     if (canPlay && q && q.type === 'tiles') p.tiles.forEach(t => place(poolEl(`<b>${t.v}</b>`, 'tegel' + (t.lit ? ' aan' : '')), wp(p, t.n, 1.2), dist(me, t.c) < 30));
+    if (RACE && RACE.p === p) RACE.items.forEach(it => { if (!it.got) place(poolEl('<b>⭐</b>', 'ding'), wp(p, it.n, 3), true); });
     if (S.fuel < 30) place(poolEl('<b>⛽</b>', 'ding'), wp(p, PUMP_N, 3.4), dist(me, p.pumpPos) > 4);
     if (!q || !canPlay) place(poolEl('<b>🚀</b>', 'ding'), add(p.padPos, [0, 5, 0]), dist(me, p.padPos) > 6);
   }
@@ -389,7 +474,7 @@ function markers() {
 }
 
 /* ---------- main loop ---------- */
-const ENV = { space: true, sun: SUN, sunC: [1.55, 1.42, 1.25], sky: [.24, .22, .4], gnd: [.13, .11, .22], fog: [.02, .025, .07], fogD: .00045, top: [0, 0, 0], up: [0, 1, 0] };
+const ENV = { space: true, sun: SUN, sunC: [1.55, 1.42, 1.25], sky: [.24, .22, .4], gnd: [.13, .11, .22], fog: [.02, .025, .07], fogD: .0003, top: [0, 0, 0], up: [0, 1, 0] };
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now; time += dt;
@@ -408,7 +493,7 @@ function frame(now) {
   const p = RK.at;
   if (RK.mode !== 'walk') { ENV.sun = SUN; ENV.up = [0, 1, 0]; }
   if (RK.mode === 'fly') {
-    fly(dt); const f = fwd(RK.yaw, RK.pitch);
+    if (!paused) fly(dt); const f = fwd(RK.yaw, RK.pitch);
     eye = add(add(RK.pos, mul(f, -11)), [0, 4.6, 0]); at = add(add(RK.pos, mul(f, 12)), [0, 1.2, 0]); fov = 1.0 + (RK.speed - 24) / 46 * .22; k = 5;
   } else if (RK.mode === 'landing') {
     RK.t += dt / 2.6; const u = ease(Math.min(1, RK.t)), lp = landedPos(p), c = add(lp, [0, 18, 0]);
@@ -435,7 +520,7 @@ function frame(now) {
 
   draw();
   E.resize();
-  E.render({ eye: add(camE, sh), at: camA, up: camU, fov, far: 3600, near: .3, focus: RK.mode === 'walk' ? blipPos() : RK.mode === 'fly' ? RK.pos : add(p.padPos, [0, 2, 0]), size: 24 }, ENV, time);
+  E.render({ eye: add(camE, sh), at: camA, up: camU, fov, far: 5200, near: .3, focus: RK.mode === 'walk' ? blipPos() : RK.mode === 'fly' ? RK.pos : add(p.padPos, [0, 2, 0]), size: 24 }, ENV, time);
   markers(); bubble();
   if (hintT > 0 && (hintT -= dt) <= 0) melding.hidden = true;
   requestAnimationFrame(frame);
@@ -447,14 +532,16 @@ function bubble() {
   if (sayAt) wp_ = sayAt;
   else if (sayWho === 'blip') wp_ = RK.mode === 'fly' ? add(RK.pos, [0, 2.6, 0]) : RK.mode === 'walk' ? add(blipPos(), mul(W.n, 2.8)) : add(RK.pos, [0, 3, 0]);
   else { const pl = PL.find(q => q.who === sayWho); if (!pl) { praat.hidden = true; return; } wp_ = add(pl.charPos, mul(RES_N, 4.2)); }
-  const q = E.project(wp_); if (!q.ok) { praat.hidden = true; return; }
-  praat.hidden = false;
+  let q = E.project(wp_); praat.hidden = false;
+  if (!q.ok || q.x < 0 || q.x > innerWidth || q.y < 60 || q.y > innerHeight - 40) q = { x: innerWidth / 2, y: (innerWidth < 640 ? 200 : 150) + praat.offsetHeight + 16 };
   const w = praat.offsetWidth / 2;
   praat.style.left = clamp(q.x, w + 8, innerWidth - w - 8) + 'px'; praat.style.top = clamp(q.y, praat.offsetHeight + 120, innerHeight) + 'px';
 }
 
 /* ---------- drawing ---------- */
-const ITEM = { cheese: cheeseM, cherry: cherryM, yarn: yarnM, jstar: starM, bubble: bubbleM, goggles: gogglesM, lemon: lemonM, record: recordM, egg: eggM, gem: starM, scoop: scoopM, bone: boneM, leaf: leafM };
+const ITEM = { cheese: cheeseM, cherry: cherryM, yarn: yarnM, jstar: starM, bubble: bubbleM, goggles: gogglesM, lemon: lemonM, record: recordM, egg: eggM, fire: starM, gem: gemM, scoop: scoopM, bone: boneM, leaf: leafM, coin: coinM, chest: chestM, map: mapM, block: blockM, duck: duckM, balloon: balloonM, ring: ringM };
+const RAINBOW = [[1.4, .3, .3], [1.4, .75, .25], [1.4, 1.25, .3], [.35, 1.3, .45], [.3, .8, 1.5], [.45, .45, 1.5], [1.0, .45, 1.5]];
+const BLOCKC = [[1.4, .35, .35], [1.4, 1.2, .3], [.4, 1.3, .5], [.35, .8, 1.5], [1.1, .5, 1.5], [1.4, .7, .25]];
 function drawPlanet(p, here) {
   let M = T(...p.pos);
   if (p.id === 'jelly' && !here) { const w = Math.sin(time * 2.2) * .012; M = T(...p.pos, 0, 0, 0, 1 + w, 1 - w, 1 + w); }
@@ -481,35 +568,48 @@ function drawPlanet(p, here) {
       if (it.got && q.type !== 'visit') return;
       const base = wp(p, it.n, it.h), face = V.sub(camE, base);
       if (q.type === 'visit') { const a = npcAct[i] != null ? npcAct[i] : -1, B = basis(base, it.n, face, q.mesh === 'mouse' ? 1 : .55);
-        if (q.mesh === 'mouse') E.draw(mouseM, X(B, T(0, Math.abs(Math.sin(time * 6 + i)) * .1 + (a >= 0 ? Math.sin(a * Math.PI) * .8 : 0), 0, 0, a >= 0 ? a * TAU : Math.sin(time * 2 + i) * .4, 0, 1.4)), OL);
-        else (q.mesh === 'chick' ? CH.penny : CH.harry).draw(B, time + i, a);
+        const hop = Math.abs(Math.sin(time * 6 + i)) * .1 + (a >= 0 ? Math.sin(a * Math.PI) * .8 : 0), spinA = a >= 0 ? a * TAU : Math.sin(time * 2 + i) * .4;
+        if (q.mesh === 'mouse') E.draw(mouseM, X(B, T(0, hop, 0, 0, spinA, 0, 1.4)), OL);
+        else if (q.mesh === 'soldier') E.draw(soldierM, X(B, T(0, Math.abs(Math.sin(time * 4 + i)) * .12 + (a >= 0 ? Math.sin(a * Math.PI) * .8 : 0), 0, 0, spinA, Math.sin(time * 4 + i) * .08, 2.2)), OL);
+        else if (q.mesh === 'bug') E.draw(bugM, X(B, T(0, 1.2 + Math.sin(time * 3 + i) * .3 + (a >= 0 ? Math.sin(a * Math.PI) : 0), 0, 0, time + i, 0, 2.6)), { ...OL, tint: it.got ? [1.6, 1.5, .6] : [.7, .7, .75] });
+        else (q.mesh === 'chick' ? CH.penny : q.mesh === 'parrot' ? CH.squawk : CH.harry).draw(B, time + i, a);
         return; }
       if (q.mesh === 'calf') { CH.moo.draw(basis(base, it.n, face, .7), time * 1.3, -1); return; }
+      if (q.mesh === 'babywhale') { CH.bubbles.draw(basis(base, it.n, face, .4), time * 1.4, -1); return; }
       const bob = Math.sin(time * 2.5 + i) * .25, spin = time * 1.5 + i, mesh = ITEM[q.mesh];
-      const sc = q.mesh === 'egg' && q.type === 'find' ? 2.4 : q.mesh === 'bubble' ? .8 : q.mesh === 'jstar' || q.mesh === 'gem' ? 1.1 : 1.2;
-      const o = q.mesh === 'bubble' ? { alpha: .45, noShadow: true } : q.mesh === 'gem' ? { ...OL, tint: [1.4, .5, .3] } : q.mesh === 'jstar' ? { ...OL, tint: [1.2, .7, 1.3] } : OL;
-      E.draw(mesh, X(basis(base, it.n, [0, 0, 1]), T(0, .6 + bob, 0, 0, spin, 0, sc)), o);
+      const sc = { egg: q.type === 'find' ? 2.4 : 1.2, bubble: .8, jstar: 1.1, fire: 1.1, gem: 1.3, ring: 2.2, chest: 1.3, balloon: 1.4, block: 1 }[q.mesh] || 1.2;
+      const tint = q.mesh === 'fire' ? [1.4, .5, .3] : q.mesh === 'jstar' ? [1.2, .7, 1.3] : q.mesh === 'gem' ? (it.col != null ? RAINBOW[it.col] : [1.4, .25, .35]) : q.mesh === 'ring' ? [1.3, 1.05, .4] : q.mesh === 'block' || q.mesh === 'balloon' ? BLOCKC[i % 6] : null;
+      const o = q.mesh === 'bubble' ? { alpha: .45, noShadow: true } : tint ? { ...OL, tint } : OL;
+      const still = q.mesh === 'chest' || q.mesh === 'map';
+      E.draw(mesh, X(basis(base, it.n, [0, 0, 1]), T(0, still ? (q.mesh === 'chest' ? -.15 : .05) : .6 + bob, 0, 0, still ? i : q.mesh === 'ring' ? time * .6 + i : spin, 0, sc)), o);
     });
   }
+  if (RACE && RACE.p === p) RACE.items.forEach(it => { if (!it.got) E.draw(starM, X(basis(wp(p, it.n, 1.6 + Math.sin(time * 3) * .2), it.n, [0, 0, 1]), T(0, 0, 0, 0, time * 3, 0, 1.1)), { ...OL, tint: [1.3, 1.15, .4] }); });
+  if (p.train) for (let k = 0; k < 4; k++) { const L = trainLon() - k * 3.4, n = dirAt(90, L); E.draw(k ? wagonM : locoM, basis(wp(p, n, .3), n, carTan(L)), k ? { ...OL, tint: BLOCKC[k] } : OL); }
+  for (const a of p.anim) if (a.k === 'float') E.draw(cloudM, X(basis(wp(p, a.n, 14 + Math.sin(time * .5 + a.ph) * 2), a.n, [0, 0, 1]), T(0, 0, 0, 0, time * .1 + a.ph, 0, 1.6)), { tint: RAINBOW[a.c].map(v => .55 + v * .35), noShadow: true });
+  for (const a of p.anim) if (a.k === 'top') E.draw(topM, X(basis(wp(p, a.n), a.n, [0, 0, 1]), T(0, 0, 0, Math.sin(time * 2 + a.ph) * .12, time * 9 + a.ph, Math.cos(time * 2 + a.ph) * .12, 1.2)), { ...OL, tint: BLOCKC[Math.floor(a.ph * 6) % 6] });
   if (open_(p) && !S.secrets.includes(p.id) && (here || cd < 120)) E.draw(stickerM, X(basis(wp(p, p.secret, 1.6 + Math.sin(time * 2) * .3), p.secret, [0, 0, 1]), T(0, 0, 0, 0, time * 2, 0, .8)), { ...OL, tint: [1.3, 1.1, .5] });
 }
 function draw() {
-  E.draw(sunM, T(SUN[0] * 2000, SUN[1] * 2000, SUN[2] * 2000, 0, 0, 0, 110), { noShadow: true });
+  E.draw(sunM, T(SUN[0] * 3200, SUN[1] * 3200, SUN[2] * 3200, 0, 0, 0, 170), { noShadow: true });
   const here = RK.mode === 'walk' ? W.p : null;
   for (const p of PL) drawPlanet(p, p === here);
   // rocket
   const RM = X(T(...RK.pos, -RK.pitch, RK.yaw, RK.roll), T(0, 0, 0, Math.PI / 2));
-  E.draw(rocketM, RM, OL);
+  const paint = SHOP.paint.find(x => x.id === S.paint); E.draw(rocketM, RM, paint && paint.tint ? { ...OL, tint: paint.tint } : OL);
+  const hat = S.hat ? HAT[S.hat] : null;
   const inside = RK.mode === 'fly' || RK.mode === 'takeoff' || RK.mode === 'landing';
-  if (inside) drawBlip(X(RM, X(T(0, .3, -.47, -Math.PI / 2, 0, 0, .36), T(0, 0, 0, 0, Math.PI, 0))), time, { wob: boosting ? .5 : 0 });
+  if (inside) drawBlip(X(RM, X(T(0, .3, -.47, -Math.PI / 2, 0, 0, .36), T(0, 0, 0, 0, Math.PI, 0))), time, { wob: boosting ? .5 : 0, hat: hat && !hat.glass ? hat : null });
   E.draw(glassM, RM, { alpha: .3, noShadow: true });
   const fl = RK.mode === 'fly' ? (boosting ? 1.6 : .75) : RK.mode === 'takeoff' ? 1.8 : RK.mode === 'landing' ? .6 * (1 - RK.t) + .3 : 0;
   if (fl > 0) { const f = 1 + Math.sin(time * 40) * .12 + Math.sin(time * 23) * .08, fw = RK.mode === 'fly' ? (boosting ? .8 : .55) : .9; E.draw(flameM, X(RM, T(0, -1.45, 0, 0, 0, 0, fw * f, fl * f, fw * f)), { noShadow: true }); }
   if (RK.mode === 'walk') {
     const hop = blipHop >= 0 ? Math.sin(Math.PI * blipHop) * .8 : 0;
-    drawBlip(basis(wp(W.p, W.n, W.h + .88 + hop), W.n, W.f, .95), time, { body: true, walk: W.ph, mv: W.air ? 0 : W.mv, air: W.air, wave: !!use && W.mv < .2 && !W.air });
+    const BW = basis(wp(W.p, W.n, W.h + .88 + hop), W.n, W.f, .95);
+    drawBlip(BW, time, { body: true, walk: W.ph, mv: W.air || W.ride ? 0 : W.mv, air: W.air, wave: !!use && W.mv < .2 && !W.air, hat });
+    if (hat && hat.glass) E.draw(helmetGlass, BW, { alpha: .28, noShadow: true });
   } else if (RK.mode === 'title') {
-    const p = RK.at, n = START_N; drawBlip(basis(wp(p, n, .88), n, V.sub(camE, wp(p, n)), .95), time, { body: true, wave: true });
+    const p = RK.at, n = START_N; drawBlip(basis(wp(p, n, .88), n, V.sub(camE, wp(p, n)), .95), time, { body: true, wave: true, hat });
   }
   for (const c of confetti) E.draw(starM, X(T(...c.p), T(0, 0, 0, c.t * 6, c.t * 9, 0, .22 * (1 - c.t / 1.6))), { tint: c.c, noShadow: true });
   // space stuff
