@@ -24,8 +24,8 @@ const M4 = {
   ortho(s, n, f) {
     const o = M4.id(); o[0]=1/s; o[5]=1/s; o[10]=-2/(f-n); o[14]=-(f+n)/(f-n); return o;
   },
-  look(e, t) {
-    const z = V.norm(V.sub(e,t)), x = V.norm(V.cross([0,1,0],z)), y = V.cross(z,x);
+  look(e, t, up=[0,1,0]) {
+    const z = V.norm(V.sub(e,t)); let c = V.cross(up,z); if (Math.hypot(c[0],c[1],c[2])<1e-5) c = V.cross([1,0,0],z); const x = V.norm(c), y = V.cross(z,x);
     return new Float32Array([x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -V.dot(x,e),-V.dot(y,e),-V.dot(z,e),1]);
   },
   pt(m, p) { const r=[]; for (let i=0;i<4;i++) r[i]=m[i]*p[0]+m[4+i]*p[1]+m[8+i]*p[2]+m[12+i]; return r; }
@@ -114,7 +114,7 @@ void main(){vec4 w=uM*vec4(aP+normalize(aN)*uPush,1.);
  if(aA>2.5&&aA<3.5){float s=sin(uTime*1.7+w.x*.8+w.z*.6);w.x+=s*.06;w.y+=s*.03;}
  vP=w.xyz;mat3 m=mat3(uM);m[0]/=dot(m[0],m[0]);m[1]/=dot(m[1],m[1]);m[2]/=dot(m[2],m[2]);vN=m*aN;vC=aC;vU=aU;vA=aA;vS=uLS*vec4(w.xyz+normalize(vN)*.03,1.);gl_Position=uVP*w;}`,`
 in vec3 vP,vN,vC;in vec2 vU;flat in float vA;in vec4 vS;out vec4 o;
-uniform vec3 uSun,uSunC,uSky,uGnd,uEye,uFog;uniform vec4 uTint;uniform float uFlat,uTexOn,uFogD,uWet,uSoft;uniform sampler2D uTex;uniform sampler2DShadow uSh;
+uniform vec3 uSun,uSunC,uSky,uGnd,uEye,uFog,uUp;uniform vec4 uTint;uniform float uFlat,uTexOn,uFogD,uWet,uSoft;uniform sampler2D uTex;uniform sampler2DShadow uSh;
 float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float no(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
 void main(){if(uFlat>.5){o=vec4(uTint.rgb,1.);return;}vec3 n=normalize(vN),c=vC*uTint.rgb,V=normalize(uEye-vP);float al=uTint.a,gl=.12,pw=24.;
@@ -131,7 +131,7 @@ void main(){if(uFlat>.5){o=vec4(uTint.rgb,1.);return;}vec3 n=normalize(vN),c=vC*
  float nl=dot(n,uSun),sh=1.;vec3 s=vS.xyz/vS.w*.5+.5;
  if(all(greaterThan(s,vec3(0.)))&&all(lessThan(s,vec3(1.)))){sh=0.;vec2 tx=uSoft/vec2(textureSize(uSh,0));for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)sh+=texture(uSh,vec3(s.xy+vec2(x,y)*tx,s.z-.0012));sh/=9.;vec2 ed=min(s.xy,1.-s.xy);sh=mix(1.,sh,smoothstep(0.,.06,min(ed.x,ed.y)));}
  float df=clamp((nl+.2)/1.2,0.,1.)*sh;
- vec3 am=mix(uGnd,uSky,n.y*.5+.5);
+ vec3 am=mix(uGnd,uSky,dot(n,uUp)*.5+.5);
  float fr=pow(1.-max(dot(n,V),0.),3.);
  vec3 H=normalize(uSun+V);
  vec3 r=c*(am+uSunC*df)+uSunC*pow(max(dot(n,H),0.),pw)*gl*sh+(c*.6+.1)*uSky*fr*(k==1||k==2?.0:.55)*(.4+.6*sh);
@@ -189,7 +189,7 @@ void main(){vec3 d=normalize(uF+v.x*uTan*uAsp*uR+v.y*uTan*uU);
   // cam:{eye,at,fov,shift,focus,size}  env: kleuren
   render(cam, env, time, icon) {
     const gl=this.gl, asp=this.w/this.h, fov=asp<1?2*Math.atan(Math.tan(cam.fov/2)*Math.min(1.45,Math.pow(1/asp,.6))):cam.fov;
-    const view=M4.look(cam.eye,cam.at), P=M4.persp(fov,asp,cam.near||.1,cam.far||120,cam.shift||0), VP=this.VP=M4.mul(P,view);
+    const view=M4.look(cam.eye,cam.at,cam.up||[0,1,0]), P=M4.persp(fov,asp,cam.near||.1,cam.far||120,cam.shift||0), VP=this.VP=M4.mul(P,view);
     const sun=V.norm(env.sun), S=cam.size||14, f=cam.focus||cam.at;
     let LV=M4.look([sun[0]*40,sun[1]*40,sun[2]*40],[0,0,0]); const q=M4.pt(LV,f), tx=2*S/this.shadowSize;
     LV=M4.mul(T(-Math.round(q[0]/tx)*tx,-Math.round(q[1]/tx)*tx,-40-q[2]),LV); const LS=M4.mul(M4.ortho(S,1,90),LV);
@@ -199,7 +199,7 @@ void main(){vec3 d=normalize(uF+v.x*uTan*uAsp*uR+v.y*uTan*uU);
     for(const d of this.list) if(!d.o.noShadow&&!(d.o.alpha<1)){gl.uniformMatrix4fv(this.pSh.u.uM,false,d.m);gl.bindVertexArray(d.mesh.vao);gl.drawElements(gl.TRIANGLES,d.mesh.n,gl.UNSIGNED_INT,0);}
     gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,this.w,this.h); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    if(!icon&&env.space){ const F=V.norm(V.sub(cam.at,cam.eye)),R=V.norm(V.cross(F,[0,1,0])),U=V.cross(R,F),a=this.pSpace.u;
+    if(!icon&&env.space){ const F=V.norm(V.sub(cam.at,cam.eye)),R=V.norm(V.cross(F,cam.up||[0,1,0])),U=V.cross(R,F),a=this.pSpace.u;
       gl.useProgram(this.pSpace.p); gl.uniform3fv(a.uR,R); gl.uniform3fv(a.uU,U); gl.uniform3fv(a.uF,F); gl.uniform3fv(a.uSun,sun); gl.uniform1f(a.uTan,Math.tan(fov/2)); gl.uniform1f(a.uAsp,asp); gl.uniform1f(a.uT,time);
       gl.bindVertexArray(this.sky); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES,0,3); gl.depthMask(true);
     } else if(!icon){ // lucht
@@ -207,7 +207,7 @@ void main(){vec3 d=normalize(uF+v.x*uTan*uAsp*uR+v.y*uTan*uU);
       gl.useProgram(this.pSky.p); gl.uniform3fv(this.pSky.u.uTop,env.top); gl.uniform3fv(this.pSky.u.uHor,env.fog); gl.uniform1f(this.pSky.u.uY,hp[1]/hp[3]); gl.bindVertexArray(this.sky); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES,0,3); gl.depthMask(true);
     }
     const u=this.pMain.u; gl.useProgram(this.pMain.p);
-    gl.uniformMatrix4fv(u.uVP,false,VP); gl.uniformMatrix4fv(u.uLS,false,LS); gl.uniform3fv(u.uSun,sun); gl.uniform3fv(u.uSunC,env.sunC); gl.uniform3fv(u.uSky,env.sky); gl.uniform3fv(u.uGnd,env.gnd); gl.uniform3fv(u.uFog,env.fog); gl.uniform3fv(u.uEye,cam.eye);
+    gl.uniformMatrix4fv(u.uVP,false,VP); gl.uniformMatrix4fv(u.uLS,false,LS); gl.uniform3fv(u.uSun,sun); gl.uniform3fv(u.uSunC,env.sunC); gl.uniform3fv(u.uSky,env.sky); gl.uniform3fv(u.uGnd,env.gnd); gl.uniform3fv(u.uFog,env.fog); gl.uniform3fv(u.uEye,cam.eye); gl.uniform3fv(u.uUp,env.up||[0,1,0]);
     gl.uniform1f(u.uFogD,icon?0:env.fogD); gl.uniform1f(u.uWet,env.wet||0); gl.uniform1f(u.uTime,time); gl.uniform1f(u.uSoft,1.3); gl.uniform1i(u.uTex,0); gl.uniform1i(u.uSh,1);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,this.sTex); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,this.white);
     const one=d=>{const o=d.o,t=o.tint;gl.uniformMatrix4fv(u.uM,false,d.m);gl.bindVertexArray(d.mesh.vao);
