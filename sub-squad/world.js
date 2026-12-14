@@ -326,6 +326,13 @@ ZONES.slice(1).forEach((Z, k) => { // star trails from the Shallows to every pla
   const a = [0, 0, 0], b = [Z.c[0], 0, Z.c[1]], mid = mix3(a, b, .5), side = V.norm(V.cross(V.sub(b, a), [0, 1, 0])), c = add(mid, mul(side, (k % 2 ? -1 : 1) * 40));
   for (let i = 4; i <= 15; i++) { const q = bez(a, c, b, i / 19); STARS.push({ p: at(q[0], q[2], 2.6 + Math.sin(i * .8) * .8), got: 0 }); }
 });
+const AIRS = []; // air stations along the star trails, so divers can walk anywhere and still fill up
+ZONES.slice(1).forEach((Z, k) => {
+  const a = [0, 0, 0], b = [Z.c[0], 0, Z.c[1]], mid = mix3(a, b, .5), side = V.norm(V.cross(V.sub(b, a), [0, 1, 0])), c = add(mid, mul(side, (k % 2 ? -1 : 1) * 40));
+  for (const u of Math.hypot(...Z.c) > 330 ? [.36, .7] : [.55]) { const q = add(bez(a, c, b, u), mul(side, 7)); if (inZone(q[0], q[2], 1.25)) continue;
+    const near = ZONES.reduce((m, Y) => Math.hypot(Y.c[0] - q[0], Y.c[1] - q[2]) < Math.hypot(m.c[0] - q[0], m.c[1] - q[2]) ? Y : m, ZONES[0]);
+    AIRS.push({ x: q[0], z: q[2], pos: at(q[0], q[2]), m: G0(q[0], q[2], 0, Math.atan2(-q[0], -q[2])), Z: near }); }
+});
 for (let k = 0; k < 15; k++) { const [x, z] = openSpot(); SHEEP.push({ id: k, p: at(x, z, 6 + RW() * 14), ph: RW() * TAU }); }
 for (let k = 0; k < 44; k++) { const [x, z] = openSpot(); ROCKS.push({ p: at(x, z, 8 + RW() * 22), s: 1.6 + RW() * 2.2, m: jellyM, c: k % 4, ax: [RW() * TAU, RW() * TAU], sp: (RW() - .5) * .8 }); }
 for (let k = 0; k < 10; k++) { const [x, z] = openSpot(90); CHESTS.push({ id: k, x, z, p: at(x, z), yaw: RW() * 6 }); }

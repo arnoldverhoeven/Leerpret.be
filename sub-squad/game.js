@@ -19,6 +19,9 @@ const curQ = Z => Z.quests[qs(Z).i] || null;
 function syncItems(Z) { const st = qs(Z), q = curQ(Z); if (!q) return; q.items.forEach((it, i) => { it.got = st.got.includes(i); }); }
 ZONES.forEach(syncItems);
 const sheepTotal = SHEEP.length;
+const AIR_SEC = 300; // a full bottle lasts 5 minutes outside the sub
+S.fuel = 100; // every new dive starts with a full bottle
+let airWarn = 100, hudT = 0;
 const myLook = () => diverLook(S.diver, S.shirt);
 
 /* ---------- sound (tiny synth, no files) ---------- */
@@ -92,7 +95,8 @@ function hint(txt, dur = 4) { melding.textContent = txt; melding.hidden = false;
 function pop(el) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 function banner(big, small) { const b = $('#banner'); b.innerHTML = `${big}${small ? `<small>${small}</small>` : ''}`; b.hidden = false; b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; clearTimeout(banner.t); banner.t = setTimeout(() => b.hidden = true, 2400); }
 function hud() {
-  $('#tank i').style.width = S.fuel + '%'; $('#tank').classList.toggle('laag', S.fuel < 20);
+  $('#tank i').style.width = S.fuel + '%'; $('#tank').classList.toggle('laag', S.fuel < 20); $('#brandstof').classList.toggle('laag', S.fuel < 12 && MODE === 'walk');
+  const sec = Math.ceil(S.fuel * AIR_SEC / 100); $('#luchtT').textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
   $('#qTank i').style.width = S.fuel + '%';
   $('#sterN').textContent = S.stars; $('#schaapN').textContent = S.sheep.length + '/' + sheepTotal; $('#stickerN').textContent = S.secrets.length + '/' + ZONES.length;
   $('#kistN').textContent = S.chests.length + '/' + CHESTS.length;
@@ -149,7 +153,7 @@ function walk(dt) {
     const cf = [Math.sin(camYaw), 0, Math.cos(camYaw)], cr = [-Math.cos(camYaw), 0, Math.sin(camYaw)];
     let mx = cf[0] * -sy + cr[0] * sx, mz = cf[2] * -sy + cr[2] * sx; const m = Math.min(1, Math.hypot(mx, mz));
     if (m > .08) { const l = Math.hypot(mx, mz); mx /= l; mz /= l; PLY.yaw += angDiff(Math.atan2(mx, mz), PLY.yaw) * (1 - Math.exp(-dt * 10)); }
-    const swim = PLY.h > 1.2, spd = swim ? (S.hat === 'propeller' ? 9.5 : 7.5) : 8.5;
+    const swim = PLY.h > 1.2, spd = swim ? (S.hat === 'propeller' ? 11 : 9) : 10;
     const fr = PLY.launch > 0 ? 0 : swim ? 2.6 : Z && Z.slippy ? 1.3 : 12;
     PLY.vel[0] = lerp(PLY.vel[0], m > .08 ? mx * spd * m : 0, 1 - Math.exp(-dt * fr)); PLY.vel[1] = lerp(PLY.vel[1], m > .08 ? mz * spd * m : 0, 1 - Math.exp(-dt * fr));
     PLY.launch -= dt;
@@ -167,6 +171,7 @@ function walk(dt) {
     const top = Math.min(26, SURF - 2 - g1); if (PLY.h > top) { PLY.h = top; PLY.vh = Math.min(PLY.vh, 0); if (warnCD <= 0) { say('Too high for me! The sub can go further up.', 'me', 2.4); warnCD = 6; } }
     if (PLY.h <= 0) { PLY.h = 0; if (PLY.vh < -2 && PLY.air) shake = Math.min(.12, -PLY.vh * .01); PLY.vh = 0; PLY.air = false; PLY.launch = 0; }
   }
+  if (!PLY.frozen && !paused && !PLY.ride) { airTick(dt); if (MODE !== 'walk') return; }
   const pos = mePos();
   if (Z) {
     for (const b of Z.bounce) if (!PLY.ride && PLY.h < .9 && PLY.vh <= 0 && Math.hypot(PLY.x - b.x, PLY.z - b.z) < b.r) { PLY.vh = b.pow * .62; PLY.air = true; b.t = 0;
@@ -192,12 +197,29 @@ function walk(dt) {
     opts.push({ c: Z.airPos, label: '🫧 Air station', go: () => openFuel(Z) });
     if (Z.train && !PLY.ride) { let bk = 0, bdd = 1e9; for (let k = 1; k < 4; k++) { const d = d2(pos, carPos(Z, k)); if (d < bdd) { bdd = d; bk = k; } } if (bdd < 4.2) opts.push({ c: carPos(Z, bk), label: '🚋 Hop on the tram!', go: () => startRide(Z), r: 4.2 }); }
     const q = curQ(Z); if (open_(Z) && q && q.type === 'visit') q.items.forEach((it, i) => { if (!it.got) opts.push({ c: it.pos, label: `💬 Talk to the ${NPCNAME[q.mesh]}`, go: () => talkNpc(Z, q, i) }); }); }
+  for (const a of AIRS) if (d2(pos, a.pos) < 20) { opts.push({ c: a.pos, label: '🫧 Air station', go: () => openFuel(a.Z) });
+    const dx = PLY.x - a.x, dz = PLY.z - a.z, l = Math.hypot(dx, dz); if (l < 1.8 && l > 1e-4 && PLY.h < 3) { PLY.x = a.x + dx / l * 1.8; PLY.z = a.z + dz / l * 1.8; } }
   if (!SUB.call) opts.push({ c: SUB.pos, label: '🟡 Hop in the sub', go: hopIn, r: 4.6 });
   for (const o of opts) { const d = dist(pos, o.c); if (d < (o.r || bd)) { bd = d; use = o; } }
   if (use && !PLY.frozen) { landB.hidden = false; landB.textContent = use.label; } else landB.hidden = true;
   $('#roepB').hidden = SUB.call || dist(pos, SUB.pos) < 25 || PLY.ride;
   PLY.anim = PLY.ride ? 'zit' : PLY.air && PLY.h > 1 ? (PLY.mv > .25 || PLY.vh > 1 ? 'zwem' : 'drijf') : PLY.mv > .12 ? 'loop' : use && PLY.mv < .2 ? 'zwaai' : 'sta';
 }
+function airTick(dt) {
+  S.fuel = Math.max(0, S.fuel - dt * 100 / AIR_SEC); save();
+  if ((hudT -= dt) <= 0) { hudT = .5; hud(); }
+  if (S.fuel < 30 && airWarn >= 30) { SND.bad(); say('My air bottle is getting low! Let\'s find an air station 🫧', 'me', 3.5); hint('🫧 Air for 1½ minutes — follow the 🫧 to the nearest air station!', 4.5); }
+  if (S.fuel < 10 && airWarn >= 10) { SND.bad(); SND.bad(); say('Hurry! Almost out of air!', 'me', 3); }
+  airWarn = S.fuel;
+  if (S.fuel <= 0) rescue();
+}
+function rescue() {
+  const me = mePos(), side = [Math.cos(PLY.yaw), 0, -Math.sin(PLY.yaw)]; SUB.call = false; SUB.pos = add(add(me, mul(side, 2.5)), [0, 1.6, 0]); SUB.yaw = PLY.yaw;
+  burst(SUB.pos, [0, 1, 0], 30); SND.call(); S.fuel = 30; airWarn = 30; save(); hud();
+  banner('Out of air! 🫧', 'Your sub came to the rescue'); PLY.frozen = false; hopIn();
+  setTimeout(() => say('Phew! That was close. Let\'s fill up at an air station!', 'me', 3.5), 1500);
+}
+const nearAir = p => { let best = null, bd = 1e9; for (const Z of ZONES) { const d = dist(p, Z.airPos); if (d < bd) { bd = d; best = { pos: Z.airPos, Z }; } } for (const a of AIRS) { const d = dist(p, a.pos); if (d < bd) { bd = d; best = a; } } return best; };
 const randDirM = () => { const u = Math.random() * 2 - 1, a = Math.random() * TAU, s = Math.sqrt(1 - u * u); return [s * Math.cos(a), u, s * Math.sin(a)]; };
 function burst(at_, n, count = 24) { for (let i = 0; i < count; i++) { const d = V.norm(add(randDirM(), mul(n, 1.2))); confetti.push({ p: [...at_], v: mul(d, 5 + Math.random() * 6), t: 0, c: pick([[1, .85, .2], [1, .4, .7], [.3, .85, 1], [.4, 1, .5]]), n }); } }
 
@@ -225,7 +247,7 @@ function schoolsTick(dt) {
 function drive(dt) {
   const [sx, sy] = stickXY(), want = holding();
   boosting = want && S.fuel > 0;
-  if (want && S.fuel <= 0 && warnCD <= 0) { say('Out of turbo air! Fill up at an air station.', 'me', 3.5); warnCD = 6; }
+  if (want && S.fuel <= 0 && warnCD <= 0) { say('No air left for turbo! Fill up at an air station.', 'me', 3.5); warnCD = 6; }
   if (boosting) { S.fuel = Math.max(0, S.fuel - dt * 5); save(); hud(); }
   SUB.yaw -= sx * 1.6 * dt;
   SUB.pitch = clamp(SUB.pitch - sy * 1.0 * dt, -.8, .8); if (Math.abs(sy) < .1) SUB.pitch *= 1 - .9 * dt;
@@ -621,7 +643,8 @@ $('#start').addEventListener('click', () => {
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); startHum(); } catch (e) {}
   $('#titel').hidden = true; $('#balk').hidden = false; MODE = 'walk'; controls('walk'); hud(); checkDivers(); missionCard();
   if (!S.introDone) { S.introDone = 1; save(); setTimeout(() => hint('Walk with the stick · tap SWIM to jump and swim · hold it to swim up!', 5), 1200);
-    setTimeout(() => { if (MODE === 'walk') hint('Hop in your 🟡 sub to dive to faraway places!', 5); }, 14000); }
+    setTimeout(() => { if (MODE === 'walk') hint('Your 🫧 air bottle lasts 5 minutes. Fill it up at an air station with sums!', 5.5); }, 9000);
+    setTimeout(() => { if (MODE === 'walk') hint('Walk anywhere you like, or hop in your 🟡 sub to go fast!', 5); }, 18000); }
 });
 
 /* ---------- markers ---------- */
@@ -659,8 +682,8 @@ function markers() {
     }
     if (canPlay && q && q.type === 'tiles') Z.tiles.forEach(t => place(poolEl(`<b>${t.v}</b>`, 'tegel' + (t.lit ? ' aan' : '')), add(t.c, [0, 1.2, 0]), d2(me, t.c) < 30));
     if (RACE && RACE.Z === Z) RACE.items.forEach(it => { if (!it.got) place(poolEl('<b>⭐</b>', 'ding'), add(it.pos, [0, 1.4, 0]), true); });
-    if (S.fuel < 30) place(poolEl('<b>🫧</b>', 'ding'), add(Z.airPos, [0, 4, 0]), dist(me, Z.airPos) > 4);
   }
+  if (MODE === 'walk' && S.fuel < 35) { const a = nearAir(me); if (a && dist(me, a.pos) > 4) place(poolEl('<b>🫧</b><small></small>', 'ding doel'), add(a.pos, [0, 4.4, 0]), true, Math.round(dist(me, a.pos)) + ' m'); }
   friendMarkers();
   for (let i = poolN; i < pool.length; i++) pool[i].style.opacity = 0;
 }
@@ -746,6 +769,7 @@ const UP = [0, 1, 0], I4 = T();
 const faceCam = p => [camE[0] - p[0], 0, camE[2] - p[2]];
 function drawZone(Z, here) {
   E.draw(Z.mesh, I4);
+  for (let k = 0; k < 5; k++) { const ph = (time * .35 + k / 5) % 1; E.draw(bubbleM, T(Z.airPos[0] + Math.sin(k * 2 + time) * .4, Z.airPos[1] + 3.6 + ph * 9, Z.airPos[2], 0, 0, 0, .25 + ph * .35), { alpha: .45 * (1 - ph), noShadow: true }); }
   for (const pr of Z.props) E.draw(pr.mesh, pr.m, pr.o ? { ...OL, ...pr.o } : OL);
   for (const b of Z.bounce) if (b.t < .5) { const sq = Math.sin(b.t / .5 * Math.PI) * .25; E.draw(bubbleM, T(...at(b.x, b.z, .5), 0, 0, 0, b.r * (1 + sq), .4, b.r * (1 + sq)), { alpha: .25 * (1 - b.t * 2), noShadow: true }); }
   for (const a of Z.anim) {
@@ -800,6 +824,8 @@ function draw() {
   for (const r of RINGS) { if (dist(r.p, camE) > 260) continue; const a = r.t > 0 ? Math.max(0, 1 - r.t * 3) : 1; if (a <= 0) continue;
     E.draw(ringM, T(...r.p, Math.sin(time + r.yaw) * .1, r.yaw + time * .3, 0, 2.2 * (r.t > 0 ? 1 + (1 - a) : 1)), { tint: [1.4, 1.15, .4], alpha: a < 1 ? a : 1, noShadow: true });
     if (dist(r.p, camE) < 120) for (let k = 0; k < 4; k++) { const an = time * 1.5 + k / 4 * TAU, rr = r.yaw + time * .3; E.draw(bubbleM, T(r.p[0] + Math.cos(an) * 2.2 * Math.cos(rr), r.p[1] + Math.sin(an) * 2.2, r.p[2] - Math.cos(an) * 2.2 * Math.sin(rr), 0, 0, 0, .18), { alpha: .5 * a, noShadow: true }); } }
+  for (const a of AIRS) { if (dist(a.pos, camE) > 300) continue; E.draw(airM, a.m, OL);
+    for (let k = 0; k < 5; k++) { const ph = (time * .35 + k / 5) % 1; E.draw(bubbleM, T(a.x + Math.sin(k * 2 + time) * .4, a.pos[1] + 3.6 + ph * 9, a.z, 0, 0, 0, .25 + ph * .35), { alpha: .45 * (1 - ph), noShadow: true }); } }
   for (const c of CHESTS) { if (dist(c.p, camE) > 220) continue; const open = S.chests.includes(c.id);
     E.draw(chestM, T(...c.p, 0, c.yaw, 0, 1.6), open ? { ...OL, tint: [.6, .55, .5] } : OL);
     if (!open) E.draw(starM, T(...add(c.p, [0, 2.6 + Math.sin(time * 2 + c.id) * .3, 0]), 0, time * 2, 0, .5), { tint: [1.4, 1.2, .5], noShadow: true }); }
@@ -848,6 +874,7 @@ function drawKaart() {
     g.font = `${Math.round(r * .9)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(open_(Z) ? ZEM[Z.id] : '🔒', x, y - 4);
     g.font = '800 20px "Baloo 2",sans-serif'; g.lineWidth = 5; g.strokeStyle = '#0b2a4a'; const lbl = Z.name + (done ? ' ✓' : S.visited[Z.id] ? '' : ' ?');
     g.strokeText(lbl, x, y + r + 14); g.fillStyle = '#fff'; g.fillText(lbl, x, y + r + 14); }
+  g.font = '20px sans-serif'; for (const a of AIRS) { const [x, y] = P(a.x, a.z); g.fillText('🫧', x, y); } for (const Z of ZONES) { const [x, y] = P(Z.air[0], Z.air[1]); g.fillText('🫧', x, y); }
   g.font = '22px sans-serif'; for (const ch of CHESTS) if (S.chests.includes(ch.id)) { const [x, y] = P(ch.x, ch.z); g.fillText('🧰', x, y); }
   const [sx, sy] = P(SUB.pos[0], SUB.pos[2]); g.fillStyle = '#ffd21f'; g.strokeStyle = '#0b2a4a'; g.lineWidth = 3; g.beginPath(); g.arc(sx, sy, 10, 0, TAU); g.fill(); g.stroke();
   const me = MODE === 'sub' ? SUB.pos : mePos(), yaw = MODE === 'sub' ? SUB.yaw : PLY.yaw, [mx, my] = P(me[0], me[2]);
