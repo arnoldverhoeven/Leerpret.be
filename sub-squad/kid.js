@@ -61,9 +61,10 @@ let GEZ = null;
 function bouwGezichten() {
   const R = .36;
   const oog = new Build(); for (const s of [-1, 1]) { oog.add(SPHs, T(s * .15, 0, .372, 0, s * .36, 0, .053, .082, .03), '#1d1512', 5); oog.add(SPHs, T(s * .15 + .017, .03, .4, 0, 0, 0, .018, .022, .012), '#ffffff', 4); }
-  const blij = new Build().add(G.torus(.085, .016, Math.PI * 1.12, Math.PI * 1.88, 14, 6), T(0, R - .125, .385, .28), '#7a2a22');
-  const lach = new Build(); lach.add(G.sheet((u, v) => { const a = Math.PI * (1 + u); return [Math.cos(a) * .1 * v, Math.sin(a) * .1 * v, 0]; }, 16, 3, .012), T(0, R - .14, .392, .28), '#6b1f1c').add(SPHs, T(0, R - .21, .378, .28, 0, 0, .045, .03, .012), '#f0787a');
-  const oh = new Build().add(G.torus(.04, .016, 0, TAU, 12, 6), T(0, R - .19, .385, .28), '#7a2a22');
+  // the mouth is just a thin red line, like in Taco Tijd
+  const blij = new Build().add(G.torus(.09, .012, Math.PI * 1.14, Math.PI * 1.86, 16, 6), T(0, R - .125, .388, .28), '#d0322a', 5);
+  const lach = new Build().add(G.torus(.11, .013, Math.PI * 1.1, Math.PI * 1.9, 18, 6), T(0, R - .12, .39, .28), '#d0322a', 5);
+  const oh = new Build().add(G.torus(.035, .012, 0, TAU, 14, 6), T(0, R - .19, .385, .28), '#d0322a', 5);
   GEZ = { oog: oog.mesh(), blij: blij.mesh(), lach: lach.mesh(), oh: oh.mesh() };
   GEZ.bol = mk(bb => bb.add(SPHx, T(0, .4, .03, 0, 0, 0, .64, .62, .62), '#d6f2ff', 5));
   GEZ.kraag = mk(bb => { bb.add(G.torus(.33, .07, 0, TAU, 24, 8), T(0, -.12, .02, Math.PI / 2), '#c9d2e8', 5); bb.add(SPHs, T(.32, -.1, .2, 0, 0, 0, .05), '#ff7a2f', 5); });
@@ -90,7 +91,7 @@ function drawKid(look, o) {
   if (an !== 'zit') { P(m.been, T(-.115, .335, 0, -lL)); P(m.been, T(.115, .335, 0, -lR)); }
   P(m.romp, T(0, .38, 0)); P(m.arm, T(-.245, .75, 0, -aL[0], 0, -aL[1])); P(m.arm, T(.245, .75, 0, -aR[0], 0, -aR[1]));
   const hd = T(0, .83, .01, hx, hy, 0); P(m.hoofd, hd);
-  const knip = (t % 3.7) < .12 ? .12 : 1; P(GEZ.oog, X(hd, T(0, .375, 0, 0, 0, 0, 1, knip, 1))); P(GEZ[o.mood || 'blij'], hd);
+  const knip = (t % 3.7) < .12 ? .12 : 1, face = (mm, q) => E.draw(mm, X(root, q), { noShadow: true }); face(GEZ.oog, X(hd, T(0, .375, 0, 0, 0, 0, 1, knip, 1))); face(GEZ[o.mood || 'blij'], hd);
   P(GEZ.kraag, hd);
   if (o.hat) { const hm = X(hd, T(0, 1.0, .03, -.05)); E.draw(o.hat.m, X(root, hm), o.opt || OL); if (o.hat.prop) E.draw(o.hat.prop, X(root, X(hm, T(0, 0, 0, 0, t * 14, 0))), o.opt || OL); }
   if (!o.noGlass) E.draw(GEZ.bol, X(root, hd), { alpha: .2, noShadow: true });
