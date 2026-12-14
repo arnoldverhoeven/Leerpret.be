@@ -7,7 +7,7 @@ name: Wacky Isle app
 on:
   push:
     branches: [main]
-    paths: ['wacky/**', 'wacky-isle/**', '.github/workflows/wacky-isle.yml']
+    paths: ['george/wacky/**', 'wacky-isle/**', '.github/workflows/wacky-isle.yml']
   workflow_dispatch:
     inputs:
       upload:

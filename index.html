@@ -70,6 +70,21 @@
   }
   @media (prefers-reduced-motion:reduce){.bubble,.stars i{animation:none}}
 
+
+  /* ---------- Games-tab  ---------- */
+  @media (max-width:760px){.nav a.nav-games{display:inline-block!important;padding:.3em .7em;white-space:nowrap}.nav a.nav-games .nieuw{display:none}}
+  .nav a.nav-games{position:relative;background:rgba(255,210,63,.16);border:2px solid rgba(255,210,63,.55);border-radius:999px;padding:.35em .9em}
+  .nieuw{display:inline-block;background:var(--orange-2);color:#fff;font-size:.68rem;font-weight:800;border-radius:999px;padding:.05em .55em;margin-left:.3em;vertical-align:2px;text-transform:uppercase;letter-spacing:.04em}
+  .games-teaser{padding-top:40px}
+  .teaser-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .teaser{display:block;text-decoration:none;background:#fff;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);border:2px solid var(--line);transition:transform .15s}
+  .teaser:hover{transform:translateY(-4px)}
+  .teaser img{display:block;width:100%;aspect-ratio:1024/500;object-fit:cover}
+  .teaser span{display:block;padding:10px 14px;font-family:var(--head);font-weight:800;font-size:1.15rem;color:var(--navy)}
+  .teaser em{font-style:normal;background:var(--orange-2);color:#fff;border-radius:999px;font-size:.72rem;padding:.1em .6em;margin-left:.3em;vertical-align:2px}
+  @media (max-width:900px){.teaser-grid{grid-template-columns:1fr 1fr}}
+  @media (max-width:520px){.teaser-grid{grid-template-columns:1fr}}
+
   /* ---------- Secties ---------- */
   section{padding:70px 0}
   .section-head{text-align:center;max-width:720px;margin:0 auto 36px}
@@ -143,6 +158,7 @@
       <span class="word">Leer<b>pret</b></span>
     </a>
     <nav class="nav" aria-label="Hoofdmenu">
+      <a href="/games" class="nav-games">🎮 Games <span class="nieuw">Nieuw</span></a>
       <a href="#themas">Thema's</a>
       <a href="#hoe">Hoe werkt het</a>
       <a href="#scholen">Voor scholen</a>
@@ -177,6 +193,25 @@
     </div>
   </div>
   <svg class="wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C 240 80 480 0 720 30 C 960 60 1200 10 1440 40 L1440 70 L0 70 Z" fill="#f6f7ff"/></svg>
+</section>
+
+
+<!-- ============ NIEUW: GAMES ============ -->
+<section class="games-teaser">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="kicker">Nieuw · Leerpret Games</span>
+      <h2>Spelend leren, ook thuis op tablet en gsm</h2>
+      <p>Naast de klasquizzen maakt Leerpret nu ook echte games voor kinderen van 5 tot 10 jaar. Rekenen, de klok, maaltafels en meten zitten in elk avontuur verstopt.</p>
+    </div>
+    <div class="teaser-grid">
+      <a class="teaser" href="/games#tacotijd"><img src="/assets/games/tacotijd.jpg" alt="Taco Tijd" loading="lazy"><span>Taco Tijd</span></a>
+      <a class="teaser" href="/games#wackyisle"><img src="/assets/games/wackyisle.jpg" alt="Wacky Isle" loading="lazy"><span>Wacky Isle</span></a>
+      <a class="teaser" href="/games#planethop"><img src="/assets/games/planethop.jpg" alt="Planet Hop" loading="lazy"><span>Planet Hop</span></a>
+      <a class="teaser" href="/games#subsquad"><img src="/assets/games/subsquad.jpg" alt="Sub Squad" loading="lazy"><span>Sub Squad <em>Nieuw</em></span></a>
+    </div>
+    <p style="text-align:center;margin-top:26px"><a class="btn btn-primary" href="/games">🎮 Ontdek alle games</a></p>
+  </div>
 </section>
 
 <!-- ============ THEMA'S ============ -->
@@ -280,7 +315,7 @@
       <div><small>© <span id="year"></span> Leerpret · Spelend leren voor de basisschool · <a href="mailto:info@leerpret.be" style="margin:0">info@leerpret.be</a></small></div>
     </div>
     <div>
-      <a href="#themas">Thema's</a><a href="#hoe">Hoe werkt het</a><a href="#scholen">Voor scholen</a><a href="/privacy.html">Privacy</a><a href="/login.html">Inloggen</a>
+      <a href="/games">Games</a><a href="#themas">Thema's</a><a href="#hoe">Hoe werkt het</a><a href="#scholen">Voor scholen</a><a href="/privacy.html">Privacy</a><a href="/login.html">Inloggen</a>
     </div>
   </div>
 </footer>

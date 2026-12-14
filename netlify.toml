@@ -20,6 +20,16 @@
   [headers.values]
     Cache-Control = "public, max-age=86400"
 
+# Verborgen spelletjespagina voor George: niet indexeren
+[[headers]]
+  for = "/george/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+[[headers]]
+  for = "/george"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+
 # Nette URL's zonder .html (bv. leerpret.be/login)
 [[redirects]]
   from = "/login"
@@ -50,6 +60,119 @@
   to = "/klok.html"
   status = 200
 
+[[redirects]]
+  from = "/games"
+  to = "/games.html"
+  status = 200
+
+# tacos: privacyverklaring blijft op het oude adres (staat in de app-winkels), de rest gaat naar de games-pagina
+[[redirects]]
+  from = "/tacos/privacy"
+  to = "/george/tacos/privacy.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/tacos/privacy.html"
+  to = "/george/tacos/privacy.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/tacos/fonts/*"
+  to = "/george/tacos/fonts/:splat"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/tacos"
+  to = "/games"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/tacos/*"
+  to = "/games"
+  status = 301
+  force = true
+
+# wacky: privacyverklaring blijft op het oude adres (staat in de app-winkels), de rest gaat naar de games-pagina
+[[redirects]]
+  from = "/wacky/privacy"
+  to = "/george/wacky/privacy.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/wacky/privacy.html"
+  to = "/george/wacky/privacy.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/wacky/fonts/*"
+  to = "/george/wacky/fonts/:splat"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/wacky"
+  to = "/games"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/wacky/*"
+  to = "/games"
+  status = 301
+  force = true
+
+# planet-hop: privacyverklaring blijft op het oude adres (staat in de app-winkels), de rest gaat naar de games-pagina
+[[redirects]]
+  from = "/planet-hop/privacy"
+  to = "/george/planet-hop/privacy.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/planet-hop/privacy.html"
+  to = "/george/planet-hop/privacy.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/planet-hop/fonts/*"
+  to = "/george/planet-hop/fonts/:splat"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/planet-hop"
+  to = "/games"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/planet-hop/*"
+  to = "/games"
+  status = 301
+  force = true
+
+# sub-squad: privacyverklaring blijft op het oude adres (staat in de app-winkels), de rest gaat naar de games-pagina
+[[redirects]]
+  from = "/sub-squad/privacy"
+  to = "/george/sub-squad/privacy.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/sub-squad/privacy.html"
+  to = "/george/sub-squad/privacy.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/sub-squad/fonts/*"
+  to = "/george/sub-squad/fonts/:splat"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/sub-squad"
+  to = "/games"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/sub-squad/*"
+  to = "/games"
+  status = 301
+  force = true
+
 # De app-bronbestanden (taco-time/) en de bouwinstructies horen niet op de website
 [[redirects]]
   from = "/taco-time/*"
@@ -58,6 +181,21 @@
   force = true
 [[redirects]]
   from = "/.github/*"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/wacky-isle/*"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/planet-hop-app/*"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/sub-squad-app/*"
   to = "/404"
   status = 404
   force = true

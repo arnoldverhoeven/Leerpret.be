@@ -7,7 +7,7 @@ name: Planet Hop app
 on:
   push:
     branches: [main]
-    paths: ['planet-hop/**', 'planet-hop-app/**', '.github/workflows/planet-hop.yml']
+    paths: ['george/planet-hop/**', 'planet-hop-app/**', '.github/workflows/planet-hop.yml']
   workflow_dispatch:
     inputs:
       upload:

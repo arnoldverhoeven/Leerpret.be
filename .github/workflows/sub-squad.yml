@@ -7,7 +7,7 @@ name: Sub Squad app
 on:
   push:
     branches: [main]
-    paths: ['sub-squad/**', 'sub-squad-app/**', '.github/workflows/sub-squad.yml']
+    paths: ['george/sub-squad/**', 'sub-squad-app/**', '.github/workflows/sub-squad.yml']
   workflow_dispatch:
     inputs:
       upload:

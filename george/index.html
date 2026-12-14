@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Games van George</title>
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<style>
+  @font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url('/assets/fonts/baloo2-800.woff') format('woff')}
+  :root{color-scheme:light}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:linear-gradient(160deg,#1f3a93,#0b2a4a);color:#fff;font:17px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;padding:36px 18px 48px}
+  h1{font-family:"Baloo 2",system-ui,sans-serif;font-size:clamp(34px,8vw,54px);margin:0 0 4px;text-align:center}
+  p.sub{margin:0 0 30px;opacity:.85;text-align:center}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;width:100%;max-width:640px}
+  a.game{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:#fff;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);border-radius:26px;padding:18px 12px 16px;transition:transform .15s,background .15s}
+  a.game:hover,a.game:focus-visible{transform:translateY(-4px);background:rgba(255,255,255,.16)}
+  a.game img{width:min(150px,36vw);aspect-ratio:1;border-radius:28%;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+  a.game b{font-family:"Baloo 2",system-ui,sans-serif;font-size:1.35rem;margin-top:12px}
+  a.game span{font-size:.9rem;opacity:.8}
+  .play{margin-top:10px;background:#ff8a2a;border-radius:999px;padding:6px 16px;font-weight:800;font-size:.95rem}
+</style>
+</head>
+<body>
+  <h1>🎮 Games van George</h1>
+  <p class="sub">Tik op een spel om gratis te spelen in de browser.</p>
+  <div class="grid">
+    <a class="game" href="/george/tacos/"><img src="/assets/games/tacotijd-icoon.jpg" alt=""><b>Taco Tijd</b><span>Rekenen met geld</span><span class="play">▶ Spelen</span></a>
+    <a class="game" href="/george/wacky/"><img src="/assets/games/wackyisle-icoon.jpg" alt=""><b>Wacky Isle</b><span>Dieren &amp; rekenen</span><span class="play">▶ Spelen</span></a>
+    <a class="game" href="/george/planet-hop/"><img src="/assets/games/planethop-icoon.jpg" alt=""><b>Planet Hop</b><span>Rekenen in de ruimte</span><span class="play">▶ Spelen</span></a>
+    <a class="game" href="/george/sub-squad/"><img src="/assets/games/subsquad-icoon.jpg" alt=""><b>Sub Squad</b><span>Rekenen onder water</span><span class="play">▶ Spelen</span></a>
+  </div>
+</body>
+</html>
