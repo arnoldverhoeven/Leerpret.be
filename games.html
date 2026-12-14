@@ -7,7 +7,7 @@
 <meta name="description" content="Taco Tijd, Wacky Isle, Planet Hop en Sub Squad: vrolijke leerspelletjes voor kinderen van 5 tot 10 jaar. Rekenen, de klok, maaltafels en meten, gewoon al spelend. Te downloaden in de App Store en Google Play.">
 <meta name="theme-color" content="#1e2a78">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/css/leerpret.css">
+<link rel="stylesheet" href="/css/leerpret.css?v=2">
 <style>
   .nav a.nav-games{background:rgba(255,210,63,.16);border:2px solid rgba(255,210,63,.55);border-radius:999px;padding:.35em .9em}
   .nav a.nav-games.on{background:var(--yellow);color:var(--navy);border-color:var(--yellow)}
@@ -24,7 +24,8 @@
   .icons a:hover{transform:rotate(0) scale(1.05)}
   .icons img{display:block;width:100%;aspect-ratio:1}
   .ghero .wave{position:absolute;left:0;right:0;bottom:-1px;z-index:2;display:block;width:100%;height:70px}
-  @media (max-width:900px){.ghero .wrap{grid-template-columns:1fr;padding:44px 0 80px}.icons{margin:10px auto 0;max-width:320px}}
+  section.ghero{padding:0}
+  @media (max-width:900px){.ghero .wrap{grid-template-columns:1fr;padding:32px 0 80px}.icons{margin:10px auto 0;max-width:320px}}
 
   section{padding:56px 0}
   .section-head{text-align:center;max-width:720px;margin:0 auto 34px}
@@ -82,7 +83,7 @@
       <span class="word">Leer<b>pret</b></span>
     </a>
     <nav class="nav" aria-label="Hoofdmenu">
-      <a href="/games" class="nav-games on" aria-current="page">🎮 Games</a>
+      <a href="/games" class="nav-games on" aria-current="page">🎮 <span class="lbl">Games</span></a>
       <a href="/#themas">Thema's</a>
       <a href="/#hoe">Hoe werkt het</a>
       <a href="/#scholen">Voor scholen</a>
