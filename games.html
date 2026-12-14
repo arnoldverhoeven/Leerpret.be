@@ -49,18 +49,14 @@
   .learn span{background:#eef1ff;color:var(--navy);border-radius:999px;padding:.2em .75em;font-family:var(--head);font-weight:700;font-size:.9rem}
   .facts{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted);font-weight:700;font-size:.95rem}
   .stores{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
-  .badge{display:inline-flex;align-items:center;height:54px;text-decoration:none;transition:transform .15s}
-  .badge:hover{transform:translateY(-2px)}
-  .badge img{height:100%;width:auto;display:block}
-  .badge.gp img{height:80px;margin:-13px -10px}
-  .badge.txt{height:auto;background:#111;color:#fff;border-radius:12px;padding:12px 18px;font-family:var(--head);font-weight:800}
-  .badge.txt::after{content:attr(data-t)}
   .soon{display:inline-block;background:#fff0e6;color:#b3520f;border-radius:14px;padding:12px 18px;font-family:var(--head);font-weight:800}
-  .store{display:inline-flex;align-items:center;gap:10px;background:#111;color:#fff;text-decoration:none;border-radius:12px;padding:8px 16px 8px 12px;min-width:170px;transition:transform .15s}
-  .store:hover{transform:translateY(-2px)}
-  .store .ic{font-size:1.7rem;line-height:1}
-  .store small{display:block;font-size:.72rem;opacity:.85;line-height:1.1}
-  .store b{display:block;font-family:var(--head);font-size:1.15rem;line-height:1.05}
+  .store{display:inline-flex;align-items:center;gap:11px;box-sizing:border-box;width:190px;height:58px;padding:0 16px;background:#000;color:#fff;text-decoration:none;border-radius:12px;border:1px solid #2b2b2b;transition:transform .15s,box-shadow .15s}
+  .store:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.22)}
+  .store svg{flex:none;width:26px;height:28px}
+  .store span{display:flex;flex-direction:column;line-height:1.05;text-align:left}
+  .store small{font-size:.72rem;font-weight:600;letter-spacing:.01em;opacity:.9}
+  .store b{font-family:var(--head);font-size:1.22rem;font-weight:800;letter-spacing:-.01em}
+  @media (max-width:420px){.store{width:calc(50% - 5px);min-width:0;padding:0 12px;gap:9px}.store b{font-size:1.05rem}.store svg{width:22px;height:24px}}
   .store.soon{background:#8a90b0;pointer-events:none}
   @media (max-width:900px){.game,.game:nth-child(even){grid-template-columns:1fr}.game:nth-child(even) .banner{order:0}.game .info{padding:20px}}
 
@@ -130,8 +126,8 @@
           <div class="learn"><span>Optellen</span><span>Geld &amp; wisselgeld</span><span>Maaltafels</span><span>Klok</span></div>
           <div class="facts"><span>👧 6 – 10 jaar</span><span>🇳🇱 Nederlands</span><span>🎁 Maandag en dinsdag gratis</span></div>
           <div class="stores">
-            <a class="badge ap" href="https://apps.apple.com/be/app/id6845127708" target="_blank" rel="noopener" data-t="Download in de App Store"><img src="https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/nl-nl?size=250x83" alt="Download in de App Store" onerror="this.parentNode.classList.add('txt');this.remove()"></a>
-            <a class="badge gp" href="https://play.google.com/store/apps/details?id=be.agvit.tacotime" target="_blank" rel="noopener" data-t="Ontdek het op Google Play"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/nl_badge_web_generic.png" alt="Ontdek het op Google Play" onerror="this.parentNode.classList.add('txt');this.remove()"></a>
+            <a class="store ap" href="https://apps.apple.com/be/app/id6845127708" target="_blank" rel="noopener"><svg viewBox="0 0 384 512" aria-hidden="true"><path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg><span><small>Download in de</small><b>App Store</b></span></a>
+            <a class="store gp" href="https://play.google.com/store/apps/details?id=be.agvit.tacotime" target="_blank" rel="noopener"><svg viewBox="0 0 40 44" aria-hidden="true"><path fill="#00d7fe" d="M1.4.9C.9 1.4.6 2.2.6 3.2v37.6c0 1 .3 1.8.8 2.3l.1.1L22.6 22.1v-.5L1.5.8z"/><path fill="#ffce00" d="M29.6 29.2l-7-7v-.5l7-7 .2.1 8.3 4.7c2.4 1.3 2.4 3.5 0 4.9l-8.3 4.7z"/><path fill="#ff3a44" d="M29.8 29.1L22.6 22 1.4 43.1c.8.8 2.1.9 3.5.1l24.9-14.1"/><path fill="#00f076" d="M29.8 14.9L4.9.8C3.5 0 2.2.1 1.4.9L22.6 22z"/></svg><span><small>Ontdek het op</small><b>Google Play</b></span></a>
           </div>
         </div>
       </article>
@@ -144,8 +140,8 @@
           <div class="learn"><span>Rekenen</span><span>Dieren &amp; natuur</span><span>Klok</span><span>Meten &amp; wegen</span></div>
           <div class="facts"><span>👧 5 – 10 jaar</span><span>🇬🇧 Engels</span><span>🎁 3 eilanden gratis</span></div>
           <div class="stores">
-            <a class="badge ap" href="https://apps.apple.com/be/app/id6846482465" target="_blank" rel="noopener" data-t="Download in de App Store"><img src="https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/nl-nl?size=250x83" alt="Download in de App Store" onerror="this.parentNode.classList.add('txt');this.remove()"></a>
-            <a class="badge gp" href="https://play.google.com/store/apps/details?id=be.agvit.wackyisle" target="_blank" rel="noopener" data-t="Ontdek het op Google Play"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/nl_badge_web_generic.png" alt="Ontdek het op Google Play" onerror="this.parentNode.classList.add('txt');this.remove()"></a>
+            <a class="store ap" href="https://apps.apple.com/be/app/id6846482465" target="_blank" rel="noopener"><svg viewBox="0 0 384 512" aria-hidden="true"><path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg><span><small>Download in de</small><b>App Store</b></span></a>
+            <a class="store gp" href="https://play.google.com/store/apps/details?id=be.agvit.wackyisle" target="_blank" rel="noopener"><svg viewBox="0 0 40 44" aria-hidden="true"><path fill="#00d7fe" d="M1.4.9C.9 1.4.6 2.2.6 3.2v37.6c0 1 .3 1.8.8 2.3l.1.1L22.6 22.1v-.5L1.5.8z"/><path fill="#ffce00" d="M29.6 29.2l-7-7v-.5l7-7 .2.1 8.3 4.7c2.4 1.3 2.4 3.5 0 4.9l-8.3 4.7z"/><path fill="#ff3a44" d="M29.8 29.1L22.6 22 1.4 43.1c.8.8 2.1.9 3.5.1l24.9-14.1"/><path fill="#00f076" d="M29.8 14.9L4.9.8C3.5 0 2.2.1 1.4.9L22.6 22z"/></svg><span><small>Ontdek het op</small><b>Google Play</b></span></a>
           </div>
         </div>
       </article>
@@ -158,8 +154,8 @@
           <div class="learn"><span>Optellen &amp; aftrekken</span><span>Maaltafels</span><span>Kilometers</span><span>Klok</span></div>
           <div class="facts"><span>👧 6 – 10 jaar</span><span>🇬🇧 Engels</span><span>🎁 3 planeten gratis</span></div>
           <div class="stores">
-            <a class="badge ap" href="https://apps.apple.com/be/app/id6846703636" target="_blank" rel="noopener" data-t="Download in de App Store"><img src="https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/nl-nl?size=250x83" alt="Download in de App Store" onerror="this.parentNode.classList.add('txt');this.remove()"></a>
-            <a class="badge gp" href="https://play.google.com/store/apps/details?id=be.agvit.planethop" target="_blank" rel="noopener" data-t="Ontdek het op Google Play"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/nl_badge_web_generic.png" alt="Ontdek het op Google Play" onerror="this.parentNode.classList.add('txt');this.remove()"></a>
+            <a class="store ap" href="https://apps.apple.com/be/app/id6846703636" target="_blank" rel="noopener"><svg viewBox="0 0 384 512" aria-hidden="true"><path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg><span><small>Download in de</small><b>App Store</b></span></a>
+            <a class="store gp" href="https://play.google.com/store/apps/details?id=be.agvit.planethop" target="_blank" rel="noopener"><svg viewBox="0 0 40 44" aria-hidden="true"><path fill="#00d7fe" d="M1.4.9C.9 1.4.6 2.2.6 3.2v37.6c0 1 .3 1.8.8 2.3l.1.1L22.6 22.1v-.5L1.5.8z"/><path fill="#ffce00" d="M29.6 29.2l-7-7v-.5l7-7 .2.1 8.3 4.7c2.4 1.3 2.4 3.5 0 4.9l-8.3 4.7z"/><path fill="#ff3a44" d="M29.8 29.1L22.6 22 1.4 43.1c.8.8 2.1.9 3.5.1l24.9-14.1"/><path fill="#00f076" d="M29.8 14.9L4.9.8C3.5 0 2.2.1 1.4.9L22.6 22z"/></svg><span><small>Ontdek het op</small><b>Google Play</b></span></a>
           </div>
         </div>
       </article>
@@ -172,9 +168,8 @@
           <div class="learn"><span>Optellen &amp; aftrekken</span><span>Maaltafels</span><span>Eerlijk verdelen</span><span>Meters &amp; diepte</span><span>Klok</span></div>
           <div class="facts"><span>👧 6 – 10 jaar</span><span>🇬🇧 Engels</span><span>🎁 3 plekken gratis</span></div>
           <div class="stores">
-            <a class="badge ap" href="https://apps.apple.com/be/app/id6847065246" target="_blank" rel="noopener" data-t="Download in de App Store"><img src="https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/nl-nl?size=250x83" alt="Download in de App Store" onerror="this.parentNode.classList.add('txt');this.remove()"></a>
-            <a class="badge gp" href="https://play.google.com/store/apps/details?id=be.agvit.subsquad" target="_blank" rel="noopener" data-t="Ontdek het op Google Play"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/nl_badge_web_generic.png" alt="Ontdek het op Google Play" onerror="this.parentNode.classList.add('txt');this.remove()"></a>
-            <span class="soon" style="flex-basis:100%">⏳ Net ingediend bij Apple en Google – binnen enkele dagen te downloaden</span>
+            <a class="store ap" href="https://apps.apple.com/be/app/id6847065246" target="_blank" rel="noopener"><svg viewBox="0 0 384 512" aria-hidden="true"><path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg><span><small>Download in de</small><b>App Store</b></span></a>
+            <a class="store gp" href="https://play.google.com/store/apps/details?id=be.agvit.subsquad" target="_blank" rel="noopener"><svg viewBox="0 0 40 44" aria-hidden="true"><path fill="#00d7fe" d="M1.4.9C.9 1.4.6 2.2.6 3.2v37.6c0 1 .3 1.8.8 2.3l.1.1L22.6 22.1v-.5L1.5.8z"/><path fill="#ffce00" d="M29.6 29.2l-7-7v-.5l7-7 .2.1 8.3 4.7c2.4 1.3 2.4 3.5 0 4.9l-8.3 4.7z"/><path fill="#ff3a44" d="M29.8 29.1L22.6 22 1.4 43.1c.8.8 2.1.9 3.5.1l24.9-14.1"/><path fill="#00f076" d="M29.8 14.9L4.9.8C3.5 0 2.2.1 1.4.9L22.6 22z"/></svg><span><small>Ontdek het op</small><b>Google Play</b></span></a>
           </div>
         </div>
       </article>
