@@ -501,7 +501,7 @@ function drawKast() {
   document.querySelectorAll('#kast .tab').forEach(b => b.classList.toggle('aan', b.dataset.t === kastTab));
   const grid = $('#kastGrid'); grid.innerHTML = '';
   if (!S.unlocked) { const u = document.createElement('button'); u.className = 'knop groot'; u.style.cssText = 'grid-column:1/-1;font-size:20px'; u.textContent = '🌊 Unlock all places';
-    u.onclick = () => { $('#kast').hidden = true; paused = false; $('#slotTitel').textContent = 'Unlock the whole ocean'; $('#slotTekst').textContent = `7 more places with 31 missions, golden stickers, the Bubble Express, a sunken pirate cove, a rainbow race and lots more. One purchase, no ads, no subscriptions.`; $('#slot').hidden = false; }; grid.append(u); }
+    u.onclick = () => { $('#kast').hidden = true; paused = false; $('#slotTitel').textContent = 'Unlock the whole ocean'; $('#slotTekst').textContent = `7 more places with 27 missions, golden stickers, the Bubble Express, a sunken pirate cove, a rainbow race and lots more. One purchase, no ads, no subscriptions.`; $('#slot').hidden = false; }; grid.append(u); }
   for (const it of SHOP[kastTab]) {
     if (kastTab === 'diver') { const d = DIVERS.find(x => x.id === it.id), open = S.divers.includes(it.id) || diverOpen(d), on = S.diver === it.id, el = document.createElement('div');
       let need = ''; if (!open) { const [k, n] = Object.entries(it.need)[0]; need = `<small>🔒 ${NEEDTXT[k].replace('{n}', n)} (${Math.min(needHave(k), n)}/${n})</small>`; }

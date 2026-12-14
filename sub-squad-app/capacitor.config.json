@@ -1,0 +1,9 @@
+{
+  "appId": "be.agvit.subsquad",
+  "appName": "Sub Squad",
+  "webDir": "www",
+  "backgroundColor": "#0b2a4a",
+  "android": { "backgroundColor": "#0b2a4a", "allowMixedContent": false },
+  "ios": { "contentInset": "never", "backgroundColor": "#0b2a4a", "scrollEnabled": false },
+  "plugins": { "SplashScreen": { "launchAutoHide": true, "launchShowDuration": 1200, "backgroundColor": "#0b2a4a" } }
+}
