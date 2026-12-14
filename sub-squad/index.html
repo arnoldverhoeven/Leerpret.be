@@ -52,7 +52,20 @@ h1,h2,h3,p{margin:0}
 .merk.tegel.aan b{background:var(--groen);color:var(--navy)}
 #turbo.spring{background:radial-gradient(circle at 35% 30%,#9ff7ff,var(--cyaan) 55%,#139bc4);box-shadow:0 8px 0 #0e7ea0,0 14px 24px #0008}
 @media (max-width:640px){#melding{top:calc(196px + env(safe-area-inset-top))!important}#missie{top:calc(108px + env(safe-area-inset-top));padding:6px 12px 6px 8px}#missie span#mTekst{font-size:15px}#missie .ik{font-size:26px}}
+#kaartB{pointer-events:auto;cursor:pointer;background:#13416e}
+#kaart{position:fixed;z-index:13;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 30px);overflow:auto;background:var(--wit);border-radius:26px;padding:16px;box-shadow:0 0 0 5px var(--navy),0 10px 0 5px var(--oranje),0 24px 50px #000a}
+#kaart .kop2{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#kaart h3{font:800 28px/1 "Baloo 2",sans-serif}
+#kaartC{width:100%;aspect-ratio:1;display:block;border-radius:50%;background:#0b2a4a}
+#kaartInfo{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0;font-weight:800}
+#kaartInfo span{background:#efe3cc;border-radius:12px;padding:4px 12px}
+#kaart .knop{width:100%}
 #kastB{pointer-events:auto;cursor:pointer;background:var(--oranje)}
+#roepB{pointer-events:auto;cursor:pointer;background:#ffd21f;color:var(--navy);box-shadow:0 3px 0 #c99a00,0 8px 18px #0006;animation:wiebel2 1.4s infinite}
+@keyframes wiebel2{50%{transform:scale(1.07)}}
+.merk.plek b{background:#0b2a4acc;border-radius:12px;padding:2px 10px;font-size:16px}
+.merk.plek.doel b{background:var(--oranje);color:#fff}
+.merk.plek small{color:#d6f4ff}
 #kast{position:fixed;z-index:13;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;background:var(--wit);border-radius:26px;padding:18px;box-shadow:0 0 0 5px var(--navy),0 10px 0 5px var(--oranje),0 24px 50px #000a}
 #kast .kop2{display:flex;justify-content:space-between;align-items:center;gap:10px}
 #kast h3{font:800 28px/1 "Baloo 2",sans-serif}
@@ -138,7 +151,7 @@ h1,h2,h3,p{margin:0}
 #slot h3{font:800 28px/1.05 "Baloo 2",sans-serif}
 #slot p{margin:8px 0 16px;font-weight:600}
 #slot .knop{width:100%;margin-top:10px}
-@media (max-width:640px){#samenB span:not(.ik),#kastB span:not(.ik){display:none}#samenB,#kastB{padding:5px 10px}#balk{gap:6px}#brandstof{min-width:120px!important}.tank{min-width:70px}#stuur{width:124px;height:124px}#turbo{width:100px;height:100px;font-size:19px}.pil{font-size:16px;min-height:38px;padding:3px 12px 3px 8px}#brandstof{min-width:150px}}
+@media (max-width:640px){#samenB span:not(.ik),#kastB span:not(.ik),#kaartB span:not(.ik){display:none}#samenB,#kastB,#roepB,#kaartB{padding:5px 10px}#balk{gap:6px}#brandstof{min-width:120px!important}.tank{min-width:70px}#stuur{width:124px;height:124px}#turbo{width:100px;height:100px;font-size:19px}.pil{font-size:16px;min-height:38px;padding:3px 12px 3px 8px}#brandstof{min-width:150px}}
 @media (max-height:560px){#quiz{padding:12px}#vraag{margin:4px 0 8px}#antw button{min-height:50px}}
 </style>
 </head>
@@ -149,9 +162,12 @@ h1,h2,h3,p{margin:0}
   <div class="pil" id="brandstof"><span class="ik">🫧</span><div class="tank" id="tank"><i></i></div></div>
   <div class="pil" id="sterren"><span class="ik">⭐</span><span id="sterN">0</span></div>
   <div class="pil" id="schapen"><span class="ik">🐢</span><span id="schaapN">0/10</span></div>
-  <div class="pil" id="stickers"><span class="ik">🏅</span><span id="stickerN">0/7</span></div>
+  <div class="pil" id="stickers" hidden><span class="ik">🏅</span><span id="stickerN">0/10</span></div>
+  <div class="pil" id="kisten" hidden><span class="ik">🧰</span><span id="kistN">0/10</span></div>
+  <button class="pil" id="kaartB" aria-label="Ocean map"><span class="ik">🗺️</span><span>Map</span></button>
   <button class="pil" id="samenB" aria-label="Play together"><span class="ik">🤝</span><span id="samenN">Friends</span></button>
-  <button class="pil" id="kastB" aria-label="Wardrobe and rank"><span class="ik">🎩</span><span>Wardrobe</span></button>
+  <button class="pil" id="kastB" aria-label="Wardrobe and rank"><span class="ik">👕</span><span>Wardrobe</span></button>
+  <button class="pil" id="roepB" hidden aria-label="Call your submarine"><span class="ik">📣</span><span>Call sub</span></button>
   <div class="pil" id="kijk" hidden><span class="ik">👀</span><span id="kijkN">0:45</span></div>
 </div>
 <div id="missie" hidden><span class="ik" id="mIk">🧀</span><div><b id="mTitel"></b><span id="mTekst"></span></div></div>
@@ -180,12 +196,18 @@ h1,h2,h3,p{margin:0}
   <button class="knop licht" id="slotTerug">🌊 Back to the sea</button>
 </div>
 
+<div id="kaart" hidden>
+  <div class="kop2"><h3>🗺️ Ocean map</h3><span class="pil" id="kaartSter">⭐ 0</span></div>
+  <canvas id="kaartC" width="640" height="640"></canvas>
+  <div id="kaartInfo"></div>
+  <button class="knop licht" id="kaartDicht">✔ Done</button>
+</div>
 <div id="samen" hidden><div id="samenIn"></div></div>
 <div id="emo" hidden></div>
 <div id="kast" hidden>
-  <div class="kop2"><h3>🎩 Wardrobe</h3><span class="pil" id="kastSter">⭐ 0</span></div>
+  <div class="kop2"><h3>👕 Wardrobe</h3><span class="pil" id="kastSter">⭐ 0</span></div>
   <p id="rang"></p>
-  <div class="tabs"><button class="tab aan" data-t="pilot">🤿 Pilots</button><button class="tab" data-t="hat">🎩 Hats</button><button class="tab" data-t="paint">🟡 Paint</button></div>
+  <div class="tabs"><button class="tab aan" data-t="diver">🤿 Divers</button><button class="tab" data-t="shirt">👕 Shirts</button><button class="tab" data-t="hat">🎩 Hats</button><button class="tab" data-t="paint">🟡 Sub</button></div>
   <div id="kastGrid"></div>
   <button class="knop licht" id="kastDicht">✔ Done</button>
 </div>
@@ -198,7 +220,7 @@ h1,h2,h3,p{margin:0}
   <div style="text-align:center">
     <button class="knop groot" id="start">🌊 Dive in!</button>
     <p style="margin-top:14px"><button class="knop" id="startSamen">🤝 Play with friends</button></p>
-    <p class="tip" id="tip">Dive between reefs, dock, explore and help the sea creatures!</p>
+    <p class="tip" id="tip">Swim, dive and explore one big ocean full of friendly sea creatures!</p>
   </div>
 </div>
 
@@ -206,6 +228,7 @@ h1,h2,h3,p{margin:0}
 <script src="net.js"></script>
 <script src="chars.js"></script>
 <script src="ocean.js"></script>
+<script src="kid.js"></script>
 <script src="world.js"></script>
 <script src="game.js"></script>
 </body>
