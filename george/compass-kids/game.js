@@ -83,6 +83,7 @@ SND.call = () => { [392, 523, 392, 659].forEach((f, i) => tone(f, f, .14, 'squar
 const PLY = { x: 0, z: 0, h: 0, vh: 0, yaw: 0, vel: [0, 0], air: false, mv: 0, ph: 0, frozen: false, ride: null, launch: 0, anim: 'sta' };
 const SUB = { pos: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, speed: 0, vy: 0, push: [0, 0, 0], call: false };
 let MODE = 'title', TR = null; // TR: hop in / hop out animation
+let dizzy = 0, idleT = 0, kidSpin = 0;
 let time = 0, camE = [14, 60, 30], camA = [0, 4, 0], camU = [0, 1, 0], camYaw = Math.PI, shake = 0, act = { who: null, t: -1 }, bonkCD = 0, warnCD = 0, boosting = false;
 let peekT = 0, lastTile = -1, confetti = [], hotCD = 0, npcAct = {}, ZH = null, lastZ = null, swimCD = 0, bubT = 0;
 const input = { x: 0, y: 0, boost: false, keys: {}, jumpHit: false };
@@ -178,7 +179,11 @@ function walk(dt) {
       if (bonkCD <= 0) { bonkCD = 1.5; say(pick(['Boing!', 'Kangaroo jump!', 'Wheee!', 'Hop hop hop!']), 'me', 1.4); } }
     if (PLY.h < 3.5 && !PLY.ride) { const solids = [...Z.solids, { c: Z.homePos, r: 1.4 }];
       if (Z.train) for (let k = 0; k < 4; k++) { const c = carPos(Z, k); if (d2(pos, c) < 2.3) { const a = Math.atan2(PLY.z - c[2], PLY.x - c[0]); PLY.x = c[0] + Math.cos(a) * 2.3; PLY.z = c[2] + Math.sin(a) * 2.3; if (bonkCD <= 0) { bonkCD = 2; SND.toot(); say('Whoa! Hop ON the train, not in front of it!', 'me', 2); } } }
-      for (const s of solids) { const dx = PLY.x - s.c[0], dz = PLY.z - s.c[2], l = Math.hypot(dx, dz); if (l < s.r + .5 && l > 1e-4) { PLY.x = s.c[0] + dx / l * (s.r + .5); PLY.z = s.c[2] + dz / l * (s.r + .5); } } }
+      for (const s of solids) { const dx = PLY.x - s.c[0], dz = PLY.z - s.c[2], l = Math.hypot(dx, dz); if (l < s.r + .5 && l > 1e-4) { PLY.x = s.c[0] + dx / l * (s.r + .5); PLY.z = s.c[2] + dz / l * (s.r + .5);
+        // running full speed into a tree or a building: BONK! (you can keep walking, you're just a bit dizzy)
+        const sp = Math.hypot(PLY.vel[0], PLY.vel[1]), into = -(PLY.vel[0] * dx + PLY.vel[1] * dz) / (l * (sp || 1));
+        if (sp > 6.5 && into > .5 && bonkCD <= 0 && s.c !== Z.homePos) { bonkCD = 3; dizzy = 1.8; SND.boing(); shake = .08; PLY.vel = [dx / l * 6, dz / l * 6]; PLY.vh = 4; PLY.air = true;
+          say(pick(['BONK! Ouch, who put that there?', 'Oopsie! I didn\'t see that!', 'Ow ow ow... I see stars! ⭐', 'Sorry, Mr. Tree!', 'Note to self: walls are hard.', 'I meant to do that!']), 'me', 2.2); } } } }
     const q = curQ(Z), canPlay = open_(Z);
     if (canPlay && q && (q.type === 'collect' || q.type === 'find' || q.type === 'compass')) q.items.forEach((it, i) => { if (!it.got && dist(add(pos, [0, .8, 0]), add(it.pos, [0, .8, 0])) < 2.6) pickUp(Z, q, i); });
     if (canPlay && !S.secrets.includes(Z.id) && dist(add(pos, [0, .8, 0]), atG(Z.secret[0], Z.secret[1], 1.6)) < 2.4) { S.secrets.push(Z.id); save(); hud(); checkDivers(); pop($('#stickers')); SND.win(); burst(pos, [0, 1, 0], 30); banner('Golden stamp! 🏅', `${S.secrets.length} of ${ZONES.length} found`); say('A hidden golden stamp! Shiny!', 'me', 2.5); }
@@ -194,7 +199,12 @@ function walk(dt) {
   for (const o of opts) { const d = dist(pos, o.c); if (d < (o.r || bd)) { bd = d; use = o; } }
   if (use && !PLY.frozen) { landB.hidden = false; landB.textContent = use.label; } else landB.hidden = true;
   $('#roepB').hidden = SUB.call || dist(pos, SUB.pos) < 25 || PLY.ride;
-  PLY.anim = PLY.ride ? 'zit' : PLY.air && PLY.h > 1 ? 'juich' : PLY.mv > .12 ? 'loop' : use && PLY.mv < .2 ? 'zwaai' : 'sta';
+  // stand still for a while and George gets bored and does something silly
+  idleT = PLY.mv < .05 && !PLY.frozen && !PLY.ride && !PLY.air && MODE === 'walk' ? idleT + dt : 0;
+  if (idleT > 9) { idleT = -3; kidSpin = 1; SND.jump();
+    say(pick(['Is it snack time yet? 🍟', 'La la la... *dances*', 'Hello? Anybody? Let\'s go exploring!', 'I could do this all day! ...actually, no.', 'Psst! There\'s a lot more to discover!', 'Watch my moves! 💃', 'Maybe I\'ll take a tiny nap... NO! Adventure!']), 'me', 2.6); }
+  if (dizzy > 0) dizzy -= dt; if (kidSpin > 0) kidSpin -= dt / 1.2;
+  PLY.anim = PLY.ride ? 'zit' : kidSpin > 0 ? 'juich' : PLY.air && PLY.h > 1 ? 'juich' : PLY.mv > .12 ? 'loop' : use && PLY.mv < .2 ? 'zwaai' : 'sta';
 }
 function airTick(dt, burn = 1) {
   S.fuel = Math.max(0, S.fuel - dt * 100 / AIR_SEC * burn); save();
@@ -290,28 +300,23 @@ function zoneTick(dt) {
   // greet the resident when you come close
   if (Z && MODE === 'walk' && !Z.hi && dist(mePos(), Z.homePos) < 9) { Z.hi = 1; const ch = CH[Z.who]; act = { who: Z.who, t: 0 }; SND[ch.snd]();
     if (!open_(Z)) say(`${pick(ch.greet)} Unlock the whole world and I'll have missions for you!`, Z.who, 4.5);
-    else { const q = curQ(Z); say(q ? pick(ch.greet) : 'Hello again, superstar!', Z.who, 4); if (q) setTimeout(() => { if (MODE === 'walk' && ZH === Z && curQ(Z) === q) say(q.intro, Z.who, 5); }, 4200); } }
+    else { const q = curQ(Z); say(q ? pick(ch.greet) : 'Hello again, superstar! Talk to me, I know a good joke!', Z.who, 4); if (q) setTimeout(() => { if (MODE === 'walk' && ZH === Z && curQ(Z) === q) say(q.intro, Z.who, 5); }, 4200); } }
   for (const Y of ZONES) if (Y !== Z && Y.hi) Y.hi = 0;
   if (Z && MODE === 'walk' && !PLY.frozen) photoTick(Z);
 }
 // 📸 photo spots: walk up to a famous place to take a picture and learn a fun fact
-let PHM = null; // the photo moment: the camera swings round to frame you in front of the landmark
+let PHM = null; // kept for old debug helpers; photo moments no longer take over the camera
+function feit(ph) { const f = $('#feit'); f.querySelector('b').textContent = '📸 ' + ph.name; f.querySelector('p').textContent = ph.fact;
+  f.hidden = false; f.classList.remove('weg'); void f.offsetWidth; f.classList.add('in'); clearTimeout(feit.t); feit.t = setTimeout(() => { f.classList.add('weg'); setTimeout(() => f.hidden = true, 400); }, 8000); }
 const PHOTO_TOTAL = ZONES.reduce((n, Z) => n + Z.photos.length, 0);
 function photoTick(Z) {
   const me = mePos();
   for (const ph of Z.photos) { if (S.photos.includes(ph.id) || Math.hypot(me[0] - ph.x, me[2] - ph.z) > ph.rad + 4.5) continue;
     S.photos.push(ph.id); S.stars++; save(); hud(); pop($('#sterren'));
     const f = $('#flits'); f.hidden = false; f.style.animation = 'none'; void f.offsetWidth; f.style.animation = ''; setTimeout(() => f.hidden = true, 700);
-    SND.photo(); kidHop = 0; PHM = { ph, t: 0 }; PLY.frozen = true;
-    const L = atG(ph.x, ph.z), d0 = Math.atan2(me[0] - L[0], me[2] - L[2]), D = ph.rad + 9 + ph.up * .75;
-    // pick a camera side with a clear view: no buildings, trees or the resident in the way
-    const blocked = a => { let bad = 0; for (const f of [.45, .7, 1]) { const x = L[0] + Math.sin(a) * D * f, z = L[2] + Math.cos(a) * D * f;
-        for (const o of Z.solids) if (Math.hypot(o.c[0] - x, o.c[2] - z) < o.r + 1.5) bad++;
-        if (Math.hypot(Z.homePos[0] - x, Z.homePos[2] - z) < 4) bad++; if (gh(x, z) < .2) bad += .5; } return bad; };
-    let best = d0, bb = 1e9; for (const o of [0, .35, -.35, .7, -.7, 1.05, -1.05, 1.4, -1.4, 1.9, -1.9, Math.PI]) { const b = blocked(d0 + o) + Math.abs(o) * .3; if (b < bb) { bb = b; best = d0 + o; } }
-    PHM.dir = best; PHM.D = D; PLY.yaw = best; if (best !== d0) { PLY.x = L[0] + Math.sin(best) * (ph.rad + 3); PLY.z = L[2] + Math.cos(best) * (ph.rad + 3); PLY.h = 0; } // hidden by the flash
+    SND.photo(); // no freeze: you keep walking while the postcard with the fun fact pops up
+    feit(ph);
     banner(`📸 ${ph.name}`, `+1 ⭐ · photo ${S.photos.length} of ${PHOTO_TOTAL}`);
-    setTimeout(() => say(ph.fact, 'me', 6.5), 900);
     if (S.photos.length === 1) setTimeout(() => hint('📸 Walk up to famous places to snap a photo and learn something cool!', 5), 7500);
     break; }
 }
@@ -397,13 +402,35 @@ function missionDone(Z, q) {
   if (nq) setTimeout(() => { if (MODE === 'walk' && ZH === Z) { say(nq.intro, Z.who, 5); missionCard(); } }, 3600);
   missionCard(); pop(missie); checkDivers(); if (NETS) NETS.kamer.stuur({ t: 'done', id: ME.id, title: q.title });
 }
+
+/* ---------- every animal friend has a few jokes (told when their missions are done) ---------- */
+const JOKES = {
+  belgium: [['What do pigeons eat at the beach?', 'Sand-wiches! Coo-coo!'], ['Why did the waffle go to the doctor?', 'It was feeling a little crispy!']],
+  france: [['What do you call a French chicken?', 'A poulet with a beret! Cock-a-doodle-HA!'], ['Why did the baguette go to school?', 'To get a little bit BREAD-er!']],
+  italy: [['What did the pizza say to the hedgehog?', 'You look a bit... CHEESY today!'], ['Why do hedgehogs never get lost?', 'They always know the POINT!']],
+  egypt: [['Why did the camel get sunglasses?', 'Because the desert is too SAND-sational! AH-CHOO!'], ['What do you call a camel with three humps?', 'Humphrey!']],
+  kenya: [['Why are giraffes so slow to say sorry?', 'It takes them a long time to swallow their pride!'], ['What do giraffes have that no other animal has?', 'Baby giraffes!']],
+  japan: [['Why did the monkey like the hot spring?', 'Because it was SOAK-er cool!'], ['What did Mr. Quack say to the monkey?', 'Nothing. He\'s a rubber duck, silly!']],
+  china: [['Why do pandas like old movies?', 'Because they\'re in BLACK and WHITE!'], ['What\'s a panda\'s favourite drink?', 'Bam-boo-ble tea! ...zzz']],
+  india: [['Why don\'t elephants use computers?', 'They\'re afraid of the MOUSE!'], ['What time is it when an elephant sits on your fence?', 'Time to get a new fence!']],
+  canada: [['Why did the moose say sorry to the tree?', 'He was too polite, eh!'], ['What do you call a moose with no name?', 'Anony-MOOSE!']],
+  usa: [['Why do eagles wear sunglasses?', 'Because they are TOO cool for school!'], ['What do you call an eagle who can play the piano?', 'Talon-ted!']],
+  mexico: [['Why is the axolotl always smiling?', 'Because life is GILL-iant!'], ['What do you call a sleeping axolotl in a hat?', 'A SNOOZE-brero!']],
+  colombia: [['Why do hummingbirds hum?', 'Because they forgot the words! Bzzz!'], ['What\'s a hummingbird\'s favourite music?', 'Hip-HUM!']],
+  peru: [['What do you call a llama in pyjamas?', 'Llama-rama-ding-dong!'], ['Why did the llama cross the road?', 'To show off her poncho!']],
+  brazil: [['Why is my beak so big?', 'To hold ALL the mangoes, of course!'], ['What do you call a toucan who tells jokes?', 'A pun-can!']],
+  australia: [['What do you call a lazy baby kangaroo?', 'A pouch potato!'], ['Why did the kangaroo go to the doctor?', 'He was feeling a little JUMPY!']],
+  newzealand: [['Why can\'t kiwis fly?', 'They forgot their tickets!'], ['What did the kiwi say to the sheep?', 'Fly me to the moon? ...No? Okay.']],
+  antarctica: [['What do penguins wear on their heads?', 'Ice caps!'], ['How does a penguin build its house?', 'Igloos it together!']]
+};
 function talkResident(Z) {
   const ch = CH[Z.who]; act = { who: Z.who, t: 0 }; SND[ch.snd]();
   if (!open_(Z)) return say(`${pick(ch.greet)} Unlock the whole world and I'll have missions for you!`, Z.who, 4);
   const q = curQ(Z), rq = Z.quests.find(x => x.type === 'race');
   if (q && q.type === 'race' && !RACE) { say('Ready? Go go GO!', Z.who, 2); return startRace(Z, q); }
   if (!q && rq && !RACE) { say(`Race again? Your record is ${S.best[Z.id]} seconds!`, Z.who, 2.5); return startRace(Z, rq); }
-  if (!q) return say(pick(ch.good) + ' Have you found the hidden golden stamp yet?', Z.who, 3.5);
+  if (!q) { const jk = JOKES[Z.id]; if (jk && Math.random() < .75) { const [a, b] = pick(jk); say(a, Z.who, 3.6); return setTimeout(() => { if (ZH === Z) { say(b + ' 😂', Z.who, 3.6); SND[ch.snd](); act = { who: Z.who, t: 0 }; } }, 3700); }
+    return say(pick(ch.good) + ' Have you found the hidden golden stamp yet?', Z.who, 3.5); }
   if (ready(Z, q)) return openMission(Z, q, () => missionDone(Z, q));
   if (q.type === 'visit') return say(`${q.intro} You've helped ${qs(Z).got.length} so far.`, Z.who, 4);
   say(q.intro, Z.who, 4.5);
@@ -735,9 +762,6 @@ function frame(now) {
     eye = add(add(p, mul(cf, -back)), [0, portrait ? 4.8 : 4, 0]); at_ = add(add(p, [0, 1.4, 0]), mul(cf, 4)); k = 6; }
   else { const a = time * .08, c = mePos(); eye = add(c, [Math.sin(a) * 15, 6 + Math.sin(time * .2) * 1.5, Math.cos(a) * 15]); at_ = add(c, [0, 3, 0]); }
   eye[1] = Math.max(eye[1], Math.max(0, gh(eye[0], eye[2])) + 1.4);
-  if (PHM) { PHM.t += dt; const ph = PHM.ph, L = atG(ph.x, ph.z), a = PHM.dir + Math.sin(PHM.t * .6) * .12, D = PHM.D;
-    eye = add(L, [Math.sin(a) * D, Math.max(3.5, ph.up * .35), Math.cos(a) * D]); at_ = add(L, [0, ph.up * .42, 0]); k = 2.2; kidHop = PHM.t < 2.6 && kidHop < 0 ? 0 : kidHop;
-    if (PHM.t > 4) { PHM = null; PLY.frozen = !!QZ; } }
   if (window.CAMX) { const c = window.CAMX(); eye = c[0]; at_ = c[1]; k = 60; }
   const s = 1 - Math.exp(-dt * k);
   if (MODE === 'title') { camE = eye; camA = at_; } else { camE = mix3(camE, eye, s); camA = mix3(camA, at_, Math.min(1, s * 1.4)); }
@@ -788,7 +812,8 @@ function drawZone(Z, here) {
           E.draw(dropM, T(a.x + ox * d, y0 + h, a.z + oz * d, 0, 0, 0, s), { alpha: .8, noShadow: true }); } }
       for (let j = 0; j < 8; j++) { const u = (time * .7 + j / 8) % 1, ang = j * 2.4; E.draw(dropM, T(a.x + Math.cos(ang) * (1.6 + u * 2.4) * s, y0 + (1 + u * .4) * s, a.z + Math.sin(ang) * (1.6 + u * 2.4) * s, 0, 0, 0, s * (1 - u * .5)), { alpha: .5 * (1 - u), noShadow: true }); }
       continue; }
-    if (a.k === 'boat') { const t = (Math.sin(time * .08) * .5 + .5), z = Z.c[1] - Z.r * .9 + t * Z.r * 1.8; E.draw(boatM, T(a.x + Math.sin(time * .5) * .5, .1, z, 0, Math.cos(time * .08) > 0 ? 0 : Math.PI, 0), OL); }
+    if (a.k === 'boat') { const t = .12 + (Math.sin(time * .05) * .5 + .5) * .76, [x, z] = riverAt(a.river, t), [x2, z2] = riverAt(a.river, t + .01), dir = Math.cos(time * .05) > 0 ? 0 : Math.PI;
+      E.draw(boatM, T(x - 1.2, -.45 + Math.sin(time * 1.3) * .06, z, Math.sin(time * 1.1) * .03, Math.atan2(x2 - x, z2 - z) + dir, 0), OL); }
     else if (a.k === 'zebra' || a.k === 'sheep') { const w = time * .25 + a.ph, x = a.x + Math.sin(w) * 6, z = a.z + Math.cos(w * .8) * 6, y = Math.atan2(Math.cos(w), -Math.sin(w * .8) * .8); E.draw(a.k === 'zebra' ? zebraM : sheepM, X(G0(x, z, a.k === 'sheep' ? .8 : 0, y), T(0, Math.abs(Math.sin(time * 6 + a.ph)) * .05, 0, 0, 0, 0, a.k === 'sheep' ? 1.2 : 1.3)), OL); }
     else if (a.k === 'peng') { const w = time * .3 + a.ph, x = a.x + Math.sin(w) * 5, z = a.z + Math.cos(w) * 5; CH.antarctica.draw(X(G0(x, z, 0, w + Math.PI / 2), T(0, 0, 0, Math.sin(time * 6 + a.ph) * .08, 0, 0, .55)), time + a.ph, -1); }
   }
@@ -835,7 +860,9 @@ function draw() {
     if (MODE === 'enter') { const u = ease(Math.min(1, TR.t)); p = mix3(TR.from, add(SUB.pos, [0, .5, 0]), u); p[1] += Math.sin(u * Math.PI) * 2; sc = 1.15 * (1 - u * .25); anim = 'juich'; }
     if (MODE === 'title') yaw = Math.atan2(camE[0] - p[0], camE[2] - p[2]);
     const hop = kidHop >= 0 ? Math.sin(Math.PI * kidHop) * .8 : 0;
-    drawKid(myLook(), { M: T(p[0], p[1] + hop, p[2], 0, yaw, 0, sc), t: time, anim: kidHop >= 0 ? 'juich' : anim, ph: PLY.ph, hat, mood: kidHop >= 0 ? 'lach' : PLY.air && PLY.vh > 3 ? 'oh' : 'blij' });
+    const spin = kidSpin > 0 ? TAU * 2 * ease(1 - kidSpin) : 0, hop2 = kidSpin > 0 ? Math.abs(Math.sin((1 - kidSpin) * Math.PI * 3)) * .35 : 0;
+    drawKid(myLook(), { M: T(p[0], p[1] + hop + hop2, p[2], 0, yaw + spin, dizzy > 0 ? Math.sin(time * 9) * .12 : 0, sc), t: time, anim: kidHop >= 0 || kidSpin > 0 ? 'juich' : anim, ph: PLY.ph, hat, mood: dizzy > 0 ? 'oh' : kidHop >= 0 || kidSpin > 0 ? 'lach' : PLY.air && PLY.vh > 3 ? 'oh' : 'blij' });
+    if (dizzy > 0) for (let k = 0; k < 4; k++) { const a = time * 5 + k * TAU / 4; E.draw(starM, T(p[0] + Math.cos(a) * .6, p[1] + hop + 2.35 * sc / 1.15 + Math.sin(time * 7 + k) * .05, p[2] + Math.sin(a) * .6, 0, a * 2, 0, .16), { ...OL, noShadow: true }); }
   }
   for (const c of confetti) E.draw(starM, X(T(...c.p), T(0, 0, 0, c.t * 6, c.t * 9, 0, .22 * (1 - c.t / 1.6))), { tint: c.c, noShadow: true });
 }

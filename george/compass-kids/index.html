@@ -171,6 +171,10 @@ h1,h2,h3,p{margin:0}
 #antw button.vlag{font-size:44px}
 #antw button.mini{font-size:16px;line-height:1.1;padding:4px}
 .merk.bord b{background:#fff3d0;color:var(--navy);border-radius:10px;padding:1px 10px;font-size:15px;text-shadow:none;box-shadow:0 0 0 2px var(--navy)}
+#feit{position:fixed;z-index:10;left:max(12px,env(safe-area-inset-left));top:50%;width:min(300px,62vw);background:#fffdf5;color:var(--navy);border-radius:14px;padding:12px 14px 14px;box-shadow:0 5px 0 var(--oranje),0 14px 30px #0007;pointer-events:none;transform:translate(-120%,-50%) rotate(-3deg);transition:transform .45s cubic-bezier(.2,1.4,.4,1),opacity .4s}
+#feit.in{transform:translate(0,-50%) rotate(-3deg)}#feit.weg{opacity:0}
+#feit b{display:block;font:800 19px/1.15 "Baloo 2",sans-serif;margin-bottom:4px}#feit p{margin:0;font-size:15px;line-height:1.35;font-weight:600}
+@media (max-width:640px){#feit{top:auto;bottom:calc(200px + env(safe-area-inset-bottom));transform:translate(-120%,0) rotate(-2deg)}#feit.in{transform:translate(0,0) rotate(-2deg)}}
 #flits{position:fixed;inset:0;z-index:11;background:#fff;pointer-events:none;animation:flits .6s ease-out forwards}@keyframes flits{from{opacity:.95}to{opacity:0}}
 .merk.bord.nieuw b{background:#ffd21f;box-shadow:0 0 0 2px var(--navy),0 3px 0 2px var(--oranje)}
 #land.uit{background:#c9d2e8;box-shadow:0 7px 0 #8a94aa,0 14px 26px #0008;animation:none}
@@ -206,6 +210,7 @@ h1,h2,h3,p{margin:0}
 <div id="kompas" hidden><div class="bol"><div id="roos"><i></i><span class="n">N</span><span class="e">E</span><span class="s">S</span><span class="w">W</span></div><div id="kpijl" hidden></div></div><span id="ktekst">N</span></div>
 <div id="missie" hidden><span class="ik" id="mIk">🧀</span><div><b id="mTitel"></b><span id="mTekst"></span></div></div>
 <div id="banner" hidden></div>
+<div id="feit" hidden><b></b><p></p></div>
 <div id="flits" hidden></div>
 <div id="melding" hidden></div>
 <div id="praat" hidden></div>
@@ -270,6 +275,7 @@ h1,h2,h3,p{margin:0}
 <script src="net.js"></script>
 <script src="chars.js"></script>
 <script src="globe.js"></script>
+<script src="animals.js"></script>
 <script src="kid.js"></script>
 <script src="world.js"></script>
 <script src="game.js"></script>

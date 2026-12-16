@@ -49,7 +49,24 @@ function landAmt(x, z) {
   for (const [lx, lz, r] of LAND) { const d = Math.hypot(x - lx, z - lz); m = Math.max(m, 1 - (d - wob) / r); }
   return m; // > 0 is land
 }
-function gh(x, z) {
+// real rivers carved into the land (the sea water fills them): [zone, x(t), z(t)] sampled as a polyline
+const RIVERS = (() => { const Zb = id => ZONES.find(Z => Z.id === id), out = [];
+  const add = (id, f, w, quay) => { const Z = Zb(id), pts = []; for (let k = 0; k <= 40; k++) pts.push(f(Z.c[0], Z.c[1], Z.r, k / 40)); out.push({ id, pts, w, quay }); };
+  add('belgium', (cx, cz, r, t) => [cx - r * .95 + Math.sin(t * 3.2 + .4) * 5 - Math.max(0, t - .62) ** 2 * r * 5, cz - r * 1.6 + t * r * 2.75], 6.5, true);   // the Scheldt, with a bend past the old town
+  add('egypt', (cx, cz, r, t) => [cx + r * .92 + Math.sin(t * 2.4) * 4, cz - r * 1.6 + t * r * 3.2], 5.5);          // the Nile, flowing north
+  add('brazil', (cx, cz, r, t) => [cx - r * 1.6 + t * r * 3.2, cz + r * .9 + Math.sin(t * 3.5) * 5], 7.5);         // the Amazon, wide and lazy
+  for (const R of out) { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const [x, z] of R.pts) { a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, z); d = Math.max(d, z); } R.box = [a - 20, b + 20, c - 20, d + 20]; }
+  return out; })();
+function riverD(R, x, z) { let best = 1e9, bt = 0; const P = R.pts;
+  for (let i = 0; i < P.length - 1; i++) { const [ax, az] = P[i], [bx, bz] = P[i + 1], vx = bx - ax, vz = bz - az, t = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz), 0, 1), d = Math.hypot(x - ax - vx * t, z - az - vz * t); if (d < best) { best = d; bt = (i + t) / (P.length - 1); } }
+  return [best, bt]; }
+const riverAt = (R, t) => { const P = R.pts, f = clamp(t, 0, 1) * (P.length - 1), i = Math.min(P.length - 2, Math.floor(f)), u = f - i; return [lerp(P[i][0], P[i + 1][0], u), lerp(P[i][1], P[i + 1][1], u)]; };
+function gh(x, z) { return carve(x, z, gh0(x, z)); }
+function carve(x, z, h) {
+  for (const R of RIVERS) { const [a, b, c, d] = R.box; if (x < a || x > b || z < c || z > d) continue;
+    const [dd] = riverD(R, x, z); const ww = R.quay ? 1.4 : 7; if (dd < R.w + ww) { const bed = -2.4, k = sstep(R.w + ww, R.w - (R.quay ? .2 : 1.5), dd); h = lerp(h, Math.min(h, bed), k); } }
+  return h; }
+function gh0(x, z) {
   const m = landAmt(x, z), shore = sstep(-.12, .12, m);
   let h = lerp(SEA, 1.6, shore);
   if (m > .1) { const hill = (Math.sin(x * .06 + Math.sin(z * .05) * 1.4) * Math.cos(z * .055) * 1.8 + Math.sin(x * .15 + z * .11) * .5) * sstep(.1, .5, m); h += Math.max(0, hill) + sstep(.15, .6, m) * 1.2;
@@ -100,7 +117,8 @@ const spotsIn = (Z, count, f0, f1, gap = 5) => {
   const R = Z.rr, out = []; let tries = 0;
   while (out.length < count && tries++ < 5000) {
     const a = R() * TAU, d = Z.r * (f0 + R() * (f1 - f0)), x = Z.c[0] + Math.cos(a) * d, z = Z.c[1] + Math.sin(a) * d;
-    if (!isLand(x, z) || Z.used.some(u => Math.hypot(u[0] - x, u[1] - z) < gap)) continue;
+    const relax = tries > 3500 ? .4 : tries > 2000 ? .7 : 1; // a crowded country: squeeze a little
+    if (!isLand(x, z) || Z.used.some(u => Math.hypot(u[0] - x, u[1] - z) < (gap + (u[2] || 0)) * relax)) continue;
     out.push([x, z]); Z.used.push([x, z]);
   }
   return out;
@@ -326,7 +344,7 @@ for (const Z of ZONES) {
   Z.used = [Z.home, Z.dock, Z.air, [cx, cz]];
   Z.solids = []; Z.bounce = []; Z.hot = []; Z.anim = []; Z.tiles = []; Z.props = [];
   const prop = (mesh, m, o) => Z.props.push({ mesh, m, o });
-  const solid = (x, z, rad, off = 0) => Z.solids.push({ c: atG(x, z, off), r: rad });
+  const solid = (x, z, rad, off = 0) => { Z.solids.push({ c: atG(x, z, off), r: rad }); Z.used.push([x, z, rad + 1.5]); };
   const bouncer = (x, z, rad, pow, kind) => Z.bounce.push({ x, z, c: atG(x, z), r: rad, pow, kind, t: 9 });
   const sp = (n, f0 = .15, f1 = 1, gap = 5) => spotsIn(Z, n, f0, f1, gap);
   void toS;
@@ -335,22 +353,6 @@ for (const Z of ZONES) {
     const [dx, dz] = Z.dock; b.add(G.cyl(4.5, 4.8, .4, 32), G0(dx, dz, .05), '#f2e6c8', 6); b.add(G.torus(3.8, .16, 0, TAU, 32, 6), X(G0(dx, dz, .27), T(0, 0, 0, Math.PI / 2)), '#ffd21f', 4);
     prop(gasM, G0(Z.air[0], Z.air[1], 0, Math.PI)); solid(Z.air[0], Z.air[1], 1.8);
     prop(signM, G0(cx - r * .2, cz + r * .3, 0, 0)); solid(cx - r * .2, cz + r * .3, .4);
-    const BIO = BIOME[Z.id];
-    if (BIO === 'park') { for (const [x, z] of sp(18, .5, 1.3, 6)) { TREE(b, x, z, R, R() < .5 ? '#4f9a3a' : '#6ab04a', .9 + R() * .4); solid(x, z, .8); } for (const [x, z] of sp(14, .2, 1.2, 4)) FLOWERS(b, x, z, R); for (const [x, z] of sp(10, .3, 1.2, 4)) BUSH(b, x, z, R, '#5aa83a'); }
-    if (BIO === 'desert' || BIO === 'desert2') { for (const [x, z] of sp(BIO === 'desert' ? 10 : 6, .4, 1.3, 7)) { prop(palmM, G0(x, z, 0, R() * 6, .9 + R() * .3)); solid(x, z, .6); }
-      if (BIO === 'desert2') for (const [x, z] of sp(14, .3, 1.3, 6)) { prop(cactusM, G0(x, z, 0, R() * 6, .8 + R() * .5)); solid(x, z, .9); }
-      for (const [x, z] of sp(10, .2, 1.3, 5)) rocky(b, x, z, .8 + R(), '#c8a868'); }
-    if (BIO === 'savanna') { for (const [x, z] of sp(12, .3, 1.3, 9)) { prop(acaciaM, G0(x, z, 0, R() * 6, .9 + R() * .4)); solid(x, z, .6); } for (const [x, z] of sp(30, .1, 1.3, 3)) BUSH(b, x, z, R, '#b8a04a'); }
-    if (BIO === 'blossom') { for (const [x, z] of sp(16, .4, 1.3, 6)) { prop(blossomM, G0(x, z, 0, R() * 6, .9 + R() * .4)); solid(x, z, .6); } }
-    if (BIO === 'bamboo') { for (const [x, z] of sp(16, .3, 1.3, 6)) { prop(bambooM, G0(x, z, 0, R() * 6)); solid(x, z, 1.2); } }
-    if (BIO === 'warm') { for (const [x, z] of sp(10, .4, 1.3, 7)) { prop(palmM, G0(x, z, 0, R() * 6)); solid(x, z, .6); } for (const [x, z] of sp(12, .2, 1.2, 4)) FLOWERS(b, x, z, R); }
-    if (BIO === 'pine') { for (const [x, z] of sp(24, .35, 1.35, 6)) { prop(R() < .7 ? pineM : mapleM, G0(x, z, 0, R() * 6, .9 + R() * .5)); solid(x, z, .8); } for (const [x, z] of sp(3, .75, 1.2, 25)) prop(mountainM, G0(x, z, -1, R() * 6, 1.2)); }
-    if (BIO === 'coffee') { for (const [x, z] of sp(24, .2, 1.2, 4)) { prop(coffeeM, G0(x, z, 0, R() * 6)); solid(x, z, .8); } for (const [x, z] of sp(6, .5, 1.2, 8)) { prop(jungleM, G0(x, z, 0, R() * 6, .7)); solid(x, z, .6); } }
-    if (BIO === 'andes') { for (const [x, z] of sp(4, .75, 1.25, 22)) prop(mountainM, G0(x, z, -1, R() * 6, 1 + R() * .5)); for (const [x, z] of sp(10, .2, 1.2, 4)) rocky(b, x, z, .7 + R(), '#8a8478'); for (const [x, z] of sp(10, .2, 1.2, 4)) BUSH(b, x, z, R, '#8aa84a'); }
-    if (BIO === 'jungle') { for (const [x, z] of sp(26, .35, 1.35, 6)) { prop(jungleM, G0(x, z, 0, R() * 6, .8 + R() * .5)); solid(x, z, .7); } for (const [x, z] of sp(20, .1, 1.2, 3)) BUSH(b, x, z, R, '#2f8a3a'); }
-    if (BIO === 'outback') { for (const [x, z] of sp(12, .3, 1.3, 7)) { prop(gumM, G0(x, z, 0, R() * 6, .9 + R() * .4)); solid(x, z, .6); } for (const [x, z] of sp(14, .2, 1.3, 5)) rocky(b, x, z, .6 + R(), '#b8582a'); for (const [x, z] of sp(5, .3, .8, 10)) bouncer(x, z, 1.6, 26, 'spring'); }
-    if (BIO === 'hills') { for (const [x, z] of sp(10, .3, 1.3, 6)) { TREE(b, x, z, R, '#3f9a3a'); solid(x, z, .8); } for (const [x, z] of sp(2, .8, 1.2, 25)) prop(mountainM, G0(x, z, -1, R() * 6, 1)); }
-    if (BIO === 'ice') { for (const [x, z] of sp(12, .3, 1.3, 9)) { const s = 2 + R() * 2.5; b.add(G.sphere(18, 10), T(x, gh(x, z) + s * .3, z, 0, 0, 0, s, s * .8, s), ['#e6f2ff', '#d6eaff', '#ffffff'][k3(R)], 6); solid(x, z, s * .9); } }
     // the famous landmark(s): each one is also a 📸 photo spot with a fun fact
     const L = sp(1, .45, .6, 14)[0] || [cx + r * .5, cz - r * .3], [lx, lz] = L;
     Z.photos = [];
@@ -365,9 +367,17 @@ for (const Z of ZONES) {
       snap(bx, bz - 17, 3, 'Guild houses', 'The Grote Markt has tall old guild houses with stepped roofs. Long ago every trade had its own house!', 14);
       lm(cathedralM, bx - 25, bz - 6, .3, 1, 4.2, 'Cathedral of Our Lady', 'Its tower is 123 metres tall: the highest church tower in Belgium! It took over 150 years to build.', 36); solid(bx - 25 - Math.sin(.3) * 9, bz - 6 - Math.cos(.3) * 9, 4.2); solid(bx - 25 - Math.sin(.3) * 15, bz - 6 - Math.cos(.3) * 15, 4.2);
       // the Scheldt: a river along the west side with a boat
-      for (let k = 0; k < 18; k++) { const t = k / 17, x = cx - r * .85 + Math.sin(t * 3) * 4, z = cz - r * 1.2 + t * r * 2.4; b.add(G.rbox(9, .2, 7, .1), G0(x, z, .12), '#3a9ad8', 5); }
-      Z.anim.push({ k: 'boat', x: cx - r * .85, z: cz });
-      snap(cx - r * .85, cz + r * .5, 2, 'River Scheldt', 'Huge ships sail up the Scheldt to the port of Antwerp, one of the biggest ports in Europe!', 3);
+      { const RV = RIVERS.find(q => q.id === 'belgium'); Z.anim.push({ k: 'boat', river: RV });
+        // stone quay walls on both banks, with bollards and lamp posts on the town side (like the Antwerp kaaien)
+        for (let k = 4; k < 30; k++) { const [x0, z0] = riverAt(RV, k / 40), [x1, z1] = riverAt(RV, (k + 1) / 40), ang = Math.atan2(x1 - x0, z1 - z0), ln = Math.hypot(x1 - x0, z1 - z0) + .5, nx = Math.cos(ang), nz = -Math.sin(ang), mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+          for (const sd of [1, -1]) { const qx = mx + nx * sd * (RV.w + .5), qz = mz + nz * sd * (RV.w + .5), top = gh0(qx + nx * sd * 2, qz + nz * sd * 2); if (top < 1.2) continue;
+            b.add(G.rbox(1.8, top + 1.6, ln, .08), T(qx, (top - 1.6) / 2, qz, 0, ang, 0), '#a8a092', 7);
+            b.add(G.rbox(2.2, .25, ln, .08), T(qx + nx * sd * .1, top + .05, qz + nz * sd * .1, 0, ang, 0), '#d6cfc0', 6); }
+          const bx = mx + nx * (RV.w + .3), bz = mz + nz * (RV.w + .3), top = Math.max(gh0(bx, bz), .6);
+          if (k % 3 === 0 && k > 6 && k < 28) b.add(G.cyl(.2, .26, .6, 10), T(bx, top + .45, bz), '#3a3f53', 6);
+          if (k % 6 === 0 && k > 6 && k < 28) { const lx2 = mx + nx * (RV.w + 1.1), lz2 = mz + nz * (RV.w + 1.1); b.add(G.cyl(.07, .07, 3.4, 8), T(lx2, top + 1.8, lz2), '#3a3f53', 6); b.add(G.sphere(10, 6), T(lx2, top + 3.6, lz2, 0, 0, 0, .32), '#fff1b0', 4); } }
+        for (let k = 0; k <= 40; k++) Z.used.push([...riverAt(RV, k / 40), RV.w + 4]); }
+      { const RV = RIVERS.find(q => q.id === 'belgium'), [sx, sz] = riverAt(RV, .62); snap(sx + RV.w + 3.5, sz, 2.5, 'River Scheldt', 'Huge ships sail up the Scheldt to the port of Antwerp, one of the biggest ports in Europe!', 3); }
       lm(masM, cx - r * .55, cz - r * .7, .3, 1, 5.5, 'MAS museum', 'The MAS is a museum stacked like a tower of boxes. You can go up to the roof for free and see all of Antwerp!', 23);
       lm(atomiumM, cx + r * .62, cz - r * .55, .5, 1.2, 6.5, 'Atomium (Brussels)', 'Built in 1958 in Brussels. It shows a tiny iron crystal made 165 billion times bigger!', 25);
     }
@@ -378,8 +388,8 @@ for (const Z of ZONES) {
       lm(pyramidM, lx + 24, lz + 6, 0, .75, 8.5); lm(pyramidM, lx + 11, lz + 24, 0, .55, 6);
       for (const t of [-4, 5, 10]) solid(lx - 16 + Math.sin(.4) * t, lz + 13 + Math.cos(.4) * t, 3.6);
       lm(sphinxM, lx - 16, lz + 13, .4, 1.6, 4.5, 'Great Sphinx', 'The Sphinx has the body of a lion and the head of a person. It guards the pyramids!', 9);
-      for (let k = 0; k < 16; k++) { const t = k / 15, x = cx + r * .85 + Math.sin(t * 2) * 3, z = cz - r * 1.2 + t * r * 2.4; b.add(G.rbox(8, .2, 7, .1), G0(x, z, .12), '#3a9ad8', 5); }
-      snap(cx + r * .85, cz + r * .3, 2, 'River Nile', 'The Nile is one of the longest rivers in the world. Almost everyone in Egypt lives close to it!', 3); }
+      { const RV = RIVERS.find(q => q.id === 'egypt'); for (let k = 0; k <= 40; k++) Z.used.push([...riverAt(RV, k / 40), RV.w + 4]); }
+      { const RV = RIVERS.find(q => q.id === 'egypt'), [sx, sz] = riverAt(RV, .6); snap(sx - RV.w - 3.5, sz, 2.5, 'River Nile', 'The Nile is one of the longest rivers in the world. Almost everyone in Egypt lives close to it!', 3); } }
     if (Z.id === 'kenya') { const [kx, kz] = [cx - r * .15, cz - r * 1.05]; prop(fujiM, G0(kx, kz, -1.5, .7, .75)); solid(kx, kz, 12); snap(kx, kz + r * .28, 5, 'Mount Kenya', 'Mount Kenya is the second highest mountain in Africa: 5,199 metres! It has snow on top, right next to the equator.', 10);
       mark(lx, lz, 3); snap(lx, lz, 4, 'The savanna', 'On the Kenyan savanna you can see zebras, giraffes, lions and elephants. Every zebra has its own stripe pattern!', 4);
       for (let k = 0; k < 4; k++) Z.anim.push({ k: 'zebra', x: cx + Math.cos(k) * r * .5, z: cz + Math.sin(k) * r * .5, ph: k }); }
@@ -401,8 +411,8 @@ for (const Z of ZONES) {
       lm(casitaM, Z.home[0] - 6, Z.home[1] - 14, 0, 1.25, 10, 'Colourful houses', 'Many Colombian towns have houses painted in bright colours, with flowers on the balconies.', 6); }
     if (Z.id === 'peru') { lm(machuM, lx, lz, 0, 1, 9, 'Machu Picchu', 'An old Inca city high in the Andes mountains. The stones fit so well that no glue was needed!', 18); mark(lx, lz, 9); }
     if (Z.id === 'brazil') { lm(sugarloafM, lx, lz, 0, 1, 8.5, 'Sugarloaf Mountain', 'In Rio de Janeiro a cable car takes you all the way to the top of Sugarloaf Mountain!', 19); mark(lx, lz, 8.5);
-      for (let k = 0; k < 16; k++) { const t = k / 15, x = cx - r * 1.2 + t * r * 2.4, z = cz + r * .8 + Math.sin(t * 3) * 4; b.add(G.rbox(7, .2, 9, .1), G0(x, z, .12), '#4a8aa8', 5); }
-      snap(cx, cz + r * .75, 2, 'Amazon river', 'The Amazon rainforest is the biggest rainforest in the world. Millions of animals live there!', 3); }
+      { const RV = RIVERS.find(q => q.id === 'brazil'); for (let k = 0; k <= 40; k++) Z.used.push([...riverAt(RV, k / 40), RV.w + 4]); }
+      { const RV = RIVERS.find(q => q.id === 'brazil'), [sx, sz] = riverAt(RV, .5); snap(sx, sz - RV.w - 3.5, 2.5, 'Amazon river', 'The Amazon rainforest is the biggest rainforest in the world. Millions of animals live there!', 3); } }
     if (Z.id === 'australia') { lm(operaM, lx, lz, .4, 1.25, 11, 'Sydney Opera House', 'Its roofs look like sails and are covered with more than a million white tiles!', 14); mark(lx, lz, 11);
       const ux = cx - r * .8, uz = cz - r * .1; lm(uluruM, ux, uz, 0, 1, 12, 'Uluru', 'A giant red rock in the middle of Australia. It is a special place for the Aboriginal people (Anangu).', 10); Z.westRock = [ux + 15, uz]; }
     if (Z.id === 'newzealand') { const [tx, tz] = [cx + r * .2, cz + r * 1.05]; prop(fujiM, G0(tx, tz, -1.5, 2, .65)); solid(tx, tz, 10); snap(tx, tz - r * .3, 5, 'Mount Taranaki', 'Mount Taranaki is a volcano with an almost perfect cone shape. Its top is often white with snow.', 9);
@@ -411,6 +421,23 @@ for (const Z of ZONES) {
     if (Z.id === 'antarctica') { lm(iglooM, lx, lz, 0, 1.3, 5.4, 'Igloo', 'An igloo is a house made of snow blocks. Inside it is much warmer than outside!', 5); mark(lx, lz, 5.4);
       const sx = cx + r * .75, sz = cz - r * .05; lm(stationM, sx, sz, -.3, 1.3, 6.5, 'Research station', 'Scientists live here to study the ice, the weather and the penguins. Antarctica is the coldest place on Earth!', 8); Z.eastStation = [sx - 8, sz + 5];
       for (let k = 0; k < 10; k++) Z.anim.push({ k: 'peng', x: cx + Math.cos(k) * r * .6, z: cz + Math.sin(k * 1.3) * r * .5, ph: k }); }
+    // nature last, so trees and rocks never grow inside a landmark
+    const BIO = BIOME[Z.id];
+    if (BIO === 'park') { for (const [x, z] of sp(18, .5, 1.3, 6)) { TREE(b, x, z, R, R() < .5 ? '#4f9a3a' : '#6ab04a', .9 + R() * .4); solid(x, z, .8); } for (const [x, z] of sp(14, .2, 1.2, 4)) FLOWERS(b, x, z, R); for (const [x, z] of sp(10, .3, 1.2, 4)) BUSH(b, x, z, R, '#5aa83a'); }
+    if (BIO === 'desert' || BIO === 'desert2') { for (const [x, z] of sp(BIO === 'desert' ? 10 : 6, .4, 1.3, 7)) { prop(palmM, G0(x, z, 0, R() * 6, .9 + R() * .3)); solid(x, z, .6); }
+      if (BIO === 'desert2') for (const [x, z] of sp(14, .3, 1.3, 6)) { prop(cactusM, G0(x, z, 0, R() * 6, .8 + R() * .5)); solid(x, z, .9); }
+      for (const [x, z] of sp(10, .2, 1.3, 5)) rocky(b, x, z, .8 + R(), '#c8a868'); }
+    if (BIO === 'savanna') { for (const [x, z] of sp(12, .3, 1.3, 9)) { prop(acaciaM, G0(x, z, 0, R() * 6, .9 + R() * .4)); solid(x, z, .6); } for (const [x, z] of sp(30, .1, 1.3, 3)) BUSH(b, x, z, R, '#b8a04a'); }
+    if (BIO === 'blossom') { for (const [x, z] of sp(16, .4, 1.3, 6)) { prop(blossomM, G0(x, z, 0, R() * 6, .9 + R() * .4)); solid(x, z, .6); } }
+    if (BIO === 'bamboo') { for (const [x, z] of sp(16, .3, 1.3, 6)) { prop(bambooM, G0(x, z, 0, R() * 6)); solid(x, z, 1.2); } }
+    if (BIO === 'warm') { for (const [x, z] of sp(10, .4, 1.3, 7)) { prop(palmM, G0(x, z, 0, R() * 6)); solid(x, z, .6); } for (const [x, z] of sp(12, .2, 1.2, 4)) FLOWERS(b, x, z, R); }
+    if (BIO === 'pine') { for (const [x, z] of sp(24, .35, 1.35, 6)) { prop(R() < .7 ? pineM : mapleM, G0(x, z, 0, R() * 6, .9 + R() * .5)); solid(x, z, .8); } for (const [x, z] of sp(3, .75, 1.2, 25)) prop(mountainM, G0(x, z, -1, R() * 6, 1.2)); }
+    if (BIO === 'coffee') { for (const [x, z] of sp(24, .2, 1.2, 4)) { prop(coffeeM, G0(x, z, 0, R() * 6)); solid(x, z, .8); } for (const [x, z] of sp(6, .5, 1.2, 8)) { prop(jungleM, G0(x, z, 0, R() * 6, .7)); solid(x, z, .6); } }
+    if (BIO === 'andes') { for (const [x, z] of sp(4, .75, 1.25, 22)) prop(mountainM, G0(x, z, -1, R() * 6, 1 + R() * .5)); for (const [x, z] of sp(10, .2, 1.2, 4)) rocky(b, x, z, .7 + R(), '#8a8478'); for (const [x, z] of sp(10, .2, 1.2, 4)) BUSH(b, x, z, R, '#8aa84a'); }
+    if (BIO === 'jungle') { for (const [x, z] of sp(26, .35, 1.35, 6)) { prop(jungleM, G0(x, z, 0, R() * 6, .8 + R() * .5)); solid(x, z, .7); } for (const [x, z] of sp(20, .1, 1.2, 3)) BUSH(b, x, z, R, '#2f8a3a'); }
+    if (BIO === 'outback') { for (const [x, z] of sp(12, .3, 1.3, 7)) { prop(gumM, G0(x, z, 0, R() * 6, .9 + R() * .4)); solid(x, z, .6); } for (const [x, z] of sp(14, .2, 1.3, 5)) rocky(b, x, z, .6 + R(), '#b8582a'); for (const [x, z] of sp(5, .3, .8, 10)) bouncer(x, z, 1.6, 26, 'spring'); }
+    if (BIO === 'hills') { for (const [x, z] of sp(10, .3, 1.3, 6)) { TREE(b, x, z, R, '#3f9a3a'); solid(x, z, .8); } for (const [x, z] of sp(2, .8, 1.2, 25)) prop(mountainM, G0(x, z, -1, R() * 6, 1)); }
+    if (BIO === 'ice') { for (const [x, z] of sp(12, .3, 1.3, 9)) { const s = 2 + R() * 2.5; b.add(G.sphere(18, 10), T(x, gh(x, z) + s * .3, z, 0, 0, 0, s, s * .8, s), ['#e6f2ff', '#d6eaff', '#ffffff'][k3(R)], 6); solid(x, z, s * .9); } }
   });
   Z.homePos = atG(Z.home[0], Z.home[1]); Z.airPos = atG(Z.air[0], Z.air[1]); Z.dockPos = atG(Z.dock[0], Z.dock[1], .3);
   Z.secret = sp(1, .85, 1.15, 6)[0] || [cx, cz - r * .9];
