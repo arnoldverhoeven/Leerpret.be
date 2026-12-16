@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Compass Kids: Educational Game · Around the World</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2a7ad0">
+<meta property="og:title" content="Compass Kids: Around the World">
+<meta property="og:description" content="Walk around the world, fly your hot-air balloon from country to country and learn the compass, flags, capitals and how to say hello.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<style>
+@font-face{font-family:'Baloo 2';font-weight:500 700;font-display:swap;src:url('fonts/baloo2-700.woff') format('woff')}
+@font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url('fonts/baloo2-800.woff') format('woff')}
+/* VOICE cheerful, curious travel cartoon
+   IDEA a toy world map you can walk across and fly over
+   PICTURE the 3D world fills the screen; panels are chunky toy cards; a big compass top right
+   COLOUR AND TYPE navy, sunset orange, balloon yellow, grass green; Baloo 2
+   LAYOUT steering bottom-left, jump / burner bottom-right, counters at the top */
+:root{--navy:#0b2a4a;--navy2:#13416e;--oranje:#ff7a2f;--diep:#c9480a;--geel:#ffd21f;--groen:#3fe0b0;--wit:#fffaf0;--inkt:#141a46;--roze:#ff5fa8;--cyaan:#38d6ff;--zacht:#ffe9c4}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#4a9ae0;color:var(--inkt);font:600 17px/1.35 "Baloo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--geel);outline-offset:3px}
+h1,h2,h3,p{margin:0}
+.knop{background:var(--navy);color:#fff;border-radius:18px;padding:12px 24px;min-height:54px;font-weight:700;font-size:20px;box-shadow:0 6px 0 var(--oranje),0 12px 22px #00000066;transition:transform .08s,box-shadow .08s}
+.knop:active{transform:translateY(5px);box-shadow:0 1px 0 var(--oranje)}
+.knop.groot{font:800 30px/1 "Baloo 2",sans-serif;padding:18px 44px;background:var(--oranje);box-shadow:0 8px 0 var(--diep),0 16px 28px #00000077}
+.knop.groot:active{box-shadow:0 2px 0 var(--diep)}
+.knop.licht{background:var(--zacht);color:var(--inkt);box-shadow:0 5px 0 #e3c48d}
+.scherm{position:fixed;inset:0;z-index:10}
+/* title */
+#titel{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(clamp(40px,7vh,70px) + env(safe-area-inset-top)) 16px calc(clamp(26px,6vh,56px) + env(safe-area-inset-bottom));pointer-events:none}
+#titel>*{pointer-events:auto}
+.logo{text-align:center;font:800 clamp(70px,15vmin,150px)/.86 "Baloo 2",sans-serif;color:#fff3d0;-webkit-text-stroke:.035em var(--navy);paint-order:stroke fill;text-shadow:0 .015em 0 #ffb02e,0 .03em 0 #ffb02e,0 .045em 0 #f09a1a,0 .06em 0 #d4800e,0 .075em 0 #b4660b,0 .14em .2em #000a;transform:rotate(-3deg)}
+.logo span{display:block;color:#ffd21f;transform:rotate(5deg) translateX(.25em)}
+.ondertitel{margin-top:18px;text-align:center;font:800 clamp(20px,3.6vmin,30px)/1 "Baloo 2",sans-serif;color:var(--geel);letter-spacing:.04em;text-shadow:0 3px 0 var(--navy),0 6px 14px #000}
+#titel .tip{color:#d6f4ff;font-weight:600;font-size:16px;text-align:center;margin-top:14px;text-shadow:0 2px 6px #000}
+#missie{position:fixed;z-index:8;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--wit);color:var(--inkt);border-radius:18px;padding:8px 18px 8px 12px;box-shadow:0 0 0 4px var(--navy),0 7px 0 4px var(--oranje),0 12px 24px #0008;max-width:min(560px,calc(100vw - 24px));pointer-events:none}
+#missie .ik{font-size:32px;line-height:1}
+#missie b{display:block;font:800 13px/1.1 "Baloo 2",sans-serif;color:var(--diep);text-transform:uppercase;letter-spacing:.06em}
+#missie span#mTekst{font-weight:700;font-size:18px;line-height:1.2}
+#missie.klaar{animation:pop .4s}
+#banner{position:fixed;z-index:12;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;font:800 clamp(34px,7vmin,64px)/1 "Baloo 2",sans-serif;color:var(--geel);-webkit-text-stroke:.06em var(--navy);paint-order:stroke fill;text-shadow:0 6px 0 var(--oranje),0 12px 26px #000a;pointer-events:none;animation:banner 2.4s forwards;white-space:nowrap}
+#banner small{display:block;font-size:.5em;color:#fff;margin-top:8px}
+@keyframes banner{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}12%{transform:translate(-50%,-50%) scale(1.12);opacity:1}20%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%)}}
+.merk.ding b{font-size:26px}
+.merk.tegel b{font-size:30px;color:#fff;background:var(--navy);border-radius:12px;padding:0 10px;box-shadow:0 3px 0 var(--oranje)}
+.merk.tegel.aan b{background:var(--groen);color:var(--navy)}
+#turbo.spring{background:radial-gradient(circle at 35% 30%,#9ff7ff,var(--cyaan) 55%,#139bc4);box-shadow:0 8px 0 #0e7ea0,0 14px 24px #0008}
+@media (max-width:640px){#melding{top:calc(196px + env(safe-area-inset-top))!important}#missie{top:calc(108px + env(safe-area-inset-top));padding:6px 12px 6px 8px}#missie span#mTekst{font-size:15px}#missie .ik{font-size:26px}}
+#kaartB{pointer-events:auto;cursor:pointer;background:#13416e}
+#paspoort{pointer-events:auto;cursor:pointer;border:0;font:inherit;font-weight:700;font-size:19px;color:#fff}
+#kaart{position:fixed;z-index:13;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 30px);overflow:auto;background:var(--wit);border-radius:26px;padding:16px;box-shadow:0 0 0 5px var(--navy),0 10px 0 5px var(--oranje),0 24px 50px #000a}
+#kaart .kop2{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#kaart h3{font:800 28px/1 "Baloo 2",sans-serif}
+#kaartC{width:100%;aspect-ratio:1;display:block;border-radius:18px;background:#3a96d6}
+#kaartInfo{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0;font-weight:800}
+#kaartInfo span{background:#efe3cc;border-radius:12px;padding:4px 12px}
+#kaart .knop{width:100%}
+#pas{position:fixed;z-index:13;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 30px);overflow:auto;background:#fff8ec;border-radius:26px;padding:16px;box-shadow:0 0 0 5px var(--navy),0 10px 0 5px var(--oranje),0 24px 50px #000a}
+#pas .kop2{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+#pas h3{font:800 28px/1 "Baloo 2",sans-serif;margin:0}#pas h4{font:800 22px/1 "Baloo 2",sans-serif;margin:16px 0 8px}
+#pasGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.stempel{position:relative;border:3px dashed #c9b48a;border-radius:16px;padding:8px 6px;text-align:center;background:#fffdf6;min-height:118px}
+.stempel b{display:block;font-size:40px;line-height:1.1}.stempel i{display:block;font:800 16px/1.1 "Baloo 2",sans-serif;font-style:normal;color:var(--navy);margin-top:2px}
+.stempel small{display:block;font-size:12.5px;line-height:1.25;color:#4a5578;margin-top:3px}
+.stempel.ja{border:3px solid #2f8a5a;transform:rotate(-2deg);box-shadow:0 3px 0 #2f8a5a55}.stempel.ja:nth-child(even){transform:rotate(2deg)}
+.stempel.goud{border-color:#e0a800;background:#fff6d0;box-shadow:0 0 0 3px #ffd21f66}
+.stempel.goud::after{content:"🏅";position:absolute;right:-6px;top:-10px;font-size:24px}
+.stempel.nee b{filter:grayscale(1);opacity:.35}.stempel.nee i,.stempel.nee small{opacity:.55}
+#pasFoto{display:flex;flex-wrap:wrap;gap:6px}#pasFoto span{background:#efe3cc;border-radius:12px;padding:4px 10px;font-weight:700;font-size:15px}#pasFoto span.nee{opacity:.45}
+#pas .knop{width:100%;margin-top:14px}
+#kastB{pointer-events:auto;cursor:pointer;background:var(--oranje)}
+#roepB{pointer-events:auto;cursor:pointer;background:#ffd21f;color:var(--navy);box-shadow:0 3px 0 #c99a00,0 8px 18px #0006;animation:wiebel2 1.4s infinite}
+@keyframes wiebel2{50%{transform:scale(1.07)}}
+.merk.plek b{background:#0b2a4acc;border-radius:12px;padding:2px 10px;font-size:16px}
+.merk.plek.doel b{background:var(--oranje);color:#fff}
+.merk.plek small{color:#d6f4ff}
+#kast{position:fixed;z-index:13;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;background:var(--wit);border-radius:26px;padding:18px;box-shadow:0 0 0 5px var(--navy),0 10px 0 5px var(--oranje),0 24px 50px #000a}
+#kast .kop2{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#kast h3{font:800 28px/1 "Baloo 2",sans-serif}
+#rang{margin:8px 0 12px;font-weight:700;color:var(--diep)}
+#rang b{display:block;font:800 22px/1.1 "Baloo 2",sans-serif;color:var(--navy)}
+#rang i{display:block;height:12px;border-radius:7px;background:#e8dcc4;margin-top:6px;overflow:hidden;font-style:normal}
+#rang i::after{content:"";display:block;height:100%;width:var(--w,0%);background:linear-gradient(90deg,var(--oranje),var(--geel))}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tab{flex:1;border-radius:14px;padding:8px;background:#efe3cc;font-weight:800}
+.tab.aan{background:var(--navy);color:#fff}
+#kastGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.ding2{background:#fff;border-radius:16px;padding:10px 8px;text-align:center;box-shadow:0 0 0 3px #e8dcc4;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700}
+.ding2 .em{font-size:38px;line-height:1}
+.ding2 .kn{width:100%;border-radius:12px;padding:6px;background:var(--navy);color:#fff;font-weight:800}
+.ding2.op{box-shadow:0 0 0 3px var(--groen)}
+.ding2.op .kn{background:var(--groen);color:var(--navy)}
+.ding2.duur .kn{background:#bbb;color:#fff}
+#kast .knop{width:100%}
+#samenB{pointer-events:auto;cursor:pointer;background:var(--navy2)}
+#samen{position:fixed;z-index:14;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;background:var(--wit);border-radius:26px;padding:20px;text-align:center;box-shadow:0 0 0 5px var(--navy),0 10px 0 5px var(--oranje),0 24px 50px #000a}
+#samen h3{font:800 28px/1.05 "Baloo 2",sans-serif}
+#samen p{margin:8px 0}
+#samen .naam{font:800 30px/1.1 "Baloo 2",sans-serif;color:var(--diep);margin:12px 0}
+#samen .code{font:800 64px/1 "Baloo 2",sans-serif;letter-spacing:.12em;color:var(--navy);margin:8px 0}
+#samen .rij{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+#samen .lijst{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+#samen .lijst div{background:#fff;border-radius:12px;padding:8px;font-weight:700;box-shadow:0 0 0 2px #e8dcc4}
+#samen .fout{color:#c42222;font-weight:700}
+#samen input{font:800 44px/1 "Baloo 2",sans-serif;text-align:center;letter-spacing:.2em;width:100%;border-radius:16px;border:4px solid var(--navy);padding:6px;text-transform:uppercase}
+#emo{position:fixed;z-index:9;right:calc(14px + env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}
+#emo button{width:54px;height:54px;border-radius:50%;background:var(--wit);font-size:28px;box-shadow:0 0 0 3px var(--navy),0 4px 0 3px var(--oranje)}
+.merk.vriend b{background:var(--navy2);color:#fff;border-radius:10px;padding:0 8px;font-size:14px}
+.merk.vriend .e{font-size:34px;display:block;text-align:center}
+/* top bar */
+#balk{position:fixed;z-index:8;top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.pil{display:flex;align-items:center;gap:8px;background:var(--navy);color:#fff;border-radius:99px;padding:5px 16px 5px 10px;min-height:44px;font-weight:700;font-size:19px;box-shadow:0 3px 0 var(--oranje),0 8px 18px #0006;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pil .ik{font-size:24px;line-height:1}
+.pil.pop{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.18)}}
+#brandstof{min-width:220px}
+#luchtT{font-size:16px;min-width:38px;text-align:right}
+#brandstof.laag{background:#c42222;animation:knipper .6s infinite alternate}
+.tank{position:relative;flex:1;height:16px;border-radius:9px;background:#061a30;box-shadow:inset 0 0 0 2px #2f6a9a;overflow:hidden;min-width:100px}
+.tank i{position:absolute;inset:0 auto 0 0;width:50%;background:linear-gradient(90deg,#ff4f2f,#ff9a2a 40%,#ffd21f);border-radius:9px;transition:width .25s}
+.tank.laag i{animation:knipper .6s infinite alternate}
+@keyframes knipper{to{opacity:.35}}
+/* markers */
+#merkers{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.merk{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;font-weight:700;font-size:15px;text-shadow:0 2px 4px #000,0 0 10px #000;white-space:nowrap;transition:opacity .2s}
+.merk b{font-weight:800;font-size:17px}
+.merk small{font-size:14px;color:var(--geel)}
+.merk .pijl{width:0;height:0;border:9px solid transparent;border-top:12px solid var(--geel);filter:drop-shadow(0 2px 3px #000)}
+.merk.rand{transform:translate(-50%,-50%)}
+.merk.rand .pijl{display:none}
+.merk.doel b{color:var(--groen)}
+/* controls */
+#stuur{position:fixed;z-index:9;left:calc(18px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#ffffff14,#ffffff08 60%,#ffffff1c);box-shadow:inset 0 0 0 3px #ffffff40;touch-action:none}
+#knuppel{position:absolute;left:50%;top:50%;width:66px;height:66px;margin:-33px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb47a,var(--oranje) 55%,var(--diep));box-shadow:0 6px 14px #0008}
+#turbo{position:fixed;z-index:9;right:calc(20px + env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom));width:118px;height:118px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff07a,var(--geel) 55%,#d9a100);color:var(--navy);font:800 22px/1 "Baloo 2",sans-serif;box-shadow:0 8px 0 #b37f00,0 14px 24px #0008;touch-action:none}
+#turbo.aan{transform:translateY(6px) scale(.97);box-shadow:0 2px 0 #b37f00}
+#land{position:fixed;z-index:9;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--groen);color:var(--navy);box-shadow:0 7px 0 #219a3a,0 14px 26px #0008;font:800 24px/1 "Baloo 2",sans-serif;padding:16px 30px;border-radius:20px;white-space:nowrap;animation:wiebel 1.2s infinite}
+@keyframes wiebel{50%{transform:translateX(-50%) scale(1.06)}}
+/* speech */
+#praat{position:fixed;z-index:7;left:0;top:0;width:max-content;max-width:min(300px,70vw);background:#fff;color:var(--inkt);border-radius:20px;padding:10px 16px;font-weight:700;font-size:18px;line-height:1.25;box-shadow:0 0 0 4px var(--navy),0 10px 24px #0008;transform:translate(-50%,-100%);pointer-events:none}
+#praat::after{content:"";position:absolute;left:50%;bottom:-14px;margin-left:-10px;border:10px solid transparent;border-top:14px solid #fff}
+#praat.pop{animation:praatpop .3s}
+@keyframes praatpop{0%{transform:translate(-50%,-100%) scale(.6)}70%{transform:translate(-50%,-100%) scale(1.06)}}
+#melding{position:fixed;z-index:9;left:50%;top:calc(140px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:16px;padding:10px 20px;font-weight:700;font-size:19px;box-shadow:0 4px 0 var(--oranje),0 10px 22px #0008;max-width:min(560px,90vw);text-align:center;pointer-events:none;transition:opacity .3s}
+/* quiz */
+#quiz{position:fixed;z-index:11;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:min(430px,calc(100vw - 28px));background:var(--wit);border-radius:26px;padding:18px;box-shadow:0 0 0 5px var(--navy),0 10px 0 5px var(--oranje),0 24px 50px #000a}
+#quiz .kop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;color:var(--diep);font-size:16px;text-transform:uppercase;letter-spacing:.05em}
+#vraag{font:800 clamp(24px,4.4vmin,34px)/1.15 "Baloo 2",sans-serif;margin:8px 0 14px;text-wrap:balance}
+#vraag.lang{font-size:clamp(19px,3.2vmin,24px)}
+#antw{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#antw button{background:var(--navy);color:#fff;border-radius:18px;min-height:64px;font:800 28px/1 "Baloo 2",sans-serif;box-shadow:0 6px 0 var(--cyaan);transition:transform .08s}
+#antw button.klein{font-size:20px}
+#antw button:active{transform:translateY(4px)}
+#antw button.goed{background:var(--groen);color:var(--navy);box-shadow:0 6px 0 #219a3a}
+#antw button.fout{background:#e2433a;box-shadow:0 6px 0 #9b231c;animation:schud .35s}
+@keyframes schud{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#quiz .tank{height:20px;margin-top:14px}
+#quiz .onder{display:flex;gap:10px;margin-top:14px}
+#quiz .onder .knop{flex:1}
+#slot{position:fixed;z-index:11;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:min(420px,calc(100vw - 28px));background:var(--wit);border-radius:26px;padding:20px;box-shadow:0 0 0 5px var(--navy),0 10px 0 5px var(--oranje),0 24px 50px #000a}
+#slot h3{font:800 28px/1.05 "Baloo 2",sans-serif}
+#slot p{margin:8px 0 16px;font-weight:600}
+#slot .knop{width:100%;margin-top:10px}
+@media (max-width:640px){#samenB span:not(.ik),#kastB span:not(.ik),#kaartB span:not(.ik){display:none}#samenB,#kastB,#roepB,#kaartB{padding:5px 10px}#balk{gap:6px}#brandstof{min-width:120px!important}.tank{min-width:70px}#stuur{width:124px;height:124px}#turbo{width:100px;height:100px;font-size:19px}.pil{font-size:16px;min-height:38px;padding:3px 12px 3px 8px}#brandstof{min-width:150px}}
+#antw button.vlag{font-size:44px}
+#antw button.mini{font-size:16px;line-height:1.1;padding:4px}
+.merk.bord b{background:#fff3d0;color:var(--navy);border-radius:10px;padding:1px 10px;font-size:15px;text-shadow:none;box-shadow:0 0 0 2px var(--navy)}
+#flits{position:fixed;inset:0;z-index:11;background:#fff;pointer-events:none;animation:flits .6s ease-out forwards}@keyframes flits{from{opacity:.95}to{opacity:0}}
+.merk.bord.nieuw b{background:#ffd21f;box-shadow:0 0 0 2px var(--navy),0 3px 0 2px var(--oranje)}
+#land.uit{background:#c9d2e8;box-shadow:0 7px 0 #8a94aa,0 14px 26px #0008;animation:none}
+#kompas{position:fixed;z-index:8;right:calc(12px + env(safe-area-inset-right));top:calc(66px + env(safe-area-inset-top));width:104px;height:120px;pointer-events:none;text-align:center}
+#kompas .bol{position:relative;width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fffdf6,#f2e6c8);box-shadow:0 0 0 4px var(--navy),0 6px 0 4px var(--oranje),0 10px 20px #0007}
+#roos{position:absolute;inset:0;transition:transform .08s linear}
+#roos span{position:absolute;left:50%;top:50%;width:24px;margin:-12px;font:800 18px/24px "Baloo 2",sans-serif;color:var(--navy)}
+#roos .n{transform:translateY(-38px);color:#d0322a;font-size:22px}#roos .e{transform:translateX(38px)}#roos .s{transform:translateY(38px)}#roos .w{transform:translateX(-38px)}
+#roos i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--navy)}
+#kpijl{position:absolute;inset:14px;transition:transform .1s linear}
+#kpijl::before{content:"";position:absolute;left:50%;top:-2px;margin-left:-11px;border:11px solid transparent;border-bottom:26px solid var(--oranje);filter:drop-shadow(0 2px 2px #0006)}
+#ktekst{display:inline-block;margin-top:6px;background:var(--navy);color:#fff;border-radius:10px;padding:0 10px;font-weight:800;font-size:15px;box-shadow:0 2px 0 var(--oranje)}
+@media (max-width:640px){#kompas{top:calc(112px + env(safe-area-inset-top));transform:scale(.8);transform-origin:top right}}
+@media (max-height:560px){#quiz{padding:12px}#vraag{margin:4px 0 8px}#antw button{min-height:50px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="merkers"></div>
+<div id="balk" hidden>
+  <div class="pil" id="brandstof"><span class="ik">🔥</span><div class="tank" id="tank"><i></i></div><span id="luchtT">4:00</span></div>
+  <div class="pil" id="sterren"><span class="ik">⭐</span><span id="sterN">0</span></div>
+  <button class="pil" id="paspoort" aria-label="My passport"><span class="ik">🛂</span><span id="paspoortN">1/17</span></button>
+  <div class="pil" id="schapen"><span class="ik">🧳</span><span id="schaapN">0/14</span></div>
+  <div class="pil" id="stickers" hidden><span class="ik">🏅</span><span id="stickerN">0/10</span></div>
+  <div class="pil" id="kisten" hidden><span class="ik">🧰</span><span id="kistN">0/10</span></div>
+  <button class="pil" id="kaartB" aria-label="World map"><span class="ik">🗺️</span><span>Map</span></button>
+  <button class="pil" id="samenB" aria-label="Play together"><span class="ik">🤝</span><span id="samenN">Friends</span></button>
+  <button class="pil" id="kastB" aria-label="Wardrobe and rank"><span class="ik">👕</span><span>Wardrobe</span></button>
+  <button class="pil" id="roepB" hidden aria-label="Call your balloon"><span class="ik">🎈</span><span>Call balloon</span></button>
+  <div class="pil" id="kijk" hidden><span class="ik">👀</span><span id="kijkN">0:45</span></div>
+</div>
+<div id="kompas" hidden><div class="bol"><div id="roos"><i></i><span class="n">N</span><span class="e">E</span><span class="s">S</span><span class="w">W</span></div><div id="kpijl" hidden></div></div><span id="ktekst">N</span></div>
+<div id="missie" hidden><span class="ik" id="mIk">🧀</span><div><b id="mTitel"></b><span id="mTekst"></span></div></div>
+<div id="banner" hidden></div>
+<div id="flits" hidden></div>
+<div id="melding" hidden></div>
+<div id="praat" hidden></div>
+<div id="stuur" hidden><div id="knuppel"></div></div>
+<button id="turbo" hidden aria-label="Boost">BOOST</button>
+<button id="land" hidden></button>
+
+<div id="quiz" hidden>
+  <div class="kop"><span id="qTitel">Hot air!</span><span id="qTeller"></span></div>
+  <p id="vraag"></p>
+  <div id="antw"></div>
+  <div class="tank" id="qTank"><i></i></div>
+  <div class="onder"><button class="knop licht" id="opstijgen">✔ Done</button></div>
+</div>
+
+<div id="slot" hidden>
+  <h3 id="slotTitel"></h3>
+  <p id="slotTekst"></p>
+  <button class="knop groot" id="slotKoop">🌍 Unlock the whole world</button>
+  <p id="slotMsg" style="color:#c42222;font-weight:700;min-height:1.2em;margin:6px 0 0"></p>
+  <div id="slotCode" hidden><input id="slotIn" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="Code" style="font:800 30px/1 'Baloo 2',sans-serif;text-align:center;width:100%;border-radius:14px;border:4px solid var(--navy);padding:6px;margin-top:8px"><button class="knop" id="slotOk" style="margin-top:8px">OK</button></div>
+  <div style="display:flex;gap:8px"><button class="knop licht" id="slotHerstel" style="flex:1;font-size:15px">↺ Restore purchase</button><button class="knop licht" id="slotCodeB" style="flex:1;font-size:15px">🔑 Code</button></div>
+  <button class="knop licht" id="slotTerug">🎈 Back to exploring</button>
+</div>
+
+<div id="kaart" hidden>
+  <div class="kop2"><h3>🗺️ World map</h3><span class="pil" id="kaartSter">⭐ 0</span></div>
+  <canvas id="kaartC" width="640" height="640"></canvas>
+  <div id="kaartInfo"></div>
+  <button class="knop licht" id="kaartDicht">✔ Done</button>
+</div>
+<div id="pas" hidden>
+  <div class="kop2"><h3>🛂 My passport</h3><span class="pil" id="pasN">1/17</span></div>
+  <div id="pasGrid"></div>
+  <h4>📸 Photo album <span id="fotoN"></span></h4>
+  <div id="pasFoto"></div>
+  <button class="knop licht" id="pasDicht">✔ Done</button>
+</div>
+<div id="samen" hidden><div id="samenIn"></div></div>
+<div id="emo" hidden></div>
+<div id="kast" hidden>
+  <div class="kop2"><h3>👕 Wardrobe</h3><span class="pil" id="kastSter">⭐ 0</span></div>
+  <p id="rang"></p>
+  <div class="tabs"><button class="tab aan" data-t="diver">🧒 Explorers</button><button class="tab" data-t="shirt">👕 Shirts</button><button class="tab" data-t="hat">🎩 Hats</button><button class="tab" data-t="paint">🎈 Balloon</button></div>
+  <div id="kastGrid"></div>
+  <button class="knop licht" id="kastDicht">✔ Done</button>
+</div>
+
+<div id="titel" class="scherm">
+  <div>
+    <h1 class="logo">Compass<span>Kids!</span></h1>
+    <p class="ondertitel">AROUND THE WORLD ADVENTURE</p>
+  </div>
+  <div style="text-align:center">
+    <button class="knop groot" id="start">🧭 Let's go!</button>
+    <p style="margin-top:14px"><button class="knop" id="startSamen">🤝 Play with friends</button></p>
+    <p class="tip" id="tip">Walk around the world, fly your balloon and meet funny animal friends in every country!</p>
+  </div>
+</div>
+
+<script src="engine.js"></script>
+<script src="net.js"></script>
+<script src="chars.js"></script>
+<script src="globe.js"></script>
+<script src="kid.js"></script>
+<script src="world.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
