@@ -1,0 +1,70 @@
+# Maakt een schermopname van Compass Kids in de iOS-simulator (voor App Review).
+# Enkel handmatig. Voegt store/demo-tour.js toe aan een aparte simulatorbuild die de app automatisch doorloopt.
+name: Compass Kids video
+
+on:
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: 'Lengte van de opname in seconden'
+        default: '200'
+
+jobs:
+  record:
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: compass-kids-app
+    steps:
+      - uses: actions/checkout@v5
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: compass-kids-app/package-lock.json
+      - run: npm ci
+      - name: Web-bestanden met demo-rondleiding
+        run: |
+          node build-www.mjs
+          cp store/demo-tour.js www/demo-tour.js
+          perl -0pi -e 's#</body>#<script src="demo-tour.js"></script>\n</body>#' www/index.html
+          grep -c demo-tour www/index.html
+          npx cap sync ios
+      - name: Bouwen voor de simulator
+        working-directory: compass-kids-app/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { grep -E "error" build.log | head -40; exit 1; }
+          ls "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/"
+      - name: Opnemen
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys,re
+          d=json.load(sys.stdin)['devices']; best=None
+          for rt,devs in d.items():
+              if 'iOS' not in rt: continue
+              v=tuple(int(x) for x in re.findall(r'\d+', rt.split('iOS')[-1])[:2])
+              for x in devs:
+                  if x['name'].startswith('iPhone') and 'Pro Max' not in x['name'] and 'SE' not in x['name'] and 'Plus' not in x['name'] and 'Air' not in x['name']:
+                      k=(v, 'Pro' not in x['name'], x['name'])
+                      if best is None or k>best[0]: best=(k,x['udid'],x['name'],rt)
+          print(best[1]); print(best, file=sys.stderr)")
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
+          xcrun simctl install "$UDID" "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/App.app"
+          mkdir -p "$RUNNER_TEMP/out/shots"
+          xcrun simctl io "$UDID" recordVideo --codec=h264 --force "$RUNNER_TEMP/out/compass-kids-review.mov" & REC=$!
+          sleep 3
+          xcrun simctl launch "$UDID" be.agvit.compasskids
+          N=$(( ${{ inputs.seconds }} / 10 ))
+          for i in $(seq 1 $N); do sleep 10; xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/out/shots/s$(printf %03d $i).png" >/dev/null 2>&1 || true; done
+          kill -INT $REC; wait $REC || true
+          ls -la "$RUNNER_TEMP/out"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: compass-kids-review-video
+          path: ${{ runner.temp }}/out
