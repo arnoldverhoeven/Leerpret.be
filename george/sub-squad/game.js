@@ -316,7 +316,8 @@ $('#roepB').addEventListener('click', callSub);
 
 /* ---------- buying the whole ocean (app only) ---------- */
 const PRODUCT = 'be.agvit.subsquad.ocean'; let priceTxt = '€2.99', NP = null;
-if (IN_APP) { try { NP = window.Capacitor.registerPlugin('NativePurchases'); } catch (e) {} }
+const capPlugin = n => { const C = window.Capacitor || {}; try { return C.registerPlugin ? C.registerPlugin(n) : (C.Plugins && C.Plugins[n]) || null; } catch (e) { return (C.Plugins && C.Plugins[n]) || null; } }; // the native bridge exposes plugins as Capacitor.Plugins (no @capacitor/core bundled)
+if (IN_APP) { try { NP = capPlugin('NativePurchases'); } catch (e) {} }
 const owns = l => (l || []).some(p => p && p.productIdentifier === PRODUCT && (p.purchaseState == null || p.purchaseState === '1' || p.purchaseState === 'PURCHASED' || p.purchaseState === 1));
 function unlockAll() { S.unlocked = true; save(); reallySave(); }
 async function checkBuy() { if (!NP) return; try { const { purchases } = await NP.getPurchases({ productType: 'inapp' }); if (owns(purchases)) unlockAll(); } catch (e) {}

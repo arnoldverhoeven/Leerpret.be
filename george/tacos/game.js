@@ -272,12 +272,13 @@ function kanVol(){ return !IN_APP&&!matchMedia('(display-mode: standalone)').mat
 function isVol(){ return !!(document.fullscreenElement||document.webkitFullscreenElement); }
 $('bVol').onclick=()=>{ snd.klik(); try{ if(isVol())(document.exitFullscreen||document.webkitExitFullscreen).call(document); else (volEl.requestFullscreen||volEl.webkitRequestFullscreen).call(volEl); }catch{} };
 for(const t of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(t,()=>{$('bVol').textContent=isVol()?'Klein scherm':'Volledig scherm';});
-if(IN_APP){ try{ const App=window.Capacitor.registerPlugin('App'); App.addListener('backButton',()=>{ if(pauze){sluitPauze();return;} if(toest==='titel')App.exitApp(); else if(toest==='jacht'||toest==='verkoop')openPauze(); else { if(D)verlaat(); naarTitel(); } }); }catch{} }
+const capPlugin = n => { const C = window.Capacitor || {}; try { return C.registerPlugin ? C.registerPlugin(n) : (C.Plugins && C.Plugins[n]) || null; } catch (e) { return (C.Plugins && C.Plugins[n]) || null; } }; // the native bridge exposes plugins as Capacitor.Plugins (no @capacitor/core bundled)
+if(IN_APP){ try{ const App=capPlugin('App'); App.addListener('backButton',()=>{ if(pauze){sluitPauze();return;} if(toest==='titel')App.exitApp(); else if(toest==='jacht'||toest==='verkoop')openPauze(); else { if(D)verlaat(); naarTitel(); } }); }catch{} }
 
 /* ---------- volledige week ontgrendelen (enkel in de app) ---------- */
 const PRODUCT='be.agvit.tacotime.volledig', GRATIS_DAGEN=2;
 let volledig=!IN_APP||lees('taco-volledig',false)===true, prijsTekst='€2,99', NP=null;
-if(IN_APP){ try{ NP=window.Capacitor.registerPlugin('NativePurchases'); }catch{} }
+if(IN_APP){ try{ NP=capPlugin('NativePurchases'); }catch{} }
 const isGekocht=l=>(l||[]).some(p=>p&&p.productIdentifier===PRODUCT&&(p.purchaseState==null||p.purchaseState==='1'||p.purchaseState==='PURCHASED'||p.purchaseState===1));
 function zetVolledig(){ volledig=true; schrijf('taco-volledig',true); }
 async function controleerAankoop(){ if(!NP)return; try{ const {purchases}=await NP.getPurchases({productType:'inapp'}); if(isGekocht(purchases))zetVolledig(); }catch{} try{ const {product}=await NP.getProduct({productIdentifier:PRODUCT,productType:'inapp'}); if(product&&product.priceString)prijsTekst=product.priceString; }catch{} }

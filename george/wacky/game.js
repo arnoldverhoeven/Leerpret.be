@@ -540,7 +540,8 @@ function tekenKleed(){
 
 /* ---------- betalen (enkel in de app) ---------- */
 const PRODUCT='be.agvit.wackyisle.volledig'; let prijsTekst='€2,99', NP=null;
-if(IN_APP){ try{ NP=window.Capacitor.registerPlugin('NativePurchases'); }catch{} }
+const capPlugin = n => { const C = window.Capacitor || {}; try { return C.registerPlugin ? C.registerPlugin(n) : (C.Plugins && C.Plugins[n]) || null; } catch (e) { return (C.Plugins && C.Plugins[n]) || null; } }; // the native bridge exposes plugins as Capacitor.Plugins (no @capacitor/core bundled)
+if(IN_APP){ try{ NP=capPlugin('NativePurchases'); }catch{} }
 const isGekocht=l=>(l||[]).some(p=>p&&p.productIdentifier===PRODUCT&&(p.purchaseState==null||p.purchaseState==='1'||p.purchaseState==='PURCHASED'||p.purchaseState===1));
 function zetVolledig(){ volledig=true; schrijf('wacky-volledig',true); }
 async function controleerAankoop(){ if(!NP)return; try{ const {purchases}=await NP.getPurchases({productType:'inapp'}); if(isGekocht(purchases))zetVolledig(); }catch{} try{ const {product}=await NP.getProduct({productIdentifier:PRODUCT,productType:'inapp'}); if(product&&product.priceString)prijsTekst=product.priceString; }catch{} }
@@ -753,6 +754,6 @@ let TITELZOO=null; const _zoo=ZOO; ZOO=()=>toest==='titel'&&TITELZOO&&!S.zoo.len
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ bewaar(); if(AC)AC.suspend(); } else if(AC&&!stil)AC.resume(); });
 for(const t of['gesturestart','gesturechange','gestureend'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
-if(IN_APP){ try{ const App=window.Capacitor.registerPlugin('App'); App.addListener('backButton',()=>{ if(open)sluit(); else if(toest==='titel')App.exitApp(); else naar('titel'); }); }catch{} }
+if(IN_APP){ try{ const App=capPlugin('App'); App.addListener('backButton',()=>{ if(open)sluit(); else if(toest==='titel')App.exitApp(); else naar('titel'); }); }catch{} }
 begin();
 }
