@@ -19,6 +19,7 @@
   a.game img{width:min(150px,36vw);aspect-ratio:1;border-radius:28%;box-shadow:0 10px 24px rgba(0,0,0,.35)}
   a.game b{font-family:"Baloo 2",system-ui,sans-serif;font-size:1.35rem;margin-top:12px}
   a.game span{font-size:.9rem;opacity:.8}
+  a.game:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 11px)}
   .play{margin-top:10px;background:#ff8a2a;border-radius:999px;padding:6px 16px;font-weight:800;font-size:.95rem}
 </style>
 </head>
@@ -26,10 +27,11 @@
   <h1>🎮 Games van George</h1>
   <p class="sub">Tik op een spel om gratis te spelen in de browser.</p>
   <div class="grid">
-    <a class="game" href="/george/tacos/"><img src="/assets/games/tacotijd-icoon.jpg" alt=""><b>Taco Tijd</b><span>Rekenen met geld</span><span class="play">▶ Spelen</span></a>
-    <a class="game" href="/george/wacky/"><img src="/assets/games/wackyisle-icoon.jpg" alt=""><b>Wacky Isle</b><span>Dieren &amp; rekenen</span><span class="play">▶ Spelen</span></a>
-    <a class="game" href="/george/planet-hop/"><img src="/assets/games/planethop-icoon.jpg" alt=""><b>Planet Hop</b><span>Rekenen in de ruimte</span><span class="play">▶ Spelen</span></a>
+    <a class="game" href="/george/compass-kids/"><img src="/assets/games/compasskids-icoon.jpg" alt=""><b>Compass Kids</b><span>Reis rond de wereld</span><span class="play">▶ Spelen</span></a>
     <a class="game" href="/george/sub-squad/"><img src="/assets/games/subsquad-icoon.jpg" alt=""><b>Sub Squad</b><span>Rekenen onder water</span><span class="play">▶ Spelen</span></a>
+    <a class="game" href="/george/planet-hop/"><img src="/assets/games/planethop-icoon.jpg" alt=""><b>Planet Hop</b><span>Rekenen in de ruimte</span><span class="play">▶ Spelen</span></a>
+    <a class="game" href="/george/wacky/"><img src="/assets/games/wackyisle-icoon.jpg" alt=""><b>Wacky Isle</b><span>Dieren &amp; rekenen</span><span class="play">▶ Spelen</span></a>
+    <a class="game" href="/george/tacos/"><img src="/assets/games/tacotijd-icoon.jpg" alt=""><b>Taco Tijd</b><span>Rekenen met geld</span><span class="play">▶ Spelen</span></a>
   </div>
 </body>
 </html>
