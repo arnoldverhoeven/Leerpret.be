@@ -1,0 +1,57 @@
+
+@font-face{font-family:"Baloo 2";src:url(../george/compass-kids/fonts/baloo2-800.woff) format("woff");font-weight:800}
+@font-face{font-family:"Baloo 2";src:url(../george/compass-kids/fonts/baloo2-700.woff) format("woff");font-weight:700}
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+:root{--navy:#1e2a78;--ink:#1b2140;--muted:#5d6488;--line:#e3e6f3;--soft:#f4f6fd;--orange:#ff7a2f;--green:#1f9d55;--red:#d64545;--google:#1a73e8;--apple:#111}
+body{margin:0;font-family:"DM Sans","Fira Sans",sans-serif;color:var(--ink);font-size:11.5pt;line-height:1.45}
+.page{width:210mm;height:297mm;padding:16mm 16mm 14mm;position:relative;overflow:hidden;page-break-after:always}
+.page:last-child{page-break-after:auto}
+h1,h2,h3{font-family:"Baloo 2",sans-serif;color:var(--navy);margin:0;line-height:1.1}
+h1{font-size:25pt;font-weight:800}
+h2{font-size:15pt;font-weight:800;margin:0 0 3mm}
+.kop{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid var(--navy);padding-bottom:4mm;margin-bottom:5mm}
+.kop .periode{font-size:12.5pt;color:var(--muted);font-weight:600;margin-top:1mm}
+.kop .merk{font-family:"Baloo 2";font-weight:800;font-size:15pt;color:var(--navy)}
+.kop .merk span{color:var(--orange)}
+.voorbeeld{background:#fff4e8;border:1.5px dashed var(--orange);color:#9a4a12;border-radius:8px;padding:2.2mm 4mm;font-weight:700;font-size:10.5pt;margin-bottom:5mm}
+.tegels{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;margin-bottom:6mm}
+.tegel{background:var(--soft);border-radius:10px;padding:4mm 4mm 3.5mm}
+.tegel .label{font-size:10pt;color:var(--muted);font-weight:600}
+.tegel .getal{font-family:"Baloo 2";font-weight:800;font-size:24pt;color:var(--navy);line-height:1.05;margin-top:1mm}
+.tegel .sub{font-size:9.5pt;color:var(--muted)}
+.up{color:var(--green);font-weight:700}
+.samenvatting{font-size:12pt;margin:0 0 6mm}
+.samenvatting b{color:var(--navy)}
+.grafiek{margin-bottom:6mm}
+.rij{display:grid;grid-template-columns:38mm 1fr 14mm;align-items:center;gap:3mm;margin:2.2mm 0}
+.rij .naam{display:flex;align-items:center;gap:2.5mm;font-weight:700;font-size:11pt}
+.rij img{width:8mm;height:8mm;border-radius:2mm}
+.balk{height:6.5mm;display:flex;border-radius:3px;overflow:hidden;background:var(--soft)}
+.balk .g{background:var(--google)}.balk .a{background:#4a4f63}
+.rij .tot{font-weight:800;font-family:"Baloo 2";font-size:13pt;color:var(--navy);text-align:right}
+.legende{display:flex;gap:6mm;font-size:9.5pt;color:var(--muted);margin-top:2mm}
+.legende i{display:inline-block;width:3mm;height:3mm;border-radius:1px;margin-right:1.5mm;vertical-align:-0.3mm}
+table{width:100%;border-collapse:collapse;font-size:10.5pt;margin-bottom:6mm}
+th{text-align:right;font-size:9pt;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);font-weight:700;padding:1.8mm 2mm;border-bottom:2px solid var(--line)}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+td{text-align:right;padding:2.1mm 2mm;border-bottom:1px solid var(--line)}
+td:first-child{font-weight:700}
+tr.totaal td{font-weight:800;border-top:2px solid var(--navy);border-bottom:none;color:var(--navy)}
+.status{display:inline-block;font-size:9pt;font-weight:700;border-radius:99px;padding:.3mm 2.5mm}
+.live{background:#e3f6ea;color:#17703d}.review{background:#fff1dc;color:#9a5a00}
+.winkel{display:flex;align-items:center;gap:2.5mm}
+.winkel .dot{width:4mm;height:4mm;border-radius:50%}
+.blok{background:var(--soft);border-radius:10px;padding:4.5mm 5mm;margin-bottom:5mm}
+.review-item{margin:0 0 3mm}
+.sterren{color:#f2a900;letter-spacing:.5mm;font-size:12pt}
+.review-item .bron{font-size:9.5pt;color:var(--muted);font-weight:600}
+.review-item q{font-style:italic}
+.actie{display:grid;grid-template-columns:8mm 1fr;gap:2mm;margin:0 0 3.5mm}
+.actie .ic{font-size:14pt;line-height:1.2}
+.actie b{color:var(--navy)}
+.wie{display:inline-block;font-size:9pt;font-weight:700;border-radius:99px;padding:.2mm 2.5mm;margin-left:1.5mm;vertical-align:1px}
+.wie.claude{background:#e8ecff;color:var(--navy)}.wie.arnold{background:#ffe9db;color:#a4460c}
+.voet{position:absolute;left:16mm;right:16mm;bottom:9mm;font-size:8.5pt;color:var(--muted);display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:2mm}
+ul.uitleg{margin:0;padding-left:5mm;font-size:10.5pt;color:var(--ink)}
+ul.uitleg li{margin-bottom:1.5mm}

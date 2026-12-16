@@ -1,0 +1,34 @@
+{
+  "voorbeeld": true,
+  "periode": "15 tot en met 21 december 2026",
+  "kpi": {"downloads": 312, "downloads_vorige": 226, "aankopen": 9, "omzet": 26.91, "conversie": 2.9},
+  "samenvatting": "Taco Tijd blijft de populairste game. <b>Compass Kids</b> staat sinds 19 december in de App Store; bij Google is hij nog in review. Planet Hop wordt goed gedownload, maar verkocht deze week niets.",
+  "winkels": {
+    "google": [
+      {"game": "tacotijd", "status": "Live", "status_type": "live", "dl7": 84, "dl_tot": 211, "kopers7": 3, "kopers_tot": 5, "omzet7": 8.97},
+      {"game": "wackyisle", "status": "Live sinds 17/12", "status_type": "live", "dl7": 41, "dl_tot": 41, "kopers7": 1, "kopers_tot": 1, "omzet7": 2.99},
+      {"game": "planethop", "status": "Live sinds 18/12", "status_type": "live", "dl7": 27, "dl_tot": 27, "kopers7": 0, "kopers_tot": 0, "omzet7": 0},
+      {"game": "subsquad", "status": "Live sinds 18/12", "status_type": "live", "dl7": 33, "dl_tot": 33, "kopers7": 1, "kopers_tot": 1, "omzet7": 2.99},
+      {"game": "compasskids", "status": "In review", "status_type": "review", "dl7": "-", "dl_tot": "-", "kopers7": "-", "kopers_tot": "-", "omzet7": "-"}
+    ],
+    "apple": [
+      {"game": "tacotijd", "status": "Live", "status_type": "live", "dl7": 52, "dl_tot": 140, "kopers7": 2, "kopers_tot": 4, "omzet7": 5.98},
+      {"game": "wackyisle", "status": "Live", "status_type": "live", "dl7": 31, "dl_tot": 77, "kopers7": 1, "kopers_tot": 2, "omzet7": 2.99},
+      {"game": "planethop", "status": "Live", "status_type": "live", "dl7": 24, "dl_tot": 58, "kopers7": 0, "kopers_tot": 1, "omzet7": 0},
+      {"game": "subsquad", "status": "Live sinds 17/12", "status_type": "live", "dl7": 14, "dl_tot": 14, "kopers7": 1, "kopers_tot": 1, "omzet7": 2.99},
+      {"game": "compasskids", "status": "Live sinds 19/12", "status_type": "live", "dl7": 6, "dl_tot": 6, "kopers7": 0, "kopers_tot": 0, "omzet7": 0}
+    ]
+  },
+  "reviews": [
+    {"sterren": 5, "game": "Taco Tijd", "winkel": "Google Play", "tekst": "Mijn dochter speelt het elke dag na school."},
+    {"sterren": 3, "game": "Wacky Isle", "winkel": "App Store", "tekst": "Leuk, maar te weinig gratis eilanden."}
+  ],
+  "acties": [
+    {"icoon": "✅", "titel": "Compass Kids goedgekeurd door Apple (19/12).", "tekst": "De kaart op leerpret.be/games kan zichtbaar worden, met de App Store-link erbij.", "wie": "claude"},
+    {"icoon": "⚠️", "titel": "Planet Hop: 51 downloads, maar geen enkele aankoop.", "tekst": "Misschien komt de betaalmuur te vroeg of te laat. Bekijk dat eens.", "wie": "arnold"},
+    {"icoon": "💬", "titel": "Review van 3 sterren voor Wacky Isle.", "tekst": "Reageer er kort op in App Store Connect.", "wie": "arnold"}
+  ],
+  "goed_om_te_weten": [
+    "<b>Ontbrekende cijfers:</b> de Apple-cijfers van 20 en 21 december waren nog niet beschikbaar. Apple loopt 1 à 2 dagen achter; ze komen in het rapport van volgende week."
+  ]
+}

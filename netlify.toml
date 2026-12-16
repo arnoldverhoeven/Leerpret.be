@@ -221,3 +221,10 @@
   to = "/404"
   status = 404
   force = true
+
+# rapport: script voor het wekelijkse app-rapport, niet publiek
+[[redirects]]
+  from = "/rapport/*"
+  to = "/404"
+  status = 404
+  force = true
