@@ -146,6 +146,28 @@
   status = 301
   force = true
 
+# compass-kids: privacyverklaring op een kort adres (staat in de app-winkels)
+[[redirects]]
+  from = "/compass-kids/privacy"
+  to = "/george/compass-kids/privacy.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/compass-kids/privacy.html"
+  to = "/george/compass-kids/privacy.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/compass-kids/fonts/*"
+  to = "/george/compass-kids/fonts/:splat"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/compass-kids-app/*"
+  to = "/404"
+  status = 404
+  force = true
+
 # sub-squad: privacyverklaring blijft op het oude adres (staat in de app-winkels), de rest gaat naar de games-pagina
 [[redirects]]
   from = "/sub-squad/privacy"

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Compass Kids</string>
+    <string name="title_activity_main">Compass Kids</string>
+    <string name="package_name">be.agvit.compasskids</string>
+    <string name="custom_url_scheme">be.agvit.compasskids</string>
+</resources>

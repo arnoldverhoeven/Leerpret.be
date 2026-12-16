@@ -1,0 +1,9 @@
+{
+  "appId": "be.agvit.compasskids",
+  "appName": "Compass Kids",
+  "webDir": "www",
+  "backgroundColor": "#2a7ad0",
+  "android": { "backgroundColor": "#2a7ad0", "allowMixedContent": false },
+  "ios": { "contentInset": "never", "backgroundColor": "#2a7ad0", "scrollEnabled": false },
+  "plugins": { "SplashScreen": { "launchAutoHide": true, "launchShowDuration": 1200, "backgroundColor": "#2a7ad0" } }
+}
