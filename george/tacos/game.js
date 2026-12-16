@@ -279,6 +279,7 @@ if(IN_APP){ try{ const App=capPlugin('App'); App.addListener('backButton',()=>{ 
 const PRODUCT='be.agvit.tacotime.volledig', GRATIS_DAGEN=2;
 let volledig=!IN_APP||lees('taco-volledig',false)===true, prijsTekst='€2,99', NP=null;
 if(IN_APP){ try{ NP=capPlugin('NativePurchases'); }catch{} }
+window.__iap={ get np(){ return !!NP; }, get full(){ return volledig; } }; // for automated purchase tests
 const isGekocht=l=>(l||[]).some(p=>p&&p.productIdentifier===PRODUCT&&(p.purchaseState==null||p.purchaseState==='1'||p.purchaseState==='PURCHASED'||p.purchaseState===1));
 function zetVolledig(){ volledig=true; schrijf('taco-volledig',true); }
 async function controleerAankoop(){ if(!NP)return; try{ const {purchases}=await NP.getPurchases({productType:'inapp'}); if(isGekocht(purchases))zetVolledig(); }catch{} try{ const {product}=await NP.getProduct({productIdentifier:PRODUCT,productType:'inapp'}); if(product&&product.priceString)prijsTekst=product.priceString; }catch{} }

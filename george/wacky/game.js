@@ -542,6 +542,7 @@ function tekenKleed(){
 const PRODUCT='be.agvit.wackyisle.volledig'; let prijsTekst='€2,99', NP=null;
 const capPlugin = n => { const C = window.Capacitor || {}; try { return C.registerPlugin ? C.registerPlugin(n) : (C.Plugins && C.Plugins[n]) || null; } catch (e) { return (C.Plugins && C.Plugins[n]) || null; } }; // the native bridge exposes plugins as Capacitor.Plugins (no @capacitor/core bundled)
 if(IN_APP){ try{ NP=capPlugin('NativePurchases'); }catch{} }
+window.__iap={ get np(){ return !!NP; }, get full(){ return volledig; }, open(){ naarBetaal(); } }; // for automated purchase tests
 const isGekocht=l=>(l||[]).some(p=>p&&p.productIdentifier===PRODUCT&&(p.purchaseState==null||p.purchaseState==='1'||p.purchaseState==='PURCHASED'||p.purchaseState===1));
 function zetVolledig(){ volledig=true; schrijf('wacky-volledig',true); }
 async function controleerAankoop(){ if(!NP)return; try{ const {purchases}=await NP.getPurchases({productType:'inapp'}); if(isGekocht(purchases))zetVolledig(); }catch{} try{ const {product}=await NP.getProduct({productIdentifier:PRODUCT,productType:'inapp'}); if(product&&product.priceString)prijsTekst=product.priceString; }catch{} }

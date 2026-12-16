@@ -1,6 +1,6 @@
 {
   "name": "taco-time",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "Taco Tijd - app-versie van het spel uit ../tacos",
   "scripts": {
