@@ -124,12 +124,15 @@ function missionCard() {
 }
 /* ---------- controls ---------- */
 const stuur = $('#stuur'), knuppel = $('#knuppel'), turbo = $('#turbo'), landB = $('#land');
-let stickId = null;
-stuur.addEventListener('pointerdown', e => { stickId = e.pointerId; stuur.setPointerCapture(e.pointerId); stick(e); });
-stuur.addEventListener('pointermove', e => { if (e.pointerId === stickId) stick(e); });
-const stickEnd = e => { if (e.pointerId !== stickId) return; stickId = null; input.x = input.y = 0; knuppel.style.transform = ''; };
-stuur.addEventListener('pointerup', stickEnd); stuur.addEventListener('pointercancel', stickEnd);
-function stick(e) { const r = stuur.getBoundingClientRect(), h = r.width / 2; let x = (e.clientX - r.left - h) / h, y = (e.clientY - r.top - h) / h; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } input.x = x; input.y = y; knuppel.style.transform = `translate(${x * h * .62}px,${y * h * .62}px)`; }
+let stickId = null, stickOK = false, sox = 0, soy = 0;
+const cvsJ = document.querySelector('canvas');
+// the joystick appears wherever you touch the game (like in Wacky Isle and Planet Hop)
+cvsJ.addEventListener('pointerdown', e => { if (!stickOK || paused || stickId !== null) return; stickId = e.pointerId; sox = e.clientX; soy = e.clientY;
+  stuur.style.left = sox + 'px'; stuur.style.top = soy + 'px'; stuur.hidden = false; knuppel.style.transform = ''; input.x = input.y = 0; try { cvsJ.setPointerCapture(e.pointerId); } catch (er) {} });
+cvsJ.addEventListener('pointermove', e => { if (e.pointerId === stickId) stick(e); });
+const stickEnd = e => { if (e && e.pointerId !== stickId) return; stickId = null; input.x = input.y = 0; knuppel.style.transform = ''; stuur.hidden = true; };
+cvsJ.addEventListener('pointerup', stickEnd); cvsJ.addEventListener('pointercancel', stickEnd);
+function stick(e) { const h = stuur.offsetWidth / 2 || 70; let x = (e.clientX - sox) / h, y = (e.clientY - soy) / h; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } input.x = x; input.y = y; knuppel.style.transform = `translate(${x * h * .62}px,${y * h * .62}px)`; }
 turbo.addEventListener('pointerdown', e => { input.boost = true; input.jumpHit = true; turbo.classList.add('aan'); turbo.setPointerCapture(e.pointerId); });
 const tEnd = () => { input.boost = false; turbo.classList.remove('aan'); };
 turbo.addEventListener('pointerup', tEnd); turbo.addEventListener('pointercancel', tEnd);
@@ -143,7 +146,7 @@ function stickXY() { const k = input.keys;
 const holding = () => input.boost || input.keys.Space || input.keys.ShiftLeft || input.keys.ShiftRight;
 function controls(mode) {
   const sub = mode === 'sub', walk = mode === 'walk';
-  stuur.hidden = turbo.hidden = !(sub || walk);
+  stickOK = sub || walk; turbo.hidden = !stickOK; if (!stickOK && stickId !== null) stickEnd();
   turbo.textContent = walk ? 'JUMP' : '🔥 UP'; turbo.classList.toggle('spring', walk); turbo.setAttribute('aria-label', walk ? 'Jump' : 'Heat the balloon to go up');
   if (!sub && !walk) landB.hidden = true;
 }
