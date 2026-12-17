@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Robo Wobble: Educational Game</title>
+<meta name="theme-color" content="#1b1f3a">
+<style>
+@font-face{font-family:'Baloo 2';font-weight:500 700;font-display:swap;src:url('../compass-kids/fonts/baloo2-700.woff') format('woff')}
+@font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url('../compass-kids/fonts/baloo2-800.woff') format('woff')}
+:root{--navy:#1b1f3a;--cream:#fffdf5;--orange:#ff7a1a;--yellow:#ffcc1f;--pink:#e85a9b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#1b1f3a;font-family:'Baloo 2',system-ui,sans-serif;color:var(--navy);touch-action:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+button{font-family:inherit;cursor:pointer}
+.knop{border:3px solid var(--navy);border-radius:18px;background:var(--cream);color:var(--navy);font-weight:800;font-size:19px;padding:6px 16px;box-shadow:0 4px 0 var(--navy);transition:transform .08s}
+.knop:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy)}
+.knop.groot{background:var(--orange);color:#fff;font-size:24px;padding:8px 22px}
+.knop.geel{background:var(--yellow)}
+.knop:disabled{opacity:.45}
+.pil{background:var(--cream);border:3px solid var(--navy);border-radius:999px;padding:1px 12px;font-weight:800;font-size:18px;box-shadow:0 3px 0 var(--navy);display:flex;align-items:center;gap:4px;white-space:nowrap;pointer-events:auto}
+#balk{position:fixed;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;display:flex;gap:7px;z-index:5;pointer-events:none;align-items:center;flex-wrap:wrap}
+#balk .r{margin-left:auto}
+#balk button.pil{cursor:pointer;font-family:inherit;color:var(--navy)}
+#missie{position:fixed;top:calc(52px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:4;background:var(--cream);border:3px solid var(--navy);border-radius:16px;padding:3px 12px;font-weight:800;font-size:15px;box-shadow:0 3px 0 var(--navy);text-align:center;max-width:calc(100% - 24px);line-height:1.2;pointer-events:none}
+#missie small{display:block;font-weight:700;font-size:13px;opacity:.8}
+#stuur{position:fixed;z-index:9;translate:-50% -50%;pointer-events:none;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,#ffffff22,#ffffff0c 60%,#ffffff2a);box-shadow:inset 0 0 0 3px #ffffff55}
+#knuppel{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd08a,var(--orange) 55%,#c24f00);box-shadow:0 6px 14px #0008}
+#spring{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:6;width:96px;height:96px;border-radius:50%;border:4px solid var(--navy);background:radial-gradient(circle at 35% 30%,#9be7ff,#2f9be0 60%,#1d5fa0);color:#fff;font-weight:800;font-size:19px;box-shadow:0 5px 0 var(--navy);text-shadow:0 2px 0 #0006}
+#actie{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;white-space:nowrap;animation:wiebel 1.2s infinite}
+@keyframes wiebel{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.06)}}
+#praat{position:fixed;z-index:4;background:#fff;border:3px solid var(--navy);border-radius:16px;padding:5px 11px;font-weight:800;font-size:16px;max-width:230px;transform:translate(-50%,-100%);pointer-events:none;line-height:1.2}
+#praat:after{content:'';position:absolute;left:50%;bottom:-11px;margin-left:-8px;border:8px solid transparent;border-top-color:var(--navy)}
+#melding{position:fixed;left:50%;top:calc(118px + env(safe-area-inset-top));transform:translateX(-50%);z-index:7;background:var(--navy);color:#fff;border-radius:14px;padding:5px 14px;font-weight:800;font-size:16px;max-width:calc(100% - 30px);text-align:center;pointer-events:none}
+#banner{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);z-index:12;font-weight:800;font-size:38px;color:var(--yellow);-webkit-text-stroke:2px var(--navy);text-shadow:0 5px 0 var(--navy);text-align:center;pointer-events:none;white-space:nowrap;animation:ban 2.4s ease-out forwards}
+#banner small{display:block;font-size:20px;color:#fff;-webkit-text-stroke:0;text-shadow:0 2px 0 var(--navy)}
+@keyframes ban{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}12%{transform:translate(-50%,-50%) scale(1.12);opacity:1}20%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
+.labels{position:fixed;inset:0;pointer-events:none;z-index:3}
+.lab{position:absolute;transform:translate(-50%,-100%);background:var(--navy);color:#fff;border-radius:11px;padding:1px 9px;font-weight:800;font-size:14px;white-space:nowrap}
+.lab.done{background:#3fa34d}.lab.next{background:var(--orange);font-size:16px}.lab.lock{background:#555d70}
+/* title */
+#titel{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+#titel h1{margin:calc(14vh + env(safe-area-inset-top)) 0 0;font-size:clamp(54px,15vw,92px);line-height:.88;color:var(--yellow);-webkit-text-stroke:3px var(--navy);text-shadow:0 6px 0 var(--navy);text-align:center}
+#titel p{margin:12px 0 0;font-size:19px;font-weight:800;background:var(--cream);border:3px solid var(--navy);border-radius:999px;padding:0 14px}
+#titel .knoppen{margin-top:auto;margin-bottom:calc(9vh + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;align-items:center;pointer-events:auto}
+#titel .knop.groot{font-size:30px;padding:8px 40px}
+/* code panel */
+#code{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:8;background:var(--cream);border:3px solid var(--navy);border-radius:22px;box-shadow:0 5px 0 var(--navy);padding:8px 10px 10px;max-width:640px;margin:0 auto}
+#code .kop{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+#code .kop b{font-size:18px;line-height:1.1;flex:1}
+#code .kop b small{display:block;font-size:13px;font-weight:700;opacity:.75}
+#code .doel{display:flex;gap:6px;font-size:12px;font-weight:800;margin-bottom:6px;flex-wrap:wrap}
+#code .doel span{background:#fff3cf;border:2px solid var(--navy);border-radius:999px;padding:0 8px}
+#code .doel span.ok{background:#c8f0c0}
+.rij{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tile{width:46px;height:46px;border-radius:13px;border:3px solid var(--navy);display:grid;place-items:center;font-size:24px;font-weight:800;color:#fff;box-shadow:0 3px 0 var(--navy);position:relative;padding:0;font-family:inherit}
+.tile small{position:absolute;right:2px;bottom:-1px;font-size:13px;color:#fff;text-shadow:0 1px 0 #000}
+.t1{background:#2f9be0}.t2{background:#ff8a1f}.t3{background:#7a4fd0}.t4{background:#3fa34d}.t5{background:#e85a9b}.t6{background:#17a2a8}
+.slot{width:46px;height:46px;border-radius:13px;border:3px dashed #9aa0b8}
+.tile.run{outline:4px solid var(--yellow);outline-offset:2px;transform:translateY(-4px)}
+.tile.hint{animation:hintp .7s infinite}
+@keyframes hintp{0%,100%{transform:scale(1)}50%{transform:scale(1.15);box-shadow:0 0 0 5px #ffcc1f}}
+#prog{min-height:52px}
+#tray{margin-top:8px;padding-top:8px;border-top:2px dashed #c9cbe0}
+#go{margin-left:auto;font-size:22px;padding:5px 16px}
+#codeX{font-size:15px;padding:2px 10px}
+/* result */
+.paneel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:15;background:var(--cream);border:4px solid var(--navy);border-radius:26px;box-shadow:0 7px 0 var(--navy);padding:16px 18px;width:min(360px,calc(100% - 28px));text-align:center}
+.paneel h2{margin:0;font-size:28px;line-height:1.1}
+.paneel p{margin:6px 0 12px;font-size:17px;font-weight:700;line-height:1.25}
+.sterren{font-size:44px;letter-spacing:4px;margin:4px 0}
+.sterren i{font-style:normal;display:inline-block;opacity:.25;filter:grayscale(1)}
+.sterren i.aan{opacity:1;filter:none;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.3)}100%{transform:scale(1)}}
+.paneel .rij{justify-content:center}
+.dim{position:fixed;inset:0;z-index:14;background:#0b0d1e88}
+/* world map */
+#kaart{position:fixed;inset:0;z-index:16;background:linear-gradient(#2a2f5e,#1b1f3a);overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) 12px 30px;touch-action:pan-y}
+#kaart h2{color:#fff;margin:0 0 10px;font-size:30px;text-align:center}
+#kaart .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;max-width:820px;margin:0 auto}
+.wk{border:4px solid var(--navy);border-radius:20px;background:var(--cream);box-shadow:0 5px 0 #0008;padding:8px;text-align:center;position:relative;cursor:pointer;color:var(--navy)}
+.wk .em{font-size:46px;line-height:1.1}
+.wk b{display:block;font-size:17px;line-height:1.1}
+.wk small{display:block;font-weight:800;font-size:14px;opacity:.85}
+.wk.dicht{background:#c9cbe0}
+.wk .slotje{position:absolute;top:6px;right:8px;font-size:20px}
+.wk.betaal{background:linear-gradient(#fff0f8,#ffd6ec)}
+.wk.hier{outline:4px solid var(--yellow)}
+#kaartDicht{display:block;margin:14px auto 0}
+/* workshop */
+#shop{position:fixed;inset:0;z-index:16;background:linear-gradient(#fff6dc,#ffe7b0);overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) 12px 30px;touch-action:pan-y}
+#shop h2{margin:0;font-size:30px;text-align:center}
+#shop .tabs{display:flex;gap:8px;justify-content:center;margin:8px 0 12px}
+#shop .tabs .aan{background:var(--orange);color:#fff}
+#shop .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;max-width:720px;margin:0 auto}
+.it{border:3px solid var(--navy);border-radius:18px;background:#fff;padding:6px;text-align:center;box-shadow:0 4px 0 var(--navy);cursor:pointer}
+.it img{width:100%;aspect-ratio:1;display:block}
+.it b{display:block;font-size:16px}
+.it small{font-weight:800}
+.it.aan{background:#d8f5cf}
+#shopDicht{display:block;margin:14px auto 0}
+/* paywall */
+#slot{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:18;background:var(--cream);border:4px solid var(--navy);border-radius:24px;padding:14px 16px;box-shadow:0 6px 0 var(--navy);max-width:520px;margin:0 auto}
+#slot h3{margin:0;font-size:25px;line-height:1.1}
+#slot p{margin:6px 0 10px;font-size:16px;font-weight:700;line-height:1.25}
+#slot .knop{width:100%;margin-top:8px}
+#slotKoop{font-size:22px}
+#slotMsg{font-weight:800;color:#c0392b;min-height:1em;font-size:15px}
+#kijk{position:fixed;top:calc(52px + env(safe-area-inset-top));right:10px;z-index:6}
+@media (max-width:420px){.tile,.slot{width:40px;height:40px;font-size:21px;border-radius:11px}.pil{font-size:16px;padding:0 9px}#spring{width:84px;height:84px;font-size:17px}}
+</style></head>
+<body>
+<canvas id="c"></canvas>
+<div class="labels" id="labels"></div>
+<div id="balk" hidden>
+  <div class="pil">🔩 <span id="nutN">0</span></div>
+  <div class="pil">⭐ <span id="sterN">0</span></div>
+  <div class="pil" id="wNaam">🔩 Junkyard</div>
+  <button class="pil r" id="kaartB" aria-label="Worlds">🌍</button>
+  <button class="pil" id="shopB" aria-label="Workshop">🛠️</button>
+  <button class="pil" id="geluidB" aria-label="Sound">🔊</button>
+</div>
+<div id="missie" hidden></div>
+<div class="pil" id="kijk" hidden>👀 <span id="kijkN">0:45</span></div>
+<div id="stuur" hidden><div id="knuppel"></div></div>
+<button id="spring" hidden>JUMP</button>
+<button class="knop groot" id="actie" hidden></button>
+<div id="praat" hidden></div>
+<div id="melding" hidden></div>
+<div id="banner" hidden></div>
+
+<div id="titel">
+  <h1>Robo<br>Wobble</h1>
+  <p>Code your clumsy robot friend!</p>
+  <div class="knoppen"><button class="knop groot" id="start">▶ Let's go!</button></div>
+</div>
+
+<div id="code" hidden>
+  <div class="kop"><b id="cTitel">Puzzle</b><button class="knop" id="hintB">💡</button><button class="knop" id="codeX">✖</button></div>
+  <div class="doel" id="doel"></div>
+  <div class="rij" id="prog"></div>
+  <div class="rij" id="tray"></div>
+</div>
+
+<div class="dim" id="dim" hidden></div>
+<div class="paneel" id="uitslag" hidden>
+  <h2 id="uTitel">Yay!</h2>
+  <div class="sterren" id="uSter"><i>⭐</i><i>⭐</i><i>⭐</i></div>
+  <p id="uTekst"></p>
+  <div class="rij"><button class="knop" id="uOpnieuw">↺ Again</button><button class="knop groot" id="uVerder">▶ Next</button></div>
+</div>
+
+<div id="kaart" hidden><h2>🌍 Robot Worlds</h2><div class="grid" id="kGrid"></div><button class="knop" id="kaartDicht">⬅ Back</button></div>
+<div id="shop" hidden><h2>🛠️ Bolt's Workshop</h2><div style="text-align:center;font-weight:800">You have 🔩 <span id="shopN">0</span></div>
+  <div class="tabs"><button class="knop aan" data-tab="head">Heads</button><button class="knop" data-tab="paint">Paint</button></div>
+  <div class="grid" id="sGrid"></div><button class="knop groot" id="shopDicht">✔ Done</button></div>
+
+<div id="slot" hidden>
+  <h3 id="slotTitel">Unlock all robot worlds</h3>
+  <p id="slotTekst"></p>
+  <button class="knop groot" id="slotKoop">🤖 Unlock all worlds</button>
+  <div id="slotMsg"></div>
+  <div id="slotCode" hidden><input id="slotIn" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="Code" style="font:800 28px/1 'Baloo 2',sans-serif;text-align:center;width:100%;border-radius:14px;border:3px solid var(--navy);padding:6px;margin-top:8px"><button class="knop" id="slotOk">✔ OK</button></div>
+  <div style="display:flex;gap:8px"><button class="knop" id="slotHerstel" style="flex:1;font-size:15px">↺ Restore</button><button class="knop" id="slotCodeB" style="flex:1;font-size:15px">🔑 Code</button></div>
+  <button class="knop" id="slotTerug">⬅ Later</button>
+</div>
+
+<script src="engine.js"></script>
+<script src="bolt.js"></script>
+<script src="levels.js"></script>
+<script src="world.js"></script>
+<script src="game.js"></script>
+</body></html>
