@@ -1,8 +1,8 @@
 {
   "name": "taco-time",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
-  "description": "Taco Tijd - app-versie van het spel uit ../tacos",
+  "description": "Taco Team - app version of the game in ../george/tacos",
   "scripts": {
     "www": "node build-www.mjs",
     "sync": "node build-www.mjs && cap sync",

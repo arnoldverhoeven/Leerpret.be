@@ -1,4 +1,4 @@
-# Taco Tijd – de app
+# Taco Team (eerder Taco Tijd) – de app
 
 De app is dezelfde game als op https://leerpret.be/tacos. Alle spelcode staat in `../tacos/`: pas je daar iets aan, dan komt het in de website én in de app. Deze map pakt het spel in als app voor Android en iOS (Capacitor).
 
@@ -51,33 +51,34 @@ Maandag en dinsdag zijn gratis. Woensdag tot vrijdag ontgrendel je met één een
 - Samen spelen blijft gratis. Op leerpret.be/tacos is alles gratis.
 - Om geld te ontvangen moeten de *Overeenkomst voor betaalde apps* (Apple) en het *betalingsprofiel* (Google) in orde zijn.
 
-## Winkelteksten
+## Winkelteksten (Engels, sinds 1.0.4 heet de app Taco Team)
 
-**Naam:** Taco Tijd
-**Ondertitel (iOS, max. 30):** Rekenen aan de tacokraam
-**Korte beschrijving (Play, max. 80):** Raap blaadjes, verkoop taco's van 3 euro en word rekenbaas van de speelplaats!
-**Trefwoorden (iOS):** rekenen,maaltafels,tafels,geld,wisselgeld,euro,leerspel,kinderen,school,speelplaats,taco,optellen
+**Naam:** Taco Team: Educational Game
+**Ondertitel (iOS, max. 30):** Maths at the taco stand
+**Promotietekst (iOS):** Grab leaves on the playground, make tacos and become the maths boss of the playground. Alone or with a friend!
+**Korte beschrijving (Play, max. 80):** Grab money leaves, make tacos and practise maths with money at your taco stand!
+**Trefwoorden (iOS):** maths,math,money,change,times tables,counting,adding,learning,kids,school,playground,taco,euro
 
 **Beschrijving:**
-Taco Tijd! Op de speelplaats staat een tacokraam, en de herfstblaadjes zijn je geld: geel is 1 euro, oranje 2 euro en rood 5 euro.
+Taco Team! There is a taco stand on the playground, and the autumn leaves are your money: yellow is €1, orange €2 and red €5.
 
-• Raap zoveel mogelijk blaadjes voor de bel gaat, maar pas op voor de bal!
-• Koop tacobakjes en open je kraam.
-• Maak elke taco precies zoals de klant hem wil.
-• Reken uit wat de klant moet betalen: een taco kost 3 euro.
-• Geef het juiste wisselgeld terug.
+• Grab as many leaves as you can before the bell rings, but watch out for the ball!
+• Buy taco shells and open your stand.
+• Make every taco exactly the way the customer wants it.
+• Work out how much the customer has to pay: one taco costs €3.
+• Give back the right change.
 
-Speel een hele schoolweek van maandag tot het grote tacofeest op vrijdag. Elke dag is anders: regen, wind en een juf met grote honger.
+Play a whole school week, from Monday to the big taco party on Friday. Every day is different: rain, wind and a very hungry teacher.
 
-**Samen spelen:** daag een vriend uit met een code van 4 letters. Jullie rapen samen blaadjes op dezelfde speelplaats en verkopen daarna om het snelst. Wie het meeste euro heeft, wint!
+Play together: challenge a friend with a 4-letter code. You grab leaves on the same playground and then race to sell the most tacos. Whoever has the most money wins!
 
-Kies in de kleedkamer haar, kleren en superkrachten voor negen kinderen.
+In the dressing room you choose hair, clothes and super powers for nine kids.
 
-Maandag en dinsdag zijn gratis. Met één aankoop speel je de hele week.
+Monday and Tuesday are free. One purchase unlocks the whole week.
 
-Gemaakt in België voor kinderen van 6 tot 10 jaar. Geen reclame, geen chat en geen account nodig.
+Made in Belgium for children aged 6 to 10. No ads, no chat and no account needed.
 
-**English (short):** Collect autumn leaves as money, sell tacos for 3 euros and master multiplication and change. Play a full school week or challenge a friend with a 4-letter code. No ads, no chat, no account.
+**Wat is er nieuw (1.0.4):** Taco Tijd is now Taco Team! The game is fully in English, with clearer pictures of the ingredients and the extras for your stand.
 
 ## Antwoorden voor de formulieren
 

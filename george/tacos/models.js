@@ -6,8 +6,9 @@ const HUID = ['#ffd9b8','#f0bd92','#d79a6b','#b0744a','#85532f'];
 const HAARKLEUR = ['#2a1b14','#4a2d1c','#7b4a26','#b9812f','#e8c063','#b8452b'];
 const TRUI = ['#e5392f','#ff8a1f','#f7c21b','#3fa34d','#17a2a8','#2f6fe0','#7a4fd0','#e85a9b'];
 const HAAR = ['kort','stekels','krullen','kuif','pet','lang','staart','knotjes','vlechten'];
-const RAAP = {snel:['Supersnel','Loopt sneller'], magneet:['Magneet','Trekt blaadjes aan'], geluk:['Geluksvogel','Vindt meer rode blaadjes']};
-const KRAAM = {geduld:['Gezellig','Klanten wachten langer'], fooi:['Fooienkampioen','1 euro fooi per klant'], hulp:['Rekenwonder','Krijgt een rekentip']};
+const RAAP = {snel:['Super fast','Runs faster'], magneet:['Magnet','Pulls leaves closer'], geluk:['Lucky','Finds more red leaves']};
+const KRAAM = {geduld:['Friendly','Customers wait longer'], fooi:['Tip champion','€1 tip per customer'], hulp:['Math whiz','Gets a math tip']};
+const HAARNAAM = {kort:'Short',stekels:'Spiky',krullen:'Curly',kuif:'Quiff',pet:'Cap',lang:'Long',staart:'Ponytail',knotjes:'Buns',vlechten:'Braids'};
 // Uiterlijk en krachten zijn verzonnen: in de kleedkamer kan je alles aanpassen.
 const KIDS = [
   {naam:'George',         huid:0, haar:'kuif',     hk:2, trui:5, raap:'snel',    kraam:'geduld'},
@@ -104,15 +105,68 @@ const tacoPunt=(x,s)=>{ const k=Math.sign(s)||1,q=Math.abs(s); if(q<Tr*TA){const
 const tacoSchelp=()=>G.sheet((u,v)=>{const a=(u-.5)*Math.PI,x=TR*Math.sin(a),h=TR*Math.cos(a);return tacoPunt(x,(v*2-1)*h*.92);},28,28,.035);
 const rand=x=>Math.max(0,TR*Math.sqrt(Math.max(0,1-(x/TR)**2))*.92-Tr*TA)*Math.sin(TA)-Tr*Math.cos(TA);
 const ING = {
-  kip:   {naam:'Kip',    stuk:(b,m,r)=>b.add(G.rbox(.13,.1,.1,.04,1),M4.mul(m,T(0,0,0,r()*3,r()*3,r()*3)),r()>.5?'#c9793a':'#a85d28')},
-  sla:   {naam:'Sla',    stuk:(b,m,r)=>b.add(G.sheet((u,v)=>{const a=(u-.5)*2.4;return[Math.sin(a)*.12*(.4+v),v*.14+.02*Math.sin(u*25),.04*Math.sin(u*18)*v];},12,4,.01),M4.mul(m,T(0,-.06,0,r()-.5,r()*6,r()-.5)),r()>.5?'#6cc52f':'#4aa524')},
-  kaas:  {naam:'Kaas',   stuk:(b,m,r)=>b.add(G.rbox(.19,.032,.032,.01,1),M4.mul(m,T(0,.02,0,r()-.5,r()*6,r()-.5)),'#ffc526')},
-  tomaat:{naam:'Tomaat', stuk:(b,m,r)=>b.add(G.rbox(.1,.1,.1,.03,1),M4.mul(m,T(0,0,0,r()*3,r()*3,r()*3)),'#e5281e',5)},
-  mais:  {naam:'Maïs',   stuk:(b,m,r)=>b.add(SPHs,M4.mul(m,T(0,0,0,0,0,0,.055,.048,.05)),'#ffdf3d',5)},
-  saus:  {naam:'Salsa',  stuk:(b,m,r)=>b.add(SPHs,M4.mul(m,T(0,.03,0,0,0,0,.085,.04,.07)),'#b3150f',5)}
+  kip:   {naam:'Chicken',    stuk:(b,m,r)=>b.add(G.rbox(.13,.1,.1,.04,1),M4.mul(m,T(0,0,0,r()*3,r()*3,r()*3)),r()>.5?'#c9793a':'#a85d28')},
+  sla:   {naam:'Lettuce',    stuk:(b,m,r)=>b.add(G.sheet((u,v)=>{const a=(u-.5)*2.4;return[Math.sin(a)*.12*(.4+v),v*.14+.02*Math.sin(u*25),.04*Math.sin(u*18)*v];},12,4,.01),M4.mul(m,T(0,-.06,0,r()-.5,r()*6,r()-.5)),r()>.5?'#6cc52f':'#4aa524')},
+  kaas:  {naam:'Cheese',   stuk:(b,m,r)=>b.add(G.rbox(.2,.026,.026,.009,1),M4.mul(m,T(0,.02,0,r()-.5,r()*6,r()-.5)),r()>.5?'#f39a12':'#f7ae2a',6)},
+  tomaat:{naam:'Tomato', stuk:(b,m,r)=>{const q=M4.mul(m,T(0,0,0,r()*3,r()*3,r()*3));b.add(G.rbox(.1,.1,.1,.03,1),q,'#e5281e',5);b.add(G.rbox(.07,.102,.07,.02,1),q,'#ff7a5c');}},
+  mais:  {naam:'Corn',   stuk:(b,m,r)=>b.add(SPHs,M4.mul(m,T(0,0,0,0,0,0,.045,.04,.045)),'#ffe86a',5)},
+  saus:  {naam:'Salsa',  stuk:(b,m,r)=>{b.add(SPHs,M4.mul(m,T(0,.03,0,0,0,0,.09,.035,.075)),'#9e1a10',5);b.add(SPHs,M4.mul(m,T(.03,.06,.01,0,0,0,.018,.01,.018)),'#3f9a2a');}}
 };
 const INGS = Object.keys(ING);
 const M = {}; // alle gebouwde meshes
+
+/* ---------- plaatjes voor de knoppen: herkenbare, hele voorwerpen ---------- */
+function bouwIco(){
+  const I={}, rg=(seed=>()=>{seed=(seed*16807)%2147483647;return seed/2147483647;})(7);
+  // kippenbout
+  { const b=new Build();
+    b.add(G.lathe([[0,-.24],[.09,-.2],[.15,-.1],[.16,.02],[.12,.12],[.06,.17],[.035,.2],[0,.21]],20),T(0,.02,0,0,0,.5),'#b8682c',5);
+    b.add(G.cyl(.03,.03,.16,10),T(-.13,.24,0,0,0,.5),'#fff6e6',6); b.add(SPHs,T(-.17,.31,-.02,0,0,0,.045),'#fff6e6',6); b.add(SPHs,T(-.15,.32,.03,0,0,0,.045),'#fff6e6',6);
+    I.kip=b.mesh(); }
+  // krop sla
+  { const b=new Build(); b.add(SPH,T(0,0,0,0,0,0,.2,.17,.2),'#a6e06a');
+    for(let i=0;i<9;i++){const a=i/9*6.283;b.add(G.sheet((u,v)=>{const x=(u-.5)*2;return[x*.17*(.4+v*.8),v*.3+.03*Math.sin(u*20)*v,-.05*x*x+.04*Math.sin(u*14)*v];},12,6,.012),T(Math.sin(a)*.12,-.15,Math.cos(a)*.12,-.35,a,0),i%2?'#5cbf2f':'#47a522');}
+    I.sla=b.mesh(); }
+  // stuk kaas (driehoek met gaatjes)
+  { const b=new Build(); b.add(G.lathe([[0,-.11],[.26,-.11],[.26,.11],[0,.11]],3),T(0,0,0,0,.52,0),'#ffc12e',6);
+    for(const[x,y,z,r]of[[.06,.04,.13,.035],[-.08,-.03,.12,.028],[.13,-.05,.06,.03],[-.12,.06,-.03,.025]])b.add(SPHs,T(x,y,z,0,0,0,r),'#d9900f',6);
+    I.kaas=b.mesh(); }
+  // tomaat
+  { const b=new Build(); b.add(SPHx,T(0,0,0,0,0,0,.22,.18,.22),'#e5281e',5);
+    for(let i=0;i<5;i++){const a=i/5*6.283;b.add(G.rbox(.1,.012,.035,.006,1),T(Math.sin(a)*.05,.175,Math.cos(a)*.05,0,a+1.57,-.25),'#3d9a2a');}
+    b.add(G.cyl(.012,.016,.07,8),T(0,.21,0),'#2f7d22'); I.tomaat=b.mesh(); }
+  // maiskolf
+  { const b=new Build(), L=.46, R=.085; b.add(G.capsule(R*.92,L,16),T(0,0,0,0,0,1.15),'#f0c540');
+    for(let i=0;i<14;i++)for(let j=0;j<10;j++){const y=-L/2+.03+i*(L-.06)/13,a=j/10*6.283+i*.31,q=M4.mul(T(0,0,0,0,0,1.15),T(Math.cos(a)*R,y,Math.sin(a)*R,0,-a,0,.03,.028,.022));b.add(SPHs,q,'#ffd93a',5);}
+    for(const s of[-1,1])b.add(G.sheet((u,v)=>[(u-.5)*.12*(1-v*.8),v*.36,.03*Math.sin(u*3.14)],8,6,.01),T(.2,-.1,s*.03,0,s*.5,-.4+s*.2),'#79c43a');
+    I.mais=b.mesh(); }
+  // fles salsa
+  { const b=new Build(); b.add(G.lathe([[0,-.24],[.1,-.24],[.11,-.21],[.11,.06],[.06,.14],[.04,.17],[.04,.2],[0,.2]],22),T(0,0,0),'#c42116',5);
+    b.add(G.cyl(.112,.112,.13,22),T(0,-.08,0),'#fff3d6',6); b.add(G.cyl(.045,.045,.06,14),T(0,.23,0),'#2f8f3a',5);
+    for(let i=0;i<3;i++)b.add(G.lathe([[0,-.03],[.018,-.01],[.012,.03],[0,.04]],8),T(-.04+i*.04,-.08,.11,1.57,0,.3*(i-1),.9),'#e53b1c'); // pepertjes op het etiket
+    I.saus=b.mesh(); }
+  // extra's
+  { const b=new Build(); for(const s of[-1,1]){const x=s*.12,z=s*.05; b.add(G.rbox(.13,.05,.3,.03,2),T(x,-.1,z),'#ffffff',6); b.add(G.rbox(.12,.11,.27,.05,2),T(x,-.03,z-.01),s>0?'#2f6fe0':'#e5392f',5); b.add(G.rbox(.1,.1,.1,.04,2),T(x,.04,z-.09),s>0?'#2f6fe0':'#e5392f',5); for(let k=0;k<3;k++)b.add(G.rbox(.09,.012,.012,.004,1),T(x,.03+k*.0,z+.02+k*.04),'#ffffff');}
+    I.schoenen=b.mesh(); }
+  { const b=new Build(); b.add(G.lathe([[0,-.13],[.2,-.13],[.25,.06],[.26,.08],[.23,.07],[.19,-.11],[0,-.11]],24),T(0,0,0),'#c9883e',3); b.add(G.torus(.21,.018,0,Math.PI,20,6),T(0,.07,0,0,0,0),'#a8692b',3);
+    for(const[x,z,c]of[[-.08,.04,'#ffc81a'],[.06,-.05,'#ff7a12'],[.02,.08,'#e01f1f']])b.add(G.rbox(.14,.01,.1,.004,1),T(x,.08,z,.3,x*9,.2),c);
+    I.mand=b.mesh(); }
+  // parasol met strepen: rode en witte banen
+  { const b=new Build(); for(let i=0;i<8;i++){const a0=i/8*6.283,a1=(i+1)/8*6.283;b.add(G.sheet((u,v)=>{const a=a0+(a1-a0)*u;return[Math.cos(a)*.34*(1-v),.06+v*.16,Math.sin(a)*.34*(1-v)];},6,3,.006),M4.id(),i%2?'#ffffff':'#e5392f',6);}
+    b.add(G.cyl(.012,.012,.52,8),T(0,-.18,0),'#6b4a2b'); b.add(SPHs,T(0,.23,0,0,0,0,.02),'#e5392f'); I.parasol=b.mesh(); }
+  { const b=new Build(); b.add(G.lathe([[0,-.22],[.085,-.22],[.09,-.2],[.09,.02],[.04,.1],[.03,.15],[0,.15]],20),T(0,0,0),'#6a2bd0',5);
+    b.add(G.cyl(.092,.092,.1,20),T(0,-.08,0),'#fff3d6',6); b.add(G.lathe([[0,-.02],[.04,-.02],[.05,.01],[.03,.05],[0,.06]],12),T(0,.17,0),'#ffc81a',5);
+    for(const[x,y,z]of[[-.16,.12,.05],[.15,.02,.08],[.13,.2,-.04]])b.add(G.lathe([[0,-.03],[.012,0],[0,.03]],4),T(x,y,z,.4,.6,0),'#ffd21f',4);
+    I.geheim=b.mesh(); }
+  { const b=new Build(); b.add(G.rbox(.46,.24,.14,.04,3),T(0,0,0),'#2b2f45',5); for(const x of[-.13,.13]){b.add(G.cyl(.075,.075,.02,20),T(x,0,.07,1.57,0,0),'#11131d');b.add(G.cyl(.03,.03,.024,14),T(x,0,.075,1.57,0,0),'#ff8a1f',5);}
+    b.add(G.rbox(.08,.04,.01,.008,1),T(0,.05,.072),'#7fd6ff',4); b.add(G.torus(.13,.016,0,Math.PI,16,6),T(0,.12,0),'#c9c9d4',5);
+    for(const[x,y]of[[-.2,.26],[.22,.22]]){b.add(SPHs,T(x,y,0,0,0,0,.025,.02,.02),'#ff4fa0');b.add(G.cyl(.006,.006,.07,6),T(x+.022,y+.04,0),'#ff4fa0');}
+    I.muziek=b.mesh(); }
+  { const b=new Build(); b.add(G.cyl(.18,.18,.03,28),T(0,-.12,0),'#3a2a20',5); b.add(G.lathe([[0,0],[.15,0],[.14,.05],[.1,.11],[.05,.14],[0,.145]],28),T(0,-.105,0),'#f4c430',5);
+    b.add(G.cyl(.015,.015,.05,8),T(0,.06,0),'#d6d6dc',5); b.add(G.cyl(.03,.03,.015,12),T(0,.09,0),'#d6d6dc',5); I.bel=b.mesh(); }
+  return I;
+}
+
 function bouwEten() {
   const s=new Build(); s.add(tacoSchelp(),M4.id(),'#f2b640'); for(let i=0;i<26;i++){const x=(rnd()-.5)*.7,sd=rnd()>.5?1:-1,q=tacoPunt(x,sd*(Tr*TA+rnd()*Math.max(0,rand(x)+.02)*.8));s.add(SPHs,T(q[0],q[1],q[2]+sd*.014,0,0,0,.018+.012*rnd(),.02,.006),'#d08f27');} M.schelp=s.mesh();
   const vul={kip:[10,.02],sla:[13,.1],kaas:[16,.15],tomaat:[8,.13],mais:[13,.16],saus:[7,.19]};
@@ -122,7 +176,7 @@ function bouwEten() {
     const g=new Build(); for(let i=0;i<48;i++){const r=.24*Math.sqrt(rnd()),a=rnd()*6.28;ING[k].stuk(g,T(Math.cos(a)*r,(.06-r*r)*3*rnd()+.02,Math.sin(a)*r),rnd);} M.berg[k]=g.mesh();
     M.kom[k]=new Build().add(G.lathe([[0,0],[.16,0],[.2,.03],[.29,.17],[.3,.19],[.27,.18],[.2,.13],[0,.12]],24),M4.id(),'#fffaf0',5).mesh();
   }
-  const reus=new Build(); reus.add(tacoSchelp(),M4.id(),'#f2b640'); for(const k of['kip','sla','tomaat','kaas','mais']){const[n,hy]=vul[k];for(let i=0;i<n;i++){const x=-.38+.76*(i+.5)/n;ING[k].stuk(reus,T(x,Math.max(-.02,rand(x)-.1)+hy*.9,(rnd()-.5)*.16),rnd);}} M.reus=reus.mesh();
+  const reus=new Build(); reus.add(tacoSchelp(),M4.id(),'#f2b640'); for(const k of['kip','sla','tomaat','kaas','mais']){const[n,hy]=vul[k];for(let i=0;i<n;i++){const x=-.38+.76*(i+.5)/n;ING[k].stuk(reus,T(x,Math.max(-.02,rand(x)-.1)+hy*.9,(rnd()-.5)*.16),rnd);}} M.reus=reus.mesh(); M.ico=bouwIco();
   // esdoornblad
   const tri=x=>1-Math.abs((x-Math.floor(x))*2-1), blad=kleur=>{const b=new Build(),r=a=>{const k=a/(Math.PI*2)+.5,lob=tri(k*5),q=.72+.28*Math.cos(a);return (.15+.2*lob*lob*.6+.2*lob*.4+.03*tri(k*25))*q+.03;}; b.add(G.sheet((u,v)=>{const a=(u-.5)*Math.PI*2,q=r(a)*Math.max(v,.02);return[Math.sin(a)*q,.02+.06*v*v*Math.pow(tri(u*5),1),Math.cos(a)*q];},100,5,.012),M4.id(),kleur); b.add(G.capsule(.012,.2,6),T(0,.0,-.16,Math.PI/2-.2),'#7a4a20'); return b.mesh();};
   M.blad={1:blad('#ffc81a'),2:blad('#ff7a12'),5:blad('#e01f1f')};
