@@ -107,12 +107,15 @@ function missionCard() {
 
 /* ---------- controls ---------- */
 const stuur = $('#stuur'), knuppel = $('#knuppel'), turbo = $('#turbo'), landB = $('#land');
-let stickId = null;
-stuur.addEventListener('pointerdown', e => { stickId = e.pointerId; stuur.setPointerCapture(e.pointerId); stick(e); });
-stuur.addEventListener('pointermove', e => { if (e.pointerId === stickId) stick(e); });
-const stickEnd = e => { if (e.pointerId !== stickId) return; stickId = null; input.x = input.y = 0; knuppel.style.transform = ''; };
-stuur.addEventListener('pointerup', stickEnd); stuur.addEventListener('pointercancel', stickEnd);
-function stick(e) { const r = stuur.getBoundingClientRect(), h = r.width / 2; let x = (e.clientX - r.left - h) / h, y = (e.clientY - r.top - h) / h; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } input.x = x; input.y = y; knuppel.style.transform = `translate(${x * h * .62}px,${y * h * .62}px)`; }
+let stickId = null, stickOK = false, sox = 0, soy = 0;
+const cvs = $('#c');
+// the joystick appears wherever you touch the game, like in Wacky Isle
+cvs.addEventListener('pointerdown', e => { if (!stickOK || paused || stickId !== null) return; stickId = e.pointerId; sox = e.clientX; soy = e.clientY;
+  stuur.style.left = sox + 'px'; stuur.style.top = soy + 'px'; stuur.hidden = false; knuppel.style.transform = ''; input.x = input.y = 0; try { cvs.setPointerCapture(e.pointerId); } catch (er) {} });
+cvs.addEventListener('pointermove', e => { if (e.pointerId === stickId) stick(e); });
+const stickEnd = e => { if (e && e.pointerId !== stickId) return; stickId = null; input.x = input.y = 0; knuppel.style.transform = ''; stuur.hidden = true; };
+cvs.addEventListener('pointerup', stickEnd); cvs.addEventListener('pointercancel', stickEnd);
+function stick(e) { const h = stuur.offsetWidth / 2 || 70; let x = (e.clientX - sox) / h, y = (e.clientY - soy) / h; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } input.x = x; input.y = y; knuppel.style.transform = `translate(${x * h * .62}px,${y * h * .62}px)`; }
 turbo.addEventListener('pointerdown', e => { input.boost = true; input.jumpHit = true; turbo.classList.add('aan'); turbo.setPointerCapture(e.pointerId); });
 const tEnd = () => { input.boost = false; turbo.classList.remove('aan'); };
 turbo.addEventListener('pointerup', tEnd); turbo.addEventListener('pointercancel', tEnd);
@@ -125,7 +128,7 @@ function stickXY() { const k = input.keys;
   return [clamp(input.x + kx, -1, 1), clamp(input.y + ky, -1, 1)]; }
 function controls(mode) {
   const flying = mode === 'fly', walking = mode === 'walk';
-  stuur.hidden = turbo.hidden = !(flying || walking);
+  stickOK = flying || walking; turbo.hidden = !stickOK; if (!stickOK && stickId !== null) stickEnd();
   turbo.textContent = walking ? 'JUMP' : 'BOOST'; turbo.classList.toggle('spring', walking); turbo.setAttribute('aria-label', walking ? 'Jump' : 'Boost');
   if (!flying && !walking) landB.hidden = true;
 }
@@ -199,16 +202,22 @@ landB.addEventListener('click', () => {
   if (RK.mode === 'fly' && near) return startLanding(near);
   if (RK.mode === 'walk' && use) use.go();
 });
-$('#slotTerug').addEventListener('click', () => { $('#slot').hidden = true; takeOff(); });
+let slotHud = false;
+$('#slotTerug').addEventListener('click', () => { $('#slot').hidden = true; if (slotHud) { slotHud = false; paused = false; W.frozen = !!QZ; return; } takeOff(); });
+// one tap from anywhere (flying or on any planet) opens the unlock screen
+function openUnlock() { if (S.unlocked) return; slotHud = true; paused = true; W.frozen = true; $('#kast').hidden = true; $('#slotMsg').textContent = '';
+  $('#slotTerug').textContent = '▶ Keep playing'; $('#slotTitel').textContent = 'Unlock the whole galaxy'; $('#slotTekst').textContent = `7 more planets with 31 missions, golden stickers, a toy train, pirate cannons, a rainbow race and lots more. One purchase, no ads, no subscriptions.`; $('#slot').hidden = false; }
+function updKoop() { const b = $('#koopB'); if (b) b.hidden = !IN_APP || !!S.unlocked; }
 /* ---------- buying the whole galaxy (app only) ---------- */
 const PRODUCT = 'be.agvit.planethop.galaxy'; let priceTxt = '€2.99', NP = null;
 const capPlugin = n => { const C = window.Capacitor || {}; try { return C.registerPlugin ? C.registerPlugin(n) : (C.Plugins && C.Plugins[n]) || null; } catch (e) { return (C.Plugins && C.Plugins[n]) || null; } }; // the native bridge exposes plugins as Capacitor.Plugins (no @capacitor/core bundled)
 if (IN_APP) { try { NP = capPlugin('NativePurchases'); } catch (e) {} }
 const owns = l => (l || []).some(p => p && p.productIdentifier === PRODUCT && (p.purchaseState == null || p.purchaseState === '1' || p.purchaseState === 'PURCHASED' || p.purchaseState === 1));
 function unlockAll() { S.unlocked = true; save(); reallySave(); }
-async function checkBuy() { if (!NP) return; try { const { purchases } = await NP.getPurchases({ productType: 'inapp' }); if (owns(purchases)) unlockAll(); } catch (e) {}
+async function checkBuy() { updKoop(); if (!NP) return; try { const { purchases } = await NP.getPurchases({ productType: 'inapp' }); if (owns(purchases)) { unlockAll(); updKoop(); } } catch (e) {}
   try { const { product } = await NP.getProduct({ productIdentifier: PRODUCT, productType: 'inapp' }); if (product && product.priceString) { priceTxt = product.priceString; $('#slotKoop').textContent = `🌌 Unlock the whole galaxy · ${priceTxt}`; } } catch (e) {} }
-function bought() { unlockAll(); $('#slot').hidden = true; SND.win(); banner('The whole galaxy is yours! 🌌', 'All planets unlocked'); peekT = 0; $('#kijk').hidden = true; W.frozen = false; missionCard(); markers(); }
+function bought() { unlockAll(); $('#slot').hidden = true; updKoop(); if (slotHud) { slotHud = false; paused = false; W.frozen = !!QZ; } SND.win(); banner('The whole galaxy is yours! 🌌', 'All planets unlocked'); peekT = 0; $('#kijk').hidden = true; W.frozen = false; missionCard(); markers(); }
+$('#koopB').addEventListener('click', () => { SND.click && SND.click(); openUnlock(); });
 $('#slotKoop').addEventListener('click', async () => {
   const m = $('#slotMsg'); if (!NP) { m.textContent = 'Buying works in the app.'; return; }
   m.textContent = 'One moment…'; $('#slotKoop').disabled = true;
@@ -374,7 +383,7 @@ function walk(dt) {
   for (const o of opts) { const d = dist(wp(p, W.n), o.c); if (d < (o.r || bd)) { bd = d; use = o; } }
   if (use && !W.frozen) { landB.hidden = false; landB.textContent = use.label; } else landB.hidden = true;
   if (!canPlay && peekT > 0) { peekT -= dt; $('#kijkN').textContent = `0:${String(Math.max(0, Math.ceil(peekT))).padStart(2, '0')}`;
-    if (peekT <= 0) { W.frozen = true; landB.hidden = true; const ch = CH[p.who]; $('#slotTitel').textContent = `Want to stay on ${p.name}?`; $('#slotTekst').textContent = `${ch.name} has 3 missions, a secret sticker and lots more to discover here. Unlock the whole galaxy to play on all ${PL.length} planets!`; $('#slot').hidden = false; act = { who: p.who, t: 0 }; } }
+    if (peekT <= 0) { W.frozen = true; landB.hidden = true; const ch = CH[p.who]; $('#slotTerug').textContent = '🚀 Back to space'; $('#slotTitel').textContent = `Want to stay on ${p.name}?`; $('#slotTekst').textContent = `${ch.name} has 3 missions, a secret sticker and lots more to discover here. Unlock the whole galaxy to play on all ${PL.length} planets!`; $('#slot').hidden = false; act = { who: p.who, t: 0 }; } }
   // light the spot where Blip stands so it's always daytime there
   ENV.sun = V.norm(add(add(W.n, mul(SUN, .45)), mul(W.cf, -.35))); ENV.up = W.n;
 }
@@ -439,7 +448,7 @@ function drawKast() {
   document.querySelectorAll('#kast .tab').forEach(b => b.classList.toggle('aan', b.dataset.t === kastTab));
   const grid = $('#kastGrid'); grid.innerHTML = '';
   if (!S.unlocked) { const u = document.createElement('button'); u.className = 'knop groot'; u.style.cssText = 'grid-column:1/-1;font-size:20px'; u.textContent = '🌌 Unlock all planets';
-    u.onclick = () => { $('#kast').hidden = true; $('#slotTitel').textContent = 'Unlock the whole galaxy'; $('#slotTekst').textContent = `7 more planets with 31 missions, golden stickers, a toy train, pirate cannons, a rainbow race and lots more. One purchase, no ads, no subscriptions.`; $('#slot').hidden = false; }; grid.append(u); }
+    u.onclick = () => { $('#kast').hidden = true; paused = false; openUnlock(); }; grid.append(u); }
   for (const it of SHOP[kastTab]) {
     if (kastTab === 'pilot') { const open = S.pilots.includes(it.id) || pilotOpen(it.id), on = S.pilot === it.id, el = document.createElement('div');
       let need = ''; if (!open) { const [k, n] = Object.entries(it.need)[0]; need = `<small>🔒 ${NEEDTXT[k].replace('{n}', n)} (${Math.min(needHave(k), n)}/${n})</small>`; }
