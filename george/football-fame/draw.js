@@ -70,7 +70,7 @@ function drawWorld() {
   for (const b of activeBalls()) drawBall(b);
   if (MG) for (const b of BALLS.slice(1)) drawBall(b);
   // pets
-  if (S.pet && S.pet !== 'parrot') { const hop = PET.hop > 0 ? Math.abs(Math.sin(PET.hop * 12)) * .4 : Math.abs(Math.sin(PET.ph)) * .06; const M = T(PET.x, hop, PET.z, 0, PET.yaw, 0, 1.25); E.draw(petM[S.pet], M, OL);
+  if (S.pet && S.pet !== 'parrot' && !MG) { const hop = PET.hop > 0 ? Math.abs(Math.sin(PET.hop * 12)) * .4 : Math.abs(Math.sin(PET.ph)) * .06; const M = T(PET.x, hop, PET.z, 0, PET.yaw, 0, 1.25); E.draw(petM[S.pet], M, OL);
     if (S.pet === 'dog') E.draw(tailM, X(M, T(0, .45, -.32, -.8, 0, Math.sin(time * 18) * .6)), OL); }
 }
 const G_SPRINK = mk(b => { b.add(G.cyl(.12, .12, .5, 10), T(0, .25, 0), '#2a2d35', 5); b.add(G.cyl(.18, .14, .12, 10), T(0, .52, 0), '#3fe08a', 5); });
@@ -106,14 +106,12 @@ function drawMG() {
       E.draw(ringM, T(p[0] - .05, p[1], p[2], 0, 0, Math.PI / 2, .74 * pulse), { tint: TCOL[i], noShadow: true });
       E.draw(QUADM, T(p[0] - .12, p[1], p[2], 0, -Math.PI / 2, 0, 1.3, .65, 1), { tex: tx, noShadow: true }); });
     for (const w of m.wall) drawKid({ huid: 1, haar: 'kort', hk: 1, kit: m.opp }, { M: T(w[0], w.jump || 0, w[2], 0, Math.atan2(-m.dir[0], -m.dir[2]), 0, 1.15), t: time, anim: w.jump > .1 ? 'juich' : 'sta', name: '', num: R_(2, 2) });
-    drawBall(m.ball);
   }
   if (m.kind === 'dribble') {
     for (const c of m.cones) { if (c.got && c.pop <= 0) continue; const s = c.got ? 1 + (1 - c.pop) * .6 : 1, y = c.got ? (1 - c.pop) * 2 : 0;
       E.draw(trafficConeM, T(c.p[0], y, c.p[2], 0, 0, 0, s * 1.2), c.got ? { ...OL, alpha: c.pop } : OL);
       const yaw = Math.atan2(camE[0] - c.p[0], camE[2] - c.p[2]), nxt = !c.got && c.n === m.seq[m.k];
       E.draw(QUADM, T(c.p[0], 1.6 + y + Math.sin(time * 3 + c.p[0]) * .08, c.p[2], 0, yaw, 0, 1.25, .62, 1), { tex: numTex(String(c.n), '#13203d', '#ffffff'), noShadow: true, alpha: c.got ? c.pop : 1 }); }
-    drawBall(m.ball);
   }
   if (m.kind === 'sprint') { drawKid({ huid: 2, haar: 'stekels', hk: 0, kit: m.kit }, { M: T(m.rival, 0, -13.4, 0, Math.PI / 2, 0, 1.15), t: time, anim: m.t < 0 ? 'sta' : m.done ? (m.win ? 'think' : 'juich') : 'loop', ph: m.rph, name: 'RIVAL', num: 9 });
     E.draw(QUADM, T(18, 2.6, -12.9, 0, -Math.PI / 2, 0, 2.4, .6, 1), { tex: numTex('FINISH', '#ffffff', '#e3262b'), noShadow: true });
@@ -121,7 +119,6 @@ function drawMG() {
   if (m.kind === 'def') {
     drawKid({ huid: 1, haar: 'stekels', hk: 1, kit: m.kit }, { M: T(m.att[0], 0, m.att[2], 0, m.phase === 'dodge' ? -Math.PI / 2 + Math.sin(m.t * 3) * .5 : -Math.PI / 2, 0, 1.15), t: time, anim: m.fall ? 'val' : 'loop', ph: m.ph || 0, name: '', num: 9 });
     drawKid({ huid: 0, haar: 'kort', hk: 3, kit: 'gk2' }, { M: T(-HL + .7, 0, m.gk.z, 0, Math.PI / 2, m.gk.roll, 1.22), t: time, anim: 'juich', name: 'MAX', num: 1 });
-    drawBall(m.ball);
     if (m.fall && m.t < 2.4) for (let k = 0; k < 3; k++) { const a = time * 5 + k * 2; E.draw(starM, T(m.att[0] + Math.cos(a) * .5, 2, m.att[2] + Math.sin(a) * .5, 0, a, 0, .14), { ...OL, noShadow: true }); }
   }
 }
