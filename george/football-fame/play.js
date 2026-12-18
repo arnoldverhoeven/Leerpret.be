@@ -78,6 +78,7 @@ function shotTick(dt) {
   CAMX = [eye, [HL, 1.15, PC[1]], tall ? .92 : m.variant === 'freekick' ? .6 : .55];
 }
 function finishShot() {
+  if (MG.variant === 'penalty' && MG.made === MG.shots) stick('perfect');
   const m = MG, c = m.made * 3 * rewardMult(), st = m.made; exitMG();
   S.trained[m.variant] = (S.trained[m.variant] || 0) + 1; S.best[m.variant] = Math.max(S.best[m.variant] || 0, m.made);
   showResult(m.made === m.shots ? '🏆 Perfect!' : m.made ? '⚽ Well played!' : '💪 Keep practising!', `<p class="groot2">${'⚽'.repeat(m.made)}${'❌'.repeat(m.shots - m.made)}</p><p style="text-align:center"><b>${m.made} of ${m.shots}</b> goals</p>`, c, st);
@@ -116,7 +117,7 @@ function dribbleGoal(g, b) {
   const m = MG; if (!m.done || g.name !== 'west') { setTimeout(() => { b.inNet = null; }, 800); return; }
   SND.cheer(); crowdJump = 2.5; flash(); burst([g.x, 1.4, g.z], 40); banner('GOAL! ⚽', 'Number dribble complete!');
   const left = Math.max(0, Math.ceil(m.t)); MG.onGoal = () => {};
-  setTimeout(() => { exitMG(); S.trained.dribble = (S.trained.dribble || 0) + 1; showResult('🏆 Super dribble!', `<p style="text-align:center">You counted in <b>${m.step}s</b> and scored with <b>${left}</b> seconds left!</p><p class="leer">${m.seq.join(' → ')}</p>`, 12 * rewardMult(), 3 + (left >= 20 ? 1 : 0)); }, 1600);
+  stick('dribble'); setTimeout(() => { exitMG(); S.trained.dribble = (S.trained.dribble || 0) + 1; showResult('🏆 Super dribble!', `<p style="text-align:center">You counted in <b>${m.step}s</b> and scored with <b>${left}</b> seconds left!</p><p class="leer">${m.seq.join(' → ')}</p>`, 12 * rewardMult(), 3 + (left >= 20 ? 1 : 0)); }, 1600);
 }
 
 /* ---------- sprint race: every right answer is a turbo boost ---------- */
@@ -134,7 +135,7 @@ function sprintTick(dt) {
   if (m.t >= 0 && !m.done) {
     const sp = m.trip > 0 ? 0 : m.boost > 0 ? 9 : 2.6; m.trip -= dt; m.boost -= dt; m.me += sp * dt; m.rival += 4.4 * dt; m.ph += dt * (sp > 5 ? 16 : sp ? 9 : 0); m.rph += dt * 12;
     $('#mgPilT').textContent = `🏃 ${Math.round(Math.max(0, m.me + 18))} m · 🏁 36 m`;
-    if (m.me >= 18 || m.rival >= 18) { m.done = true; m.win = m.me >= 18; mgHide(); SND.whistle(); if (m.win) { SND.cheer(); crowdJump = 2; banner('YOU WIN! 🏁', 'Turbo maths!'); } else { SND.ooh(); banner('So close! 🏃', 'Answer faster for more turbo!'); }
+    if (m.me >= 18 || m.rival >= 18) { m.done = true; m.win = m.me >= 18; mgHide(); SND.whistle(); if (m.win) { stick('sprint'); SND.cheer(); crowdJump = 2; banner('YOU WIN! 🏁', 'Turbo maths!'); } else { SND.ooh(); banner('So close! 🏃', 'Answer faster for more turbo!'); }
       setTimeout(() => { exitMG(); S.trained.sprint = (S.trained.sprint || 0) + 1; showResult(m.win ? '🥇 You won the race!' : '🥈 Second place!', `<p style="text-align:center">${m.win ? 'Your turbo answers were too fast for the rival!' : 'The rival was faster this time. Try again!'}</p>`, (m.win ? 8 : 2) * rewardMult(), m.win ? 2 : 0); }, 1800); }
   }
   PLY.x = m.me; PLY.z = -12.4; PLY.yaw = Math.PI / 2; PLY.anim = m.trip > 0 ? 'val' : m.done ? (m.win ? 'juich' : 'sta') : m.t < 0 ? 'sta' : m.boost > 0 ? 'sprint' : 'loop'; PLY.ph = m.ph;
@@ -197,7 +198,7 @@ function halfTime(Q, done) {
 function endMatch() {
   const M = MATCH; SND.whistle(3); exitMG(); const res = M.us > M.them ? 'win' : M.us === M.them ? 'draw' : 'loss', mult = rewardMult();
   const coins = res === 'win' ? 25 * mult : res === 'draw' ? 10 * mult : 4 * mult, stars = (res === 'win' ? 4 : res === 'draw' ? 2 : 1) + M.us;
-  S.matches++; if (res === 'win') S.wins++;
+  S.matches++; stick('match1'); if (res === 'win') { S.wins++; stick('win1'); if (S.wins >= 5) stick('win5'); stick('city_' + M.opp.city); if (M.them === 0) stick('clean'); } if (M.us >= 3) stick('hattrick');
   let bank = ''; if (S.saved >= 10) { const it = Math.min(100 * mult, Math.floor(S.saved * .1)); S.saved += it; bank = `<p class="leer">🐷 Piggy Bank: +${it} coins interest (${percentText(S.saved - it, 10)})</p>`; }
   if (res === 'win') { SND.cheer(); crowdJump = 3; PLY.dance = 3; fireworks = 8; }
   MATCH = null; scoreBoard(); PLY.x = SPOT.coach[0] + 2.5; PLY.z = SPOT.coach[2] - 1; PLY.yaw = -Math.PI / 2; camYaw = -Math.PI / 2;

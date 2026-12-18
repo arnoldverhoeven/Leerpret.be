@@ -1,0 +1,9 @@
+{
+  "appId": "be.agvit.footballfame",
+  "appName": "Football Fame",
+  "webDir": "www",
+  "backgroundColor": "#13203d",
+  "android": { "backgroundColor": "#13203d", "allowMixedContent": false },
+  "ios": { "contentInset": "never", "backgroundColor": "#13203d", "scrollEnabled": false },
+  "plugins": { "SplashScreen": { "launchAutoHide": true, "launchShowDuration": 1200, "backgroundColor": "#13203d" } }
+}

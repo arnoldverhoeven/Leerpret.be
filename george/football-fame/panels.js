@@ -1,7 +1,7 @@
 'use strict';
 /* Cards: wardrobe, Dream Shop, Piggy Bank, career and transfer offers, unlocking everything, playing together. */
 
-const anyOpen = () => ['#kast', '#winkel', '#vraagK', '#carriere', '#samen', '#slot', '#uitslag'].some(s => !$(s).hidden);
+const anyOpen = () => ['#album', '#kast', '#winkel', '#vraagK', '#carriere', '#samen', '#slot', '#uitslag'].some(s => !$(s).hidden);
 function openCard(sel) { paused = true; PLY.frozen = true; $(sel).hidden = false; }
 function closeCard(sel) { $(sel).hidden = true; if (!anyOpen()) { paused = false; PLY.frozen = false; } }
 // a small card with buttons: [[label, fn, cls], ...]
@@ -116,7 +116,7 @@ function shopClick(it, have) {
   // the smart shopper question: get it right for 10% cashback
   const Q = moneyQ(S.coins, it.price); closeCard('#winkel');
   vraagQ(`<h3>${it.em} ${esc(it.name)}</h3><p>Smart shopper bonus: answer right and get <b>10% back</b>!</p>`, Q, ok => {
-    closeCard('#vraagK'); S.coins -= it.price; have.push(it.id); const back = ok ? Math.max(1, Math.floor(it.price / 10)) : 0;
+    closeCard('#vraagK'); S.coins -= it.price; have.push(it.id); stick((shopTab === 'home' ? 'home_' : shopTab === 'ride' ? 'ride_' : 'pet_') + it.id); const back = ok ? Math.max(1, Math.floor(it.price / 10)) : 0;
     if (shopTab === 'home') { S.home = it.id; } else if (shopTab === 'ride') S.ride = it.id; else { S.pet = it.id; PET.x = PLY.x - 1; PET.z = PLY.z; }
     SND.buy(); flash(); burst(mePos(), 30); banner(`${it.em} It's yours!`, back ? `+${back} coins cashback (${percentText(it.price, 10)})` : it.name); if (back) S.coins += back;
     save(); hud(); if (shopTab === 'home') { if (ROOM) hint('🏠 Your new home is ready! Go and have a look', 3.5); else { PLY.x = SPOT.home[0]; PLY.z = SPOT.home[2] - 1.5; PLY.yaw = 0; camYaw = 0; hint('🏠 Welcome to your new home!', 3); } }
@@ -159,7 +159,7 @@ function openOffer() {
     if (n.pay && !S.unlocked) { openSlot(`${n.name} want you! Unlock the full game to sign the contract.`); return; }
     vraag(`<h3>✍️ Sign for ${esc(n.name)}?</h3><p>You get their kit and earn <b>${n.mult}×</b> more coins. Your old kits stay in the wardrobe.</p>`, [['✍️ Sign the contract!', () => joinClub(S.club + 1)], ['Not yet', () => {}]]); });
 }
-function joinClub(i) { S.club = i; if (!S.clubs.includes(i)) S.clubs.push(i); S.kit = CLUBS[i].kit; trial = null; save(); reallySave(); hud(); flash(); SND.win(); SND.cheer(); crowdJump = 3; burst(mePos(), 50);
+function joinClub(i) { stick('club' + i); S.club = i; if (!S.clubs.includes(i)) S.clubs.push(i); S.kit = CLUBS[i].kit; trial = null; save(); reallySave(); hud(); flash(); SND.win(); SND.cheer(); crowdJump = 3; burst(mePos(), 50);
   banner(`Welcome to ${CLUBS[i].name}!`, `${CLUBS[i].league} · new kit unlocked`, 3200); PLY.dance = 3; PLY.danceK = 1; missionCard(); clubTex(); }
 
 /* ---------- playing together (live rooms, up to 4 friends, no chat — only emotes) ---------- */
@@ -231,7 +231,7 @@ const friendPos = f => f.mode !== 'none' && f.cur ? f.cur.pos : null;
 function tryHighFive(id) {
   const f = friends[id]; if (!f || time - myWave > 3 || time - (f.wave || -99) > 3 || (fiveCD[id] || 0) > time) return;
   const fp = friendPos(f); if (!fp || dist(fp, mePos()) > 6) return;
-  fiveCD[id] = time + 10; gain(0, 2, mePos()); SND.win(); banner('High five! ✋', `with ${f.name} · +2 ⭐`);
+  fiveCD[id] = time + 10; stick('five'); gain(0, 2, mePos()); SND.win(); banner('High five! ✋', `with ${f.name} · +2 ⭐`);
 }
 let myEmo = null;
 function renderEmo() { const b = $('#emo'); b.hidden = false; b.innerHTML = EMOS.map((e, i) => `<button data-i="${i}" aria-label="emote ${e}">${e}</button>`).join('');

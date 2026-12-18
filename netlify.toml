@@ -30,6 +30,11 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow, noarchive"
 
+[[redirects]]
+  from = "/football-fame"
+  to = "/george/football-fame/"
+  status = 302
+
 # Nette URL's zonder .html (bv. leerpret.be/login)
 [[redirects]]
   from = "/login"

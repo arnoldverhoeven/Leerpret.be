@@ -21,12 +21,14 @@
   .ghero .pills span{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);border-radius:999px;padding:.3em .9em;font-family:var(--head);font-weight:700;font-size:.95rem}
   .icons{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:420px;margin-left:auto}
   .icons.vijf{grid-template-columns:repeat(6,1fr);max-width:460px}.icons.vijf a{grid-column:span 2}.icons.vijf a:nth-child(4){grid-column:2/4}
+  .icons.zes{grid-template-columns:repeat(3,1fr);max-width:460px}
+  .store.web{background:#1f9a55}.store.web .bal{font-size:26px;line-height:1}
   .icons a{display:block;border-radius:28%;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.35);transform:rotate(var(--r,0deg));transition:transform .2s}
   .icons a:hover{transform:rotate(0) scale(1.05)}
   .icons img{display:block;width:100%;aspect-ratio:1}
   .ghero .wave{position:absolute;left:0;right:0;bottom:-1px;z-index:2;display:block;width:100%;height:70px}
   section.ghero{padding:0}
-  @media (max-width:900px){.ghero .wrap{grid-template-columns:1fr;padding:32px 0 80px}.icons{margin:10px auto 0;max-width:320px}.icons.vijf{max-width:360px}}
+  @media (max-width:900px){.ghero .wrap{grid-template-columns:1fr;padding:32px 0 80px}.icons{margin:10px auto 0;max-width:320px}.icons.vijf{max-width:360px}.icons.zes{max-width:360px}}
 
   section{padding:56px 0}
   .section-head{text-align:center;max-width:720px;margin:0 auto 34px}
@@ -108,10 +110,11 @@
     <div>
       <span class="kicker" style="color:var(--yellow)">Leerpret Games</span>
       <h1>Spelletjes waar je <em>stiekem</em> van bijleert</h1>
-      <p class="lead">Vijf vrolijke avonturen voor kinderen van 5 tot 10 jaar, op tablet en gsm. Rekenen, de klok, maaltafels en meten zitten verstopt in elke opdracht. Gemaakt in België door de makers van de Leerpret-klasquizzen.</p>
-      <div class="pills"><span>🧮 Rekenen</span><span>⏰ Klok</span><span>✖️ Maaltafels</span><span>📏 Meten</span><span>🤝 Samen spelen</span></div>
+      <p class="lead">Zes vrolijke avonturen voor kinderen van 5 tot 10 jaar, op tablet en gsm. Rekenen, de klok, maaltafels en meten zitten verstopt in elke opdracht. Gemaakt in België door de makers van de Leerpret-klasquizzen.</p>
+      <div class="pills"><span>🧮 Rekenen</span><span>⏰ Klok</span><span>✖️ Maaltafels</span><span>📏 Meten</span><span>⚽ Voetbal</span><span>🤝 Samen spelen</span></div>
     </div>
-    <div class="icons vijf" aria-label="De games">
+    <div class="icons zes" aria-label="De games">
+      <a href="#footballfame" style="--r:-2deg"><img src="/assets/games/footballfame-icoon.jpg" alt="Football Fame"></a>
       <a href="#compasskids" style="--r:2deg"><img src="/assets/games/compasskids-icoon.jpg" alt="Compass Kids"></a>
       <a href="#subsquad" style="--r:-3deg"><img src="/assets/games/subsquad-icoon.jpg" alt="Sub Squad"></a>
       <a href="#planethop" style="--r:2deg"><img src="/assets/games/planethop-icoon.jpg" alt="Planet Hop"></a>
@@ -130,6 +133,21 @@
       <p>Elke game begint gratis. Wil je verder spelen, dan ontgrendel je alles met één aankoop. Geen reclame en geen abonnement.</p>
     </div>
     <div class="games">
+
+      <article class="game" id="footballfame">
+        <div class="banner"><img src="/assets/games/footballfame.jpg" alt="Football Fame – banner" loading="lazy"></div>
+        <div class="info">
+          <div class="top"><img src="/assets/games/footballfame-icoon.jpg" alt=""><div><h3>Football Fame</h3><p class="sub">Van Hove Sport naar de wereldtitel</p></div></div>
+          <p>Voetbal met George, rugnummer 8. Scoor penalty's, vrije trappen en kopballen door de juiste som te kiezen, dribbel langs getallen en win wedstrijden. Met je muntjes koop je een huis, een fiets of een puppy, en je groeit door naar steeds grotere clubs.</p>
+          <div class="learn"><span>Rekenen</span><span>Maaltafels</span><span>Meten</span><span>Tijd</span><span>Geld &amp; sparen</span></div>
+          <div class="facts"><span>👧 6 – 10 jaar</span><span>🇬🇧 Engels</span><span>🎁 2 clubs gratis</span><span>🤝 Samen spelen</span></div>
+          <div class="stores">
+            <a class="store web" href="/george/football-fame/"><span class="bal" aria-hidden="true">⚽</span><span><small>Speel nu gratis in je</small><b>Browser</b></span></a>
+            <span class="store soon"><svg viewBox="0 0 384 512" aria-hidden="true"><path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg><span><small>Binnenkort in de</small><b>App Store</b></span></span>
+            <span class="store soon"><svg viewBox="0 0 40 44" aria-hidden="true"><path fill="#fff" d="M1.4.9C.9 1.4.6 2.2.6 3.2v37.6c0 1 .3 1.8.8 2.3l.1.1L22.6 22.1v-.5L1.5.8zM29.6 29.2l-7-7v-.5l7-7 .2.1 8.3 4.7c2.4 1.3 2.4 3.5 0 4.9l-8.3 4.7zM29.8 29.1L22.6 22 1.4 43.1c.8.8 2.1.9 3.5.1l24.9-14.1M29.8 14.9L4.9.8C3.5 0 2.2.1 1.4.9L22.6 22z"/></svg><span><small>Binnenkort op</small><b>Google Play</b></span></span>
+          </div>
+        </div>
+      </article>
 
       <article class="game" id="compasskids">
         <div class="banner"><img src="/assets/games/compasskids.jpg" alt="Compass Kids – banner" loading="lazy"></div>

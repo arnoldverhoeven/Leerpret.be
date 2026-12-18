@@ -92,9 +92,9 @@ function bankRoom() {
       { p: [-4.3, 2.9], label: '🪙 Feed the piggy · 10 coins', r: 2, go: feedPiggy }],
     npc: { p: [-2.5, -4.1], look: { huid: 0, haar: 'kort', hk: 4, kit: 'npc_bank' }, name: 'PENNY' } };
 }
-function vaultTap() { ROOM.vault = !ROOM.vault; SND.post(); if (ROOM.vault) { setTimeout(() => { SND.coin(); burst(add(ROOM.o, [4, 1.5, -4]), 40, [1.6, 1.25, .3]); say('WOW! A mountain of gold! (It\'s the bank\'s, not mine… 😅)', 'me', 2.6);
+function vaultTap() { stick('vault'); ROOM.vault = !ROOM.vault; SND.post(); if (ROOM.vault) { setTimeout(() => { SND.coin(); burst(add(ROOM.o, [4, 1.5, -4]), 40, [1.6, 1.25, .3]); say('WOW! A mountain of gold! (It\'s the bank\'s, not mine… 😅)', 'me', 2.6);
   if ((ROOM.coinBath || 0) < time) { ROOM.coinBath = time + 90; gain(0, 1, mePos()); } }, 700); } else say('Close it tight! 🔒', 'me', 1.4); }
-function feedPiggy() { if (S.coins < 10) { SND.bad(); say('I need 10 coins in my pocket…', 'me', 2); return; } S.coins -= 10; S.saved += 10; save(); hud(); ROOM.piggy = 1.4; SND.coin(); setTimeout(() => SND.oink(), 250);
+function feedPiggy() { if (S.coins < 10) { SND.bad(); say('I need 10 coins in my pocket…', 'me', 2); return; } S.coins -= 10; S.saved += 10; save(); hud(); stick('piggy'); ROOM.piggy = 1.4; SND.coin(); setTimeout(() => SND.oink(), 250);
   say(`Oink! Saved: ${S.saved} coins. After a match: +${Math.floor(S.saved * .1)}!`, [ROOM.o[0] - 4.3, 3.4, ROOM.o[2] + 1.2], 2.8); ROOM.coinFly = 1; }
 
 /* ---------- Waffle World ---------- */
@@ -125,7 +125,7 @@ function waffleMenu() {
 }
 function buyTreat(price, what) {
   if (S.coins < price) { SND.bad(); say(`I need ${price} coins…`, 'me', 2); return; }
-  S.coins -= price; save(); hud(); SND.buy(); npcSay(pick(['Coming right up! 👨‍🍳', 'Fresh from the iron!', 'Bon appétit!']));
+  S.coins -= price; save(); hud(); SND.buy(); if (what !== 'shake') stick('waffle'); npcSay(pick(['Coming right up! 👨‍🍳', 'Fresh from the iron!', 'Bon appétit!']));
   if (what === 'shake') { PLY.freeze = 1.4; SND.brr(); setTimeout(SND.burp, 1500); say('Brrr! Brain freeze… *BURP* 🥤', 'me', 2.4); }
   else { PLY.sugar = what === 'choco' ? 25 : 15; HELD = { m: 'waffle', t: 5 }; setTimeout(SND.burp, 1600); say(what === 'choco' ? 'Chocolate power! ⚡⚡' : 'Sugar power! ⚡', 'me', 2); hint(`⚡ Sugar rush: super fast for ${PLY.sugar} seconds!`, 3); }
 }
@@ -199,12 +199,12 @@ function homeRoom() {
 }
 let napCD = 0, fridgeCD = 0, hwCD = 0;
 function sitAt(p, yaw, dur, txt) { const o = ROOM.o; PLY.x = o[0] + p[0]; PLY.z = o[2] + p[1]; PLY.yaw = yaw; PLY.sit = dur; PLY.frozen = true; if (txt) say(txt, 'me', 2); }
-function napTime(p) { const o = ROOM.o; PLY.x = o[0] + p[0]; PLY.z = o[2] + p[1]; PLY.nap = 4; PLY.frozen = true; SND.slide(); say('Zzz… zzz… I\'m dreaming about the World Cup… 💤', 'me', 3.5);
+function napTime(p) { stick('nap'); const o = ROOM.o; PLY.x = o[0] + p[0]; PLY.z = o[2] + p[1]; PLY.nap = 4; PLY.frozen = true; SND.slide(); say('Zzz… zzz… I\'m dreaming about the World Cup… 💤', 'me', 3.5);
   setTimeout(() => { if (napCD < time) { napCD = time + 120; PLY.sugar = 10; hint('😃 Fully rested: you run faster for 10 seconds!', 3); } SND.good(); }, 3800); }
-function watchTV(p) { sitAt(p, Math.PI, 5, 'Match on TV! Come on, come on…'); ROOM.tv = 5; setTimeout(() => { if (ROOM && ROOM.tv) { SND.cheer(); say('GOOOAL! Did you see that?! 📺', 'me', 2); PLY.dance = 1.5; } }, 3200); }
+function watchTV(p) { stick('tv'); sitAt(p, Math.PI, 5, 'Match on TV! Come on, come on…'); ROOM.tv = 5; setTimeout(() => { if (ROOM && ROOM.tv) { SND.cheer(); say('GOOOAL! Did you see that?! 📺', 'me', 2); PLY.dance = 1.5; } }, 3200); }
 function fridgeSnack() { SND.post(); if (fridgeCD > time) { say('The fridge is empty… let\'s buy groceries later! 😅', 'me', 2); return; } fridgeCD = time + 60; HELD = { m: 'banana', t: 5 }; PLY.sugar = 8; say(pick(['A banana: football fuel! 🍌', 'Healthy snack = fast legs!']), 'me', 2); }
 function homework() { if (hwCD > time) { say('Homework is done for now! ✏️', 'me', 2); return; } const Q = mathQ(lvl());
-  vraagQ('<h3>📚 Homework</h3><p>Get it right for 2 coins.</p>', Q, ok => { closeCard('#vraagK'); hwCD = time + 30; if (ok) { gain(2, 0, mePos()); say('Homework done! Smart cookie! 🍪', 'me', 2); } }); }
+  vraagQ('<h3>📚 Homework</h3><p>Get it right for 2 coins.</p>', Q, ok => { closeCard('#vraagK'); hwCD = time + 30; if (ok) { stick('homework'); gain(2, 0, mePos()); say('Homework done! Smart cookie! 🍪', 'me', 2); } }); }
 function arcade() { const Q = Math.random() < .5 ? patternQ(lvl()) : mathQ(lvl()); SND.dance();
   vraagQ('<h3>🕹️ Arcade: Number Blaster</h3><p>Blast the right number!</p>', Q, ok => { closeCard('#vraagK'); if (ok) { SND.win(); gain(1, 0, mePos()); say('HIGH SCORE! 🕹️', 'me', 2); } }); }
 function npcSay(t) { if (ROOM && ROOM.npc) say(t, add(ROOM.o, [ROOM.npc.p[0], 2.9, ROOM.npc.p[1]]), 2.8); }

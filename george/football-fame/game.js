@@ -180,7 +180,7 @@ function walk(dt) {
   else { PLY.vh -= 22 * dt; PLY.h += PLY.vh * dt; const floor = pool ? -.55 : 0;
     if (PLY.h <= floor) { if (PLY.air && PLY.vh < -9) shake = .08; if (PLY.air && pool) { SND.splash(); burst([PLY.x, 0, PLY.z], 16, [.6, 1, 1.5]); } PLY.h = floor; PLY.vh = 0; PLY.air = false; } }
   // the trampoline in the park
-  if (!ROOM && !R && !PLY.frozen && Math.hypot(PLY.x - SPOT.tramp[0], PLY.z - SPOT.tramp[2]) < 1.4 && PLY.h < .7 && PLY.vh <= 0) { PLY.vh = 14; PLY.air = true; PLY.flip = 1; SND.boing(); tramp = 1;
+  if (!ROOM && !R && !PLY.frozen && Math.hypot(PLY.x - SPOT.tramp[0], PLY.z - SPOT.tramp[2]) < 1.4 && PLY.h < .7 && PLY.vh <= 0) { PLY.vh = 14; PLY.air = true; PLY.flip = 1; SND.boing(); tramp = 1; stick('tramp');
     if (bonkCD <= 0) { bonkCD = 1.2; say(pick(['Wheeee!', 'Backflip!', 'I can see the stadium!', 'Higher! HIGHER!']), 'me', 1.4); } }
   if (PLY.flip > 0) PLY.flip -= dt / 1.05;
   // touch things
@@ -250,13 +250,13 @@ function ballStep(b, dt) {
   for (const id in friends) { const f = friends[id]; if (f.mode !== 'walk' || !f.cur) continue; const q = f.cur.pos, dd = Math.hypot(b.p[0] - q[0], b.p[2] - q[2]); if (dd < .8 && b.p[1] < q[1] + .6) { const nx = (b.p[0] - q[0]) / (dd || 1), nz = (b.p[2] - q[2]) / (dd || 1); b.v[0] = nx * 7; b.v[2] = nz * 7; b.v[1] = 2; } }
 }
 let barCD = 0;
-function crossbar() { if (barCD > time) return; barCD = time + 20; SND.ring(); banner('DING! 🔔', 'Crossbar challenge!'); crowdJump = 1.5; setTimeout(() => gain(0, 1, null), 400); }
+function crossbar() { if (barCD > time) return; barCD = time + 20; stick('crossbar'); SND.ring(); banner('DING! 🔔', 'Crossbar challenge!'); crowdJump = 1.5; setTimeout(() => gain(0, 1, null), 400); }
 function goalScored(g, b) {
   if (MG && MG.onGoal) { MG.onGoal(g, b); return; }
   const mine = time - b.lastKick < 4 && b.byMe;
   SND.cheer(); crowdJump = 2.5; FOX.party = 3; burst([g.x, 1.5, g.z], 40);
   if (g.name === 'east' && KEEPER.dive > 0) KEEPER.sad = 2;
-  if (mine) { S.goals++; banner('GOAAAL! ⚽', g.name === 'park' ? 'What a street-football goal!' : `${S.name} scores!`); PLY.dance = 2.4; PLY.danceK = R_(0, 3);
+  if (mine) { S.goals++; stick('goal1'); if (S.goals >= 10) stick('goal10'); banner('GOAAAL! ⚽', g.name === 'park' ? 'What a street-football goal!' : `${S.name} scores!`); PLY.dance = 2.4; PLY.danceK = R_(0, 3);
     if (goalCD <= 0) { goalCD = 18; gain(2, 1, null); } else save(); petCheer(); }
   setTimeout(() => { b.inNet = null; b.p = b.home.slice(); b.v = [0, 0, 0]; }, 2200);
 }
@@ -275,7 +275,7 @@ function keeperTick(dt) {
 
 /* ---------- town life: the fox mascot, the ice-cream truck, pigeons, ducks, the crowd ---------- */
 const FOX = { p: SPOT.mascot.slice(), yaw: 0, party: 0, copy: 0, k: 0, cd: 0 };
-function foxCopy() { if (FOX.cd > 0) return; FOX.cd = 25; FOX.copy = 2.6; FOX.k = PLY.danceK; setTimeout(() => { say('Hovey copies your dance! 🦊', [FOX.p[0], 3.2, FOX.p[2]], 2); gain(0, 1, add(FOX.p, [0, 2, 0])); }, 400); }
+function foxCopy() { stick('fox'); if (FOX.cd > 0) return; FOX.cd = 25; FOX.copy = 2.6; FOX.k = PLY.danceK; setTimeout(() => { say('Hovey copies your dance! 🦊', [FOX.p[0], 3.2, FOX.p[2]], 2); gain(0, 1, add(FOX.p, [0, 2, 0])); }, 400); }
 const TRUCK = { x: -60, z: -1.8, dir: 1, stop: 0, cd: 0, honk: 0 };
 let crowdJump = 0;
 function townTick(dt) {
@@ -337,14 +337,14 @@ function coachTalk() { if (S.matches === 0 && !S.introDone) { S.introDone = 1; s
 function eatWaffle() { if (S.coins < 3) { SND.bad(); say('I need 3 coins for a waffle...', 'me', 2); return; } S.coins -= 3; hud(); SND.buy(); PLY.sugar = 15; PLY.dance = 1.2; setTimeout(SND.burp, 900);
   say(pick(['Yum! Sugar power! ⚡', 'Best waffle in Belgium! 🧇', 'Mmm... *burp* Sorry!']), 'me', 2.4); hint('⚡ Sugar rush: you run super fast for 15 seconds!', 3); save(); }
 let iceCD = 0;
-function iceCream() { TRUCK.stop = Math.max(TRUCK.stop, 5); SND.jingle(); TRUCK.serve = 1.2; HELD = { m: 'cone', t: 7 }; PLY.freeze = 1.6; SND.brr(); shake = .06; say(pick(['BRAIN FREEZE! 🥶', 'Ice cream for breakfast? YES!', 'Strawberry is the best! 🍓', 'Brrr... worth it!']), 'me', 2.2);
+function iceCream() { stick('icecream'); TRUCK.stop = Math.max(TRUCK.stop, 5); SND.jingle(); TRUCK.serve = 1.2; HELD = { m: 'cone', t: 7 }; PLY.freeze = 1.6; SND.brr(); shake = .06; say(pick(['BRAIN FREEZE! 🥶', 'Ice cream for breakfast? YES!', 'Strawberry is the best! 🍓', 'Brrr... worth it!']), 'me', 2.2);
   if (iceCD <= time) { iceCD = time + 90; setTimeout(() => gain(0, 1, mePos()), 900); } }
 function foxFive() { FOX.party = 2; SND.good(); say(pick(['Hovey: High five! 🦊✋', 'Hovey: Go Hove, go!', 'Hovey: Score one for me!', 'Hovey: Dance with me! Tap 🕺']), [FOX.p[0], 3.2, FOX.p[2]], 2.2); PLY.dance = 1.4; PLY.danceK = 0; }
 function homeTalk() { const H = HOMES.find(h => h.id === S.home); PLY.dance = 1.6; PLY.danceK = 0;
   say(pick(H.id === 'flat' ? ['Home sweet home! One day I\'ll buy a real house.', 'My tiny flat with my big poster! 🏢'] : H.id === 'house' ? ['My own garden! 🏡', 'I love my house!'] : ['Welcome to my villa! Try the slide! 🛝', 'Pool party! 🏊']), 'me', 2.6); hint('🏠 Buy a bigger home in the Dream Shop', 3); }
 // the roof slide at the villa and the castle
 const slideP = u => add(slideAt(u), [0, -.1, 0]);
-function startSlide() { if (S.ride) S.ride = null; PLY.slide = 0; PLY.frozen = true; SND.slide(); say('WHEEEEE! 🛝', 'me', 2); }
+function startSlide() { stick('slide'); if (S.ride) S.ride = null; PLY.slide = 0; PLY.frozen = true; SND.slide(); say('WHEEEEE! 🛝', 'me', 2); }
 function slideStep(dt) {
   PLY.slide += dt / (PLY.slide < .15 ? 1.4 : 2.2);
   if (PLY.slide < .15) { const u = PLY.slide / .15; PLY.x = HX + 6.4; PLY.z = HZ + 2.2; PLY.h = u * 7.6; PLY.yaw = Math.PI; PLY.anim = 'loop'; PLY.ph += dt * 8; return; }
@@ -357,7 +357,7 @@ function slideStep(dt) {
 const SPRINK = [[-12, PC[1] - 7], [-12, PC[1] + 7], [12, PC[1] - 7], [12, PC[1] + 7]];
 let sprinkT = 30, sprinkOn = 0, sprinkWet = false;
 function sprinklerTick(dt) { if (MG || MATCH) { sprinkOn = 0; return; } sprinkT -= dt; if (sprinkT <= 0) { sprinkT = 50; sprinkOn = 9; sprinkWet = false; if (Math.abs(PLY.x) < 30 && PLY.z < -5) { SND.splash(); hint('💦 The sprinklers are on! Run through the water!', 3); } } if (sprinkOn > 0) sprinkOn -= dt; }
-function sprinklerTouch(dt) { if (sprinkOn <= 0) return; for (const [x, z] of SPRINK) { if (Math.hypot(PLY.x - x, PLY.z - z) < 3.2) { PLY.wet = 2; if (!sprinkWet) { sprinkWet = true; SND.splash(); say(pick(['SPLASH! So refreshing! 💦', 'I\'m soaked! Haha!', 'Free shower! 🚿']), 'me', 2); gain(0, 1, mePos()); } } } }
+function sprinklerTouch(dt) { if (sprinkOn <= 0) return; for (const [x, z] of SPRINK) { if (Math.hypot(PLY.x - x, PLY.z - z) < 3.2) { PLY.wet = 2; if (!sprinkWet) { sprinkWet = true; stick('sprinkler'); SND.splash(); say(pick(['SPLASH! So refreshing! 💦', 'I\'m soaked! Haha!', 'Free shower! 🚿']), 'me', 2); gain(0, 1, mePos()); } } } }
 let fireworks = 0;
 
 /* ---------- confetti and stars ---------- */

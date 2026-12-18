@@ -139,6 +139,15 @@ button.pil{pointer-events:auto;cursor:pointer}
 .groot2{font:800 40px/1 "Baloo 2",sans-serif;color:var(--navy);text-align:center;margin:8px 0}
 .rij2{display:flex;gap:8px;flex-wrap:wrap}
 .rij2 .knop{flex:1;margin-top:6px;font-size:17px;padding:10px 8px;min-height:48px}
+.stickers{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:8px 0}
+.sticker{border:3px dashed #c9b48a;border-radius:14px;padding:6px 4px;text-align:center;background:#fffdf6;min-height:104px}
+.sticker b{display:block;font-size:34px;line-height:1.15;filter:grayscale(1);opacity:.35}
+.sticker i{display:block;font:800 14px/1.1 "Baloo 2",sans-serif;font-style:normal;color:var(--navy);margin-top:2px}
+.sticker small{display:block;font-size:11.5px;line-height:1.2;color:#4a5578;margin-top:2px}
+.sticker.ja{border:3px solid var(--c,#e3262b);background:#fff;box-shadow:0 3px 0 #0002;transform:rotate(-1.5deg)}
+.sticker.ja:nth-child(even){transform:rotate(1.5deg)}
+.sticker.ja b{filter:none;opacity:1}
+#albumB{background:#7a4fd0}
 .leer{background:#eef6ff;border-radius:14px;padding:8px 12px;font-weight:700;color:var(--navy2);margin:8px 0}
 .fout{color:#c42222;font-weight:700}
 /* together */
@@ -153,7 +162,7 @@ button.pil{pointer-events:auto;cursor:pointer}
 #emo button{width:54px;height:54px;border-radius:50%;background:var(--wit);font-size:28px;box-shadow:0 0 0 3px var(--navy),0 4px 0 3px var(--rood)}
 #flits{position:fixed;inset:0;z-index:12;background:#fff;pointer-events:none;animation:flits .5s forwards}
 @keyframes flits{from{opacity:.8}to{opacity:0}}
-@media (max-width:640px){#kastB span:not(.ik),#samenB span:not(.ik),#rideB span:not(.ik){display:none}#kastB,#samenB,#rideB{padding:5px 10px}#balk{gap:6px}.pil{font-size:16px;min-height:38px;padding:3px 12px 3px 8px}.pil .ik{font-size:20px}#stuur{width:124px;height:124px}#kick{width:104px;height:104px}#kick b{font-size:34px}#dansB{right:calc(128px + env(safe-area-inset-right));width:56px;height:56px;font-size:28px}#missie{top:calc(104px + env(safe-area-inset-top));padding:5px 12px 5px 8px}#missie span#mTekst{font-size:15px}#missie .ik{font-size:24px}#score{top:calc(100px + env(safe-area-inset-top));font-size:17px}#score .n{font-size:22px}#land{font-size:19px;padding:13px 20px}#mgA button{min-height:58px;font-size:26px}}
+@media (max-width:640px){#kastB span:not(.ik),#samenB span:not(.ik),#rideB span:not(.ik){display:none}#albumB{padding:3px 10px 3px 8px}#kastB,#samenB,#rideB{padding:5px 10px}#balk{gap:6px}.pil{font-size:16px;min-height:38px;padding:3px 12px 3px 8px}.pil .ik{font-size:20px}#stuur{width:124px;height:124px}#kick{width:104px;height:104px}#kick b{font-size:34px}#dansB{right:calc(128px + env(safe-area-inset-right));width:56px;height:56px;font-size:28px}#missie{top:calc(104px + env(safe-area-inset-top));padding:5px 12px 5px 8px}#missie span#mTekst{font-size:15px}#missie .ik{font-size:24px}#score{top:calc(100px + env(safe-area-inset-top));font-size:17px}#score .n{font-size:22px}#land{font-size:19px;padding:13px 20px}#mgA button{min-height:58px;font-size:26px}}
 @media (max-height:560px){#mg{padding:8px 12px 12px}#mgQ{margin:2px 0 8px}#mgA button{min-height:50px}}
 </style>
 </head>
@@ -166,6 +175,7 @@ button.pil{pointer-events:auto;cursor:pointer}
   <button class="pil" id="clubB" aria-label="My career"><i id="clubKl"></i><span id="clubN">Hove Sport</span></button>
   <button class="pil" id="kastB" aria-label="Wardrobe"><span class="ik">👕</span><span>Wardrobe</span></button>
   <button class="pil" id="samenB" aria-label="Play together"><span class="ik">🤝</span><span id="samenN">Friends</span></button>
+  <button class="pil" id="albumB" aria-label="Sticker album"><span class="ik">📒</span><span id="albumN">1/60</span></button>
   <button class="pil" id="rideB" hidden aria-label="Ride"><span class="ik" id="rideIk">🚲</span><span id="rideN">Ride</span></button>
   <div class="pil" id="kijk" hidden><span class="ik">👀</span><span id="kijkN">0:30</span></div>
   <div class="pil" id="mgPil" hidden><span id="mgPilT"></span></div>
@@ -216,6 +226,12 @@ button.pil{pointer-events:auto;cursor:pointer}
 
 <div id="vraagK" class="kaart" hidden><div id="vraagIn"></div></div>
 <div id="carriere" class="kaart" hidden><div id="carIn"></div><button class="knop licht" id="carDicht">✔ Done</button></div>
+<div id="album" class="kaart" hidden>
+  <div class="kop2"><h3>📒 Sticker album</h3></div>
+  <div class="tabs"><button class="tab aan" data-t="m">⚽ Moments</button><button class="tab" data-t="c">🏟️ Clubs &amp; things</button><button class="tab" data-t="t">🌍 Cities</button></div>
+  <div id="albumIn"></div>
+  <button class="knop licht" id="albumDicht">✔ Done</button>
+</div>
 <div id="samen" class="kaart" hidden><div id="samenIn"></div></div>
 <div id="emo" hidden></div>
 
@@ -241,6 +257,7 @@ button.pil{pointer-events:auto;cursor:pointer}
 <script src="game.js"></script>
 <script src="play.js"></script>
 <script src="panels.js"></script>
+<script src="album.js"></script>
 <script src="draw.js"></script>
 </body>
 </html>

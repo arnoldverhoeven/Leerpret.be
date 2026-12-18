@@ -205,7 +205,8 @@ function frame(now) {
 $('#start').addEventListener('click', () => {
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {}
   $('#titel').hidden = true; $('#balk').hidden = false; MODE = 'walk'; PLY.x = SPOT.spawn[0]; PLY.z = SPOT.spawn[2]; PLY.yaw = Math.PI; camYaw = Math.PI; camE = [0, 6, 16];
-  controls('walk'); hud(); missionCard();
+  controls('walk'); hud(); missionCard(); albumCheck();
+  { const d = new Date(), day = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; if (S.introDone && S.lastDay !== day) { S.lastDay = day; save(); setTimeout(() => { SND.win(); banner('🎁 Daily gift!', `Coach Bart gives you ${5 * club().mult} coins`); gain(5 * club().mult, 0, mePos()); }, 2500); } else if (!S.lastDay) S.lastDay = day; }
   if (!S.introDone) setTimeout(() => { say(`Hi! I'm ${S.name[0] + S.name.slice(1).toLowerCase()}! Let's go to Hove Sport! ⚽`, 'me', 3.5); hint('Touch anywhere to walk · walk into the ball to dribble · KICK to shoot', 6); }, 900);
   else setTimeout(() => say('Back on the pitch! ⚽', 'me', 2), 700);
 });
