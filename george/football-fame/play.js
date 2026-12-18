@@ -166,7 +166,7 @@ function defTick(dt) {
 
 /* ---------- a whole match ---------- */
 function startMatch() {
-  if (S.ride) S.ride = null;
+  if (S.ride) S.ride = null; HELD = null;
   const opp = pick(OPP[lvl()]); MATCH = { opp, us: 0, them: 0, min: 0, k: 0, ev: shuffleA(['att', 'att', 'def']).concat(['half'], shuffleA(['att', 'att', 'def'])), mins: [9, 21, 34, 45, 57, 71, 84] };
   paused = true; PLY.frozen = true;
   vraag(`<h3>📣 Match day!</h3><p style="font:800 24px/1.2 'Baloo 2',sans-serif;margin:10px 0">${esc(club().name)} <span style="color:#e3262b">vs</span> ${esc(opp.name)}</p>
@@ -199,7 +199,7 @@ function endMatch() {
   const coins = res === 'win' ? 25 * mult : res === 'draw' ? 10 * mult : 4 * mult, stars = (res === 'win' ? 4 : res === 'draw' ? 2 : 1) + M.us;
   S.matches++; if (res === 'win') S.wins++;
   let bank = ''; if (S.saved >= 10) { const it = Math.min(100 * mult, Math.floor(S.saved * .1)); S.saved += it; bank = `<p class="leer">🐷 Piggy Bank: +${it} coins interest (${percentText(S.saved - it, 10)})</p>`; }
-  if (res === 'win') { SND.cheer(); crowdJump = 3; PLY.dance = 3; }
+  if (res === 'win') { SND.cheer(); crowdJump = 3; PLY.dance = 3; fireworks = 8; }
   MATCH = null; scoreBoard(); PLY.x = SPOT.coach[0] + 2.5; PLY.z = SPOT.coach[2] - 1; PLY.yaw = -Math.PI / 2; camYaw = -Math.PI / 2;
   showResult(res === 'win' ? '🏆 You won!' : res === 'draw' ? '🤝 A draw!' : '😮 You lost… next time!', `<p style="text-align:center;font:800 30px/1.1 'Baloo 2',sans-serif;margin:8px 0">${esc(club().short)} ${M.us} – ${M.them} ${esc(M.opp.short)}</p>${bank}`, coins, stars);
 }

@@ -111,6 +111,7 @@ function bouwGezichten() {
   GEZ = { oog: oog.mesh(), blij: blij.mesh(), lach: lach.mesh(), oh: oh.mesh() };
 }
 bouwGezichten();
+let KIDHAND = null;
 const KIDMESH = {};
 const lookKey = l => `${l.huid}-${l.haar}-${l.hk}-${l.kit}`;
 const kidMesh = l => KIDMESH[lookKey(l)] || (KIDMESH[lookKey(l)] = kidMeshes(l));
@@ -132,10 +133,11 @@ function drawKid(look, o) {
   if (an === 'zit') { aL = [.9, .25]; aR = [.9, -.25]; lL = 1.4; lR = 1.4; }
   if (an === 'keepy') { const s = Math.sin(t * 9); lR = Math.max(0, s) * -1.0; aL = [.3, .7]; aR = [.3, -.7]; hx = .25; mood = 'lach'; }
   if (an === 'header') { const s = Math.min(1, (o.k ?? .5) * 2); y += Math.sin(s * Math.PI) * .5; hx = -.5 + s * .9; aL = [0, 1.2]; aR = [0, -1.2]; }
+  if (o.hold && an !== 'kick' && an !== 'juich') aR = [1.25, -.18];
   if (an === 'think') { aR = [1.9, -.3]; hx = .15; hy = .25; mood = 'oh'; }
   const root = X(o.M, X(T(0, y + .7, 0, lean, spin, roll, 1, sq, 1), T(0, -.7, 0))), P = (mm, q) => E.draw(mm, X(root, q), o.opt || OL);
   if (an !== 'zit') { P(m.been, T(-.115, .335, 0, -lL)); P(m.been, T(.115, .335, 0, -lR)); } else { P(m.been, T(-.115, .335, 0, -1.4)); P(m.been, T(.115, .335, 0, -1.4)); }
-  P(m.romp, T(0, .38, 0)); P(m.arm, T(-.255, .75, 0, -aL[0], 0, -aL[1])); P(m.arm, T(.255, .75, 0, -aR[0], 0, -aR[1]));
+  P(m.romp, T(0, .38, 0)); P(m.arm, T(-.255, .75, 0, -aL[0], 0, -aL[1])); P(m.arm, T(.255, .75, 0, -aR[0], 0, -aR[1])); KIDHAND = X(root, X(T(.255, .75, 0, -aR[0], 0, -aR[1]), T(0, -.42, .03)));
   // prints: number + name on the back, small number and crest on the front
   if (o.name != null) { E.draw(BACK, X(root, T(0, .38, 0)), { tex: shirtTex(String(o.name).toUpperCase(), o.num ?? 8, K.text), noShadow: true }); E.draw(FRONT, X(root, T(0, .38, 0)), { tex: crestTex(o.num ?? 8, K.text), noShadow: true }); }
   const hd = T(0, .83, .01, hx, hy, 0); P(m.hoofd, hd);

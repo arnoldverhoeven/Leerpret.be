@@ -45,7 +45,15 @@ function drawWorld() {
     if (p.fly > 0) for (const s of [-1, 1]) E.draw(wingM, X(M, T(s * .08, .22, 0, 0, s > 0 ? 0 : Math.PI, Math.sin(time * 30) * .8)), OL); }
   for (const d of DUCKS) { const x = -50 + Math.cos(d.a) * d.r, z = 24 + Math.sin(d.a) * d.r; E.draw(duckM, T(x, .2 + Math.sin(time * 3 + d.r) * .03, z, 0, -d.a, 0, 1.2), OL); }
   // the ice-cream truck
-  E.draw(truckM, T(TRUCK.x, 0, TRUCK.z, 0, TRUCK.dir > 0 ? Math.PI / 2 : -Math.PI / 2, 0), OL);
+  { const TM = T(TRUCK.x, 0, TRUCK.z, 0, TRUCK.dir > 0 ? Math.PI / 2 : -Math.PI / 2, 0); E.draw(truckM, TM, OL);
+    const stop = TRUCK.stop > 0, root = drawKid({ huid: 2, haar: 'krullen', hk: 0, kit: 'npc_ice' }, { M: X(TM, T(.45, .78, 1.6, 0, 0, 0, 1.05)), t: time + 7, anim: stop ? 'zwaai' : 'zit', name: 'SCOOP', num: '' });
+    E.draw(paperHatM, X(root, T(0, 1.6, 0, -.1)), OL);
+    if (TRUCK.serve > 0) { TRUCK.serve -= 1 / 60; E.draw(iceConeM, X(TM, T(-1.45, 1.8, -.6)), OL); }
+    if (signsReady) E.draw(QUADM, X(TM, T(-1.19, 2.25, -.6, 0, -Math.PI / 2, 0, 2, .45, 1)), { tex: rtex('truckSign', () => textTex(['ICE CREAM'], { bg: '#ff5fa8', c: '#ffffff', w: 512, h: 112, fs: 74 })), noShadow: true });
+    if (signsReady) E.draw(QUADM, X(TM, T(1.19, 1.9, -.75, 0, Math.PI / 2, 0, 2.6, .9, 1)), { tex: rtex('truckSign2', () => textTex(['MR. SCOOP', 'ice cream · free for stars!'], { bg: '#ffffff', c: '#ff5fa8', c2: '#13203d', w: 512, h: 176, fs: 70 })), noShadow: true }); }
+  // sprinklers
+  for (const [x, z] of SPRINK) { const up = sprinkOn > 0 ? Math.min(1, sprinkOn * 2, (9 - sprinkOn) * 3) : 0; E.draw(G_SPRINK, T(x, -.3 + up * .45, z), OL);
+    if (up > .5) for (let k = 0; k < 10; k++) { const a = time * 2.2 + k * .63, u = ((time * 1.4 + k * .1) % 1), r = u * 3.4, M = T(x + Math.cos(a) * r, .35 + Math.sin(u * Math.PI) * 1.4, z + Math.sin(a) * r, 0, 0, 0, .1 + u * .08); E.draw(SPH_STEAM, M, { tint: [.6, .85, 1.5], alpha: .7, noShadow: true }); } }
   // Hovey the fox
   { const party = FOX.party > 0 || crowdJump > 0, cop = FOX.copy > 0, b = party ? Math.abs(Math.sin(time * 8)) * .4 : Math.abs(Math.sin(time * 2.2)) * .06;
     const spin = cop && FOX.k === 2 ? time * 6 : 0, M = T(FOX.p[0], b, FOX.p[2], 0, FOX.yaw + spin + (cop ? 0 : Math.sin(time * 1.3) * .2), cop && FOX.k === 1 ? Math.sin(time * 3) * .3 : 0, .95);
@@ -65,6 +73,7 @@ function drawWorld() {
   if (S.pet && S.pet !== 'parrot') { const hop = PET.hop > 0 ? Math.abs(Math.sin(PET.hop * 12)) * .4 : Math.abs(Math.sin(PET.ph)) * .06; const M = T(PET.x, hop, PET.z, 0, PET.yaw, 0, 1.25); E.draw(petM[S.pet], M, OL);
     if (S.pet === 'dog') E.draw(tailM, X(M, T(0, .45, -.32, -.8, 0, Math.sin(time * 18) * .6)), OL); }
 }
+const G_SPRINK = mk(b => { b.add(G.cyl(.12, .12, .5, 10), T(0, .25, 0), '#2a2d35', 5); b.add(G.cyl(.18, .14, .12, 10), T(0, .52, 0), '#3fe08a', 5); });
 const G_POLE = mk(b => b.add(G.cyl(.05, .05, 1.6, 6), T(0, .6, 0), '#dddddd', 5));
 function drawBall(b) { E.draw(ballM, X(T(...b.p), T(0, 0, 0, b.rx, 0, b.rz, BR)), OL); }
 
@@ -78,7 +87,12 @@ function drawMe() {
   if (R) { const RM = T(p[0], p[1], p[2], 0, yaw, R.fly ? Math.sin(time) * .05 : 0, 1.15); E.draw(rideM[R.id], RM, OL);
     if (R.fly) E.draw(rotorM, X(RM, T(0, 2.22, .2, 0, time * 25, 0)), OL);
     const seat = { bike: [.95, -.3], scooter: [.95, -.35], kart: [.35, -.35], car: [.5, -.3], heli: [.75, .1] }[R.id]; M = X(RM, T(0, seat[0] - .45, seat[1], 0, 0, 0, 1)); anim = 'zit'; }
-  drawKid(myLook(), { M, t: time, anim, ph: PLY.ph, k: PLY.kick > 0 ? 1 - PLY.kick : PLY.k, name: S.name, num: S.num, mood: dizzy > 0 || PLY.freeze > 0 ? 'oh' : null });
+  if (PLY.nap > 0) { M = X(T(p[0], .78, p[2], 0, 0, 0, 1.15), T(0, 0, 0, -Math.PI / 2, 0, 0)); anim = 'sta'; }
+  if (PLY.sit > 0 && !R) M = X(M, T(0, ROOM ? .22 : 0, 0));
+  drawKid(myLook(), { M, t: time, anim, ph: PLY.ph, hold: !!HELD, k: PLY.kick > 0 ? 1 - PLY.kick : PLY.k, name: S.name, num: S.num, mood: dizzy > 0 || PLY.freeze > 0 ? 'oh' : null });
+  if (HELD && KIDHAND) { const hm = { cone: iceConeM, waffle: waffleM, banana: bananaM }[HELD.m]; E.draw(hm, X(KIDHAND, T(0, HELD.m === 'cone' ? .1 : .04, .05, HELD.m === 'waffle' ? 1.2 : 0, 0, 0, 1.3)), OL); }
+  if (PLY.nap > 0) for (let k = 0; k < 3; k++) { const u = (time * .5 + k / 3) % 1; E.draw(QUADM, T(p[0] + u * .6, 1.3 + u * 1.2, p[2] - .6, 0, 0, 0, .35 + u * .2, .35 + u * .2, 1), { tex: rtex('zzz', () => textTex(['Z'], { w: 128, h: 128, fs: 110, c: '#2f80e0' })), alpha: 1 - u, noShadow: true }); }
+  if (PLY.wet > 0) for (let k = 0; k < 4; k++) { const u = (time * 1.5 + k / 4) % 1; E.draw(SPH_STEAM, T(p[0] + Math.sin(k * 2) * .4, p[1] + 1.8 - u * 1.6, p[2] + Math.cos(k * 2) * .4, 0, 0, 0, .06), { tint: [.6, .85, 1.5], noShadow: true }); }
   if (S.pet === 'parrot') { const pm = X(M, T(.32, 1.42, -.05, 0, Math.sin(time) * .3, 0, 1)); E.draw(petM.parrot, pm, OL); }
   if (dizzy > 0) for (let k = 0; k < 4; k++) { const a = time * 5 + k * TAU / 4; E.draw(starM, T(p[0] + Math.cos(a) * .6, p[1] + 2.15 + Math.sin(time * 7 + k) * .05, p[2] + Math.sin(a) * .6, 0, a * 2, 0, .14), { ...OL, noShadow: true }); }
   if (PLY.sugar > 0 && PLY.mv > .5) for (let k = 0; k < 3; k++) E.draw(starM, T(p[0] - Math.sin(yaw) * (.6 + k * .5), p[1] + .4 + k * .15, p[2] - Math.cos(yaw) * (.6 + k * .5), 0, time * 9 + k, 0, .12), { tint: [1.6, 1.4, .3], noShadow: true });
@@ -96,7 +110,7 @@ function drawMG() {
   }
   if (m.kind === 'dribble') {
     for (const c of m.cones) { if (c.got && c.pop <= 0) continue; const s = c.got ? 1 + (1 - c.pop) * .6 : 1, y = c.got ? (1 - c.pop) * 2 : 0;
-      E.draw(coneM, T(c.p[0], y, c.p[2], 0, 0, 0, s * 1.2), c.got ? { ...OL, alpha: c.pop } : OL);
+      E.draw(trafficConeM, T(c.p[0], y, c.p[2], 0, 0, 0, s * 1.2), c.got ? { ...OL, alpha: c.pop } : OL);
       const yaw = Math.atan2(camE[0] - c.p[0], camE[2] - c.p[2]), nxt = !c.got && c.n === m.seq[m.k];
       E.draw(QUADM, T(c.p[0], 1.6 + y + Math.sin(time * 3 + c.p[0]) * .08, c.p[2], 0, yaw, 0, 1.25, .62, 1), { tex: numTex(String(c.n), '#13203d', '#ffffff'), noShadow: true, alpha: c.got ? c.pop : 1 }); }
     drawBall(m.ball);
@@ -127,7 +141,9 @@ function place(el, wp) { const q = E.project(wp); if (!q.ok || q.x < -40 || q.x 
 const LABELS = [['coach', '⚽ Coach Bart', 'doel'], ['shop', '🏠 Dream Shop'], ['bank', '🐷 Piggy Bank'], ['waffle', '🧇 Waffles'], ['penalty', '🎯 Penalty'], ['freekick', '🧱 Free kick'], ['header', '💥 Header'], ['dribble', '🔢 Dribble'], ['sprint', '🏃 Sprint'], ['mascot', '🦊 Hovey'], ['home', '🏠 My home'], ['tramp', '🤸 Trampoline']];
 function markers() {
   poolN = 0;
-  if (MODE === 'walk' && !MG) {
+  if (MODE === 'walk' && ROOM) { for (const q of ROOM.opts) { const d = Math.hypot(ROOM.o[0] + q.p[0] - PLY.x, ROOM.o[2] + q.p[1] - PLY.z); if (d < 1.6) continue; place(poolEl(`<b>${q.label}</b>`), [ROOM.o[0] + q.p[0], 2.2, ROOM.o[2] + q.p[1]]); }
+    place(poolEl('<b>🚪 Exit</b>', 'doel'), [ROOM.o[0], 1.2, ROOM.o[2] + ROOM.d / 2 - .3]); }
+  else if (MODE === 'walk' && !MG) {
     for (const [k, txt, cls] of LABELS) { const p = SPOT[k], d = Math.hypot(p[0] - PLY.x, p[2] - PLY.z); if (d > 38 || d < 2.5) continue; place(poolEl(`<b>${txt}</b>`, k === 'coach' && S.matches === 0 ? 'doel' : cls), add(p, [0, k === 'coach' ? 3.2 : k === 'mascot' ? 3.4 : k === 'home' ? 2.2 : 2.4, 0])); }
     if (NETS) for (const id in friends) { const f = friends[id], fp = friendPos(f); if (!fp) continue; place(poolEl(`${f.emo ? `<span class="e">${f.emo.e}</span>` : ''}<b>⚽ ${esc(f.name)}</b>`, 'vriend'), add(fp, [0, 2.6, 0])); }
     if (myEmo) place(poolEl(`<span class="e">${myEmo.e}</span>`, 'vriend'), add(mePos(), [0, 2.4, 0]));
@@ -160,20 +176,23 @@ function frame(now) {
   // camera
   let eye, at_, k = 5;
   if (CAMX && MODE === 'mg') { eye = CAMX[0]; at_ = CAMX[1]; k = 3.5; }
+  else if (MODE === 'walk' && ROOM) { [eye, at_] = roomCam(innerWidth < innerHeight); k = 5; }
   else if (MODE === 'walk') { const R = RIDES.find(r => r.id === S.ride), p = mePos(), portrait = innerWidth < innerHeight, back = (portrait ? 9 : 7.4) + (R ? (R.fly ? 6 : 1.5) : 0), cf = [Math.sin(camYaw), 0, Math.cos(camYaw)];
     eye = add(add(p, mul(cf, -back)), [0, (portrait ? 4.6 : 3.8) + (R && R.fly ? 3 : 0), 0]); at_ = add(add(p, [0, 1.3, 0]), mul(cf, 4)); k = 6;
     if (PLY.slide >= 0) { eye = [HX + 12, 9, HZ - 8]; at_ = [HX + 3, 3, HZ - 1]; k = 3; } }
   else { const a = time * .07; eye = [Math.sin(a) * 16, 6 + Math.sin(time * .2) * 1.2, PC[1] + Math.cos(a) * 16]; at_ = [0, 1.5, PC[1]]; }
-  if (MODE === 'walk' && !CAMX) eye = camClip(mePos(), eye);
+  if (MODE === 'walk' && !CAMX && !ROOM) eye = camClip(mePos(), eye);
   const fovT = CAMX && MODE === 'mg' && CAMX[2] ? CAMX[2] : .95; camF = lerp(camF, fovT, 1 - Math.exp(-dt * 3));
   if (window.CAMF) { const c = window.CAMF(); eye = c[0]; at_ = c[1]; k = 60; }
   const s = 1 - Math.exp(-dt * k);
-  if (MODE === 'title') { camE = eye; camA = at_; } else { camE = mix3(camE, eye, s); camA = mix3(camA, at_, Math.min(1, s * 1.4)); }
+  if (MODE === 'title' || camSnap) { camE = eye; camA = at_; camSnap = false; } else { camE = mix3(camE, eye, s); camA = mix3(camA, at_, Math.min(1, s * 1.4)); }
   camE[1] = Math.max(camE[1], .8);
   const sh = shake > 0 ? mul([Math.sin(time * 70), Math.cos(time * 63), Math.sin(time * 51)], shake * .5) : [0, 0, 0];
   netTick(dt);
   E.resize();
-  drawWorld(); if (MODE === 'title') { PLY.x = 0; PLY.z = PC[1] + 4; PLY.yaw = 0; } drawMe(); drawMG(); drawFriends();
+  if (ROOM) drawRoom(); else drawWorld(); if (MODE === 'title') { PLY.x = 0; PLY.z = PC[1] + 4; PLY.yaw = 0; } drawMe(); drawMG(); if (!ROOM) drawFriends();
+  if (ROOM && S.pet && S.pet !== 'parrot') { const hop = Math.abs(Math.sin(PET.ph)) * .06; const M = T(PET.x, hop, PET.z, 0, PET.yaw, 0, 1.25); E.draw(petM[S.pet], M, OL); if (S.pet === 'dog') E.draw(tailM, X(M, T(0, .45, -.32, -.8, 0, Math.sin(time * 18) * .6)), OL); }
+  if (fireworks > 0 && !ROOM) { fireworks -= dt; if (Math.random() < dt * 2.5) { SND.boom(); burst([-18 + Math.random() * 36, 13 + Math.random() * 5, STAND_Z - 2 + Math.random() * 6], 40, pick([[1.6, .4, .4], [1.6, 1.4, .3], [.4, .8, 1.6], [.5, 1.6, .6], [1.5, .5, 1.5]])); } }
   for (const c of confetti) E.draw(starM, X(T(...c.p), T(0, 0, 0, c.t * 6 + c.r, c.t * 9, 0, .16 * (1 - c.t / 1.6))), { tint: c.c, noShadow: true });
   E.render({ eye: add(camE, sh), at: camA, up: UP, fov: camF, far: 500, near: .3, focus: MG ? camA : mePos(), size: 26 }, ENV, time);
   markers(); bubble(dt);

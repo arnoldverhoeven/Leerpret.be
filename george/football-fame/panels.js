@@ -109,7 +109,7 @@ function drawShop() {
   $('#winkelIn').querySelectorAll('.ding').forEach(d => d.querySelector('.kn').onclick = () => { const it = L.find(x => x.id === d.dataset.id); shopClick(it, have); });
 }
 function shopClick(it, have) {
-  if (have.includes(it.id)) { if (shopTab === 'home') { S.home = it.id; PLY.x = SPOT.home[0]; PLY.z = SPOT.home[2] - 1.5; } else if (shopTab === 'ride') { S.ride = S.ride === it.id ? null : it.id; } else { S.pet = S.pet === it.id ? null : it.id; PET.x = PLY.x - 1; PET.z = PLY.z; }
+  if (have.includes(it.id)) { if (shopTab === 'home') { S.home = it.id; if (!ROOM) { PLY.x = SPOT.home[0]; PLY.z = SPOT.home[2] - 1.5; } } else if (shopTab === 'ride') { S.ride = S.ride === it.id ? null : it.id; } else { S.pet = S.pet === it.id ? null : it.id; PET.x = PLY.x - 1; PET.z = PLY.z; }
     SND.good(); save(); hud(); drawShop(); return; }
   if (it.pay && !S.unlocked) { openSlot(`The ${it.name} is part of the full game.`); return; }
   if (S.coins < it.price) { SND.bad(); $('#winkelIn').querySelector('.leer').textContent = `💡 The ${it.name} costs ${it.price} coins. You have ${S.coins}, so you need ${it.price - S.coins} more.`; return; }
@@ -119,7 +119,7 @@ function shopClick(it, have) {
     closeCard('#vraagK'); S.coins -= it.price; have.push(it.id); const back = ok ? Math.max(1, Math.floor(it.price / 10)) : 0;
     if (shopTab === 'home') { S.home = it.id; } else if (shopTab === 'ride') S.ride = it.id; else { S.pet = it.id; PET.x = PLY.x - 1; PET.z = PLY.z; }
     SND.buy(); flash(); burst(mePos(), 30); banner(`${it.em} It's yours!`, back ? `+${back} coins cashback (${percentText(it.price, 10)})` : it.name); if (back) S.coins += back;
-    save(); hud(); if (shopTab === 'home') { PLY.x = SPOT.home[0]; PLY.z = SPOT.home[2] - 1.5; PLY.yaw = 0; camYaw = 0; hint('🏠 Welcome to your new home!', 3); }
+    save(); hud(); if (shopTab === 'home') { if (ROOM) hint('🏠 Your new home is ready! Go and have a look', 3.5); else { PLY.x = SPOT.home[0]; PLY.z = SPOT.home[2] - 1.5; PLY.yaw = 0; camYaw = 0; hint('🏠 Welcome to your new home!', 3); } }
     if (shopTab === 'ride') hint(`${it.em} Tap the ride button at the top to get on or off`, 3.5); });
 }
 
@@ -240,7 +240,7 @@ function samenPill() { const n = Object.keys(friends).length; $('#samenN').textC
 function netTick(dt) {
   if (!NETS) return; NETS.posT -= dt;
   if (NETS.posT < 0) { NETS.posT = .12; const r = v => Math.round(v * 100) / 100;
-    if (MODE === 'walk' && !MG) NETS.kamer.stuur({ t: 'pos', id: ME.id, m: 1, a: [r(PLY.x), r(PLY.h), r(PLY.z), r(PLY.yaw), r(PLY.mv), Math.max(0, ANIMS.indexOf(PLY.anim)), RIDES.findIndex(x => x.id === S.ride)] });
+    if (MODE === 'walk' && !MG && !ROOM) NETS.kamer.stuur({ t: 'pos', id: ME.id, m: 1, a: [r(PLY.x), r(PLY.h), r(PLY.z), r(PLY.yaw), r(PLY.mv), Math.max(0, ANIMS.indexOf(PLY.anim)), RIDES.findIndex(x => x.id === S.ride)] });
     else NETS.kamer.stuur({ t: 'pos', id: ME.id, m: 2, a: [] }); }
   const k = Math.min(1, dt * 8);
   for (const id in friends) { const f = friends[id]; if (f.emo && (f.emo.t -= dt) <= 0) f.emo = null; if (!f.tgt || !f.cur) continue;
