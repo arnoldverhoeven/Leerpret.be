@@ -233,3 +233,25 @@
   to = "/404"
   status = 404
   force = true
+
+# football-fame: privacyverklaring op een kort adres (staat in de app-winkels)
+[[redirects]]
+  from = "/football-fame/privacy"
+  to = "/george/football-fame/privacy.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/football-fame/privacy.html"
+  to = "/george/football-fame/privacy.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/football-fame/fonts/*"
+  to = "/george/football-fame/fonts/:splat"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/football-fame-app/*"
+  to = "/404"
+  status = 404
+  force = true
