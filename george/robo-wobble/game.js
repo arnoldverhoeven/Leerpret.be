@@ -454,7 +454,8 @@ function openMap() { paused = true; stickEnd(); actie.hidden = true; nearWhat = 
     d.innerHTML = `<div class="em">${w.emo}</div><b>${i + 1}. ${w.name}</b><small>${!open ? `🔒 Solve 3 puzzles in ${WORLDS[i - 1].name}` : paid ? '👀 Peek inside · 🔓 Unlock' : `⭐ ${st} / 15`}</small>${paid ? '<span class="slotje">💎</span>' : ''}`;
     d.onclick = () => { if (!open) { SND.bad(); hint(`First solve 3 puzzles in ${WORLDS[i - 1].name}!`, 3); return; } $('#kaart').hidden = true; paused = false; loadWorld(w.id); SND.tele(); };
     g.append(d); });
-  $('#kaart').hidden = false; }
+  $('#kaartKoop').hidden = !!S.unlocked; $('#kaart').hidden = false; }
+$('#kaartKoop').onclick = () => { $('#kaart').hidden = true; openSlot(); };
 $('#kaartB').onclick = () => { if (MODE === 'roam') openMap(); };
 $('#kaartDicht').onclick = () => { $('#kaart').hidden = true; paused = false; };
 
