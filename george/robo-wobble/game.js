@@ -60,9 +60,11 @@ addEventListener('pointerdown', audioOn);
 const cvs = $('#c');
 if (!E.init(cvs)) document.body.innerHTML = '<p style="color:#fff;font:800 22px sans-serif;padding:30px">This game needs WebGL 2. Please try another browser.</p>';
 E.scale = .9; E.resize(); addEventListener('resize', () => E.resize());
-initBolt(); buildProps();
+initBolt(); buildProps(); buildProps2();
 const NPCM = {}, GROUND = {};
-const groundOf = W => GROUND[W.id] || (GROUND[W.id] = mk(b => { b.add(cylG(WR + 30, WR + 30, .4, 72), ph(0, -.2, 0), W.ground, W.gAux); b.add(tor(WR, .35, 72, 8), ph(0, .05, 0, Math.PI / 2), W.path, 6); }));
+const groundOf = W => GROUND[W.id] || (GROUND[W.id] = mk(b => { const D = DECO[W.id]; b.add(cylG(WR + 30, WR + 30, .4, 72), ph(0, -.2, 0), W.ground, W.gAux); b.add(tor(WR, .35, 72, 8), ph(0, .05, 0, Math.PI / 2), W.path, 6);
+  if (D.track) { b.add(cylG(WR - 3.2, WR - 3.2, .06, 72), ph(0, .02, 0), '#555d70', 6); b.add(cylG(WR - 6.2, WR - 6.2, .08, 72), ph(0, .03, 0), W.ground, W.gAux); for (let k = 0; k < 48; k++) { const a = k / 48 * TAU; b.add(BOX(.9, .05, .25, .02), ph(Math.cos(a) * (WR - 4.7), .07, Math.sin(a) * (WR - 4.7), 0, -a, 0), '#ffffff', 6); } }
+  for (let k = 0; k < 26; k++) { const a = k / 26 * TAU + Math.sin(k * 3.1) * .08, s = 4 + Math.abs(Math.sin(k * 2.7)) * 5, d = WR + 11 + s * 1.4 + Math.abs(Math.sin(k * 7.3)) * 6; b.add(SPH, ph(Math.cos(a) * d, 0, Math.sin(a) * d, 0, 0, 0, s * 1.4, s * (.5 + Math.abs(Math.sin(k * 1.9)) * .6), s), mixc(D.rim, k % 3 ? D.rim : D.dots[k % D.dots.length], .35), 3); } }));
 const npcOf = W => NPCM[W.id] || (NPCM[W.id] = npcMesh(W.npc.kind, W.npc.c));
 // puzzle pieces (white, tinted per world)
 const PZM = {
@@ -152,17 +154,24 @@ function roamUpdate(dt) {
   // jumping
   if (input.jumpHit && !PL.air && !frozen) { PL.vy = 8.6; PL.air = true; SND.jump(); PL.happyT = .3; }
   input.jumpHit = false;
-  if (PL.air || PL.y > 0) { PL.vy -= 22 * dt; PL.y += PL.vy * dt; if (PL.y <= 0) { PL.y = 0; PL.vy = 0; if (PL.air) { PL.air = false; puff(PL.x, PL.z, 4); } } }
+  // hills: walls when too high, floor otherwise
+  for (const H of LAY.hills) { const dx = PL.x - H.x, dz = PL.z - H.z, d = Math.hypot(dx, dz); if (d > H.R + .6 || d < .001) continue;
+    for (const l of H.lv) { if (l.h <= PL.y + .62) continue; const m = l.r + .45; if (d < m) { PL.x = H.x + dx / d * m; PL.z = H.z + dz / d * m; } } }
+  const fl = floorAt(LAY, PL.x, PL.z);
+  if (!PL.air && PL.y > fl + .05) { PL.air = true; PL.vy = 0; }
+  if (!PL.air && PL.y < fl) PL.y = fl;
+  if (PL.air) { PL.vy -= 22 * dt; PL.y += PL.vy * dt; if (PL.y <= fl && PL.vy <= 0) { PL.y = fl; PL.vy = 0; PL.air = false; puff(PL.x, PL.z, 4); } }
   // world edge and props
   const r = Math.hypot(PL.x, PL.z); if (r > WR - 1) { PL.x *= (WR - 1) / r; PL.z *= (WR - 1) / r; }
   for (const it of colliders()) { const dx = PL.x - it.x, dz = PL.z - it.z, d = Math.hypot(dx, dz), m = it.r + .55;
     if (d < m && d > .001) {
-      if (it.kind === 'spring' && PL.y < 1.2) { PL.vy = 15; PL.air = true; SND.boing(); it.pop = 1; PL.happyT = 1.2; continue; }
-      if (it.kind === 'bumper' && PL.y < 1.5) { PL.vx = dx / d * 16; PL.vz = dz / d * 16; PL.vy = 5; PL.air = true; SND.boing(); it.pop = 1; PL.happyT = .8; bumpScore(it); continue; }
-      if (PL.y > (it.h || 1.2)) continue;
+      const ry0 = PL.y - (it.y || 0); if (ry0 < -.3) continue;
+      if (it.kind === 'spring' && ry0 < 1.2) { PL.vy = 15; PL.air = true; SND.boing(); it.pop = 1; PL.happyT = 1.2; continue; }
+      if (it.kind === 'bumper' && ry0 < 1.5) { PL.vx = dx / d * 16; PL.vz = dz / d * 16; PL.vy = 5; PL.air = true; SND.boing(); it.pop = 1; PL.happyT = .8; bumpScore(it); continue; }
+      if (ry0 > (it.h || 1.2)) continue;
       PL.x = it.x + dx / d * m; PL.z = it.z + dz / d * m; } }
   // springs are not solid: check separately
-  for (const it of LAY.items) if (it.kind === 'spring') { const d = Math.hypot(PL.x - it.x, PL.z - it.z); if (d < it.r && PL.y < .3 && PL.vy <= 0) { PL.vy = 15; PL.air = true; SND.boing(); it.pop = 1; PL.happyT = 1.2; } }
+  for (const it of LAY.items) if (it.kind === 'spring') { const d = Math.hypot(PL.x - it.x, PL.z - it.z); if (d < it.r && PL.y - (it.y || 0) < .3 && PL.vy <= 0) { PL.vy = 15; PL.air = true; SND.boing(); it.pop = 1; PL.happyT = 1.2; } }
   PL.ph += sp * dt * 1.7;
   PL.anim = PL.dizzyT > 0 ? 'dizzy' : PL.air ? 'jump' : PL.happyT > 0 ? 'happy' : sp > 4.5 ? 'run' : sp > .6 ? 'walk' : 'idle';
   PL.happyT -= dt; PL.dizzyT -= dt;
@@ -343,6 +352,15 @@ function fxDraw() { for (const f of FX) { const k = 1 - f.t / f.life; E.draw(f.m
 function drawWorld() {
   E.draw(groundOf(W), ph(0, 0, 0), { noShadow: true });
   const t = time;
+  for (const p of LAY.patches) E.draw(PR.patch, ph(p.x, p.y, p.z, 0, 0, 0, p.r, 1, p.r), { noShadow: true, tint: p.c });
+  const pc = tint(W.path); for (const p of LAY.trail) E.draw(PR.stone, ph(p.x, 0, p.z, 0, p.x, 0), { noShadow: true, tint: pc });
+  for (const H of LAY.hills) for (const l of H.lv) { E.draw(PR.platSide, ph(H.x, 0, H.z, 0, 0, 0, l.r, l.h - .06, l.r), { ...OL, tint: H.side }); E.draw(PR.platTop, ph(H.x, l.h - .06, H.z, 0, 0, 0, l.r, 1, l.r), { tint: H.top }); }
+  for (const f of LAY.flowers) E.draw(PR.flower, ph(f.x, 0, f.z, 0, f.yaw, Math.sin(t * 1.5 + f.x) * .08, f.s), { tint: f.c });
+  for (const a of LAY.air) { const b = Math.sin(t * .8 + a.ph);
+    if (a.k === 'balloon') E.draw(PR.balloon, ph(a.x, a.y + b * .6, a.z, 0, 0, b * .08), { ...OL, tint: a.c });
+    else if (a.k === 'cloud') E.draw(PR.cloud, ph(a.x + Math.sin(t * .05 + a.ph) * 3, a.y, a.z, 0, a.ph, 0, a.s), { noShadow: true });
+    else if (a.k === 'planet') E.draw(PR.planet, ph(a.x, a.y + b, a.z, .3, t * .2 + a.ph, 0, a.s), { ...OL, tint: a.c, noShadow: true });
+    else E.draw(PR.light, ph(a.x, a.y + b * .8, a.z, 0, 0, 0, .7 + .3 * Math.sin(t * 3 + a.ph)), { noShadow: true, tint: a.c }); }
   for (const it of LAY.items) { let y = 0, ry = it.yaw, s = it.s, ex = 0;
     if (it.pop) { it.pop = Math.max(0, it.pop - .04); }
     if (it.kind === 'gear') { E.draw(PR.gear, ph(it.x, 1.4 * s, it.z, 0, ry, t * .8, s), OL); continue; }
@@ -352,12 +370,14 @@ function drawWorld() {
     if (it.kind === 'spring') { const p = it.pop || 0; E.draw(PR.spring, ph(it.x, 0, it.z, 0, 0, 0, s, s * (1 + p * .5), s), OL); continue; }
     if (it.kind === 'bumper') { const p = it.pop || 0; E.draw(PR.bumper, ph(it.x, 0, it.z, 0, 0, 0, s * (1 + p * .25)), { ...OL, tint: p > 0 ? [1.3, 1.3, 1.3] : undefined }); continue; }
     if (it.kind === 'neon') { E.draw(PR.neon, ph(it.x, 3 + Math.sin(t + it.x) * .4, it.z, .3, t * .5 + it.x, 0, s), { noShadow: true, tint: [Math.sin(t * 2 + it.x) * .3 + .8, .7, 1] }); continue; }
-    if (it.kind === 'block') { const C = ['#e5392f', '#ffcc1f', '#3fa34d', '#2f9be0', '#7a4fd0']; const n = 1 + Math.floor(Math.abs(Math.sin(it.x * 3)) * 3); for (let k = 0; k < n; k++) E.draw(PR.block, ph(it.x, k, it.z, 0, ry + k * .4, 0, s), { ...OL, tint: tint(C[(k + Math.floor(Math.abs(it.z))) % 5]) }); it.h = n; continue; }
+    if (it.kind === 'block') { const C = ['#e5392f', '#ffcc1f', '#3fa34d', '#2f9be0', '#7a4fd0']; const n = 1 + Math.floor(Math.abs(Math.sin(it.x * 3)) * 3); for (let k = 0; k < n; k++) E.draw(PR.block, ph(it.x, (it.y || 0) + k * s, it.z, 0, ry + k * .4, 0, s), { ...OL, tint: tint(C[(k + Math.floor(Math.abs(it.z))) % 5]) }); it.h = n * s; continue; }
     if (it.kind === 'train') { const a = t * .25, R = WR - 3; E.draw(PR.train, ph(Math.cos(a) * R, 0, Math.sin(a) * R, 0, -a, 0, 1.2), OL); continue; }
     if (it.kind === 'lamp') { E.draw(PR.lamp, ph(it.x, 0, it.z, 0, ry, 0, s), { ...OL, alpha: .85 }); for (let k = 0; k < 3; k++) { const u = (t * .12 + k / 3 + it.x) % 1; E.draw(PR.blob, ph(it.x, (1.4 + Math.sin(u * Math.PI) * 2.2) * s, it.z, 0, 0, 0, s * (.6 + .3 * Math.sin(k + t))), { noShadow: true }); } continue; }
     if (it.kind === 'rocket') { const cyc = (t + it.x * 3) % 14, up = cyc > 10 ? (cyc - 10) ** 2 * 3 : 0; E.draw(PR.rocket, ph(it.x, up, it.z, 0, ry, 0, s), OL); if (up > 0) for (let k = 0; k < 3; k++) E.draw(PR.puff, ph(it.x + Math.sin(k * 7 + t * 20) * .3, up - .3 - k * .5, it.z, 0, 0, 0, .5 + k * .2), { noShadow: true, alpha: .7, tint: [1, .8 - k * .2, .4] }); continue; }
     if (it.kind === 'discoBall') { E.draw(PR.discoBall, ph(it.x, 0, it.z, 0, t * .8, 0, s), OL); continue; }
-    E.draw(PR[it.kind], ph(it.x, y, it.z, 0, ry, ex, s), OL);
+    if (it.kind === 'pillar') { E.draw(PR.pillar, ph(it.x, it.y || 0, it.z, 0, ry, 0, s), { ...OL, tint: (it.tn || [1, 1, 1]).map(v => v * (1 + .5 * Math.sin(t * 4 + it.x))) }); continue; }
+    if (it.kind === 'beachball') ry += t * .3;
+    E.draw(PR[it.kind], ph(it.x, y + (it.y || 0), it.z, 0, ry, ex, s), it.tn ? { ...OL, tint: it.tn } : OL);
   }
   if (W.disco) { const C = [[1, .3, .6], [.3, .8, 1], [1, .9, .3], [.5, 1, .5], [.8, .4, 1]]; for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { const x = i * 2, z = j * 2 + 0, k = Math.floor(t * 2.5 + i * 3 + j * 5) % 5, under = Math.hypot(PL.x - x, PL.z - z) < 1.4; if (Math.hypot(x, z) < 2.6) continue; E.draw(PR.tile, ph(x, 0, z), { noShadow: true, tint: C[(k + 5) % 5].map(v => v * (under ? 1.6 : .9)) }); } }
   // roam nuts
@@ -499,7 +519,7 @@ function frame(ms) {
     if (MODE === 'roam' && !paused) roamUpdate(dt);
     if (MODE === 'puzzle') runUpdate(dt);
     drawWorld();
-    if (MODE === 'roam') { drawBolt({ pos: [PL.x, PL.y, PL.z], yaw: PL.yaw, t: time, anim: PL.anim, ph: PL.ph * 3.2, paint: S.paint, head: S.head }); if (S.dog) drawDog({ pos: [DOG.x, 0, DOG.z], yaw: DOG.yaw, t: time, anim: DOG.walk ? 'walk' : 'idle' }); }
+    if (MODE === 'roam') { drawBolt({ pos: [PL.x, PL.y, PL.z], yaw: PL.yaw, t: time, anim: PL.anim, ph: PL.ph * 3.2, paint: S.paint, head: S.head }); if (S.dog) drawDog({ pos: [DOG.x, floorAt(LAY, DOG.x, DOG.z), DOG.z], yaw: DOG.yaw, t: time, anim: DOG.walk ? 'walk' : 'idle' }); }
     else if (MODE === 'puzzle') { drawPuzzle(); if (S.dog) drawDog({ pos: [PZ.cx + 4.6, 0, PZ.cz + 2.5], yaw: -.8, t: time, anim: 'idle' }); }
     if (MODE === 'roam') { const ce = [PL.x + Math.sin(camYaw) * 9.5, PL.y * .5 + 6.4, PL.z + Math.cos(camYaw) * 9.5], ca = [PL.x, PL.y * .6 + 1.3, PL.z]; for (let k = 0; k < 3; k++) { camE[k] += (ce[k] - camE[k]) * Math.min(1, 6 * dt); camA[k] += (ca[k] - camA[k]) * Math.min(1, 8 * dt); } cam = { eye: camE.slice(), at: camA.slice(), fov: .95, far: 300, focus: [PL.x, 0, PL.z], size: 18 }; }
     else { const h = PZ.P.h, w = PZ.P.w, sz = Math.max(h, w * 1.25) * TS, portrait = innerHeight > innerWidth;
@@ -513,4 +533,4 @@ function frame(ms) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.RW = { S, PL, get PZ() { return PZ; }, get mode() { return MODE; }, openPuzzle, loadWorld, LEVELS, WORLDS, PADS, get RUN() { return RUN; }, runProgram, drawCode, openMap, openShop, openSlot, step: (a, b) => { input.x = a; input.y = b; } };
+window.RW = { S, PL, get LAY() { return LAY; }, get PZ() { return PZ; }, get mode() { return MODE; }, openPuzzle, loadWorld, LEVELS, WORLDS, PADS, get RUN() { return RUN; }, runProgram, drawCode, openMap, openShop, openSlot, step: (a, b) => { input.x = a; input.y = b; } };
