@@ -5,7 +5,7 @@
           k key  D door (needs key)  c gate open on even steps  C gate open on odd steps
           l platform up on even steps  L platform up on odd steps
    Commands: F forward  L turn left  R turn right  J jump 2  M magnet (grab nut/key up to 4 ahead)  W wait
-             X repeat (n times) the next command */
+             X repeat (n times) the command before it (or the next one if 🔁 comes first) */
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 const CMD = {
   F: { ic: '⬆', name: 'Forward', cls: 't1' }, L: { ic: '↰', name: 'Turn left', cls: 't2' }, R: { ic: '↱', name: 'Turn right', cls: 't2' },
@@ -72,7 +72,11 @@ function step(P, st, cmd) {
 }
 // expand a program (array of {c, n}) into single commands
 function expand(prog) { const out = []; for (let i = 0; i < prog.length; i++) { const p = prog[i];
-  if (p.c === 'X') { const nx = prog[i + 1]; if (nx && nx.c !== 'X') { for (let k = 0; k < (p.n || 2); k++) out.push({ c: nx.c, from: i + 1, rep: i }); i++; } }
+  // 🔁×n repeats the tile right BEFORE it, so "⬆️ 🔁×4" walks 4 steps (reads like "forward ×4")
+  // (kids who put 🔁 first still get what they mean: then it repeats the tile after it)
+  if (p.c === 'X') { const pv = prog[i - 1], nx = prog[i + 1];
+    if (pv && pv.c !== 'X') for (let k = 1; k < (p.n || 2); k++) out.push({ c: pv.c, from: i - 1, rep: i });
+    else if (nx && nx.c !== 'X') { for (let k = 0; k < (p.n || 2); k++) out.push({ c: nx.c, from: i + 1, rep: i }); i++; } }
   else out.push({ c: p.c, from: i }); } return out; }
 
 /* ---------------- the levels: 10 worlds × 5 puzzles ---------------- */
@@ -85,7 +89,7 @@ const LEVELS = {
     { name: "Junk jumble", tools: 'FLRJ', max: 8, grid: ['G#_..', '.##_.', 'n#.x_', 'n_##.', 'xx..x', '...S#'], par: 7, dir: 0, hint: "You can jump over a crate, but not over a wall." }
   ],
   candy: [
-    { name: "Sugar rush", tools: 'FX', max: 2, grid: ['.G.', '.n.', '.n.', '.n.', '.S.'], par: 2, dir: 0, hint: "🔁 repeats the next tile. Tap 🔁 again to change how many times!" },
+    { name: "Sugar rush", tools: 'FX', max: 2, grid: ['.G.', '.n.', '.n.', '.n.', '.S.'], par: 2, dir: 0, hint: "Put 🔁 right after ⬆️ to do it again. Tap 🔁 to change how many times: ×2, ×3 or ×4!" },
     { name: "Conveyor ride", tools: 'FLRX', max: 4, grid: ['.....', 'G<<<.', '....^', '....^', 'S>>>^'], par: 3, dir: 1, hint: "Step on a conveyor belt and it carries Bolt along." },
     { name: "Lolly loop", tools: 'FLRXJ', max: 6, grid: ['.>>G_', '....#', '#....', '#>#_>', '#n<>S'], par: 5, dir: 0, hint: "Use 🔁 to make your program shorter." },
     { bug: true, name: "Gumball sorter", tools: 'FLRXJ', max: 7, grid: ['...>G', '.>>.#', '_>v..', 'v<n<>', '^_.^>', 'S..>.'], par: 6, dir: 0, hint: "Ride the belts, then find a way to the flag." },
@@ -153,7 +157,7 @@ function solveLevel(L, limit = 12) {
   const P = parseLevel(L), tools = L.tools.replace('X', '').split(''), rep = L.tools.includes('X');
   const clone = s => ({ ...s, got: s.got.slice(), open: s.open.slice() });
   const key = s => [s.x, s.y, s.d, s.tau % 2, s.key ? 1 : 0, s.got.slice().sort().join(';'), s.open.slice().sort().join(';')].join('|');
-  const moves = []; for (const c of tools) moves.push({ seq: [c], cost: 1, p: [{ c }] }); if (rep) for (const c of tools) for (const n of [2, 3, 4]) moves.push({ seq: Array(n).fill(c), cost: 2, p: [{ c: 'X', n }, { c }] });
+  const moves = []; for (const c of tools) moves.push({ seq: [c], cost: 1, p: [{ c }] }); if (rep) for (const c of tools) for (const n of [2, 3, 4]) moves.push({ seq: Array(n).fill(c), cost: 2, p: [{ c }, { c: 'X', n }] });
   let best = null, goal = null; const start = newState(P), buckets = [[{ s: start, path: [] }]], seen = new Map([[key(start), 0]]); let n = 0;
   for (let c = 0; c <= limit; c++) { for (const { s, path } of buckets[c] || []) { if (++n > 80000) return best || goal;
       for (const m of moves) { const t = clone(s); for (const cmd of m.seq) { step(P, t, cmd); if (t.fail || t.done) break; }
