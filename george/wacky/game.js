@@ -66,8 +66,8 @@ Object.assign(TXT.en,{ kijk:'👀 Take a peek', kijkUit:'Walk around {w} for 1 m
   t_ei:'Hatch {n} egg(s)', t_goed:'Give {n} right answers', t_klok:'{n} clock questions right', t_weeg:'{n} scale questions right', t_boom:'{n} facts right', t_aai:'Pet {n} critters (tap them)', t_mix:'Mix {n} critter', t_schelp:'Collect {n} shells', t_kleed:'Buy {n} outfit item', t_reis:'Sail to another world',
   stickers:'Stickers', stNieuw:'New sticker: {n}!', stAantal:'{n} of {m} stickers',
   ruil:'Trade', ruilUit:'Offer one of your critters. Your friend picks one to give back.', ruilNaar:'Trade with', ruilBied:'{n} wants to trade!', ruilBiedUit:'{n} offers you {w}. Pick one of your critters to give back.', ruilNee:'No, thanks', ruilWacht:'Waiting for {n}…', ruilWeg:'{n} does not want to trade.', ruilKlaar:'Traded with {n}!', ruilGeen:'You have no critter to give back yet.' });
-Object.assign(TXT.nl,{ spGastBoot:'Je bent op bezoek op het eiland van een vriend. De boot vaart alleen vanaf je eigen eiland.', spNaarHuis:'Terug naar mijn eiland', spSamenKijk:'Even kijken kan niet terwijl je samen speelt.' });
-Object.assign(TXT.en,{ spGastBoot:'You are visiting a friend\'s island. The boat only sails from your own island.', spNaarHuis:'Back to my island', spSamenKijk:'You can\'t take a peek while playing together.' });
+Object.assign(TXT.nl,{ spGastBoot:'Je bent op bezoek op het eiland van een vriend. De boot vaart alleen vanaf je eigen eiland.', spNaarHuis:'Terug naar mijn eiland', spSamenKijk:'Even kijken kan niet terwijl je samen speelt.', spThuis:'Welkom terug op je eigen eiland!', spGastMixThuis:'Je nieuwe beestje wacht thuis op je eigen eiland.' });
+Object.assign(TXT.en,{ spGastBoot:'You are visiting a friend\'s island. The boat only sails from your own island.', spNaarHuis:'Back to my island', spSamenKijk:'You can\'t take a peek while playing together.', spThuis:'Welcome back to your own island!', spGastMixThuis:'Your new critter is waiting on your own island.' });
 const tx = (k,v={}) => String(TXT[TAAL][k]??TXT.nl[k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
 const dn = id => DIER[id][TAAL];
 const ETEN = {vlees:['vlees','meat'],vis:['vis','fish'],insect:['insecten','insects'],garnaal:['garnaaltjes','tiny shrimp'],plant:['planten','plants'],fruit:['fruit','fruit'],blad:['bladeren','leaves'],bamboe:['bamboe','bamboo'],schelp:['schelpdieren','shellfish'],muis:['muizen','mice'],gras:['gras','grass'],nectar:['nectar uit bloemen','nectar from flowers']};
@@ -286,7 +286,7 @@ $('actie').onclick=()=>{ snd.klik(); const k=dichtbij; dichtbij=null; if(KIJK){ 
 /* ---------- treasure chests with number patterns ---------- */
 let KIST=null, kistT=25;
 function pasKist(dt){
-  if((D&&!D.host)||KIJK){ KIST=null; return; }
+  if(KIJK){ KIST=null; return; }
   if(!KIST){ kistT-=dt; if(kistT<=0){ const [x,z]=vrijePlek(15*SCH); KIST={x,z,t:0}; kistT=80+R()*40; meld(tx('kistKomt'),2.4); snd.boing(); } }
   else KIST.t+=dt;
 }
@@ -389,7 +389,6 @@ function koopGear(w,sl,k){
 /* ---------- mengmachine ---------- */
 const MENGPRIJS=20; let keuze=[];
 function openFusie(){
-  if(D&&!D.host){ venster(`<h2>${tx('fusieTitel')}</h2><p class="vraag">${tx('spGastMix')}</p>`); return; }
   const z=S.zoo; if(z.length<2){ venster(`<h2>${tx('fusieTitel')}</h2><p class="vraag">${tx('weinig')}</p><div class="rij"><button class="knop" id="vOk">${tx('ok')}</button></div>`); on('vOk',sluit); return; }
   keuze=keuze.filter(id=>z.some(w=>w.id===id)).slice(0,2);
   const A=z.find(w=>w.id===keuze[0]), B=z.find(w=>w.id===keuze[1]);
@@ -407,6 +406,7 @@ function meng(A,B){
   geef(-MENGPRIJS); const g={}; for(const sl of SLOTS){ const k=R()<.5?(A.g[sl]||B.g[sl]):(B.g[sl]||A.g[sl]); if(k)g[sl]=k; } if(R()<.35){ const [sl,k]=kies(ALLEGEAR); g[sl]=k; } const c=R()<.25?1+Math.floor(R()*6):(A.c||B.c);
   const w={id:S.idTel++,a:A.a,b:B.b,g,c}; const ra=RT.get(A.id);
   S.zoo=S.zoo.filter(x=>x.id!==A.id&&x.id!==B.id); RT.delete(A.id); RT.delete(B.id); S.zoo.push(w); S.mix[wezenNaam(w)]=1; keuze=[]; bewaar();
+  if(D&&!D.host){ taak('mix'); snd.meng(); sluit(); mengShow=1.4; setTimeout(()=>{ const p=PLEK.fusie; confetti(p.x,3,p.z,80); snd.tada(); toonNieuw(w,tx('spGastMixThuis')); },1400); return; }
   const p=PLEK.fusie; RT.set(w.id,{x:p.mat[0],z:p.mat[1]+.4,ry:0,tx:p.mat[0]-1,tz:p.mat[1]+2.5,wacht:2.5,loop:false,prod:5,juich:2.5});
   taak('mix'); snd.meng(); sluit(); mengShow=1.4; setTimeout(()=>{ confetti(p.x,3,p.z,80); snd.tada(); toonNieuw(w); },1400); zooVeranderd();
 }
@@ -488,11 +488,12 @@ function openBoek(){
 const ontdekt=()=>Object.keys(S.ontdekt).filter(d=>DIER[d]).length;
 function wereldStatus(i){ const I=EILAND[i]; if(I.betaal&&!volledig)return 'betaal'; if(ontdekt()<I.nodig&&!S.open?.[i])return 'nodig'; return 'open'; }
 function openBoot(){
-  if(D&&!D.host){ venster(`<h2>${tx('bootTitel')}</h2><p class="vraag">${tx('spGastBoot')}</p><div class="rij" style="justify-content:center;margin-top:12px"><button class="knop groot" id="bNaarHuis">🏝️ ${tx('spNaarHuis')}</button></div>`); on('bNaarHuis',()=>{ sluit(); verlaat(); }); return; }
+  const gast=D&&!D.host;
   const n=ontdekt();
-  venster(`<h2>${tx('bootTitel')}</h2><p class="sub">${esc(tx('gevonden',{n,m:DIEREN.length}))}</p><div class="kaarten">${EILAND.map((I,i)=>{ const st=wereldStatus(i), ds=DIEREN.filter(d=>DIER[d].eil===i);
+  venster(`<h2>${tx('bootTitel')}</h2>${gast?`<p class="vraag">${tx('spGastBoot')}</p><div class="rij" style="justify-content:center;margin:6px 0 10px"><button class="knop groot" id="bNaarHuis">🏝️ ${tx('spNaarHuis')}</button></div>`:''}<p class="sub">${esc(tx('gevonden',{n,m:DIEREN.length}))}</p><div class="kaarten">${EILAND.map((I,i)=>{ const st=wereldStatus(i), ds=DIEREN.filter(d=>DIER[d].eil===i);
     return `<button class="kaart ${i===EIL?'aan':''} ${st!=='open'?'slot':''}" data-i="${i}"><img alt="" src="${icoon({a:ds[0],b:ds[1],c:0,g:{h:['bloem','muts','feest','propeller','viking','cowboy','piraat','kroon'][i]}})}"><span>${I.emo} ${esc(I[TAAL])}</span><small>${i===EIL?tx('hier'):st==='betaal'?'💎 '+tx('volle'):st==='nodig'?'🔒 '+esc(tx('nogNodig',{n:I.nodig-n})):ds.length+' '+tx('tDieren').toLowerCase()}</small>${I.k>1?`<small>⭐ ${tx('groot')}</small>`:''}</button>`; }).join('')}</div>`, openBoot);
-  $('vPaneel').querySelectorAll('.kaart').forEach(b=>b.onclick=()=>{ snd.klik(); const i=+b.dataset.i; if(i===EIL)return; const st=wereldStatus(i); if(st!=='open'){ toonWereld(i); return; } reis(i); });
+  if(gast) on('bNaarHuis',()=>{ sluit(); verlaat(); meld(tx('spThuis'),2.2); });
+  $('vPaneel').querySelectorAll('.kaart').forEach(b=>b.onclick=()=>{ snd.klik(); const i=+b.dataset.i; if(i===EIL&&!gast)return; const st=wereldStatus(i); if(st!=='open'){ toonWereld(i); return; } if(gast){ verlaat(); if(i===EIL){ sluit(); meld(tx('spThuis'),2.2); return; } } reis(i); });
 }
 function toonWereld(i){
   const I=EILAND[i], st=wereldStatus(i), ds=DIEREN.filter(d=>DIER[d].eil===i), nog=I.nodig-ontdekt();

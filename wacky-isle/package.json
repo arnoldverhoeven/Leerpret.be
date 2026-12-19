@@ -1,6 +1,6 @@
 {
   "name": "wacky-isle",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "Wacky Isle - app-versie van het spel uit ../wacky",
   "scripts": {
