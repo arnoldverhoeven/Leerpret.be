@@ -1,0 +1,9 @@
+{
+  "appId": "be.agvit.robowobble",
+  "appName": "Robo Wobble",
+  "webDir": "www",
+  "backgroundColor": "#2e7be6",
+  "android": { "backgroundColor": "#2e7be6", "allowMixedContent": false },
+  "ios": { "contentInset": "never", "backgroundColor": "#2e7be6", "scrollEnabled": false },
+  "plugins": { "SplashScreen": { "launchAutoHide": true, "launchShowDuration": 1200, "backgroundColor": "#2e7be6" } }
+}
