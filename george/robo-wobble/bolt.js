@@ -156,7 +156,7 @@ function drawBolt(o) {
   else if (an === 'fall') { lean = -1.2; armLz = -1.6; armRz = 1.6; legL = .8; legR = -.4; mood = 'oh'; toastY = .5; }
   else if (an === 'dizzy') { roll = Math.sin(t * 5) * .18; headTilt = Math.sin(t * 7) * .25; mood = 'dizzy'; armLz = -.4; armRz = .4; toastY = .15; }
   else if (an === 'happy') { const h = Math.abs(Math.sin(t * 8)); bob = h * .35; squash = 1 + (1 - h) * .08; armLz = -2.3 + Math.sin(t * 16) * .3; armRz = 2.3 - Math.sin(t * 16) * .3; mood = 'wow'; toastY = .2 + h * .5; }
-  else if (an === 'wave') { armRz = 2.4 + Math.sin(t * 9) * .45; mood = 'happy'; headTilt = .12; }
+  else if (an === 'wave') { armRz = 1.2 + Math.sin(t * 9) * .3; armR = -.2; mood = 'happy'; headTilt = .12; }
   else if (an === 'sad') { lean = .2; headTilt = -.2; armLz = .15; armRz = -.15; mood = 'sad'; bob = 0; toastY = 0; }
   else if (an === 'think') { armRz = 1.5; armR = -1.2; headTilt = .18 + Math.sin(t * 2) * .05; mood = 'think'; look = [.03, .04]; }
   else if (an === 'push') { lean = .3; armL = -1.4; armR = -1.4; legL = Math.sin(t * 8) * .4; legR = -legL; }

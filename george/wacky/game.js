@@ -66,6 +66,8 @@ Object.assign(TXT.en,{ kijk:'👀 Take a peek', kijkUit:'Walk around {w} for 1 m
   t_ei:'Hatch {n} egg(s)', t_goed:'Give {n} right answers', t_klok:'{n} clock questions right', t_weeg:'{n} scale questions right', t_boom:'{n} facts right', t_aai:'Pet {n} critters (tap them)', t_mix:'Mix {n} critter', t_schelp:'Collect {n} shells', t_kleed:'Buy {n} outfit item', t_reis:'Sail to another world',
   stickers:'Stickers', stNieuw:'New sticker: {n}!', stAantal:'{n} of {m} stickers',
   ruil:'Trade', ruilUit:'Offer one of your critters. Your friend picks one to give back.', ruilNaar:'Trade with', ruilBied:'{n} wants to trade!', ruilBiedUit:'{n} offers you {w}. Pick one of your critters to give back.', ruilNee:'No, thanks', ruilWacht:'Waiting for {n}…', ruilWeg:'{n} does not want to trade.', ruilKlaar:'Traded with {n}!', ruilGeen:'You have no critter to give back yet.' });
+Object.assign(TXT.nl,{ spGastBoot:'Je bent op bezoek op het eiland van een vriend. De boot vaart alleen vanaf je eigen eiland.', spNaarHuis:'Terug naar mijn eiland', spSamenKijk:'Even kijken kan niet terwijl je samen speelt.' });
+Object.assign(TXT.en,{ spGastBoot:'You are visiting a friend\'s island. The boat only sails from your own island.', spNaarHuis:'Back to my island', spSamenKijk:'You can\'t take a peek while playing together.' });
 const tx = (k,v={}) => String(TXT[TAAL][k]??TXT.nl[k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
 const dn = id => DIER[id][TAAL];
 const ETEN = {vlees:['vlees','meat'],vis:['vis','fish'],insect:['insecten','insects'],garnaal:['garnaaltjes','tiny shrimp'],plant:['planten','plants'],fruit:['fruit','fruit'],blad:['bladeren','leaves'],bamboe:['bamboe','bamboo'],schelp:['schelpdieren','shellfish'],muis:['muizen','mice'],gras:['gras','grass'],nectar:['nectar uit bloemen','nectar from flowers']};
@@ -486,7 +488,7 @@ function openBoek(){
 const ontdekt=()=>Object.keys(S.ontdekt).filter(d=>DIER[d]).length;
 function wereldStatus(i){ const I=EILAND[i]; if(I.betaal&&!volledig)return 'betaal'; if(ontdekt()<I.nodig&&!S.open?.[i])return 'nodig'; return 'open'; }
 function openBoot(){
-  if(D&&!D.host){ venster(`<h2>${tx('bootTitel')}</h2><p class="vraag">${tx('spGastMix')}</p>`); return; }
+  if(D&&!D.host){ venster(`<h2>${tx('bootTitel')}</h2><p class="vraag">${tx('spGastBoot')}</p><div class="rij" style="justify-content:center;margin-top:12px"><button class="knop groot" id="bNaarHuis">🏝️ ${tx('spNaarHuis')}</button></div>`); on('bNaarHuis',()=>{ sluit(); verlaat(); }); return; }
   const n=ontdekt();
   venster(`<h2>${tx('bootTitel')}</h2><p class="sub">${esc(tx('gevonden',{n,m:DIEREN.length}))}</p><div class="kaarten">${EILAND.map((I,i)=>{ const st=wereldStatus(i), ds=DIEREN.filter(d=>DIER[d].eil===i);
     return `<button class="kaart ${i===EIL?'aan':''} ${st!=='open'?'slot':''}" data-i="${i}"><img alt="" src="${icoon({a:ds[0],b:ds[1],c:0,g:{h:['bloem','muts','feest','propeller','viking','cowboy','piraat','kroon'][i]}})}"><span>${I.emo} ${esc(I[TAAL])}</span><small>${i===EIL?tx('hier'):st==='betaal'?'💎 '+tx('volle'):st==='nodig'?'🔒 '+esc(tx('nogNodig',{n:I.nodig-n})):ds.length+' '+tx('tDieren').toLowerCase()}</small>${I.k>1?`<small>⭐ ${tx('groot')}</small>`:''}</button>`; }).join('')}</div>`, openBoot);
@@ -497,7 +499,7 @@ function toonWereld(i){
   venster(`<h2 style="text-align:center">${I.emo} ${esc(I[TAAL])}</h2><div class="kaarten">${ds.map((d,k)=>`<div class="kaart"><img alt="" src="${icoon({a:d,b:d,c:0,g:k%2?{}:{h:['bloem','muts','feest','propeller','viking','cowboy','piraat','kroon'][i]}})}">${esc(DIER[d][TAAL])}</div>`).join('')}</div>
    <p class="vraag" style="text-align:center;margin-right:0">${st==='betaal'?'💎 '+esc(tx('kijkSlotBetaal',{w:I[TAAL]})):'🔒 '+esc(tx('kijkSlotNodig',{n:nog,w:I[TAAL]}))}</p>
    <div class="rij" style="justify-content:center"><button class="knop groot" id="wKijk">${tx('kijk')}</button>${st==='betaal'?`<button class="knop groot licht" id="wKoop">💎 ${tx('koop')}</button>`:''}</div><p class="sub" style="text-align:center">${esc(tx('kijkUit',{w:I[TAAL]}))}</p>`, ()=>toonWereld(i));
-  on('wKijk',()=>{ if(D){ meld(tx('spGastMix'),2); return; } kijkje(i); }); on('wKoop',()=>naarBetaal());
+  on('wKijk',()=>{ if(D){ meld(tx('spSamenKijk'),3); return; } kijkje(i); }); on('wKoop',()=>naarBetaal());
 }
 function kijkje(i){
   const ds=schud(DIEREN.filter(d=>DIER[d].eil===i));

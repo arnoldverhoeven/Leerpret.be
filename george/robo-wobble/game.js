@@ -507,6 +507,7 @@ function frame(ms) {
       for (let k = 0; k < 3; k++) { camE[k] += (ce[k] - camE[k]) * Math.min(1, 4 * dt); camA[k] += (ca[k] - camA[k]) * Math.min(1, 4 * dt); } cam = { eye: camE.slice(), at: camA.slice(), fov: .9, far: 300, focus: [PZ.cx, 0, PZ.cz], size: 12 }; }
   }
   fxDraw();
+  if (window.RW && RW.camO && MODE === 'roam') cam = RW.camO;
   E.render(cam, MODE === 'title' ? WORLDS[0].env : W.env, time);
   labels();
   requestAnimationFrame(frame);
