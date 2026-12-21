@@ -1,14 +1,16 @@
-# Maakt een video van Robo Wobble in de iOS-simulator (voor App Review).
+# Maakt een schermopname van Robo Wobble in de iOS-simulator (voor App Review).
+# Enkel handmatig. Voegt store/demo-tour.js toe aan een aparte simulatorbuild die de app automatisch doorloopt.
 name: Robo Wobble video
 
 on:
   workflow_dispatch:
-
-permissions:
-  contents: write
+    inputs:
+      seconds:
+        description: 'Lengte van de opname in seconden'
+        default: '420'
 
 jobs:
-  video:
+  record:
     runs-on: macos-26-intel
     timeout-minutes: 60
     defaults:
@@ -25,12 +27,12 @@ jobs:
           cache: npm
           cache-dependency-path: robo-wobble-app/package-lock.json
       - run: npm ci
-      - name: Web-bestanden met rondleiding
+      - name: Web-bestanden met demo-rondleiding
         run: |
           node build-www.mjs
-          cp store/demo-tour.js www/demo.js
-          sed -i '' 's#</body>#<script src="demo.js"></script></body>#' www/index.html
-          grep -c demo.js www/index.html
+          cp store/demo-tour.js www/demo-tour.js
+          perl -0pi -e 's#</body>#<script src="demo-tour.js"></script>\n</body>#' www/index.html
+          grep -c demo-tour www/index.html
           npx cap sync ios
       - name: Bouwen voor de simulator
         working-directory: robo-wobble-app/ios/App
@@ -38,37 +40,55 @@ jobs:
           xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { grep -E "error" build.log | head -40; exit 1; }
           ls "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/"
-      - name: Simulator starten en opnemen
-        timeout-minutes: 35
+      - name: Simulator kiezen en starten
+        timeout-minutes: 8
         run: |
           set -x
-          DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];c=[(k,x) for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone') and 'Pro' in x['name'] and 'Max' not in x['name']];c.sort(key=lambda t:t[0]);print(c[-1][1]['udid'])")
-          xcrun simctl list devices available | head -40
-          echo "toestel: $DEV"
-          xcrun simctl boot "$DEV"
-          for i in $(seq 1 60); do xcrun simctl spawn "$DEV" launchctl print system 2>/dev/null | grep -q com.apple.springboard && break; sleep 5; done
-          sleep 20
-          xcrun simctl status_bar "$DEV" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 || true
-          xcrun simctl install "$DEV" "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/App.app"
-          sleep 5
-          mkdir -p "$RUNNER_TEMP/out"
-          xcrun simctl io "$DEV" recordVideo --codec=h264 --force "$RUNNER_TEMP/out/robo-wobble-ios-simulator.mp4" &
-          REC=$!
-          sleep 3
-          xcrun simctl launch "$DEV" be.agvit.robowobble
-          for i in $(seq 1 20); do sleep 20; xcrun simctl io "$DEV" screenshot "$RUNNER_TEMP/out/shot-$i.png" || true; done
-          sleep 5
-          kill -INT $REC; wait $REC || true
-          ls -la "$RUNNER_TEMP/out"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: robo-wobble-video
-          path: ${{ runner.temp }}/out
-      - name: Video op tak review-video zetten
-        working-directory: ${{ runner.temp }}/out
-        env:
-          GH_TOKEN: ${{ github.token }}
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys,re
+          d=json.load(sys.stdin)['devices']; best=None
+          for rt,devs in d.items():
+              if 'iOS' not in rt: continue
+              v=tuple(int(x) for x in re.findall(r'\d+', rt.split('iOS')[-1])[:2])
+              for x in devs:
+                  n=x['name']
+                  if n.startswith('iPhone') and not any(w in n for w in ('Pro','SE','Plus','Air','Max')) and not n.endswith('e'):
+                      k=(v, n)
+                      if best is None or k>best[0]: best=(k,x['udid'],n,rt)
+          print(best[1]); print(best, file=sys.stderr)")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          for k in $(seq 1 90); do xcrun simctl list devices | grep "$UDID" | grep -q Booted && break; sleep 2; done
+          sleep 40
+          mkdir -p "$RUNNER_TEMP/out/shots"
+          xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/out/shots/s000-boot.png"
+      - name: Installeren
+        timeout-minutes: 5
         run: |
-          git init -q -b review-video
-          git add . && git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "video ${{ github.run_number }}"
-          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" review-video
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
+          xcrun simctl install "$UDID" "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/App.app"
+      - name: Opname starten
+        timeout-minutes: 2
+        run: |
+          nohup xcrun simctl io "$UDID" recordVideo --codec=h264 --force "$RUNNER_TEMP/out/robo-wobble-review.mov" > "$RUNNER_TEMP/rec.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/rec.pid"; sleep 4; cat "$RUNNER_TEMP/rec.log"
+      - name: App starten
+        timeout-minutes: 2
+        run: xcrun simctl launch "$UDID" be.agvit.robowobble
+      - name: Rondleiding volgen
+        timeout-minutes: 12
+        run: |
+          N=$(( ${{ inputs.seconds }} / 10 ))
+          for i in $(seq 1 $N); do sleep 10; date; xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/out/shots/s$(printf %03d $i).png" >/dev/null 2>&1 || echo shot-fail; done
+      - name: Opname stoppen
+        if: always()
+        timeout-minutes: 2
+        run: |
+          REC=$(cat "$RUNNER_TEMP/rec.pid" 2>/dev/null) || exit 0
+          kill -INT $REC; for k in $(seq 1 15); do kill -0 $REC 2>/dev/null || break; sleep 2; done; kill -9 $REC 2>/dev/null || true
+          cat "$RUNNER_TEMP/rec.log"; ls -la "$RUNNER_TEMP/out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: robo-wobble-review-video
+          path: ${{ runner.temp }}/out
