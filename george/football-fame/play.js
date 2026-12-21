@@ -20,9 +20,9 @@ function rewardMult() { return club().mult; }
 
 /* ---------- shooting games: penalty, free kick, header ---------- */
 const VAR = {
-  penalty: { title: '🎯 Penalty', spot: [13, BR, PC[1]], q: () => mathQ(lvl()) },
-  freekick: { title: '🧱 Free kick', spot: [8, BR, PC[1] + 5], q: () => measureQ(lvl()) },
-  header: { title: '💥 Header', spot: [16.5, BR, PC[1] - 1], q: () => patternQ(lvl()) }
+  penalty: { title: '🎯 Penalty', spot: [HL - 9, BR, PC[1]], q: () => mathQ(lvl()) },
+  freekick: { title: '🧱 Free kick', spot: [HL - 14, BR, PC[1] + 5], q: () => measureQ(lvl()) },
+  header: { title: '💥 Header', spot: [HL - 5.5, BR, PC[1] - 1], q: () => patternQ(lvl()) }
 };
 function startShot(o) {
   const V_ = VAR[o.variant], spot = V_.spot.slice(), dir = V.norm([GC[0] - spot[0], 0, GC[2] - spot[2]]);
@@ -93,8 +93,8 @@ function startTraining(kind) {
   const step = STEPS[Math.min(STEPS.length - 1, lvl())], start = step * R_(0, 2) + step, seq = [0, 1, 2, 3, 4].map(i => start + i * step);
   const decoys = shuffleA([start + Math.floor(step / 2) || start + 1, start + step + 1, start + 3 * step - 1, seq[4] + step, start - 1].filter(v => v > 0 && !seq.includes(v))).slice(0, 3);
   const nums = shuffleA([...seq, ...decoys]), pts = [];
-  for (const n of nums) { let p, tries = 0; do { p = [-19 + Math.random() * 15, 0, -36.5 + Math.random() * 21]; tries++; } while (tries < 60 && (pts.some(q => Math.hypot(q.p[0] - p[0], q.p[2] - p[2]) < 4) || Math.hypot(p[0] + 4, p[2] + 26) < 3)); pts.push({ n, p, got: 0, pop: 0 }); }
-  MG = { kind: 'dribble', step, seq, k: 0, cones: pts, t: 45, area: [-21, -1, -38.8, -13.2], ball: { p: [-5, BR, PC[1]], v: [0, 0, 0], rx: 0, rz: 0, hold: 0, home: [-5, BR, PC[1]] }, kicked: false, done: false, onGoal: dribbleGoal };
+  for (const n of nums) { let p, tries = 0; do { p = [-19 + Math.random() * 15, 0, PC[1] - 10.5 + Math.random() * 21]; tries++; } while (tries < 60 && (pts.some(q => Math.hypot(q.p[0] - p[0], q.p[2] - p[2]) < 4) || Math.hypot(p[0] + 4, p[2] - PC[1]) < 3)); pts.push({ n, p, got: 0, pop: 0 }); }
+  MG = { kind: 'dribble', step, seq, k: 0, cones: pts, t: 45, area: [-HL + 1, -1, PC[1] - 12.8, PC[1] + 12.8], ball: { p: [-5, BR, PC[1]], v: [0, 0, 0], rx: 0, rz: 0, hold: 0, home: [-5, BR, PC[1]] }, kicked: false, done: false, onGoal: dribbleGoal };
   enterMG('dribble'); PLY.x = -4; PLY.z = PC[1]; PLY.yaw = -Math.PI / 2; camYaw = -Math.PI / 2; PLY.h = 0;
   banner(`Count in ${step}s!`, `${seq.slice(0, 2).join(', ')}, … collect them in order`, 2600);
   hint(`🔢 Dribble to the cones in order: ${seq[0]}, ${seq[1]}, ${seq[2]} …`, 4);
@@ -144,25 +144,25 @@ function sprintTick(dt) {
 
 /* ---------- defending in a match ---------- */
 function startDefend(onDone) {
-  MG = { kind: 'def', phase: 'ask', t: 0, onDone, att: [-2, 0, PC[1]], kit: MATCH.opp.kit, ball: { p: [-1.4, BR, PC[1]], v: [0, 0, 0], rx: 0, rz: 0, hold: 0, lock: true }, gk: { z: PC[1], roll: 0 } };
-  enterMG(); PLY.x = -12; PLY.z = PC[1]; PLY.yaw = Math.PI / 2; PLY.h = 0;
+  MG = { kind: 'def', phase: 'ask', t: 0, onDone, att: [-10, 0, PC[1]], kit: MATCH.opp.kit, ball: { p: [-9.4, BR, PC[1]], v: [0, 0, 0], rx: 0, rz: 0, hold: 0, lock: true }, gk: { z: PC[1], roll: 0 } };
+  enterMG(); PLY.x = -20; PLY.z = PC[1]; PLY.yaw = Math.PI / 2; PLY.h = 0;
   const Q = mathQ(lvl());
   mgAsk(`🛡️ Defend! ${MATCH.opp.name} attack`, `${MATCH.min}'`, Q, (i, ok) => { MG.ok = ok; MG.phase = ok ? 'tackle' : 'dodge'; MG.t = 0; setTimeout(mgHide, ok ? 300 : 1900); });
 }
 function defTick(dt) {
   const m = MG; m.t += dt; const b = m.ball;
-  if (m.phase === 'ask') { m.att[0] = Math.max(-8.5, m.att[0] - dt * 1.2); m.ph = (m.ph || 0) + dt * 8; b.p = [m.att[0] + .6, BR, m.att[2]]; b.rx -= dt * 8; }
-  if (m.phase === 'tackle') { const u = Math.min(1, m.t / .45); PLY.x = lerp(-12, m.att[0] - .9, ease(u)); PLY.anim = u < 1 ? 'sprint' : 'kick'; PLY.ph += dt * 14;
+  if (m.phase === 'ask') { m.att[0] = Math.max(-16.5, m.att[0] - dt * 1.2); m.ph = (m.ph || 0) + dt * 8; b.p = [m.att[0] + .6, BR, m.att[2]]; b.rx -= dt * 8; }
+  if (m.phase === 'tackle') { const u = Math.min(1, m.t / .45); PLY.x = lerp(-20, m.att[0] - .9, ease(u)); PLY.anim = u < 1 ? 'sprint' : 'kick'; PLY.ph += dt * 14;
     if (u >= 1 && !m.hit) { m.hit = 1; PLY.kick = 1; SND.kick(); b.v = [16, 7, (Math.random() - .5) * 8]; m.fall = 1; SND.cheer(); crowdJump = 1.5; banner('TACKLE! 🛡️', 'Ball cleared!'); }
     if (m.hit) { b.v[1] -= 20 * dt; b.p = add(b.p, mul(b.v, dt)); if (b.p[1] < BR) { b.p[1] = BR; b.v[1] *= -.5; } }
     if (m.t > 2.4) { MG = null; m.onDone(true); } }
-  if (m.phase === 'dodge') { const u = Math.min(1, m.t / 1.1); m.att = [lerp(-8.5, -15, u), 0, PC[1] + Math.sin(u * Math.PI) * 2.6]; m.ph += dt * 10; b.p = [m.att[0] - .6, BR, m.att[2]];
+  if (m.phase === 'dodge') { const u = Math.min(1, m.t / 1.1); m.att = [lerp(-16.5, -23, u), 0, PC[1] + Math.sin(u * Math.PI) * 2.6]; m.ph += dt * 10; b.p = [m.att[0] - .6, BR, m.att[2]];
     if (u < 1) { dizzy = 1.2; PLY.yaw += dt * 8; }
     if (u >= 1 && !m.shot) { m.shot = 1; m.from = b.p.slice(); SND.kick(); m.gkd = pick([-1, 1]); }
     if (m.shot) { const s = Math.min(1, (m.t - 1.1) / .5); b.p = mix3(m.from, [-HL - .3, 1.1, PC[1] - m.gkd * 1.8], s); m.gk.roll = m.gkd * ease(s) * 1.1; m.gk.z = PC[1] + m.gkd * ease(s);
       if (s >= 1 && !m.scored) { m.scored = 1; SND.ooh(); banner('Goal for them 😮', `${MATCH.opp.name} score`); } }
     if (m.t > 3.2) { MG = null; PLY.yaw = Math.PI / 2; m.onDone(false); } }
-  CAMX = [[-6, 3.6, PC[1] + 8], [-12, 1, PC[1]]];
+  CAMX = [[-14, 3.6, PC[1] + 8], [-20, 1, PC[1]]];
 }
 
 /* ---------- a whole match ---------- */
@@ -201,7 +201,7 @@ function endMatch() {
   S.matches++; stick('match1'); if (res === 'win') { S.wins++; stick('win1'); if (S.wins >= 5) stick('win5'); stick('city_' + M.opp.city); if (M.them === 0) stick('clean'); } if (M.us >= 3) stick('hattrick');
   let bank = ''; if (S.saved >= 10) { const it = Math.min(100 * mult, Math.floor(S.saved * .1)); S.saved += it; bank = `<p class="leer">🐷 Piggy Bank: +${it} coins interest (${percentText(S.saved - it, 10)})</p>`; }
   if (res === 'win') { SND.cheer(); crowdJump = 3; PLY.dance = 3; fireworks = 8; }
-  MATCH = null; scoreBoard(); PLY.x = SPOT.coach[0] + 2.5; PLY.z = SPOT.coach[2] - 1; PLY.yaw = -Math.PI / 2; camYaw = -Math.PI / 2;
+  MATCH = null; scoreBoard(); PLY.x = SPOT.coach[0]; PLY.z = SPOT.coach[2] + 2.4; PLY.yaw = 0; camYaw = 0;
   showResult(res === 'win' ? '🏆 You won!' : res === 'draw' ? '🤝 A draw!' : '😮 You lost… next time!', `<p style="text-align:center;font:800 30px/1.1 'Baloo 2',sans-serif;margin:8px 0">${esc(club().short)} ${M.us} – ${M.them} ${esc(M.opp.short)}</p>${bank}`, coins, stars);
 }
 

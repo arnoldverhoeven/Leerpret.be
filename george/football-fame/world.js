@@ -2,44 +2,50 @@
 /* Hove: the little town around Hove Sport. A real pitch with goals, a stand full of fans, the clubhouse,
    the Dream Shop, the Piggy Bank, Waffle World, a park with a pond and George's own home plot. */
 
-const PC = [0, -26], HL = 22, HW = 14;          // pitch centre, half length (x), half width (z)
+const PC = [0, -30], HL = 30, HW = 18;          // pitch centre, half length (x), half width (z)
 const GOAL_W = 3, GOAL_H = 2.2;                  // half mouth width, height
-const BOUND = { x0: -76, x1: 76, z0: -56, z1: 42 };
+const BOUND = { x0: -76, x1: 76, z0: -84, z1: 106 };
 const SOLIDS = [];                               // {x0,x1,z0,z1} boxes and {x,z,r} circles
 const box_ = (x0, x1, z0, z1, h = 9) => SOLIDS.push({ x0, x1, z0, z1, h });
 const circ_ = (x, z, r, h = 9) => SOLIDS.push({ x, z, r, h });
 const SPOT = {
-  coach: [-28.5, 0, -21.5], shop: [-16, 0, 10.2], bank: [6, 0, 10.2], waffle: [24, 0, 10.2], home: [44, 0, 12.5], mascot: [7, 0, -5.5],
-  penalty: [13, 0, -26], freekick: [5, 0, -19.5], header: [16, 0, -33.5], dribble: [-7, 0, -26], sprint: [-17, 0, -14.5],
+  coach: [-51.4, 0, -21.5], shop: [-16, 0, 10.2], bank: [6, 0, 10.2], waffle: [24, 0, 10.2], home: [44, 0, 12.5], mascot: [7, 0, -5.5],
+  penalty: [21, 0, -30], freekick: [13, 0, -23.5], header: [24, 0, -37.5], dribble: [-7, 0, -30], sprint: [-17, 0, -14.5],
   tramp: [-38, 0, 15], spawn: [-4, 0, 7.5], slide: [50.5, 0, 25]
 };
-const box = (b, x, y, z, w, h, d, col, aux = 6, ry = 0, r = .06) => b.add(G.rbox(w, h, d, r), T(x, y, z, 0, ry, 0), col, aux);
+// a plain 12-triangle box (for the many small parts of the stadium and the neighbourhood); box() uses it while LOWBOX is on
+const UCUBE = (() => { const p = [], n = [], i = []; for (let ax = 0; ax < 3; ax++) for (const sg of [-1, 1]) { const b0 = p.length / 3, u = (ax + 1) % 3, v = (ax + 2) % 3;
+  for (const [a, c] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const q = [0, 0, 0]; q[ax] = sg * .5; q[u] = a * .5; q[v] = c * .5; p.push(...q); const nn = [0, 0, 0]; nn[ax] = sg; n.push(...nn); }
+  if (sg > 0) i.push(b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3); else i.push(b0, b0 + 2, b0 + 1, b0, b0 + 3, b0 + 2); } return { p, n, i }; })();
+let LOWBOX = false;
+const box = (b, x, y, z, w, h, d, col, aux = 6, ry = 0, r = .06) => LOWBOX ? b.add(UCUBE, T(x, y, z, 0, ry, 0, w, h, d), col, aux) : b.add(G.rbox(w, h, d, r), T(x, y, z, 0, ry, 0), col, aux);
 const cylAt = (b, x, y, z, r, h, col, aux = 6, seg = 14) => b.add(G.cyl(r, r, h, seg), T(x, y, z), col, aux);
 const SPHw = G.sphere(16, 10);
 const sphAt = (b, x, y, z, s, col, aux = 6, sy = s, sz = s) => b.add(SPHw, T(x, y, z, 0, 0, 0, s, sy, sz), col, aux);
 
 /* ---------- ground, pitch, road ---------- */
 const groundM = mk(b => {
-  b.add(G.quad(1, 1), T(0, 0, -7, -Math.PI / 2, 0, 0, 240, 150, 1), '#63ad4b', 1);
+  b.add(G.quad(1, 1), T(0, 0, 12, -Math.PI / 2, 0, 0, 260, 210, 1), '#63ad4b', 1);
   // pitch surround (darker), stripes, lines
   box(b, PC[0], .012, PC[1], HL * 2 + 7, .02, HW * 2 + 7, '#4c9a3c', 1);
-  for (let k = 0; k < 11; k++) box(b, -HL + 2 + k * 4, .03, PC[1], 4, .02, HW * 2, k % 2 ? '#5cb84a' : '#4fa63f', 1);
+  for (let k = 0; k < 15; k++) box(b, -HL + 2 + k * 4, .03, PC[1], 4, .02, HW * 2, k % 2 ? '#5cb84a' : '#4fa63f', 1);
   const L = (x, z, w, d) => box(b, x, .05, z, w, .012, d, '#f4f6f0', 4, 0, .01);
   L(0, PC[1] - HW, HL * 2, .14); L(0, PC[1] + HW, HL * 2, .14); L(-HL, PC[1], .14, HW * 2); L(HL, PC[1], .14, HW * 2); L(0, PC[1], .14, HW * 2);
-  b.add(G.torus(4, .07, 0, TAU, 48, 3), T(0, .05, PC[1], Math.PI / 2, 0, 0, 1, 1, .12), '#f4f6f0', 4);
+  b.add(G.torus(5, .07, 0, TAU, 56, 3), T(0, .05, PC[1], Math.PI / 2, 0, 0, 1, 1, .12), '#f4f6f0', 4);
   for (const s of [-1, 1]) { const gx = s * HL;
-    L(gx - s * 6.5, PC[1], .14, 15); L(gx - s * 3.25, PC[1] - 7.5, 6.5, .14); L(gx - s * 3.25, PC[1] + 7.5, 6.5, .14);
-    L(gx - s * 2.2, PC[1], .14, 8); L(gx - s * 1.1, PC[1] - 4, 2.2, .14); L(gx - s * 1.1, PC[1] + 4, 2.2, .14);
+    L(gx - s * 12, PC[1], .14, 24); L(gx - s * 6, PC[1] - 12, 12, .14); L(gx - s * 6, PC[1] + 12, 12, .14);
+    L(gx - s * 4, PC[1], .14, 11); L(gx - s * 2, PC[1] - 5.5, 4, .14); L(gx - s * 2, PC[1] + 5.5, 4, .14);
     b.add(G.cyl(.18, .18, .012, 12), T(gx - s * 9, .05, PC[1]), '#f4f6f0', 4);
-    b.add(G.torus(3.2, .07, s > 0 ? Math.PI * .72 : -Math.PI * .28, s > 0 ? Math.PI * 1.28 : Math.PI * .28, 20, 3), T(gx - s * 9, .05, PC[1], Math.PI / 2, 0, 0, 1, 1, .12), '#f4f6f0', 4); }
+    b.add(G.torus(4.5, .07, s > 0 ? Math.PI * .733 : -Math.PI * .267, s > 0 ? Math.PI * 1.267 : Math.PI * .267, 20, 3), T(gx - s * 9, .05, PC[1], Math.PI / 2, 0, 0, 1, 1, .12), '#f4f6f0', 4);
+  }
   b.add(G.cyl(.18, .18, .012, 12), T(0, .05, PC[1]), '#f4f6f0', 4);
   // sprint lane: a red running track along the near touchline
   box(b, 0, .04, -14.5 + 1.6, 40, .02, 1.6, '#c8473a', 6); for (let x = -18; x <= 18; x += 4) box(b, x, .055, -12.9, .08, .012, 1.6, '#f4f6f0', 4);
   box(b, 18, .056, -12.9, .3, .012, 1.6, '#ffffff', 4);
   // road with sidewalks, dashed line, a path to the stadium
-  box(b, 0, .03, 0, 170, .04, 8, '#4c4f58', 6);
+  box(b, 0, .03, 0, 180, .04, 8, '#4c4f58', 6);
   for (let x = -82; x < 84; x += 6) box(b, x, .055, 0, 3, .012, .22, '#f3f0e2', 4);
-  for (const z of [-5, 5]) box(b, 0, .08, z, 170, .14, 2, '#cfc8b8', 6);
+  for (const z of [-5, 5]) box(b, 0, .08, z, 180, .14, 2, '#cfc8b8', 6);
   box(b, 0, .06, -7.5, 7, .1, 3, '#cfc8b8', 6);
   box(b, 0, .06, 8.2, 60, .1, 4.4, '#d8cfbd', 6); // the little square in front of the shops
   // park paths, pond rim
@@ -75,51 +81,125 @@ const GOALS = [
 ];
 for (const g of GOALS.slice(0, 2)) { circ_(g.x + g.dir * .1, g.z - g.w, .25, 3); circ_(g.x + g.dir * .1, g.z + g.w, .25, 3); }
 
-/* ---------- the stadium ---------- */
-const STAND_Z = -43;
-const standM = mk(b => {
-  for (let r = 0; r < 4; r++) { const y = .35 + r * .75, z = STAND_Z - .7 - r * 1.5;
-    box(b, 0, y / 2, z, 44, y, 1.5, '#b8b4ac', 8);
-    for (let k = -21; k <= 21; k += 1.5) box(b, k, y + .18, z - .25, 1.2, .3, .7, Math.round(k / 1.5 + r) % 2 ? '#e3262b' : '#f4f4f4', 6, 0, .1); }
-  box(b, 0, 2.6, STAND_Z - 7.2, 46, 5.2, .6, '#9c958a', 8);
-  for (const x of [-22, 22]) box(b, x, 2.6, STAND_Z - 3.6, .6, 5.2, 7.6, '#9c958a', 8);
-  b.add(G.rbox(47, .3, 8.6, .1), T(0, 5.6, STAND_Z - 3.4, -.12, 0, 0), '#e3262b', 6);
-  b.add(G.rbox(47.2, .12, .5, .05), T(0, 6.05, STAND_Z + .9, -.12, 0, 0), '#ffffff', 6);
-  for (const x of [-20, -10, 0, 10, 20]) cylAt(b, x, 2.9, STAND_Z + .4, .12, 5.6, '#d9d9d9', 5);
-  // floodlights in the four corners
-  for (const [x, z] of [[-27, -43], [27, -43], [-27, -9.5], [27, -9.5]]) { cylAt(b, x, 6, z, .22, 12, '#c9ccd2', 5, 10);
-    box(b, x, 12.3, z, 2.6, 1.6, .5, '#5a5e68', 6, x * z > 0 ? -.5 : .5); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) sphAt(b, x + (i - 1) * .75, 12.05 + j * .7 - .3, z + (z < -20 ? .3 : -.3), .25, '#fffbe0', 4, .25, .08); }
-  // low railing around the pitch with a gap at the entrance
+/* ---------- the stadium: it grows with your club (Hove Sport has one small stand, the World Stars play in a golden arena) ---------- */
+const STAND_Z = -51.5, EX = HL + 6;          // front of the main stand, front of the end stands (x)
+const pitchM = mk(b => { // everything that is always there: railing, entrance, corner flags, dugouts, clubhouse, big screen
   const rail = (x0, z0, x1, z1) => { const l = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(z1 - z0, x1 - x0); b.add(G.rbox(l, .1, .1, .04), T((x0 + x1) / 2, .9, (z0 + z1) / 2, 0, -a, 0), '#e3262b', 5);
     for (let k = 0; k <= Math.round(l / 2.5); k++) { const u = k / Math.round(l / 2.5); cylAt(b, lerp(x0, x1, u), .45, lerp(z0, z1, u), .05, .9, '#ffffff', 5, 6); } };
-  rail(-26, -9.5, -3.4, -9.5); rail(3.4, -9.5, 26, -9.5); rail(-26, -9.5, -26, -42); rail(26, -9.5, 26, -42);
-  // entrance arch
-  for (const s of [-1, 1]) { box(b, s * 3.6, 2.4, -9.2, 1, 4.8, 1, '#e3262b', 7); sphAt(b, s * 3.6, 5.1, -9.2, .55, '#ffffff', 5); }
+  rail(-HL - 4, -9.5, -3.4, -9.5); rail(3.4, -9.5, HL + 4, -9.5); rail(-HL - 4, -9.5, -HL - 4, STAND_Z + 1); rail(HL + 4, -9.5, HL + 4, STAND_Z + 1);
+  // entrance arch with two towers
+  for (const s of [-1, 1]) { box(b, s * 3.6, 2.6, -9.2, 1.2, 5.2, 1.2, '#e3262b', 7); sphAt(b, s * 3.6, 5.5, -9.2, .6, '#ffffff', 5); for (let k = 0; k < 4; k++) box(b, s * 3.6, .8 + k * 1.2, -8.58, .7, .12, .05, '#ffffff', 6); }
   box(b, 0, 4.4, -9.2, 8.2, .9, .5, '#ffffff', 6);
+  // the tunnel the players walk out of (on the near side, next to the dugouts)
+  box(b, 0, 1.4, -10.6, 4.2, 2.8, 2.2, '#2a3550', 6, 0, .2); box(b, 0, 1.1, -11.72, 2.8, 2.2, .06, '#11182a', 6); box(b, 0, 2.95, -10.6, 4.6, .2, 2.6, '#e3262b', 6);
   // corner flags
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const x = sx * HL, z = PC[1] + sz * HW; cylAt(b, x, .8, z, .035, 1.6, '#ffe14d', 5, 6);
     b.add(G.quad(.5, .36), T(x + .25, 1.42, z, 0, 0, 0), '#e3262b', 6); b.add(G.quad(.5, .36), T(x + .25, 1.42, z, 0, Math.PI, 0), '#e3262b', 6); }
   // dugouts on the near side
-  for (const s of [-1, 1]) { box(b, s * 9, .9, -10.8, 5, 1.8, .3, '#2a3550', 6); b.add(G.rbox(5.2, .12, 1.8, .05), T(s * 9, 1.9, -11.6, .15, 0, 0), '#d8f0ff', 5, 0); box(b, s * 9, .35, -11.3, 4.4, .25, .8, '#e3262b', 6);
-    for (const x of [-2.5, 2.5]) box(b, s * 9 + x, .9, -11.6, .15, 1.8, 1.7, '#2a3550', 6); }
-  // scoreboard behind the east goal
-  for (const z of [-30, -22]) cylAt(b, 33, 3, z, .25, 6, '#5a5e68', 5);
-  box(b, 33.2, 6, -26, .5, 4.4, 9.4, '#1d1f2a', 6);
-  // the clubhouse
-  box(b, -34, 2.3, -26, 8, 4.6, 12, '#b5523f', 7); box(b, -34, 4.75, -26, 8.6, .4, 12.6, '#f4f4f4', 6); box(b, -34, 5.2, -26, 7.4, .6, 11.4, '#e3262b', 6);
-  box(b, -29.95, 1.2, -26, .2, 2.4, 1.8, '#6a3b22', 6); sphAt(b, -29.8, 1.2, -25.4, .08, '#f2c84b', 5);
-  for (const z of [-30.5, -21.5]) { box(b, -29.95, 2.4, z, .15, 1.4, 2.2, '#ffffff', 6); box(b, -29.9, 2.4, z, .14, 1.15, 1.95, '#9fd6ff', 5); }
-  box(b, -29.3, .3, -26, 1.2, .6, 3, '#cfc8b8', 6); // a step
-  // a bench and a trophy cabinet window
-  box(b, -29.2, .45, -21.5 + 3.6, .6, .12, 2.2, '#8a5a2b', 6); for (const z of [-17, -18.9]) box(b, -29.2, .22, z, .5, .44, .12, '#5a3a1a', 6);
+  for (const s of [-1, 1]) { box(b, s * 10, .9, -10.8, 6, 1.8, .3, '#2a3550', 6); b.add(G.rbox(6.2, .12, 1.8, .05), T(s * 10, 1.9, -11.6, .15, 0, 0), '#d8f0ff', 5, 0); box(b, s * 10, .35, -11.3, 5.4, .25, .8, '#e3262b', 6);
+    for (const x of [-3, 3]) box(b, s * 10 + x, .9, -11.6, .15, 1.8, 1.7, '#2a3550', 6); for (let k = 0; k < 6; k++) box(b, s * 10 - 2.3 + k * .92, .62, -11.4, .7, .5, .6, '#ffffff', 6, 0, .15); }
+  // the big screen behind the east goal
+  for (const z of [-35, -25]) cylAt(b, EX + 17, 5, z, .35, 10, '#5a5e68', 5);
+  box(b, EX + 17.2, 14, -30, .7, 7.6, 13.6, '#1d1f2a', 6); box(b, EX + 17.2, 18.1, -30, .9, .5, 14, '#e3262b', 6);
+  // the clubhouse (behind the west end)
+  const CX = -57;
+  box(b, CX, 2.3, -26, 8, 4.6, 12, '#b5523f', 7); box(b, CX, 4.75, -26, 8.6, .4, 12.6, '#f4f4f4', 6); box(b, CX, 5.2, -26, 7.4, .6, 11.4, '#e3262b', 6);
+  for (let k = 0; k < 6; k++) box(b, CX + 4.02, .6 + k * .7, -26, .04, .06, 12, '#9c4636', 6); // brick lines
+  box(b, CX + 4.05, 1.2, -26, .2, 2.4, 1.8, '#6a3b22', 6); sphAt(b, CX + 4.2, 1.2, -25.4, .08, '#f2c84b', 5);
+  for (const z of [-30.5, -21.5]) { box(b, CX + 4.05, 2.4, z, .15, 1.4, 2.2, '#ffffff', 6); box(b, CX + 4.1, 2.4, z, .14, 1.15, 1.95, '#9fd6ff', 5); }
+  box(b, CX + 4.7, .3, -26, 1.2, .6, 3, '#cfc8b8', 6);
+  box(b, CX + 4.8, .45, -21.5 + 3.6, .6, .12, 2.2, '#8a5a2b', 6); for (const z of [-17, -18.9]) box(b, CX + 4.8, .22, z, .5, .44, .12, '#5a3a1a', 6);
+  // a trophy cabinet window and a weather vane
+  box(b, CX + 4.06, 2.4, -26 - 2.6, .1, 1, 1.2, '#f2b51b', 4); cylAt(b, CX, 6.6, -26, .05, 2.2, '#3a3d45', 5, 6); b.add(G.rbox(1.2, .5, .04, .02), T(CX + .5, 7.4, -26), '#e3262b', 6);
 });
-box_(-38.2, -29.8, -32.3, -19.7, 6); box_(-23, 23, -51, STAND_Z + .2, 7); box_(32.6, 33.8, -31, -21, 8);
-for (const [x, z] of [[-27, -43], [27, -43], [-27, -9.5], [27, -9.5]]) circ_(x, z, .5, 12);
-for (const s of [-1, 1]) circ_(s * 3.6, -9.2, .75, 6);
-for (const s of [-1, 1]) box_(s * 9 - 2.6, s * 9 + 2.6, -12.6, -10.6, 2);
+box_(-61.2, -52.8, -32.3, -19.7, 6);
+const MASTS = [[-HL - 8, STAND_Z - 3], [HL + 8, STAND_Z - 3], [-HL - 8, -7], [HL + 8, -7]]; for (const [x, z] of MASTS) circ_(x, z, .5, 30);
+for (const z of [-35, -25]) circ_(EX + 17, z, .5, 12);
+for (const s of [-1, 1]) circ_(s * 3.6, -9.2, .85, 6);
+for (const s of [-1, 1]) box_(s * 10 - 3.1, s * 10 + 3.1, -12.6, -10.6, 2);
+box_(-2.2, 2.2, -11.8, -9.5, 3);
 // railing: walls you can't walk through (but the ball bounces off them too)
-const RAILS = [[-26, -9.6, -3.4, -9.4], [3.4, -9.6, 26, -9.4], [-26.1, -42, -25.9, -9.5], [25.9, -42, 26.1, -9.5]];
+const RAILS = [[-HL - 4, -9.6, -3.4, -9.4], [3.4, -9.6, HL + 4, -9.4], [-HL - 4.1, STAND_Z + 1, -HL - 3.9, -9.5], [HL + 3.9, STAND_Z + 1, HL + 4.1, -9.5]];
 for (const r of RAILS) box_(r[0], r[2], r[1], r[3], 1);
+box_(-HL - 6, HL + 6, -70, STAND_Z + .2, 9); // the main stand is always there
+
+// tier-dependent parts (built once per club, in that club's colours)
+const STADIUM = {}, XSOL = [];
+const FANS = [];
+const CROWDK = []; // baked crowd chunks per club: [{m, ph}]
+function seatCol(i, r, k, c1, c2) { return (k + r) % 2 ? c1 : c2; }
+function stadiumBuild(t) { LOWBOX = true; try { return stadiumBuild_(t); } finally { LOWBOX = false; } }
+function stadiumBuild_(t) {
+  const C = CLUBS[t], c1 = C.col, c2 = t === 4 ? '#7fd3f7' : t === 5 ? '#ffffff' : '#ffffff', gold = t === 5, trim = gold ? '#f2b51b' : '#ffffff', wall = t >= 3 ? '#e8e6e0' : '#b8b4ac';
+  const crowd = [new Build(), new Build(), new Build(), new Build()], fans = [];
+  const fan = (x, y, z, ry, anim) => { if (anim) { fans.push({ x, y, z, ry, ph: rnd() * 6, c: rnd() < .6 ? 0 : rnd() < .5 ? 1 : 2, s: .9 + rnd() * .25 }); return; }
+    const cb = crowd[Math.floor(rnd() * 4)], sh = rnd() < .62 ? c1 : rnd() < .5 ? c2 : pick_(['#2f80e0', '#ffcc1f', '#3fa34d', '#1d1f2a', '#ff7a1a']), sk = pick_(HUID), hr = pick_(HAARKLEUR);
+    cb.add(FANBODY, T(x, y + .4, z, 0, ry, 0), sh, 6); cb.add(FANHEAD, T(x, y + .82, z, 0, 0, 0, .2), sk, 6); cb.add(FANHEAD, T(x, y + .9, z - Math.cos(ry) * .03, 0, 0, 0, .205, .16, .2), hr, 6);
+    if (rnd() < .25) cb.add(FANSCARF, T(x, y + .62, z, Math.PI / 2), rnd() < .6 ? c1 : c2, 6); };
+  const m = mk(b => {
+    // main stand (far side): lower tier, then an upper tier from Royal Diamonds on
+    const rowsA = t >= 1 ? 6 : 5, W = HL * 2 + 10;
+    for (let r = 0; r < rowsA; r++) { const y = .35 + r * .75, z = STAND_Z - .7 - r * 1.5;
+      box(b, 0, y / 2, z, W, y, 1.5, wall, 8);
+      for (let k = -W / 2 + 1; k <= W / 2 - 1; k += 1.5) { box(b, k, y + .18, z - .25, 1.2, .3, .7, seatCol(0, r, Math.round(k / 1.5), c1, c2), 6, 0, .1);
+        if (rnd() < (r < 4 ? .62 : .75)) fan(k + (rnd() - .5) * .3, y + .35, z - .25, 0, r < 3 && Math.abs(k) < 24 && rnd() < .5); } }
+    let top = .35 + rowsA * .75, back = STAND_Z - .7 - rowsA * 1.5;
+    if (t >= 2) { // a walkway with VIP boxes, then the upper tier
+      box(b, 0, top + .1, back + .2, W, .3, 2.4, '#9c958a', 8); box(b, 0, top + 1.2, back - .4, W, 2.2, 1, '#1d2b4a', 6);
+      for (let k = -W / 2 + 3; k <= W / 2 - 3; k += 4) box(b, k, top + 1.3, back + .12, 3.4, 1.4, .08, '#9fd6ff', 4);
+      top += 2.6; back -= 2.4; const rowsB = t >= 4 ? 8 : 6;
+      for (let r = 0; r < rowsB; r++) { const y = top + r * .8, z = back - r * 1.5; box(b, 0, y / 2, z, W, y, 1.5, wall, 8);
+        for (let k = -W / 2 + 1; k <= W / 2 - 1; k += 1.5) { box(b, k, y + .18, z - .25, 1.2, .3, .7, seatCol(0, r + 1, Math.round(k / 1.5), c1, c2), 6, 0, .1); if (rnd() < .72) fan(k + (rnd() - .5) * .3, y + .35, z - .25, 0, false); } }
+      top += rowsB * .8; back -= rowsB * 1.5; }
+    box(b, 0, (top + 3) / 2, back - .3, W + 2, top + 3, .6, '#9c958a', 8);
+    for (const x of [-W / 2 - .5, W / 2 + .5]) box(b, x, (top + 3) / 2, (STAND_Z + back) / 2, .6, top + 3, STAND_Z - back + 1, '#9c958a', 8);
+    // roof on columns
+    const ry = top + 3.2, rd = STAND_Z - back + 3;
+    b.add(G.rbox(W + 3, .3, rd, .1), T(0, ry, (STAND_Z + back) / 2 + 1.4, -.1, 0, 0), t >= 3 ? '#f4f4f4' : c1, 6);
+    b.add(G.rbox(W + 3.2, .14, .5, .05), T(0, ry + .05 - rd / 2 * Math.sin(-.1), STAND_Z + 2.9, -.1, 0, 0), trim, 6);
+    for (let x = -W / 2; x <= W / 2; x += 12) cylAt(b, x, ry / 2, STAND_Z + .6, .14, ry, '#d9d9d9', 5);
+    if (t >= 3) for (let x = -W / 2; x <= W / 2; x += 3) box(b, x, ry - .35, STAND_Z + 2.6, 2.2, .18, .3, '#fffbe0', 4); // lights under the roof
+    // end stands (from Scheldt City on)
+    if (t >= 1) for (const s of [-1, 1]) { const rows = t >= 3 ? 8 : 6, D = HW * 2 + 6;
+      for (let r = 0; r < rows; r++) { const y = .35 + r * .75, x = s * (EX + .7 + r * 1.5);
+        box(b, x, y / 2, PC[1], 1.5, y, D, wall, 8);
+        for (let k = -D / 2 + 1; k <= D / 2 - 1; k += 1.5) { box(b, x + s * .25, y + .18, PC[1] + k, .7, .3, 1.2, seatCol(0, r, Math.round(k / 1.5), c1, c2), 6, 0, .1);
+          if (rnd() < .66) fan(x + s * .25, y + .35, PC[1] + k + (rnd() - .5) * .3, -s * Math.PI / 2, false); } }
+      const bx = s * (EX + .7 + rows * 1.5), h = .35 + rows * .75 + 2.6;
+      box(b, bx + s * .3, h / 2, PC[1], .6, h, D + 1, '#9c958a', 8);
+      const rw = rows * .9, rx = s * (EX + .7 + rows * 1.5 - rw / 2);
+      b.add(G.rbox(rw + 1, .25, D + 2, .1), T(rx, h + 1.2, PC[1], 0, 0, s * .08), t >= 3 ? '#f4f4f4' : c1, 6); box(b, rx - s * (rw / 2 + .4), h + 1.05, PC[1], .2, .3, D + 2.2, trim, 6);
+      for (let z = -D / 2; z <= D / 2; z += D / 4) cylAt(b, rx - s * (rw / 2 - .3), (h + 1.2) / 2, PC[1] + z, .1, h + 1.2, '#d9d9d9', 5, 8);
+      if (t >= 3) for (let z = -D / 2; z <= D / 2; z += 3) box(b, rx - s * (rw / 2), h + .95, PC[1] + z, .3, .18, 2.2, '#fffbe0', 4);
+      // a big flag of the club on the back wall
+      box(b, bx + s * .62, h * .55, PC[1], .06, h * .6, D * .5, c1, 6); box(b, bx + s * .65, h * .55, PC[1], .06, h * .2, D * .5, c2, 6); }
+    // floodlights: taller masts with more lamps from Atlético Sol on
+    const mh = t >= 3 ? 24 : 14;
+    for (const [x, z] of MASTS) { cylAt(b, x, mh / 2, z, t >= 3 ? .35 : .25, mh, '#c9ccd2', 5, 10); box(b, x, mh + .3, z, t >= 3 ? 4.2 : 3.2, 2.2, .5, '#5a5e68', 6, x * (z - PC[1]) > 0 ? -.6 : .6);
+      for (let i = 0; i < (t >= 3 ? 5 : 4); i++) for (let j = 0; j < 3; j++) sphAt(b, x + (i - (t >= 3 ? 2 : 1.5)) * .72, mh + j * .6 - .35, z + (z < PC[1] ? .3 : -.3), .24, '#fffbe0', 4, .24, .08); }
+    // London Lightning and World Stars: a giant arch over the whole stadium
+    if (t >= 4) { const R = HL + 28, H = 34, Z = -42; let p0 = [-R, 0];
+      for (let k = 1; k <= 48; k++) { const a = k / 48 * Math.PI, p1 = [-Math.cos(a) * R, Math.sin(a) * H], dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+        b.add(G.cyl(.75, .75, Math.hypot(dx, dy) + .1, 10), T((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, Z, 0, 0, Math.atan2(-dx, dy)), gold ? '#f2b51b' : '#f4f4f4', 5); p0 = p1; }
+      for (const s of [-1, 1]) box(b, s * R, 1, Z, 3.4, 2, 3.4, '#9c958a', 8); }
+    // World Stars: golden trophy at the entrance and gold stars on the stand
+    if (gold) { b.add(G.lathe([[0, 0], [1.3, 0], [.8, .5], [.4, 1.3], [1.3, 2.9], [1.6, 4.2], [0, 3.6]], 20), T(-9, 0, -7.6, 0, 0, 0, .7, .7, .7), '#f2b51b', 5);
+      b.add(G.lathe([[0, 0], [1.3, 0], [.8, .5], [.4, 1.3], [1.3, 2.9], [1.6, 4.2], [0, 3.6]], 20), T(9, 0, -7.6, 0, 0, 0, .7, .7, .7), '#f2b51b', 5);
+      for (const x of [-9, 9]) box(b, x, .3, -7.6, 2.4, .6, 2.4, '#ffffff', 6); }
+    // extra flags and banners in the club colours along the railing
+    for (let x = -HL; x <= HL; x += 6) { cylAt(b, x, 2.4, STAND_Z + .9, .05, 4.8, '#dddddd', 5, 6); }
+  });
+  const XS = [];
+  if (t >= 1) { const rows = t >= 3 ? 8 : 6; for (const s of [-1, 1]) { const x0 = s > 0 ? EX : -(EX + rows * 1.5 + 1.2), x1 = s > 0 ? EX + rows * 1.5 + 1.2 : -EX; XS.push({ x0, x1, z0: PC[1] - HW - 3.5, z1: PC[1] + HW + 3.5, h: 9 }); } }
+  if (t >= 4) for (const s of [-1, 1]) XS.push({ x: s * (HL + 28), z: -42, r: 2.4, h: 12 });
+  if (t === 5) for (const x of [-9, 9]) XS.push({ x, z: -7.6, r: 1.3, h: 4 });
+  return { m, crowd: crowd.map(c => c.mesh()), fans, XS };
+}
+const pick_ = a => a[Math.floor(rnd() * a.length)];
+const FANBODY = G.capsule(.24, .25, 5), FANHEAD = G.sphere(7, 5), FANSCARF = G.torus(.15, .045, 0, TAU, 7, 3);
+function stadium() { const t = typeof S !== 'undefined' ? Math.min(5, S.club) : 0; if (!STADIUM[t]) STADIUM[t] = stadiumBuild(t);
+  if (stadium.t !== t) { stadium.t = t; XSOL.length = 0; XSOL.push(...STADIUM[t].XS); FANS.length = 0; FANS.push(...STADIUM[t].fans); ALLSOL = SOLIDS.concat(XSOL); } return STADIUM[t]; }
+let ALLSOL = SOLIDS;
 
 /* ---------- town buildings ---------- */
 function shopFront(b, x0, x1, z0, z1, wall, roof, awning, display) {
@@ -193,10 +273,10 @@ const treeM = mk(b => { cylAt(b, 0, 1.1, 0, .22, 2.2, '#7a4e2c', 6, 8); sphAt(b,
 const pineM = mk(b => { cylAt(b, 0, .8, 0, .2, 1.6, '#6a4426', 6, 8); for (let k = 0; k < 3; k++) b.add(G.cyl(1.7 - k * .45, .05, 1.8, 12), T(0, 2 + k * 1.05, 0), k % 2 ? '#2f7d3a' : '#357f3f', 6); });
 const hedgeM = mk(b => b.add(G.rbox(4, 1.4, 1.2, .5), T(0, .7, 0), '#3f8e3a', 1));
 { const add_ = (x, z, s = 1, kind = 0) => { TREES.push({ x, z, s, kind, ph: rnd() * 6 }); circ_(x, z, .5 * s, 5); };
-  for (let x = -72; x <= 72; x += 8) { add_(x + rnd() * 2, -53 + rnd() * 2, .9 + rnd() * .4, rnd() < .5 ? 1 : 0); add_(x + rnd() * 2, 39 + rnd() * 2, .9 + rnd() * .4, rnd() < .5 ? 1 : 0); }
-  for (let z = -46; z <= 34; z += 8) { add_(-73 + rnd() * 2, z + rnd() * 2, 1, rnd() < .5 ? 1 : 0); add_(73 + rnd() * 2, z + rnd() * 2, 1, rnd() < .5 ? 1 : 0); }
-  for (const [x, z] of [[-58, 26], [-60, 12], [-42, 38], [-36, 26], [-54, 32], [-62, 34], [-30, 30], [-28, 14], [14, 30], [24, 34], [4, 34], [-6, 30], [-14, 34], [60, 14], [62, 28], [-46, -14], [-52, -30], [-48, -40], [40, -14], [46, -30], [52, -42], [-60, -20], [60, -24]]) add_(x, z, 1 + rnd() * .3, rnd() < .35 ? 1 : 0); }
-const HEDGES = []; for (let x = -18; x <= 18; x += 4.2) HEDGES.push([x, 21.8]);
+  for (let x = -72; x <= 72; x += 8) { add_(x + rnd() * 2, -82 + rnd() * 2, .9 + rnd() * .4, rnd() < .5 ? 1 : 0); add_(x + rnd() * 2, 109 + rnd() * 2, .9 + rnd() * .4, rnd() < .5 ? 1 : 0); }
+  for (let z = -76; z <= 104; z += 8) { if (Math.abs(z) < 7 || Math.abs(z - 46) < 7 || Math.abs(z - 88) < 7) continue; add_(-74 + rnd() * 1.5, z + rnd() * 2, 1, rnd() < .5 ? 1 : 0); add_(74 - rnd() * 1.5, z + rnd() * 2, 1, rnd() < .5 ? 1 : 0); }
+  for (const [x, z] of [[-58, 26], [-60, 12], [-42, 38], [-38, 28], [-54, 32], [-62, 34], [24, 34], [4, 34], [-6, 30], [-14, 34], [-66, -40], [58, -14], [62, -30], [64, -48], [-66, -20], [66, -20], [-66, -60], [68, -62], [70, 22], [69, 36]]) add_(x, z, 1 + rnd() * .3, rnd() < .35 ? 1 : 0); }
+const HEDGES = []; for (let x = -18; x <= 8; x += 4.2) HEDGES.push([x, 21.8]);
 
 /* ---------- George's home: four sizes ---------- */
 const HOMES = [
@@ -215,19 +295,19 @@ function slideBuild(b, c1, c2) {
     for (const s of [-1, 1]) b.add(SPHw, T(p[0] + sd[0] * s * .6, p[1], p[2] + sd[2] * s * .6, 0, 0, 0, .09), k % 2 ? c2 : c1, 5); }
   for (let k = 1; k < 4; k++) { const p = slideAt(k / 4); b.add(G.cyl(.08, .08, p[1] - .4, 8), T(p[0], (p[1] - .4) / 2, p[2]), '#c9ccd2', 5); }
 }
-const homeM = {
-  flat: mk(b => { box(b, HX, 4.5, HZ, 7, 9, 6, '#d9cbb4', 7); box(b, HX, 9.15, HZ, 7.4, .3, 6.4, '#8a8f9a', 6);
+const homeB = {
+  flat: (b, W = '#d9cbb4', RF = '#8a8f9a') => { box(b, HX, 4.5, HZ, 7, 9, 6, W, 7); box(b, HX, 9.15, HZ, 7.4, .3, 6.4, RF, 6);
     for (let f = 0; f < 3; f++) for (const s of [-2, 0, 2]) { box(b, HX + s, 1.8 + f * 2.8, HZ - 3.03, 1.2, 1.3, .1, '#ffffff', 6); box(b, HX + s, 1.8 + f * 2.8, HZ - 3.06, 1, 1.1, .1, f === 2 && s === 2 ? '#ffd76b' : '#9fd6ff', f === 2 && s === 2 ? 4 : 5); }
     box(b, HX, 1.1, HZ - 3.05, 1.4, 2.2, .2, '#6a3b22', 6); box(b, HX + 2, 7.3, HZ - 3.5, 1.8, .15, 1, '#cfd3da', 6); // balcony
-    b.add(G.quad(.9, .6), T(HX + 2.6, 8.4, HZ - 3.9), '#e3262b', 6); cylAt(b, HX + 2.15, 8.1, HZ - 3.9, .03, 1.4, '#ddd', 5, 5); }),
-  house: mk(b => { box(b, HX, 2, HZ + 1, 8, 4, 6, '#f2efe6', 6);
-    for (const s of [-1, 1]) b.add(G.rbox(4.9, .3, 7, .1), T(HX + s * 2.1, 5.2, HZ + 1, 0, 0, -s * .62), '#c4473a', 6);
-    box(b, HX, 4.6, HZ - 1.95, 6, 1.4, .2, '#f2efe6', 6);
+    b.add(G.quad(.9, .6), T(HX + 2.6, 8.4, HZ - 3.9), '#e3262b', 6); cylAt(b, HX + 2.15, 8.1, HZ - 3.9, .03, 1.4, '#ddd', 5, 5); },
+  house: (b, W = '#f2efe6', RF = '#c4473a') => { box(b, HX, 2, HZ + 1, 8, 4, 6, W, 6);
+    for (const s of [-1, 1]) b.add(G.rbox(4.9, .3, 7, .1), T(HX + s * 2.1, 5.2, HZ + 1, 0, 0, -s * .62), RF, 6);
+    box(b, HX, 4.6, HZ - 1.95, 6, 1.4, .2, W, 6);
     box(b, HX, 1.1, HZ - 2.05, 1.3, 2.2, .2, '#2f80e0', 6); for (const s of [-1, 1]) { box(b, HX + s * 2.4, 2.2, HZ - 2.05, 1.5, 1.3, .1, '#ffffff', 6); box(b, HX + s * 2.4, 2.2, HZ - 2.08, 1.3, 1.1, .1, '#9fd6ff', 5); }
     cylAt(b, HX + 2.5, 6, HZ + 2, .35, 1.6, '#8a5a3a', 7, 8);
-    for (const [x, z] of [[-6, -5], [6, -5], [-7, 4], [7, 6]]) { sphAt(b, HX + x, .55, HZ + z, .7, '#3f9a3c', 6, .55); for (let k = 0; k < 4; k++) sphAt(b, HX + x + Math.cos(k * 1.6) * .45, .95, HZ + z + Math.sin(k * 1.6) * .45, .12, ['#ff5fa8', '#ffd21f', '#ffffff', '#ff7a2f'][k], 6); } }),
-  villa: mk(b => { box(b, HX, 2, HZ + 3, 12, 4, 6, '#fbfbf6', 6); box(b, HX + 2, 5.5, HZ + 3.5, 7, 3, 5, '#fbfbf6', 6);
-    box(b, HX, 4.1, HZ + 3, 12.6, .25, 6.6, '#9aa3ad', 6); box(b, HX + 2, 7.1, HZ + 3.5, 7.6, .25, 5.6, '#9aa3ad', 6);
+    for (const [x, z] of [[-6, -5], [6, -5], [-7, 4], [7, 6]]) { sphAt(b, HX + x, .55, HZ + z, .7, '#3f9a3c', 6, .55); for (let k = 0; k < 4; k++) sphAt(b, HX + x + Math.cos(k * 1.6) * .45, .95, HZ + z + Math.sin(k * 1.6) * .45, .12, ['#ff5fa8', '#ffd21f', '#ffffff', '#ff7a2f'][k], 6); } },
+  villa: (b, W = '#fbfbf6', RF = '#9aa3ad') => { box(b, HX, 2, HZ + 3, 12, 4, 6, W, 6); box(b, HX + 2, 5.5, HZ + 3.5, 7, 3, 5, W, 6);
+    box(b, HX, 4.1, HZ + 3, 12.6, .25, 6.6, RF, 6); box(b, HX + 2, 7.1, HZ + 3.5, 7.6, .25, 5.6, RF, 6);
     for (let k = -2; k <= 2; k++) { if (k) box(b, HX + k * 2.3, 2, HZ - .05, 1.6, 2.6, .1, '#cfeeff', 5); } box(b, HX, 1.3, HZ - .06, 1.5, 2.6, .12, '#8a5a3a', 6); box(b, HX, 1.4, HZ - .12, .9, 1.7, .05, '#cfeeff', 5); sphAt(b, HX + .55, 1.25, HZ - .17, .07, '#f2c84b', 5);
     for (let k = 0; k < 3; k++) box(b, HX + .5 + k * 2.2, 5.6, HZ + .95, 1.5, 1.8, .1, '#cfeeff', 5);
     // pool
@@ -237,16 +317,23 @@ const homeM = {
       for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; b.add(G.rbox(2.4, .06, .55, .03), T(HX + x + Math.cos(a) * 1.1, 4.6 - .3, HZ + z + Math.sin(a) * 1.1, 0, -a, -.4), '#3faa4a', 6); } }
     // the roof slide into the pool (a twisting blue tube)
     slideBuild(b, '#2f80e0', '#ffcc1f');
-    for (let k = 0; k < 8; k++) box(b, HX + 6.4, .5 + k * .9, HZ + 2.6, .9, .08, .3, '#c9ccd2', 5); for (const s of [-.5, .5]) box(b, HX + 6.4 + s, 3.6, HZ + 2.6, .08, 7.2, .08, '#c9ccd2', 5); }),
-  castle: mk(b => { box(b, HX, 3, HZ + 4, 14, 6, 6, '#d8d2c2', 8); for (let k = -6; k <= 6; k += 1.5) box(b, HX + k, 6.3, HZ + 1.05, .8, .7, .8, '#d8d2c2', 8);
-    for (const [x, z] of [[-7, 1], [7, 1], [-7, 7], [7, 7]]) { cylAt(b, HX + x, 4.5, HZ + z, 1.4, 9, '#cfc8b5', 8, 16); b.add(G.cyl(1.7, .05, 3, 16), T(HX + x, 10.5, HZ + z), '#e3262b', 6); cylAt(b, HX + x, 12.6, HZ + z, .04, 1.4, '#ddd', 5, 5); b.add(G.quad(1, .6), T(HX + x + .5, 13, HZ + z), '#ffffff', 6); }
+    for (let k = 0; k < 8; k++) box(b, HX + 6.4, .5 + k * .9, HZ + 2.6, .9, .08, .3, '#c9ccd2', 5); for (const s of [-.5, .5]) box(b, HX + 6.4 + s, 3.6, HZ + 2.6, .08, 7.2, .08, '#c9ccd2', 5); },
+  castle: (b, W = '#d8d2c2', RF = '#e3262b') => { box(b, HX, 3, HZ + 4, 14, 6, 6, W, 8); for (let k = -6; k <= 6; k += 1.5) box(b, HX + k, 6.3, HZ + 1.05, .8, .7, .8, W, 8);
+    for (const [x, z] of [[-7, 1], [7, 1], [-7, 7], [7, 7]]) { cylAt(b, HX + x, 4.5, HZ + z, 1.4, 9, '#cfc8b5', 8, 16); b.add(G.cyl(1.7, .05, 3, 16), T(HX + x, 10.5, HZ + z), RF, 6); cylAt(b, HX + x, 12.6, HZ + z, .04, 1.4, '#ddd', 5, 5); b.add(G.quad(1, .6), T(HX + x + .5, 13, HZ + z), '#ffffff', 6); }
     box(b, HX, 1.6, HZ + .95, 2.4, 3.2, .2, '#6a3b22', 6); b.add(G.torus(1.2, .2, 0, Math.PI, 12, 6), T(HX, 3.2, HZ + .9), '#bfb7a2', 8);
     box(b, HX - 2, .1, HZ - 4.5, 9, .2, 4.6, '#e8e4da', 6); box(b, HX - 2, .14, HZ - 4.5, 8.2, .2, 3.8, '#3fb8ef', 5);
     slideBuild(b, '#e3262b', '#ffffff');
     for (let k = 0; k < 8; k++) box(b, HX + 6.4, .5 + k * .9, HZ + 2.6, .9, .08, .3, '#c9ccd2', 5); for (const s of [-.5, .5]) box(b, HX + 6.4 + s, 3.6, HZ + 2.6, .08, 7.2, .08, '#c9ccd2', 5);
     // a gold trophy above the gate
-    b.add(G.lathe([[0, 0], [.5, 0], [.3, .2], [.15, .5], [.5, 1.1], [.6, 1.6], [0, 1.4]], 16), T(HX, 6.9, HZ + .9), '#f2b51b', 5); })
+    b.add(G.lathe([[0, 0], [.5, 0], [.3, .2], [.15, .5], [.5, 1.1], [.6, 1.6], [0, 1.4]], 16), T(HX, 6.9, HZ + .9), '#f2b51b', 5); }
 };
+const homeM = {}; for (const id in homeB) homeM[id] = mk(b => homeB[id](b));
+// paint for your home (bought at the Paint Pot on the market square)
+const PAINTS = [{ name: 'Original', em: '🏠' }, { name: 'Sunny yellow', em: '🌻', wall: '#ffe27a', roof: '#e3262b' }, { name: 'Sky blue', em: '💙', wall: '#a9d8ff', roof: '#2a3550' },
+  { name: 'Candy pink', em: '🍬', wall: '#ffc4dd', roof: '#e85a9b' }, { name: 'Mint green', em: '🌿', wall: '#b9f0d3', roof: '#2f8a5a' }, { name: 'Lavender', em: '💜', wall: '#d9c8ff', roof: '#5b2a9e' },
+  { name: 'Orange pop', em: '🍊', wall: '#ffc58a', roof: '#c4473a' }, { name: 'Midnight', em: '🌙', wall: '#3a4a6e', roof: '#f2b51b' }];
+const HOMEMESH = {};
+function homeMesh(id, p) { if (!p || !PAINTS[p]) return homeM[id]; const k = id + p; return HOMEMESH[k] || (HOMEMESH[k] = mk(b => homeB[id](b, PAINTS[p].wall, PAINTS[p].roof))); }
 const HOMEDOOR = { flat: [HX, 0, HZ - 3.05], house: [HX, 0, HZ - 2.15], villa: [HX, 0, HZ - .05], castle: [HX, 0, HZ + .95] };
 const homeExtraM = mk(b => { // mats, lamps and flowers in front of every kind of home (drawn with the home's door offset)
   box(b, 0, .05, -.75, 1.6, .06, .9, '#7a4a2a', 6); box(b, 0, .08, -.75, 1.1, .02, .6, '#e3262b', 6);
@@ -367,7 +454,7 @@ const foxTailM = mk(b => { b.add(G.sphere(16, 10), T(0, 0, -.5, .5, 0, 0, .3, .3
 const SIGNS = [];
 function makeSigns() {
   const S_ = (tex, x, y, z, w, h, ry = 0) => SIGNS.push({ tex, M: T(x, y, z, 0, ry, 0, w, h, 1) });
-  S_(textTex(['HOVE SPORT', 'CLUBHOUSE'], { bg: '#ffffff', c: '#e3262b', c2: '#1d1f2a', w: 512, h: 160, fs: 78 }), -29.8, 3.65, -26, 5.2, 1.6, Math.PI / 2);
+  S_(textTex(['HOVE SPORT', 'CLUBHOUSE'], { bg: '#ffffff', c: '#e3262b', c2: '#1d1f2a', w: 512, h: 160, fs: 78 }), -52.8, 3.65, -26, 5.2, 1.6, Math.PI / 2);
   S_(textTex(['DREAM SHOP', 'homes · rides · pets'], { bg: '#ff7a1a', c: '#ffffff', c2: '#fff4c4', w: 512, h: 160 }), -16, 4.15, 11.85, 7, 2.2, Math.PI);
   S_(textTex(['PIGGY BANK', 'save your coins'], { bg: '#e85a9b', c: '#ffffff', c2: '#ffe9f2', w: 512, h: 160 }), 6, 4.15, 11.85, 6.4, 2, Math.PI);
   S_(textTex(['WAFFLE WORLD', 'yummy!'], { bg: '#8a5a2b', c: '#ffe9c4', c2: '#ffd21f', w: 512, h: 160 }), 24, 4.15, 11.85, 6.4, 2, Math.PI);
@@ -375,14 +462,12 @@ function makeSigns() {
   S_(textTex(['PARK'], { bg: '#3f8e3a', c: '#ffffff', w: 256, h: 96 }), -46, 1.6, 5.9, 1.6, .6, Math.PI);
   // advertising boards around the pitch (all invented sponsors)
   const ads = [['LEERPRET.BE', '#2a3550', '#ffcc1f'], ['WAFFLE WORLD', '#8a5a2b', '#ffe9c4'], ['PIGGY BANK', '#e85a9b', '#ffffff'], ['HOVE SPORT', '#e3262b', '#ffffff'], ['CHOCO CHOCO', '#4a2d1c', '#ffd21f'], ['FOX FRIES', '#ff7a1a', '#ffffff']].map(([t, bg, c]) => textTex([t], { bg, c, w: 512, h: 96, r: 6, fs: 64 }));
-  let k = 0; for (let x = -24; x <= 24; x += 5) { if (Math.abs(x) < 4) continue; const t = ads[k++ % ads.length]; S_(t, x, .55, -9.8, 4.6, .9, Math.PI); S_(t, x, .55, -9.62, 4.6, .9, 0); }
-  for (let z = -40; z <= -12; z += 5) { const a = ads[k++ % ads.length], b2 = ads[k++ % ads.length]; S_(a, -25.8, .55, z, 4.6, .9, Math.PI / 2); S_(a, -25.95, .55, z, 4.6, .9, -Math.PI / 2); S_(b2, 25.8, .55, z, 4.6, .9, -Math.PI / 2); S_(b2, 25.95, .55, z, 4.6, .9, Math.PI / 2); }
+  let k = 0; for (let x = -31.5; x <= 31.5; x += 5) { if (Math.abs(x) < 4) continue; const t = ads[k++ % ads.length]; S_(t, x, .55, -9.8, 4.6, .9, Math.PI); S_(t, x, .55, -9.62, 4.6, .9, 0); }
+  for (let z = -48; z <= -13; z += 5) { const a = ads[k++ % ads.length], b2 = ads[k++ % ads.length]; S_(a, -HL - 3.8, .55, z, 4.6, .9, Math.PI / 2); S_(a, -HL - 3.95, .55, z, 4.6, .9, -Math.PI / 2); S_(b2, HL + 3.8, .55, z, 4.6, .9, -Math.PI / 2); S_(b2, HL + 3.95, .55, z, 4.6, .9, Math.PI / 2); }
+  for (let x = -31.5; x <= 31.5; x += 5) { const t = ads[k++ % ads.length]; S_(t, x, .55, STAND_Z + 1.05, 4.6, .9, 0); }
 }
 const boardBackM = mk(b => box(b, 0, 0, .03, 1, 1, .05, '#1d1f2a', 6));
 
-/* ---------- the crowd ---------- */
-const FANS = [];
-for (let r = 0; r < 4; r++) for (let x = -20.5; x <= 20.5; x += 1.5) { if (rnd() < .3) continue; FANS.push({ x: x + (rnd() - .5) * .3, y: .35 + r * .75 + .35, z: STAND_Z - .95 - r * 1.5, ph: rnd() * 6, c: rnd() < .55 ? 0 : rnd() < .5 ? 1 : 2, s: .9 + rnd() * .25 }); }
 const PIGEONS = []; for (let i = 0; i < 9; i++) PIGEONS.push({ hx: 12 + rnd() * 8, hz: 8 + rnd() * 2.5, x: 0, z: 0, y: 0, fly: 0, ph: rnd() * 6, yaw: rnd() * 6 });
 for (const p of PIGEONS) { p.x = p.hx; p.z = p.hz; }
 const DUCKS = []; for (let i = 0; i < 4; i++) DUCKS.push({ a: i * 1.6, r: 2 + i * .6, sp: .15 + i * .04 });

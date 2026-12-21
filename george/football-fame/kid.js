@@ -5,8 +5,10 @@ const SPHx = G.sphere(36, 24), SPH = G.sphere(22, 14), SPHs = G.sphere(12, 7);
 const mulc = (c, k) => (typeof c === 'string' ? lin(c) : c).map(v => Math.min(1, v * k));
 const HUID = ['#ffd9b8', '#f0bd92', '#d79a6b', '#b0744a', '#85532f'];
 const HAARKLEUR = ['#2a1b14', '#4a2d1c', '#7b4a26', '#b9812f', '#e8c063', '#b8452b'];
-const HAIRS = ['kuif', 'kort', 'stekels', 'krullen', 'pet'];
-const HAIRNAME = { kuif: 'Quiff', kort: 'Short', stekels: 'Spiky', krullen: 'Curly', pet: 'Cap' };
+const HAIRS = ['kuif', 'kort', 'stekels', 'krullen', 'pet', 'paard', 'vlechten', 'lang', 'knot', 'bob'];
+const HAIRNAME = { kuif: 'Quiff', kort: 'Short', stekels: 'Spiky', krullen: 'Curly', pet: 'Cap', paard: 'Ponytail', vlechten: 'Braids', lang: 'Long hair', knot: 'Bun', bob: 'Bob' };
+const ACCS = ['none', 'band', 'bril', 'beide'];
+const ACCNAME = { none: 'Nothing', band: 'Headband', bril: 'Glasses', beide: 'Both' };
 
 /* outfits: free kits, club kits (unlock by joining the club) and fun kits (after unlocking the full game) */
 const KITS = [
@@ -71,6 +73,18 @@ function kidMeshes(l) {
   if (H === 'stekels') for (let i = 0; i < 24; i++) { const a = i * 2.4, r = .36 * Math.sqrt(i / 24); const x = Math.cos(a) * r, z = Math.sin(a) * r - .06; h.add(G.cyl(.1, .005, .24, 8), at(x, .4 - r * .32, z + .02, z * 1.7 + .1, 0, -x * 1.7), hair); }
   if (H === 'krullen') for (let i = 0; i < 110; i++) { const y = 1 - 2 * (i + .5) / 110, r = Math.sqrt(1 - y * y), a = i * 2.39996, x = Math.cos(a) * r, z = Math.sin(a) * r; if (y - z * .95 > .0 && y > -.45) h.add(SPHs, at(x * .42, y * .42 + .04, z * .41 - .03, 0, 0, 0, .1 + .02 * Math.sin(i * 7)), hair); }
   if (H === 'kuif') for (let i = 0; i < 5; i++) h.add(SPH, at(-.17 + i * .085, .41 + Math.sin(i * .8) * .035, .16, -.5, 0, -.35, .1, .085, .17), hair);
+  const fringe = () => { for (let i = 0; i < 6; i++) h.add(SPH, at(-.22 + i * .088, .3 - Math.abs(i - 2.5) * .02, .3, -.75, 0, (i - 2.5) * .12, .1, .07, .13), hair); };
+  if (H === 'lang' || H === 'bob') { const L = H === 'lang'; h.add(SPHx, at(0, L ? -.14 : -.02, -.1, 0, 0, 0, .455, L ? .52 : .4, .4), hair); fringe();
+    for (const s of [-1, 1]) { h.add(SPH, at(s * .37, L ? -.24 : -.1, .03, 0, 0, s * .12, .11, L ? .32 : .2, .17), hair); if (L) h.add(SPH, at(s * .3, -.5, -.06, 0, 0, s * .2, .12, .14, .14), hair); } }
+  if (H === 'paard') { fringe(); h.add(SPHs, at(0, .27, -.41, 0, 0, 0, .07), '#ff5fa8');
+    for (let k = 0; k < 6; k++) { const u = k / 5; h.add(SPH, at(0, .24 - u * .62 + Math.sin(u * 3) * .05, -.47 - Math.sin(u * 2.4) * .14, 0, 0, 0, .13 - u * .05, .15 - u * .04, .13 - u * .05), hair); } }
+  if (H === 'vlechten') { fringe(); for (const s of [-1, 1]) { for (let k = 0; k < 7; k++) { const u = k / 6; h.add(SPH, at(s * (.37 - u * .03), -.06 - u * .5, -.1 + u * .06, 0, 0, 0, .075, .07, .075), hair); }
+      h.add(SPHs, at(s * .34, -.6, -.04, 0, 0, 0, .05), '#ff5fa8'); h.add(SPH, at(s * .34, -.68, -.04, 0, 0, 0, .06, .08, .06), hair); } }
+  if (H === 'knot') { fringe(); h.add(SPH, at(0, .44, -.16, 0, 0, 0, .17, .15, .17), hair); h.add(G.torus(.12, .025, 0, TAU, 16, 5), at(0, .36, -.14, Math.PI / 2 - .4, 0, 0), '#ff5fa8'); }
+  const A = l.acc || 'none';
+  if (A === 'band' || A === 'beide') h.add(G.torus(.445, .035, 0, TAU, 28, 6), at(0, .2, -.03, Math.PI / 2 - .42, 0, 0, 1, 1, .98), K.trim === '#ffffff' ? K.sleeve : K.trim);
+  if (A === 'bril' || A === 'beide') { for (const s of [-1, 1]) { h.add(G.torus(.078, .014, 0, TAU, 18, 5), at(s * .15, .02, .39, 0, s * .3, 0), '#1d1f2a'); h.add(G.rbox(.02, .02, .3, .01), at(s * .33, .03, .24, 0, 0, 0), '#1d1f2a'); }
+    h.add(G.rbox(.07, .018, .02, .008), at(0, .04, .41), '#1d1f2a'); }
   if (H === 'pet') { h.add(SPH, at(0, .12, -.045, -.12, 0, 0, .44, .37, .445), K.sleeve); h.add(G.sheet((u, v) => { const a = (u - .5) * 2.3, r = .4 + v * .27; return [Math.sin(a) * r * .86, -.05 * v - .18 * Math.sin(a) * Math.sin(a) * (.4 + v * .4), Math.cos(a) * r]; }, 14, 5, .03), at(0, .24, -.02), mulc(K.sleeve, .75)); h.add(SPHs, at(0, .49, -.05, 0, 0, 0, .045), '#ffffff'); }
   // torso: shirt with collar trim, then shorts
   const b = new Build();
@@ -108,12 +122,13 @@ function bouwGezichten() {
   const blij = new Build().add(G.torus(.09, .012, Math.PI * 1.14, Math.PI * 1.86, 16, 6), T(0, R - .125, .388, .28), '#d0322a', 5);
   const lach = new Build().add(G.torus(.11, .013, Math.PI * 1.1, Math.PI * 1.9, 18, 6), T(0, R - .12, .39, .28), '#d0322a', 5);
   const oh = new Build().add(G.torus(.035, .012, 0, TAU, 14, 6), T(0, R - .19, .385, .28), '#d0322a', 5);
-  GEZ = { oog: oog.mesh(), blij: blij.mesh(), lach: lach.mesh(), oh: oh.mesh() };
+  const wimp = new Build(); for (const s of [-1, 1]) for (let k = 0; k < 3; k++) wimp.add(G.capsule(.009, .04, 5), T(s * (.16 + k * .03), .085 - k * .012, .388 - k * .01, 0, s * .36, s * (.5 + k * .45)), '#1d1512', 5);
+  GEZ = { oog: oog.mesh(), blij: blij.mesh(), lach: lach.mesh(), oh: oh.mesh(), wimp: wimp.mesh() };
 }
 bouwGezichten();
 let KIDHAND = null;
 const KIDMESH = {};
-const lookKey = l => `${l.huid}-${l.haar}-${l.hk}-${l.kit}`;
+const lookKey = l => `${l.huid}-${l.haar}-${l.hk}-${l.kit}-${l.acc || 'none'}`;
 const kidMesh = l => KIDMESH[lookKey(l)] || (KIDMESH[lookKey(l)] = kidMeshes(l));
 
 /* anim: sta | loop | sprint | kick | juich | zwaai | val | dans1..dans4 | zit | keepy | duim
@@ -141,6 +156,6 @@ function drawKid(look, o) {
   // prints: number + name on the back, small number and crest on the front
   if (o.name != null) { E.draw(BACK, X(root, T(0, .38, 0)), { tex: shirtTex(String(o.name).toUpperCase(), o.num ?? 8, K.text), noShadow: true }); E.draw(FRONT, X(root, T(0, .38, 0)), { tex: crestTex(o.num ?? 8, K.text), noShadow: true }); }
   const hd = T(0, .83, .01, hx, hy, 0); P(m.hoofd, hd);
-  const knip = (t % 3.7) < .12 ? .12 : 1, face = (mm, q) => E.draw(mm, X(root, q), { noShadow: true }); face(GEZ.oog, X(hd, T(0, .375, 0, 0, 0, 0, 1, knip, 1))); face(GEZ[mood], hd);
+  const knip = (t % 3.7) < .12 ? .12 : 1, face = (mm, q) => E.draw(mm, X(root, q), { noShadow: true }); face(GEZ.oog, X(hd, T(0, .375, 0, 0, 0, 0, 1, knip, 1))); if (look.g) face(GEZ.wimp, X(hd, T(0, .375, 0, 0, 0, 0, 1, knip, 1))); face(GEZ[mood], hd);
   return root;
 }

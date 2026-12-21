@@ -15,7 +15,7 @@ const open_ = it => !it || !it.pay || S.unlocked;
 const club = () => CLUBS[S.club];
 const lvl = () => Math.min(5, S.club);
 let trial = null; // { kit, t } trying on a kit from the wardrobe
-const myLook = () => ({ huid: S.huid, haar: S.haar, hk: S.hk, kit: trial ? trial.kit : S.kit });
+const myLook = () => ({ huid: S.huid, haar: S.haar, hk: S.hk, g: S.g || 0, acc: S.acc || 'none', kit: trial ? trial.kit : S.kit });
 
 /* ---------- sound (tiny synth, no files) ---------- */
 let AC = null, noiseBuf = null;
@@ -82,6 +82,7 @@ const fwdY = y => [Math.sin(y), 0, Math.cos(y)];
 
 /* ---------- speech, hints, HUD ---------- */
 const praat = $('#praat'), melding = $('#melding'), missie = $('#missie');
+missie.addEventListener('click', () => { if (MODE === 'walk' && !ROOM && !MG && PLY.z > 40) openBoard(); });
 let sayT = 0, sayAt = null, hintT = 0;
 function say(txt, at_ = 'me', dur = 3) { praat.textContent = txt; praat.hidden = false; praat.classList.remove('pop'); void praat.offsetWidth; praat.classList.add('pop'); sayT = dur; sayAt = at_; }
 function hint(txt, dur = 4) { melding.textContent = txt; melding.hidden = false; hintT = dur; }
@@ -104,6 +105,7 @@ function nextClub() { return CLUBS[S.club + 1] || null; }
 function missionCard() {
   if (MODE !== 'walk' || ROOM) { missie.hidden = true; return; }
   missie.hidden = false; const n = nextClub();
+  if (PLY.z > 40 && S.matches > 0 && S.q && S.q.list && S.q.list.length) { const q = S.q.list.find(x => x.got > 0) || S.q.list[0], D = QDEF[q.t]; $('#mIk').textContent = D.em; $('#mTitel').textContent = `${D.title} · ${q.got}/${q.n}`; $('#mTekst').textContent = D.d(q.n) + ' · tap for all missions'; return; }
   if (S.matches === 0) { $('#mIk').textContent = '📣'; $('#mTitel').textContent = 'Match day!'; $('#mTekst').textContent = 'Talk to Coach Bart at the clubhouse to play your first match'; return; }
   if (n && S.stars >= n.need) { $('#mIk').textContent = '📨'; $('#mTitel').textContent = 'Transfer offer!'; $('#mTekst').textContent = `${n.name} want you! Tap your club at the top`; return; }
   if (n) { $('#mIk').textContent = '⭐'; $('#mTitel').textContent = `Next club: ${n.name}`; $('#mTekst').textContent = `${S.stars} / ${n.need} ⭐ · play matches and train on the pitch`; return; }
@@ -115,10 +117,10 @@ const stuur = $('#stuur'), knuppel = $('#knuppel'), kickB = $('#kick'), landB = 
 let stickId = null, stickOK = false, sox = 0, soy = 0, paused = false;
 cv.addEventListener('pointerdown', e => { if (!stickOK || paused || stickId !== null) return; stickId = e.pointerId; sox = e.clientX; soy = e.clientY;
   stuur.style.left = sox + 'px'; stuur.style.top = soy + 'px'; stuur.hidden = false; knuppel.style.transform = ''; input.x = input.y = 0; try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
-cv.addEventListener('pointermove', e => { if (e.pointerId === stickId) stick(e); });
+cv.addEventListener('pointermove', e => { if (e.pointerId === stickId) stickMove(e); });
 const stickEnd = e => { if (e && e.pointerId !== stickId) return; stickId = null; input.x = input.y = 0; knuppel.style.transform = ''; stuur.hidden = true; };
 cv.addEventListener('pointerup', stickEnd); cv.addEventListener('pointercancel', stickEnd);
-function stick(e) { const h = stuur.offsetWidth / 2 || 70; let x = (e.clientX - sox) / h, y = (e.clientY - soy) / h; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } input.x = x; input.y = y; knuppel.style.transform = `translate(${x * h * .62}px,${y * h * .62}px)`; }
+function stickMove(e) { const h = stuur.offsetWidth / 2 || 70; let x = (e.clientX - sox) / h, y = (e.clientY - soy) / h; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } input.x = x; input.y = y; knuppel.style.transform = `translate(${x * h * .62}px,${y * h * .62}px)`; }
 kickB.addEventListener('pointerdown', e => { input.kickHit = true; kickB.classList.add('aan'); try { kickB.setPointerCapture(e.pointerId); } catch (er) {} });
 const kEnd = () => kickB.classList.remove('aan'); kickB.addEventListener('pointerup', kEnd); kickB.addEventListener('pointercancel', kEnd);
 addEventListener('keydown', e => { if (e.repeat) return; input.keys[e.code] = true; if (e.code === 'Space') { input.kickHit = true; e.preventDefault(); }
@@ -139,7 +141,7 @@ dansB.addEventListener('click', () => { if (PLY.dance > 0 || PLY.slide >= 0) ret
 
 /* ---------- moving around ---------- */
 function pushOut(x, z, r, h) { // keep a circle (x,z,r) out of all solids lower than h
-  for (const s of SOLIDS) { if (h > (s.h ?? 9)) continue;
+  for (const s of ALLSOL) { if (h > (s.h ?? 9)) continue;
     if (s.r != null) { const dx = x - s.x, dz = z - s.z, l = Math.hypot(dx, dz); if (l < s.r + r && l > 1e-4) { x = s.x + dx / l * (s.r + r); z = s.z + dz / l * (s.r + r); } }
     else { const cx = clamp(x, s.x0, s.x1), cz = clamp(z, s.z0, s.z1), dx = x - cx, dz = z - cz, l = Math.hypot(dx, dz);
       if (l < r) { if (l > 1e-4) { x = cx + dx / l * r; z = cz + dz / l * r; } else { const m = [x - s.x0, s.x1 - x, z - s.z0, s.z1 - z], i = m.indexOf(Math.min(...m)); if (i === 0) x = s.x0 - r; else if (i === 1) x = s.x1 + r; else if (i === 2) z = s.z0 - r; else z = s.z1 + r; } } } }
@@ -213,7 +215,7 @@ function kickBall(b) {
   // a little help aiming at a goal you are facing
   for (const g of GOALS) { const gx = g.dir === 2 ? g.x : g.x, gz = g.dir === 2 ? g.z : g.z, dx = gx - b.p[0], dz = gz - b.p[2], d = Math.hypot(dx, dz);
     if (d < 26 && d > 2) { const a = Math.atan2(dx, dz); if (Math.abs(angDiff(a, yaw)) < .55) { yaw += angDiff(a, yaw) * .7; break; } } }
-  const pw = 19 + Math.min(4, PLY.mv * 4); b.v = [Math.sin(yaw) * pw, 4.6 + Math.random() * 1.6, Math.cos(yaw) * pw]; b.lastKick = time; b.byMe = true;
+  const pw = (19 + Math.min(4, PLY.mv * 4)) * (PLY.power > 0 ? 1.4 : 1); if (PLY.power > 0) burst(b.p, 12, [1.6, .7, .2]); b.v = [Math.sin(yaw) * pw, 4.6 + Math.random() * 1.6, Math.cos(yaw) * pw]; b.lastKick = time; b.byMe = true;
   PLY.kick = 1; SND.kick(); shake = .03;
 }
 function ballStep(b, dt) {
@@ -252,6 +254,7 @@ function ballStep(b, dt) {
 let barCD = 0;
 function crossbar() { if (barCD > time) return; barCD = time + 20; stick('crossbar'); SND.ring(); banner('DING! 🔔', 'Crossbar challenge!'); crowdJump = 1.5; setTimeout(() => gain(0, 1, null), 400); }
 function goalScored(g, b) {
+  if (g.hood) { hoodGoal(g, b); return; }
   if (MG && MG.onGoal) { MG.onGoal(g, b); return; }
   const mine = time - b.lastKick < 4 && b.byMe;
   SND.cheer(); crowdJump = 2.5; FOX.party = 3; burst([g.x, 1.5, g.z], 40);
@@ -285,7 +288,7 @@ function townTick(dt) {
   const near = Math.abs(PLY.x - TRUCK.x) < 6 && Math.abs(PLY.z - TRUCK.z) < 4.5 && PLY.h < 2;
   if (near && TRUCK.stop <= 0 && TRUCK.cd <= 0 && !ROOM) { TRUCK.stop = 6; SND.jingle(); TRUCK.cd = 12; say(pick(['Ice cream! Get your ice cream! 🍦', 'Hello football star! Fancy a cone?', 'Strawberry, chocolate or vanilla?']), [TRUCK.x, 3.4, TRUCK.z], 2.5); }
   TRUCK.stop -= dt; TRUCK.cd -= dt; TRUCK.honk -= dt; if (HELD && (HELD.t -= dt) <= 0) HELD = null; if (PLY.wet > 0) PLY.wet -= dt; sprinklerTick(dt);
-  if (ROOM) roomTick(dt);
+  if (ROOM) roomTick(dt); hoodTick(dt);
   if (TRUCK.stop <= 0) { TRUCK.x += TRUCK.dir * 5 * dt; if (TRUCK.x > 72) { TRUCK.dir = -1; TRUCK.z = 1.8; } if (TRUCK.x < -72) { TRUCK.dir = 1; TRUCK.z = -1.8; } }
   if (Math.abs(PLY.x - TRUCK.x) < 1.6 && Math.abs(PLY.z - TRUCK.z) < 2.6 && PLY.h < 2.5) { const s = Math.sign(PLY.z - TRUCK.z) || 1; PLY.z = TRUCK.z + s * 2.6; }
   // pigeons fly up when George runs at them
@@ -331,6 +334,7 @@ function useOpts() {
   L.push({ p: SPOT.mascot, label: '🦊 High five Hovey', go: foxFive, r: 2.6 });
   if (S.home === 'villa' || S.home === 'castle') L.push({ p: [HX + 7, 0, HZ + 1.8], label: '🛝 Slide into the pool!', go: startSlide, r: 2.6 });
   L.push({ p: add(HOMEDOOR[S.home], [0, 0, -1.1]), label: `🚪 Go into my ${HOMES.find(h => h.id === S.home).name.toLowerCase()}`, go: () => enterRoom('home'), r: 2 });
+  hoodOpts(L);
   return L;
 }
 function coachTalk() { if (S.matches === 0 && !S.introDone) { S.introDone = 1; save(); say('Welcome to Hove Sport, George! Ready for your first match? ⚽', SPOT.coach.map((v, i) => i === 1 ? 2.8 : v), 3); setTimeout(startMatch, 2200); return; } startMatch(); }

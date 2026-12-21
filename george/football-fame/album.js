@@ -11,6 +11,12 @@ const STICK = [
   ['fox', '🦊', 'Dance-off', 'Dance next to Hovey', 'm'], ['icecream', '🍦', 'Brain freeze', 'Get an ice cream from Mr. Scoop', 'm'], ['waffle', '🧇', 'Waffle time', 'Eat a waffle', 'm'],
   ['piggy', '🐷', 'Smart saver', 'Feed the piggy in the bank', 'm'], ['vault', '💰', 'The golden vault', 'Open the vault', 'm'], ['homework', '📚', 'Homework hero', 'Do your homework', 'm'],
   ['nap', '😴', 'Power nap', 'Take a nap in your bed', 'm'], ['tv', '📺', 'Couch coach', 'Watch football on TV', 'm'], ['slide', '🛝', 'Pool slide', 'Slide into your pool', 'm'], ['five', '✋', 'High five', 'High-five a friend', 'm'],
+  // the neighbourhood
+  ['quest', '📋', 'Mission done', 'Finish a mission from the board', 'm'], ['quest10', '🏅', 'Hove hero', 'Finish 10 missions', 'm'], ['panna', '🥷', 'Street legend', 'Beat Panna Pete in the cage', 'm'],
+  ['numrun', '🏁', 'Number runner', 'Finish the Number Run', 'm'], ['quiz', '🏫', 'Top of the class', 'Get 3 of 3 in Miss Lotte\'s quiz', 'm'], ['deliver', '📦', 'Waffle courier', 'Deliver waffles to a house', 'm'],
+  ['autograph', '✍️', 'Superstar', 'Sign an autograph for a fan', 'm'], ['goldballs', '🟡', 'Treasure hunter', 'Find all 12 golden balls', 'm'], ['skate', '🛹', 'Skater', 'Jump off a skate ramp', 'm'],
+  ['biscuit', '🐶', 'Dog rescuer', 'Bring Biscuit home', 'm'], ['swing', '🎠', 'Swing high', 'Swing in the playground', 'm'], ['fries', '🍟', 'Power shot', 'Eat Fox Fries', 'm'],
+  ['paint', '🎨', 'Painter', 'Paint your home', 'm'], ['flowers', '💐', 'Sweetheart', 'Give someone flowers', 'm'], ['barber', '💇', 'New look', 'Visit Hair Hero', 'm'],
   // clubs, homes, rides, pets
   ...CLUBS.map((c, i) => ['club' + i, '🏟️', c.name, i ? `Sign for ${c.name}` : 'Start at Hove Sport', 'c', c.col]),
   ...HOMES.slice(1).map(h => ['home_' + h.id, h.em, h.name, `Buy a ${h.name.toLowerCase()}`, 'c']),

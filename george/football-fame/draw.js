@@ -15,30 +15,31 @@ const UP = [0, 1, 0];
 // keep the camera out of buildings: slide it closer to George when a wall is in between
 function camClip(p, eye) {
   const from = add(p, [0, 1.4, 0]); let best = 1;
-  const inside = q => { for (const s of SOLIDS) { if (s.r != null || (s.h ?? 9) < 2.5 || q[1] > (s.h ?? 9)) continue; if (q[0] > s.x0 - .3 && q[0] < s.x1 + .3 && q[2] > s.z0 - .3 && q[2] < s.z1 + .3) return true; }
+  const inside = q => { for (const s of ALLSOL) { if (s.r != null || (s.h ?? 9) < 2.5 || q[1] > (s.h ?? 9)) continue; if (q[0] > s.x0 - .3 && q[0] < s.x1 + .3 && q[2] > s.z0 - .3 && q[2] < s.z1 + .3) return true; }
     for (const s of homeSolids()) if (q[0] > s[0] - .3 && q[0] < s[1] + .3 && q[2] > s[2] - .3 && q[2] < s[3] + .3 && q[1] < 8) return true; return false; };
   for (let i = 1; i <= 12; i++) { const u = i / 12; if (inside(mix3(from, eye, u))) { best = Math.max(.15, (i - 1) / 12); break; } }
   return mix3(from, eye, best);
 }
 
 function drawWorld() {
-  E.draw(groundM, T(), { noShadow: true }); E.draw(standM, T(), OL); E.draw(townM, T(), OL);
+  const SD = stadium(); E.draw(groundM, T(), { noShadow: true }); E.draw(pitchM, T(), OL); E.draw(SD.m, T(), OL); E.draw(townM, T(), OL);
+  SD.crowd.forEach((c, i) => E.draw(c, T(0, crowdJump > 0 ? Math.abs(Math.sin(time * 8 + i * 1.7)) * .35 : 0, 0), { ...OL, noShadow: true }));
+  drawHood();
   E.draw(goalM, T(HL, 0, PC[1]), OL); E.draw(goalM, T(-HL, 0, PC[1], 0, Math.PI, 0), OL); E.draw(miniGoalM, T(GOALS[2].x, 0, GOALS[2].z, 0, -Math.PI / 2, 0), OL);
   for (const h of HEDGES) E.draw(hedgeM, T(h[0], 0, h[1]), OL);
-  E.draw(homeM[S.home], T(), OL);
-  for (const t of TREES) if (d2(camE, [t.x, 0, t.z]) < 160) E.draw(t.kind ? pineM : treeM, T(t.x, 0, t.z, 0, t.ph, Math.sin(time * .8 + t.ph) * .015, t.s), OL);
+  E.draw(homeMesh(S.home, S.paint || 0), T(), OL);
+  for (const t of TREES) if (vis(t.x, t.z, 150)) E.draw(t.kind ? pineM : treeM, T(t.x, 0, t.z, 0, t.ph, Math.sin(time * .8 + t.ph) * .015, t.s), OL);
   if (signsReady) {
     for (const s of SIGNS) { E.draw(QUADM, s.M, { tex: s.tex, noShadow: true }); }
-    E.draw(QUADM, T(32.9, 6, -26, 0, -Math.PI / 2, 0, 8.6, 4.2, 1), { tex: scoreTex(), noShadow: true });
+    E.draw(QUADM, T(EX + 16.8, 14, -30, 0, -Math.PI / 2, 0, 13, 7, 1), { tex: scoreTex(), noShadow: true });
     if (CLUBTEX) { E.draw(QUADM, T(0, 4.4, -9.5, 0, Math.PI, 0, 7.8, 1.45, 1), { tex: CLUBTEX, noShadow: true }); E.draw(QUADM, T(0, 4.4, -8.92, 0, 0, 0, 7.8, 1.45, 1), { tex: CLUBTEX, noShadow: true }); }
   }
   // club flags on the stand roof
-  const cc = clubRGB(); for (let k = -2; k <= 2; k++) { const x = k * 9; E.draw(flagM, T(x, 6.4, STAND_Z - 3.5, 0, Math.sin(time * 2 + k) * .25, 0), { ...OL, tint: k % 2 ? [1.5, 1.5, 1.5] : cc });
-    E.draw(G_POLE, T(x, 6.2, STAND_Z - 3.5), OL); }
+  const cc = clubRGB(); for (let x = -HL, k = 0; x <= HL; x += 6, k++) E.draw(flagM, T(x, 4.75, STAND_Z + .9, 0, Math.sin(time * 2 + k) * .25, 0, 1.2, .9, 1), { ...OL, tint: k % 2 ? [1.5, 1.5, 1.5] : cc });
   // the crowd (they jump when someone scores)
   const opp = MATCH ? lin(MATCH.opp.c1).map(v => v * 1.6 + .08) : [.3, .55, 1.4];
   for (const f of FANS) { const j = crowdJump > 0 ? Math.abs(Math.sin(time * 9 + f.ph)) * .45 : Math.max(0, Math.sin(time * 1.5 + f.ph)) * .05;
-    const M = T(f.x, f.y + j, f.z, 0, 0, 0, f.s); E.draw(fanM, M, { ...OL, tint: f.c === 0 ? cc : f.c === 1 ? [1.5, 1.5, 1.5] : opp, noShadow: true });
+    const M = T(f.x, f.y + j, f.z, 0, f.ry || 0, 0, f.s); E.draw(fanM, M, { ...OL, tint: f.c === 0 ? cc : f.c === 1 ? [1.5, 1.5, 1.5] : opp, noShadow: true });
     if (crowdJump > 0 || (f.ph > 5.2)) for (const s of [-1, 1]) E.draw(fanArmM, X(M, T(s * .25, .62, 0, 0, 0, s * (2.6 + Math.sin(time * 10 + f.ph) * .3))), { ...OL, noShadow: true }); }
   // pigeons and ducks
   for (const p of PIGEONS) { const M = T(p.x, p.y, p.z, 0, p.yaw, 0, 1.3); E.draw(pigeonM, X(M, T(0, p.fly > 0 ? 0 : Math.abs(Math.sin(p.ph)) * .03, 0, p.fly > 0 ? 0 : Math.max(0, Math.sin(p.ph * .7)) * .5, 0, 0)), OL);
@@ -90,7 +91,7 @@ function drawMe() {
   if (PLY.nap > 0) { M = X(T(p[0], .78, p[2], 0, 0, 0, 1.15), T(0, 0, 0, -Math.PI / 2, 0, 0)); anim = 'sta'; }
   if (PLY.sit > 0 && !R) M = X(M, T(0, ROOM ? .22 : 0, 0));
   drawKid(myLook(), { M, t: time, anim, ph: PLY.ph, hold: !!HELD, k: PLY.kick > 0 ? 1 - PLY.kick : PLY.k, name: S.name, num: S.num, mood: dizzy > 0 || PLY.freeze > 0 ? 'oh' : null });
-  if (HELD && KIDHAND) { const hm = { cone: iceConeM, waffle: waffleM, banana: bananaM }[HELD.m]; E.draw(hm, X(KIDHAND, T(0, HELD.m === 'cone' ? .1 : .04, .05, HELD.m === 'waffle' ? 1.2 : 0, 0, 0, 1.3)), OL); }
+  if (HELD && KIDHAND) { const hm = { cone: iceConeM, waffle: waffleM, banana: bananaM, box: boxHeldM, fries: friesHeldM, flowers: flowersHeldM }[HELD.m]; E.draw(hm, X(KIDHAND, T(0, HELD.m === 'cone' || HELD.m === 'fries' || HELD.m === 'flowers' ? .1 : .04, .05, HELD.m === 'waffle' ? 1.2 : 0, 0, 0, 1.3)), OL); }
   if (PLY.nap > 0) for (let k = 0; k < 3; k++) { const u = (time * .5 + k / 3) % 1; E.draw(QUADM, T(p[0] + u * .6, 1.3 + u * 1.2, p[2] - .6, 0, 0, 0, .35 + u * .2, .35 + u * .2, 1), { tex: rtex('zzz', () => textTex(['Z'], { w: 128, h: 128, fs: 110, c: '#2f80e0' })), alpha: 1 - u, noShadow: true }); }
   if (PLY.wet > 0) for (let k = 0; k < 4; k++) { const u = (time * 1.5 + k / 4) % 1; E.draw(SPH_STEAM, T(p[0] + Math.sin(k * 2) * .4, p[1] + 1.8 - u * 1.6, p[2] + Math.cos(k * 2) * .4, 0, 0, 0, .06), { tint: [.6, .85, 1.5], noShadow: true }); }
   if (S.pet === 'parrot') { const pm = X(M, T(.32, 1.42, -.05, 0, Math.sin(time) * .3, 0, 1)); E.draw(petM.parrot, pm, OL); }
@@ -125,7 +126,7 @@ function drawMG() {
 function drawFriends() {
   if (!NETS) return;
   for (const id in friends) { const f = friends[id], c = f.cur; if (!c || f.mode !== 'walk') continue; if (dist(c.pos, camE) > 160) continue;
-    const look = { huid: f.huid, haar: f.haar, hk: f.hk, kit: f.kit }, R = RIDES.find(r => r.id === c.ride);
+    const look = { huid: f.huid, haar: f.haar, hk: f.hk, g: f.g, acc: f.acc, kit: f.kit }, R = RIDES.find(r => r.id === c.ride);
     let M = T(...c.pos, 0, c.yaw, 0, 1.15);
     if (R) { E.draw(rideM[R.id], M, OL); if (R.fly) E.draw(rotorM, X(M, T(0, 2.22, .2, 0, time * 25, 0)), OL); const seat = { bike: [.95, -.3], scooter: [.95, -.35], kart: [.35, -.35], car: [.5, -.3], heli: [.75, .1] }[R.id]; M = X(M, T(0, seat[0] - .45, seat[1])); }
     drawKid(look, { M, t: time + id.length, anim: R ? 'zit' : f.emo && f.emo.e === '👋' ? 'zwaai' : c.anim, ph: f.ph, name: '', num: f.num }); }
@@ -144,6 +145,7 @@ function markers() {
     for (const [k, txt, cls] of LABELS) { const p = SPOT[k], d = Math.hypot(p[0] - PLY.x, p[2] - PLY.z); if (d > 38 || d < 2.5) continue; place(poolEl(`<b>${txt}</b>`, k === 'coach' && S.matches === 0 ? 'doel' : cls), add(p, [0, k === 'coach' ? 3.2 : k === 'mascot' ? 3.4 : k === 'home' ? 2.2 : 2.4, 0])); }
     if (NETS) for (const id in friends) { const f = friends[id], fp = friendPos(f); if (!fp) continue; place(poolEl(`${f.emo ? `<span class="e">${f.emo.e}</span>` : ''}<b>⚽ ${esc(f.name)}</b>`, 'vriend'), add(fp, [0, 2.6, 0])); }
     if (myEmo) place(poolEl(`<span class="e">${myEmo.e}</span>`, 'vriend'), add(mePos(), [0, 2.4, 0]));
+    hoodMarks(poolEl, place);
   }
   for (let i = poolN; i < pool.length; i++) pool[i].hidden = true;
 }
@@ -189,7 +191,7 @@ function frame(now) {
   E.resize();
   if (ROOM) drawRoom(); else drawWorld(); if (MODE === 'title') { PLY.x = 0; PLY.z = PC[1] + 4; PLY.yaw = 0; } drawMe(); drawMG(); if (!ROOM) drawFriends();
   if (ROOM && S.pet && S.pet !== 'parrot') { const hop = Math.abs(Math.sin(PET.ph)) * .06; const M = T(PET.x, hop, PET.z, 0, PET.yaw, 0, 1.25); E.draw(petM[S.pet], M, OL); if (S.pet === 'dog') E.draw(tailM, X(M, T(0, .45, -.32, -.8, 0, Math.sin(time * 18) * .6)), OL); }
-  if (fireworks > 0 && !ROOM) { fireworks -= dt; if (Math.random() < dt * 2.5) { SND.boom(); burst([-18 + Math.random() * 36, 13 + Math.random() * 5, STAND_Z - 2 + Math.random() * 6], 40, pick([[1.6, .4, .4], [1.6, 1.4, .3], [.4, .8, 1.6], [.5, 1.6, .6], [1.5, .5, 1.5]])); } }
+  if (fireworks > 0 && !ROOM) { fireworks -= dt; if (Math.random() < dt * 2.5) { SND.boom(); burst([-30 + Math.random() * 60, 16 + S.club * 2 + Math.random() * 6, PC[1] - 14 + Math.random() * 18], 40, pick([[1.6, .4, .4], [1.6, 1.4, .3], [.4, .8, 1.6], [.5, 1.6, .6], [1.5, .5, 1.5]])); } }
   for (const c of confetti) E.draw(starM, X(T(...c.p), T(0, 0, 0, c.t * 6 + c.r, c.t * 9, 0, .16 * (1 - c.t / 1.6))), { tint: c.c, noShadow: true });
   E.render({ eye: add(camE, sh), at: camA, up: UP, fov: camF, far: 500, near: .3, focus: MG ? camA : mePos(), size: 26 }, ENV, time);
   markers(); bubble(dt);
@@ -198,7 +200,7 @@ function frame(now) {
 }
 
 /* ---------- start ---------- */
-(async () => { try { await Promise.race([document.fonts.load("800 40px 'Baloo 2'"), new Promise(r => setTimeout(r, 2000))]); } catch (e) {} makeSigns(); clubTex(); signsReady = true; })();
+(async () => { try { await Promise.race([document.fonts.load("800 40px 'Baloo 2'"), new Promise(r => setTimeout(r, 2000))]); } catch (e) {} makeSigns(); hoodSigns(); clubTex(); signsReady = true; })();
 $('#start').addEventListener('click', () => {
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {}
   $('#titel').hidden = true; $('#balk').hidden = false; MODE = 'walk'; PLY.x = SPOT.spawn[0]; PLY.z = SPOT.spawn[2]; PLY.yaw = Math.PI; camYaw = Math.PI; camE = [0, 6, 16];

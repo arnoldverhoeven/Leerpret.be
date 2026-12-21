@@ -50,7 +50,7 @@ checkBuy();
 const ENVI = { sun: SUN, sunC: [1.5, 1.45, 1.35], sky: [.7, .78, .95], gnd: [.45, .42, .38], fog: [.9, .95, 1], fogD: 0, top: [.3, .6, .95], up: [0, 1, 0], lit: 1, wet: 0 };
 const PICS = {};
 function portrait(look, back, name = S.name, num = S.num, size = 220) {
-  const k = `${look.huid}-${look.haar}-${look.hk}-${look.kit}-${back ? 1 : 0}-${name}-${num}-${size}`; if (PICS[k]) return PICS[k];
+  const k = `${look.huid}-${look.haar}-${look.hk}-${look.kit}-${look.g}-${look.acc}-${back ? 1 : 0}-${name}-${num}-${size}`; if (PICS[k]) return PICS[k];
   return PICS[k] = E.icon(() => drawKid(look, { M: T(0, 0, 0, 0, back ? Math.PI + .3 : -.3, 0), t: 1, anim: 'sta', name, num }), { eye: [0, 1.0, 3.2], at: [0, .74, 0], fov: .58, near: .1, far: 50, focus: [0, .6, 0], size: 3 }, ENVI, size);
 }
 let kastTab = 'kit';
@@ -88,8 +88,14 @@ function drawKast() {
     box_.querySelectorAll('[data-h]').forEach(d => d.onclick = () => { S.haar = d.dataset.h; save(); SND.good(); drawKast(); });
     box_.querySelectorAll('[data-c]').forEach(d => d.onclick = () => { S.hk = +d.dataset.c; save(); SND.good(); drawKast(); });
   } else {
-    box_.innerHTML = `<p><b>Skin colour</b></p><div class="kleur">${HUID.map((c, i) => `<button aria-label="skin colour ${i + 1}" data-s="${i}" class="${S.huid === i ? 'aan' : ''}" style="background:${c}"></button>`).join('')}</div>`;
+    box_.innerHTML = `<p><b>I am a…</b></p><div class="rij2" style="margin:6px 0 12px"><button class="knop ${S.g ? 'licht' : ''}" data-gg="0">👦 Boy</button><button class="knop ${S.g ? '' : 'licht'}" data-gg="1">👧 Girl</button></div>
+      <p><b>Extras</b></p><div class="grid">${ACCS.map(a => `<div class="ding ${(S.acc || 'none') === a ? 'op' : ''}" data-ac="${a}"><img alt="" src="${portrait({ ...look, acc: a }, false, S.name, S.num, 120)}"><b>${ACCNAME[a]}</b></div>`).join('')}</div>
+      <p><b>Skin colour</b></p><div class="kleur">${HUID.map((c, i) => `<button aria-label="skin colour ${i + 1}" data-s="${i}" class="${S.huid === i ? 'aan' : ''}" style="background:${c}"></button>`).join('')}</div>`;
     box_.querySelectorAll('[data-s]').forEach(d => d.onclick = () => { S.huid = +d.dataset.s; save(); SND.good(); drawKast(); });
+    box_.querySelectorAll('[data-gg]').forEach(d => d.onclick = () => { const g = +d.dataset.gg; if (g === (S.g || 0)) return; S.g = g;
+      if (g && ['kuif', 'kort', 'stekels'].includes(S.haar)) S.haar = 'paard'; if (!g && ['paard', 'vlechten', 'lang', 'knot', 'bob'].includes(S.haar)) S.haar = 'kuif';
+      if (S.name === 'GEORGE' && g) S.name = 'GEORGIA'; else if (S.name === 'GEORGIA' && !g) S.name = 'GEORGE'; $('#naamIn').value = S.name; save(); SND.good(); drawKast(); });
+    box_.querySelectorAll('[data-ac]').forEach(d => d.onclick = () => { S.acc = d.dataset.ac; save(); SND.good(); drawKast(); });
   }
 }
 $('#kastB').addEventListener('click', openKast);
@@ -196,7 +202,7 @@ async function takeName() { if (busyNet) return; busyNet = true; spErr = '';
 function doJoin() { const c = ($('#sIn') || {}).value || ''; if (!/^[A-Z]{4}$/.test(c)) { spErr = 'A code has 4 letters.'; drawSamen(); return; } startRoom(c); }
 function leaveRoom() { if (NETS) { try { NETS.kamer.weg(); } catch {} NETS = null; } friends = {}; $('#emo').hidden = true; samenPill(); }
 // friends see your kit, number, hair and ride — never the name you typed on your shirt
-const myInfo = () => ({ name: ME.naam, kit: myLook().kit, num: S.num, huid: S.huid, haar: S.haar, hk: S.hk, t: NETS ? NETS.t0 : 0 });
+const myInfo = () => ({ name: ME.naam, kit: myLook().kit, num: S.num, huid: S.huid, haar: S.haar, hk: S.hk, g: S.g || 0, acc: S.acc || 'none', t: NETS ? NETS.t0 : 0 });
 async function startRoom(code) {
   leaveRoom(); spView = 'wait'; spErr = ''; drawSamen();
   try { await NET.load(); } catch { spErr = 'No internet connection right now.'; spView = 'menu'; drawSamen(); return; }
@@ -210,7 +216,7 @@ async function startRoom(code) {
 }
 function members(st) {
   const L = Object.entries(st).map(([id, a]) => { const x = a && a[0] || {}; return { id, name: typeof x.name === 'string' ? x.name.slice(0, 40) : '?', kit: KITS.some(k => k.id === x.kit) ? x.kit : 'hove', num: Number.isInteger(x.num) && x.num > 0 && x.num < 100 ? x.num : 7,
-    huid: Number.isInteger(x.huid) && HUID[x.huid] ? x.huid : 0, haar: HAIRS.includes(x.haar) ? x.haar : 'kort', hk: Number.isInteger(x.hk) && HAARKLEUR[x.hk] ? x.hk : 0, t: +x.t || 0 }; }).sort((a, b) => a.t - b.t);
+    huid: Number.isInteger(x.huid) && HUID[x.huid] ? x.huid : 0, haar: HAIRS.includes(x.haar) ? x.haar : 'kort', hk: Number.isInteger(x.hk) && HAARKLEUR[x.hk] ? x.hk : 0, g: x.g ? 1 : 0, acc: ACCS.includes(x.acc) ? x.acc : 'none', t: +x.t || 0 }; }).sort((a, b) => a.t - b.t);
   if (L.length > 4 && L.findIndex(x => x.id === ME.id) >= 4) { leaveRoom(); spErr = 'That game is full (4 players).'; spView = 'code'; drawSamen(); return; }
   const nw = {};
   for (const p of L.slice(0, 4)) { if (p.id === ME.id) continue; const old = friends[p.id]; nw[p.id] = Object.assign(old || { mode: 'none', cur: null, emo: null, ph: 0 }, p); if (!old && MODE !== 'title') hint(`🤝 ${p.name} joined the game!`, 3); }

@@ -164,6 +164,7 @@ button.pil{pointer-events:auto;cursor:pointer}
 @keyframes flits{from{opacity:.8}to{opacity:0}}
 @media (max-width:640px){#kastB span:not(.ik),#samenB span:not(.ik),#rideB span:not(.ik){display:none}#albumB{padding:3px 10px 3px 8px}#kastB,#samenB,#rideB{padding:5px 10px}#balk{gap:6px}.pil{font-size:16px;min-height:38px;padding:3px 12px 3px 8px}.pil .ik{font-size:20px}#stuur{width:124px;height:124px}#kick{width:104px;height:104px}#kick b{font-size:34px}#dansB{right:calc(128px + env(safe-area-inset-right));width:56px;height:56px;font-size:28px}#missie{top:calc(104px + env(safe-area-inset-top));padding:5px 12px 5px 8px}#missie span#mTekst{font-size:15px}#missie .ik{font-size:24px}#score{top:calc(100px + env(safe-area-inset-top));font-size:17px}#score .n{font-size:22px}#land{font-size:19px;padding:13px 20px}#mgA button{min-height:58px;font-size:26px}}
 @media (max-height:560px){#mg{padding:8px 12px 12px}#mgQ{margin:2px 0 8px}#mgA button{min-height:50px}}
+#missie{pointer-events:auto;cursor:pointer}
 </style>
 </head>
 <body>
@@ -212,7 +213,7 @@ button.pil{pointer-events:auto;cursor:pointer}
   <div class="kop2"><h3>👕 Wardrobe</h3><span class="pil" id="kastMunt">💰 0</span></div>
   <div id="voorbeeld"><img id="vbVoor" alt="George from the front"><img id="vbAchter" alt="George from the back"></div>
   <div class="naamRij"><input id="naamIn" maxlength="10" autocomplete="off" spellcheck="false" aria-label="Name on your shirt"><div class="nummer"><button id="numMin" aria-label="Lower number">−</button><b id="numN">8</b><button id="numPlus" aria-label="Higher number">+</button></div></div>
-  <div class="tabs"><button class="tab aan" data-t="kit">👕 Kits</button><button class="tab" data-t="hair">💇 Hair</button><button class="tab" data-t="skin">🎨 Skin</button></div>
+  <div class="tabs"><button class="tab aan" data-t="kit">👕 Kits</button><button class="tab" data-t="hair">💇 Hair</button><button class="tab" data-t="skin">🙂 Me</button></div>
   <div id="kastIn"></div>
   <button class="knop licht" id="kastDicht">✔ Done</button>
 </div>
@@ -257,6 +258,7 @@ button.pil{pointer-events:auto;cursor:pointer}
 <script src="game.js"></script>
 <script src="play.js"></script>
 <script src="panels.js"></script>
+<script src="town2.js"></script>
 <script src="album.js"></script>
 <script src="draw.js"></script>
 </body>
