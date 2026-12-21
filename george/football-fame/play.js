@@ -9,10 +9,10 @@ const tgtPos = i => [HL + .15, TY[i], PC[1] + TZ[i]];
 const NUMTEX = {}; const numTex = (s, col = '#13203d', bg = '#ffffff') => NUMTEX[s + col + bg] || (NUMTEX[s + col + bg] = textTex([s], { bg, c: col, w: 256, h: 128, fs: 84, r: 40 }));
 const mgEl = $('#mg'), mgA = [...$('#mgA').children];
 function mgAsk(title, prog, Q, onPick) {
-  $('#mgT').textContent = title; $('#mgN').textContent = prog; $('#mgQ').textContent = Q.q; mgEl.hidden = false;
+  $('#mgT').textContent = title; $('#mgN').textContent = prog; $('#mgQ').textContent = Q.q; { const t = tipOf(Q), el = $('#mgTip'); el.textContent = t ? '💡 ' + t : ''; el.hidden = !t; } mgEl.hidden = false;
   $('#mgA').classList.toggle('klein', Q.o.some(s => s.length > 5));
   mgA.forEach((b, i) => { b.className = ''; b.innerHTML = esc(Q.o[i]); b.disabled = false; b.onclick = () => { if (b.disabled) return; mgA.forEach(x => x.disabled = true); const ok = Q.o[i] === Q.a; b.classList.add(ok ? 'goed' : 'fout');
-    if (!ok) { mgA.forEach((x, j) => { if (Q.o[j] === Q.a) x.classList.add('goed'); }); $('#mgQ').textContent = Q.learn; SND.wrong(); } else SND.good(); onPick(i, ok); }; });
+    if (!ok) { mgA.forEach((x, j) => { if (Q.o[j] === Q.a) x.classList.add('goed'); }); $('#mgQ').textContent = Q.learn; $('#mgTip').hidden = true; SND.wrong(); } else SND.good(); onPick(i, ok); }; });
 }
 const mgHide = () => { mgEl.hidden = true; };
 const oppKit = () => MATCH ? MATCH.opp.kit : pick(OPP[lvl()]).kit;

@@ -32,6 +32,8 @@ function drawWorld() {
   if (signsReady) {
     for (const s of SIGNS) { E.draw(QUADM, s.M, { tex: s.tex, noShadow: true }); }
     E.draw(QUADM, T(EX + 16.8, 14, -30, 0, -Math.PI / 2, 0, 13, 7, 1), { tex: scoreTex(), noShadow: true });
+    // a band of adverts for our games under the roof of the main stand
+    if (AD_TEX.length) { const y = SD.fasciaY - .8; let k = 3; for (let x = -32; x <= 32; x += 6.4) E.draw(QUADM, T(x, y, STAND_Z + 2.75, 0, 0, 0, 6.2, 1.16, 1), { tex: AD_TEX[k++ % AD_TEX.length], noShadow: true }); }
     if (CLUBTEX) { E.draw(QUADM, T(0, 4.4, -9.5, 0, Math.PI, 0, 7.8, 1.45, 1), { tex: CLUBTEX, noShadow: true }); E.draw(QUADM, T(0, 4.4, -8.92, 0, 0, 0, 7.8, 1.45, 1), { tex: CLUBTEX, noShadow: true }); }
   }
   // club flags on the stand roof
@@ -91,7 +93,7 @@ function drawMe() {
   if (PLY.nap > 0) { M = X(T(p[0], .78, p[2], 0, 0, 0, 1.15), T(0, 0, 0, -Math.PI / 2, 0, 0)); anim = 'sta'; }
   if (PLY.sit > 0 && !R) M = X(M, T(0, ROOM ? .22 : 0, 0));
   drawKid(myLook(), { M, t: time, anim, ph: PLY.ph, hold: !!HELD, k: PLY.kick > 0 ? 1 - PLY.kick : PLY.k, name: S.name, num: S.num, mood: dizzy > 0 || PLY.freeze > 0 ? 'oh' : null });
-  if (HELD && KIDHAND) { const hm = { cone: iceConeM, waffle: waffleM, banana: bananaM, box: boxHeldM, fries: friesHeldM, flowers: flowersHeldM }[HELD.m]; E.draw(hm, X(KIDHAND, T(0, HELD.m === 'cone' || HELD.m === 'fries' || HELD.m === 'flowers' ? .1 : .04, .05, HELD.m === 'waffle' ? 1.2 : 0, 0, 0, 1.3)), OL); }
+  if (HELD && KIDHAND) { const hm = { cone: iceConeM, waffle: waffleM, banana: bananaM, box: boxHeldM, fries: friesHeldM, flowers: flowersHeldM }[HELD.m]; const up = HELD.m === 'cone' || HELD.m === 'fries' || HELD.m === 'flowers'; E.draw(hm, X(KIDHAND, T(0, up ? .1 : .04, .05, HELD.m === 'waffle' ? 1.2 : up ? .85 : 0, 0, 0, 1.3)), OL); }
   if (PLY.nap > 0) for (let k = 0; k < 3; k++) { const u = (time * .5 + k / 3) % 1; E.draw(QUADM, T(p[0] + u * .6, 1.3 + u * 1.2, p[2] - .6, 0, 0, 0, .35 + u * .2, .35 + u * .2, 1), { tex: rtex('zzz', () => textTex(['Z'], { w: 128, h: 128, fs: 110, c: '#2f80e0' })), alpha: 1 - u, noShadow: true }); }
   if (PLY.wet > 0) for (let k = 0; k < 4; k++) { const u = (time * 1.5 + k / 4) % 1; E.draw(SPH_STEAM, T(p[0] + Math.sin(k * 2) * .4, p[1] + 1.8 - u * 1.6, p[2] + Math.cos(k * 2) * .4, 0, 0, 0, .06), { tint: [.6, .85, 1.5], noShadow: true }); }
   if (S.pet === 'parrot') { const pm = X(M, T(.32, 1.42, -.05, 0, Math.sin(time) * .3, 0, 1)); E.draw(petM.parrot, pm, OL); }
@@ -200,7 +202,7 @@ function frame(now) {
 }
 
 /* ---------- start ---------- */
-(async () => { try { await Promise.race([document.fonts.load("800 40px 'Baloo 2'"), new Promise(r => setTimeout(r, 2000))]); } catch (e) {} makeSigns(); hoodSigns(); clubTex(); signsReady = true; })();
+(async () => { try { await Promise.race([document.fonts.load("800 40px 'Baloo 2'"), new Promise(r => setTimeout(r, 2000))]); } catch (e) {} try { await Promise.race([loadAds(), new Promise(r => setTimeout(r, 3000))]); } catch (e) {} makeSigns(); hoodSigns(); clubTex(); signsReady = true; })();
 $('#start').addEventListener('click', () => {
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {}
   $('#titel').hidden = true; $('#balk').hidden = false; MODE = 'walk'; PLY.x = SPOT.spawn[0]; PLY.z = SPOT.spawn[2]; PLY.yaw = Math.PI; camYaw = Math.PI; camE = [0, 6, 16];

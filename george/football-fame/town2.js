@@ -525,6 +525,6 @@ function drawHood() {
     if (Math.hypot(PLY.x - x, PLY.z - z) < 9 && (time * 2 + k * .7) % 2 < .12) E.draw(SPH_STEAM, T(x, 2.1, z, 0, 0, 0, .35), { tint: [2, 2, 2], noShadow: true }); }
 }
 const boxHeldM = mk(b => { box(b, 0, 0, 0, .55, .22, .4, '#ff9fc4', 6); box(b, 0, .12, 0, .57, .03, .1, '#ffffff', 6); box(b, 0, .12, 0, .1, .03, .42, '#ffffff', 6); });
-const friesHeldM = mk(b => { b.add(G.cyl(.12, .06, .28, 10), T(0, 0, 0), '#e3262b', 6); for (let j = 0; j < 6; j++) box(b, Math.sin(j * 2) * .05, .17, Math.cos(j * 2) * .04, .03, .2, .03, '#ffd21f', 6, j); });
-const flowersHeldM = mk(b => { b.add(G.cyl(.08, .03, .3, 8), T(0, 0, 0), '#3a6ea5', 6); for (let k = 0; k < 5; k++) { const a = k * 1.25; cylAt(b, Math.cos(a) * .05, .2, Math.sin(a) * .05, .01, .25, '#3f9a3c', 6, 4); sphAt(b, Math.cos(a) * .08, .34, Math.sin(a) * .08, .06, ['#ff5fa8', '#ffcc1f', '#e3262b', '#ffffff', '#7a4fd0'][k], 6); } });
+const friesHeldM = mk(b => { b.add(G.cyl(.06, .12, .28, 10), T(0, 0, 0), '#e3262b', 6); for (let j = 0; j < 6; j++) box(b, Math.sin(j * 2) * .05, .17, Math.cos(j * 2) * .04, .03, .2, .03, '#ffd21f', 6, j); });
+const flowersHeldM = mk(b => { b.add(G.cyl(.03, .08, .3, 8), T(0, 0, 0), '#3a6ea5', 6); for (let k = 0; k < 5; k++) { const a = k * 1.25; cylAt(b, Math.cos(a) * .05, .2, Math.sin(a) * .05, .01, .25, '#3f9a3c', 6, 4); sphAt(b, Math.cos(a) * .08, .34, Math.sin(a) * .08, .06, ['#ff5fa8', '#ffcc1f', '#e3262b', '#ffffff', '#7a4fd0'][k], 6); } });
 LOWBOX = false;

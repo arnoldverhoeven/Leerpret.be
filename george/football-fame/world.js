@@ -90,8 +90,6 @@ const pitchM = mk(b => { // everything that is always there: railing, entrance, 
   // entrance arch with two towers
   for (const s of [-1, 1]) { box(b, s * 3.6, 2.6, -9.2, 1.2, 5.2, 1.2, '#e3262b', 7); sphAt(b, s * 3.6, 5.5, -9.2, .6, '#ffffff', 5); for (let k = 0; k < 4; k++) box(b, s * 3.6, .8 + k * 1.2, -8.58, .7, .12, .05, '#ffffff', 6); }
   box(b, 0, 4.4, -9.2, 8.2, .9, .5, '#ffffff', 6);
-  // the tunnel the players walk out of (on the near side, next to the dugouts)
-  box(b, 0, 1.4, -10.6, 4.2, 2.8, 2.2, '#2a3550', 6, 0, .2); box(b, 0, 1.1, -11.72, 2.8, 2.2, .06, '#11182a', 6); box(b, 0, 2.95, -10.6, 4.6, .2, 2.6, '#e3262b', 6);
   // corner flags
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const x = sx * HL, z = PC[1] + sz * HW; cylAt(b, x, .8, z, .035, 1.6, '#ffe14d', 5, 6);
     b.add(G.quad(.5, .36), T(x + .25, 1.42, z, 0, 0, 0), '#e3262b', 6); b.add(G.quad(.5, .36), T(x + .25, 1.42, z, 0, Math.PI, 0), '#e3262b', 6); }
@@ -117,7 +115,6 @@ const MASTS = [[-HL - 8, STAND_Z - 3], [HL + 8, STAND_Z - 3], [-HL - 8, -7], [HL
 for (const z of [-35, -25]) circ_(EX + 17, z, .5, 12);
 for (const s of [-1, 1]) circ_(s * 3.6, -9.2, .85, 6);
 for (const s of [-1, 1]) box_(s * 10 - 3.1, s * 10 + 3.1, -12.6, -10.6, 2);
-box_(-2.2, 2.2, -11.8, -9.5, 3);
 // railing: walls you can't walk through (but the ball bounces off them too)
 const RAILS = [[-HL - 4, -9.6, -3.4, -9.4], [3.4, -9.6, HL + 4, -9.4], [-HL - 4.1, STAND_Z + 1, -HL - 3.9, -9.5], [HL + 3.9, STAND_Z + 1, HL + 4.1, -9.5]];
 for (const r of RAILS) box_(r[0], r[2], r[1], r[3], 1);
@@ -131,7 +128,7 @@ function seatCol(i, r, k, c1, c2) { return (k + r) % 2 ? c1 : c2; }
 function stadiumBuild(t) { LOWBOX = true; try { return stadiumBuild_(t); } finally { LOWBOX = false; } }
 function stadiumBuild_(t) {
   const C = CLUBS[t], c1 = C.col, c2 = t === 4 ? '#7fd3f7' : t === 5 ? '#ffffff' : '#ffffff', gold = t === 5, trim = gold ? '#f2b51b' : '#ffffff', wall = t >= 3 ? '#e8e6e0' : '#b8b4ac';
-  const crowd = [new Build(), new Build(), new Build(), new Build()], fans = [];
+  const crowd = [new Build(), new Build(), new Build(), new Build()], fans = []; let fasciaY = 0;
   const fan = (x, y, z, ry, anim) => { if (anim) { fans.push({ x, y, z, ry, ph: rnd() * 6, c: rnd() < .6 ? 0 : rnd() < .5 ? 1 : 2, s: .9 + rnd() * .25 }); return; }
     const cb = crowd[Math.floor(rnd() * 4)], sh = rnd() < .62 ? c1 : rnd() < .5 ? c2 : pick_(['#2f80e0', '#ffcc1f', '#3fa34d', '#1d1f2a', '#ff7a1a']), sk = pick_(HUID), hr = pick_(HAARKLEUR);
     cb.add(FANBODY, T(x, y + .4, z, 0, ry, 0), sh, 6); cb.add(FANHEAD, T(x, y + .82, z, 0, 0, 0, .2), sk, 6); cb.add(FANHEAD, T(x, y + .9, z - Math.cos(ry) * .03, 0, 0, 0, .205, .16, .2), hr, 6);
@@ -154,7 +151,7 @@ function stadiumBuild_(t) {
     box(b, 0, (top + 3) / 2, back - .3, W + 2, top + 3, .6, '#9c958a', 8);
     for (const x of [-W / 2 - .5, W / 2 + .5]) box(b, x, (top + 3) / 2, (STAND_Z + back) / 2, .6, top + 3, STAND_Z - back + 1, '#9c958a', 8);
     // roof on columns
-    const ry = top + 3.2, rd = STAND_Z - back + 3;
+    const ry = top + 3.2, rd = STAND_Z - back + 3; fasciaY = ry + rd / 2 * Math.sin(.1);
     b.add(G.rbox(W + 3, .3, rd, .1), T(0, ry, (STAND_Z + back) / 2 + 1.4, -.1, 0, 0), t >= 3 ? '#f4f4f4' : c1, 6);
     b.add(G.rbox(W + 3.2, .14, .5, .05), T(0, ry + .05 - rd / 2 * Math.sin(-.1), STAND_Z + 2.9, -.1, 0, 0), trim, 6);
     for (let x = -W / 2; x <= W / 2; x += 12) cylAt(b, x, ry / 2, STAND_Z + .6, .14, ry, '#d9d9d9', 5);
@@ -193,7 +190,7 @@ function stadiumBuild_(t) {
   if (t >= 1) { const rows = t >= 3 ? 8 : 6; for (const s of [-1, 1]) { const x0 = s > 0 ? EX : -(EX + rows * 1.5 + 1.2), x1 = s > 0 ? EX + rows * 1.5 + 1.2 : -EX; XS.push({ x0, x1, z0: PC[1] - HW - 3.5, z1: PC[1] + HW + 3.5, h: 9 }); } }
   if (t >= 4) for (const s of [-1, 1]) XS.push({ x: s * (HL + 28), z: -42, r: 2.4, h: 12 });
   if (t === 5) for (const x of [-9, 9]) XS.push({ x, z: -7.6, r: 1.3, h: 4 });
-  return { m, crowd: crowd.map(c => c.mesh()), fans, XS };
+  return { m, crowd: crowd.map(c => c.mesh()), fans, XS, fasciaY };
 }
 const pick_ = a => a[Math.floor(rnd() * a.length)];
 const FANBODY = G.capsule(.24, .25, 5), FANHEAD = G.sphere(7, 5), FANSCARF = G.torus(.15, .045, 0, TAU, 7, 3);
@@ -430,7 +427,7 @@ const truckM = mk(b => { // front is +z, the serving hatch is on the right side 
   for (const s of [-1, 1]) box(b, s * .85, 1.1, -2.53, .3, .22, .06, '#e3262b', 4);
 });
 const truckSignM = mk(b => b.add(G.quad(1, 1), T(), '#ffffff', 4));
-const iceConeM = mk(b => { b.add(G.cyl(.07, .008, .26, 10), T(0, -.13, 0, 0, 0, 0), '#e0a24a', 6); sphAt(b, 0, .02, 0, .095, '#ffc4e0', 6); sphAt(b, 0, .1, 0, .06, '#fff4d6', 6); sphAt(b, .02, .15, 0, .025, '#e3262b', 6); });
+const iceConeM = mk(b => { b.add(G.cyl(.008, .07, .26, 10), T(0, -.13, 0, 0, 0, 0), '#e0a24a', 6); for (let k = 0; k < 3; k++) b.add(G.torus(.05 - k * .014, .006, 0, TAU, 10, 3), T(0, -.05 - k * .06, 0, Math.PI / 2, 0, 0), '#c4842e', 6); sphAt(b, 0, .02, 0, .095, '#ffc4e0', 6); sphAt(b, 0, .1, 0, .06, '#fff4d6', 6); sphAt(b, .02, .15, 0, .025, '#e3262b', 6); });
 const chefHatM = mk(b => { b.add(G.cyl(.3, .3, .3, 16), T(0, .15, 0), '#ffffff', 6); sphAt(b, 0, .38, 0, .36, '#ffffff', 6, .36, .22); });
 const paperHatM = mk(b => { b.add(G.rbox(.62, .2, .34, .05), T(0, .1, 0), '#ffffff', 6); box(b, 0, .1, .18, .62, .08, .02, '#ff5fa8', 6); });
 const bubbleTex = {};
@@ -461,10 +458,26 @@ function makeSigns() {
   S_(textTex(["MY HOME"], { bg: '#2a3550', c: '#ffcc1f', w: 512, h: 128 }), 44, 2.1, 11.86, 2.3, .58, Math.PI); S_(textTex(["MY HOME"], { bg: '#2a3550', c: '#ffcc1f', w: 512, h: 128 }), 44, 2.1, 12.14, 2.3, .58, 0);
   S_(textTex(['PARK'], { bg: '#3f8e3a', c: '#ffffff', w: 256, h: 96 }), -46, 1.6, 5.9, 1.6, .6, Math.PI);
   // advertising boards around the pitch (all invented sponsors)
-  const ads = [['LEERPRET.BE', '#2a3550', '#ffcc1f'], ['WAFFLE WORLD', '#8a5a2b', '#ffe9c4'], ['PIGGY BANK', '#e85a9b', '#ffffff'], ['HOVE SPORT', '#e3262b', '#ffffff'], ['CHOCO CHOCO', '#4a2d1c', '#ffd21f'], ['FOX FRIES', '#ff7a1a', '#ffffff']].map(([t, bg, c]) => textTex([t], { bg, c, w: 512, h: 96, r: 6, fs: 64 }));
+  const ads = AD_TEX.length ? AD_TEX : [textTex(['LEERPRET.BE'], { bg: '#2a3550', c: '#ffcc1f', w: 512, h: 96, r: 6, fs: 64 })];
   let k = 0; for (let x = -31.5; x <= 31.5; x += 5) { if (Math.abs(x) < 4) continue; const t = ads[k++ % ads.length]; S_(t, x, .55, -9.8, 4.6, .9, Math.PI); S_(t, x, .55, -9.62, 4.6, .9, 0); }
   for (let z = -48; z <= -13; z += 5) { const a = ads[k++ % ads.length], b2 = ads[k++ % ads.length]; S_(a, -HL - 3.8, .55, z, 4.6, .9, Math.PI / 2); S_(a, -HL - 3.95, .55, z, 4.6, .9, -Math.PI / 2); S_(b2, HL + 3.8, .55, z, 4.6, .9, -Math.PI / 2); S_(b2, HL + 3.95, .55, z, 4.6, .9, Math.PI / 2); }
   for (let x = -31.5; x <= 31.5; x += 5) { const t = ads[k++ % ads.length]; S_(t, x, .55, STAND_Z + 1.05, 4.6, .9, 0); }
+}
+// the advertising boards around the pitch: our own games (with their icons), leerpret.be and shopzo.be
+const ADS = [['LEERPRET.BE', '#2a3550', '#ffcc1f', null, 'free learning games'], ['TACO TEAM', '#ff7a1a', '#ffffff', 'tacotijd', 'App Store · Google Play'], ['WACKY ISLE', '#7a4fd0', '#ffffff', 'wackyisle', 'App Store · Google Play'],
+  ['SHOPZO.BE', '#1d1f2a', '#ffffff', null, 'shop online'], ['PLANET HOP', '#16224a', '#7fd3f7', 'planethop', 'App Store · Google Play'], ['SUB SQUAD', '#1f7fb8', '#ffffff', 'subsquad', 'App Store · Google Play'],
+  ['HOVE SPORT', '#e3262b', '#ffffff', null, 'come and play!'], ['COMPASS KIDS', '#2f8a5a', '#ffffff', 'compasskids', 'App Store · Google Play'], ['ROBO WOBBLE', '#2e7be6', '#ffffff', 'robowobble', 'App Store · Google Play'],
+  ['FOOTBALL FAME', '#e3262b', '#ffffff', 'footballfame', 'App Store · Google Play']];
+const AD_TEX = [];
+async function loadAds() {
+  const img = n => new Promise(r => { if (!n) return r(null); const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = 'ads/' + n + '.jpg'; });
+  const ims = await Promise.all(ADS.map(a => img(a[3])));
+  ADS.forEach(([t, bg, c, , sub], k) => { const im = ims[k], cv_ = document.createElement('canvas'); cv_.width = 512; cv_.height = 96; const g = cv_.getContext('2d');
+    g.fillStyle = bg; g.beginPath(); g.roundRect(2, 2, 508, 92, 8); g.fill();
+    let x0 = 20; if (im) { g.save(); g.beginPath(); g.roundRect(10, 8, 80, 80, 16); g.clip(); g.drawImage(im, 10, 8, 80, 80); g.restore(); x0 = 100; }
+    const w = 512 - x0 - 16, cx = x0 + w / 2; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = c;
+    let fs = 54; g.font = `800 ${fs}px 'Baloo 2', 'Arial Black', sans-serif`; while (g.measureText(t).width > w && fs > 20) { fs -= 2; g.font = `800 ${fs}px 'Baloo 2', 'Arial Black', sans-serif`; } g.fillText(t, cx, 38);
+    g.globalAlpha = .85; g.font = "700 22px 'Baloo 2', sans-serif"; g.fillText(sub, cx, 76); AD_TEX.push(E.texture(cv_)); });
 }
 const boardBackM = mk(b => box(b, 0, 0, .03, 1, 1, .05, '#1d1f2a', 6));
 

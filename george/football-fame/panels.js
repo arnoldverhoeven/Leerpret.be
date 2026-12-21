@@ -12,7 +12,7 @@ function vraag(html, buttons) {
 }
 // a maths question inside a card; cb(ok)
 function vraagQ(html, Q, cb) {
-  $('#vraagIn').innerHTML = html + `<p style="font:800 24px/1.2 'Baloo 2',sans-serif;color:var(--navy);margin:10px 0">${esc(Q.q)}</p><div id="mgA" class="vq" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${Q.o.map((o, i) => `<button class="knop" data-i="${i}" style="font-size:22px;padding:10px 4px;background:${['#2f80e0', '#f2a900', '#e8458f'][i]}">${esc(o)}</button>`).join('')}</div><p id="vqLeer" class="leer" hidden></p>`;
+  $('#vraagIn').innerHTML = html + `<p style="font:800 24px/1.2 'Baloo 2',sans-serif;color:var(--navy);margin:10px 0 ${tipOf(Q) ? 2 : 10}px">${esc(Q.q)}</p>${tipOf(Q) ? `<p style="font:700 19px/1.2 'Baloo 2',sans-serif;color:#8b8f99;margin:0 0 10px">💡 ${esc(tipOf(Q))}</p>` : ''}<div id="mgA" class="vq" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${Q.o.map((o, i) => `<button class="knop" data-i="${i}" style="font-size:22px;padding:10px 4px;background:${['#2f80e0', '#f2a900', '#e8458f'][i]}">${esc(o)}</button>`).join('')}</div><p id="vqLeer" class="leer" hidden></p>`;
   const bs = [...$('#vraagIn').querySelectorAll('[data-i]')];
   bs.forEach(x => x.onclick = () => { if (x.disabled) return; bs.forEach(y => y.disabled = true); const ok = Q.o[+x.dataset.i] === Q.a;
     bs.forEach(y => { if (Q.o[+y.dataset.i] === Q.a) y.style.background = '#1f9a55'; else if (y === x) y.style.background = '#8b8f99'; });
