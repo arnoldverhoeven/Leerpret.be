@@ -9,6 +9,9 @@ on:
         description: 'Lengte van de opname in seconden'
         default: '420'
 
+permissions:
+  contents: write
+
 jobs:
   record:
     runs-on: macos-26-intel
@@ -76,10 +79,10 @@ jobs:
         timeout-minutes: 2
         run: xcrun simctl launch "$UDID" be.agvit.robowobble
       - name: Rondleiding volgen
-        timeout-minutes: 12
+        timeout-minutes: 15
         run: |
-          N=$(( ${{ inputs.seconds }} / 10 ))
-          for i in $(seq 1 $N); do sleep 10; date; xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/out/shots/s$(printf %03d $i).png" >/dev/null 2>&1 || echo shot-fail; done
+          END=$((SECONDS + ${{ inputs.seconds }})); i=0
+          while [ $SECONDS -lt $END ]; do sleep 30; i=$((i+1)); date; xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/out/shots/s$(printf %03d $i).png" >/dev/null 2>&1 || echo shot-fail; done
       - name: Opname stoppen
         if: always()
         timeout-minutes: 2
@@ -92,3 +95,13 @@ jobs:
         with:
           name: robo-wobble-review-video
           path: ${{ runner.temp }}/out
+      - name: Video op tak review-video zetten
+        if: always()
+        working-directory: ${{ runner.temp }}/out
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la
+          git init -q -b review-video
+          git add . && git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "video ${{ github.run_number }}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" review-video
