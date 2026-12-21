@@ -429,6 +429,7 @@ function hoodOpts(L) {
   if (DELIV) L.push({ p: [DELIV.x, 0, 94.6], label: `📦 Deliver to no. ${DELIV.n}`, go: deliverDone, r: 2 });
   if (FLOWER) { L.push({ p: HSPOT.jansen, label: '💐 Give flowers', go: () => giveFlowers('jansen', [HSPOT.jansen[0], 2.8, 95.4]), r: 2.2 }); L.push({ p: HSPOT.school, label: '💐 Give flowers', go: () => giveFlowers('lotte', [HSPOT.school[0], 3.2, HSPOT.school[2]]), r: 2.6 }); }
   for (const f of FANSX) if (f.on) L.push({ p: [f.x, 0, f.z], label: '✍️ Sign an autograph', go: () => signFan(f), r: 1.8 });
+  if (DOG.follow) L.push({ p: [DOG.x, 0, DOG.z], label: '🐶 Biscuit: sit and wait here', go: () => { DOG.follow = false; DOG.waitT = 5; SND.bark(); say('Biscuit sits down and waits for you. 🐶', [DOG.x, 1.6, DOG.z], 2.2); hint('🐶 Walk back to Biscuit when you want him to come along again', 3.5); }, r: 1.4 });
 }
 function hoodMarks(poolEl, place) {
   const near = (p, d = 34) => Math.hypot(p[0] - PLY.x, p[2] - PLY.z) < d;
@@ -467,9 +468,11 @@ function hoodTick(dt) {
   if (PLY.power > 0) { PLY.power -= dt; if (PLY.mv > .3 && Math.random() < dt * 14) confetti.push({ p: [PLY.x, .3, PLY.z], v: [(Math.random() - .5) * 2, 2 + Math.random() * 2, (Math.random() - .5) * 2], t: .8, c: [1.6, .6 + Math.random() * .5, .2], r: 0 }); }
   // Biscuit the dog
   DOG.hop = Math.max(0, DOG.hop - dt * 1.5);
-  if (DOG.lost && !DOG.follow) { DOG.ph += dt * 3; if (Math.hypot(PLY.x - DOG.x, PLY.z - DOG.z) < 2.2) { DOG.follow = true; SND.bark(); DOG.hop = 1; say('Woof woof! 🐶 (Biscuit wants to go home)', [DOG.x, 1.6, DOG.z], 2.4); hint('🐶 Bring Biscuit to Mrs. Jansen, house number 8 on South Road', 4); } }
-  if (DOG.follow) { const tx = PLY.x + Math.cos(PLY.yaw) * 1.2 - Math.sin(PLY.yaw) * 1.2, tz = PLY.z - Math.sin(PLY.yaw) * 1.2 - Math.cos(PLY.yaw) * 1.2, d = Math.hypot(tx - DOG.x, tz - DOG.z);
+  if (DOG.lost && !DOG.follow) { DOG.ph += dt * 3; DOG.waitT = (DOG.waitT || 0) - dt; if (DOG.waitT <= 0 && Math.hypot(PLY.x - DOG.x, PLY.z - DOG.z) < 2.2) { DOG.follow = true; SND.bark(); DOG.hop = 1; say('Woof woof! 🐶 (Biscuit wants to go home)', [DOG.x, 1.6, DOG.z], 2.4); hint('🐶 Bring Biscuit to Mrs. Jansen, house number 8 on South Road', 4); } }
+  if (DOG.follow) { // Biscuit walks on the other side than your own pet, and they never stand on top of each other
+    const tx = PLY.x - Math.sin(PLY.yaw) * 1.9 - Math.cos(PLY.yaw) * 1.1, tz = PLY.z - Math.cos(PLY.yaw) * 1.9 + Math.sin(PLY.yaw) * 1.1, d = Math.hypot(tx - DOG.x, tz - DOG.z);
     if (d > 30) { DOG.x = tx; DOG.z = tz; } const sp = d > .4 ? Math.min(d * 3, 12) : 0; if (sp) { DOG.x += (tx - DOG.x) / d * sp * dt; DOG.z += (tz - DOG.z) / d * sp * dt; DOG.yaw += angDiff(Math.atan2(tx - DOG.x, tz - DOG.z), DOG.yaw) * Math.min(1, dt * 8); DOG.ph += dt * sp * 2.2; }
+    if (S.pet && S.pet !== 'parrot') { const dx = DOG.x - PET.x, dz = DOG.z - PET.z, l = Math.hypot(dx, dz); if (l < 1.1) { const k = (1.1 - l) / 2 / (l || 1), ux = l ? dx : 1, uz = l ? dz : 0; DOG.x += ux * k; DOG.z += uz * k; PET.x -= ux * k; PET.z -= uz * k; } }
     [DOG.x, DOG.z] = pushOut(DOG.x, DOG.z, .3, 0);
     if (Math.hypot(DOG.x - HSPOT.jansen[0], DOG.z - 95.4) < 3) { DOG.follow = false; DOG.lost = false; DOG.x = HSPOT.jansen[0] + 1; DOG.z = 95.2; SND.bark(); say('Mrs. Jansen: BISCUIT! Oh thank you, thank you! 🥰', [HSPOT.jansen[0], 2.8, 95.4], 3); questHit('dog'); stick('biscuit'); } }
   else if (!DOG.lost) { DOG.ph += dt; DOG.x = HSPOT.jansen[0] + 1 + Math.sin(time * .5) * .6; DOG.z = 95.1; DOG.yaw = Math.sin(time * .5) > 0 ? Math.PI / 2 : -Math.PI / 2; }
