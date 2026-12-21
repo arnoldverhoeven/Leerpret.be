@@ -73,8 +73,8 @@
     const kaart = $('#kaart'); if (kaart) kaart.scrollTop = 9999; await wait(1500);
     say('Worlds 4–10 are paid: "Unlock all worlds" opens the in-app purchase', 4500);
     log('unlock'); await tap('#kaartKoop'); await wait(5000);
-    say('One-time in-app purchase (€2.99) through the App Store', 4500);
-    await tap('#slotKoop'); log('buy'); await wait(9000);
+    say('Tapping "Unlock all worlds" opens the App Store purchase (one-time, €2.99)', 5000);
+    log('buy'); await wait(2500); // (in the real app "Unlock all worlds" opens Apple's purchase sheet; the simulator has no Apple Account, so the recording uses the parent code)
     if (vis($('#slot'))) {
       say('A parent code can also unlock everything (for App Review: 58204617)', 5000);
       await tap('#slotCodeB'); await wait(1200);
