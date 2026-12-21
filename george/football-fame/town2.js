@@ -411,8 +411,11 @@ function signFan(f) { f.happy = 2.5; f.on = false; f.cd = 35 + Math.random() * 3
   say(pick(['Fan: WOW! Thank you!! 🤩', 'Fan: I\'m going to frame this!', 'Fan: You\'re my hero! ⚽', 'Fan: Can I have a selfie too? 📸']), [f.x, 2.4, f.z], 2.2); gain(2 * club().mult, 0, null); questHit('sign'); stick('autograph'); }
 
 /* ---------- what you can do here (added to the list in game.js) ---------- */
+function pannaStop() { PANNA = null; $('#mgPil').hidden = true; CAGEBALL.p = CAGEBALL.home.slice(); CAGEBALL.v = [0, 0, 0]; CAGEBALL.inNet = null; say('Pete: OK, another time! ✋', [NPC.pete.x, 2.6, NPC.pete.z], 2); }
+function runStop() { RUN = null; $('#mgPil').hidden = true; hint('🔢 Number Run stopped', 2); }
 function hoodOpts(L) {
-  if (PANNA || RUN) return;
+  if (PANNA) { L.push({ p: [PLY.x, 0, PLY.z], label: '🏳️ Stop the duel', go: pannaStop, r: 9 }); return; }
+  if (RUN) { L.push({ p: [PLY.x, 0, PLY.z], label: '🏳️ Stop the run', go: runStop, r: 9 }); return; }
   L.push({ p: HSPOT.board, label: '📋 Missions', go: openBoard, r: 2.4 });
   L.push({ p: HSPOT.school, label: '🏫 Miss Lotte\'s quiz', go: quizStart, r: 2.4 });
   if (!SWING) { L.push({ p: [-42.5, 0, 58.6], label: '🎠 Swing!', go: () => swingStart(0), r: 1.3 }); L.push({ p: [-39.5, 0, 58.6], label: '🎠 Swing!', go: () => swingStart(1), r: 1.3 });
@@ -453,6 +456,11 @@ function hoodTick(dt) {
   const nf = fanCount(); FANSX.forEach((f, i) => { f.happy -= dt; if (!f.on && i < nf) { f.cd -= dt; if (f.cd <= 0) { const sp = FAN_SPOTS[(i * 5 + Math.floor(time / 30)) % FAN_SPOTS.length]; f.x = sp[0]; f.z = sp[1]; f.on = true; } } if (i >= nf) f.on = false; });
   if (SWING) swingTick(dt);
   if (RUN) runTick(dt);
+  // the cage has a (invisible) net on top, so the ball can't fly out; during a duel the door is closed too
+  { const b = CAGEBALL, inside = b.p[0] > 20.6 && b.p[0] < 37.4 && b.p[2] > 53.6 && b.p[2] < 68.4;
+    if (inside && b.p[1] > 3) { b.p[1] = 3; b.v[1] = -Math.abs(b.v[1]) * .5; }
+    if (PANNA && b.p[0] > 26.6 && b.p[0] < 31.4 && b.p[2] < 54.35 && b.p[2] > 52.5) { b.p[2] = 54.35; b.v[2] = Math.abs(b.v[2]) * .6; }
+    if (!inside && !b.inNet) { b.outT = (b.outT || 0) + dt; if (b.outT > (PANNA ? 1 : 25)) { b.outT = 0; b.p = b.home.slice(); b.v = [0, 0, 0]; } } else b.outT = 0; }
   if (PANNA) pannaTick(dt); else { const pe = NPC.pete; pe.x = lerp(pe.x, 33, 1 - Math.exp(-dt)); pe.z = lerp(pe.z, 61, 1 - Math.exp(-dt)); pe.anim = 'keepy'; pe.yaw = Math.atan2(PLY.x - pe.x, PLY.z - pe.z); }
   // lost golden balls
   for (let i = 0; i < LOST.length; i++) { if (S.lost.includes(i)) continue; const [x, z] = LOST[i]; if (Math.hypot(PLY.x - x, PLY.z - z) < 1.3 && PLY.h < 1.5) { S.lost.push(i); SND.win(); burst([x, 1, z], 30, [1.6, 1.4, .3]);
