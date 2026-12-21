@@ -429,7 +429,7 @@ function hoodOpts(L) {
   if (DELIV) L.push({ p: [DELIV.x, 0, 94.6], label: `📦 Deliver to no. ${DELIV.n}`, go: deliverDone, r: 2 });
   if (FLOWER) { L.push({ p: HSPOT.jansen, label: '💐 Give flowers', go: () => giveFlowers('jansen', [HSPOT.jansen[0], 2.8, 95.4]), r: 2.2 }); L.push({ p: HSPOT.school, label: '💐 Give flowers', go: () => giveFlowers('lotte', [HSPOT.school[0], 3.2, HSPOT.school[2]]), r: 2.6 }); }
   for (const f of FANSX) if (f.on) L.push({ p: [f.x, 0, f.z], label: '✍️ Sign an autograph', go: () => signFan(f), r: 1.8 });
-  if (DOG.follow) L.push({ p: [DOG.x, 0, DOG.z], label: '🐶 Biscuit: sit and wait here', go: () => { DOG.follow = false; DOG.waitT = 5; SND.bark(); say('Biscuit sits down and waits for you. 🐶', [DOG.x, 1.6, DOG.z], 2.2); hint('🐶 Walk back to Biscuit when you want him to come along again', 3.5); }, r: 1.4 });
+  if (DOG.follow) L.push({ p: [DOG.x, 0, DOG.z], label: '🐶 Biscuit: sit and wait here', go: () => { DOG.follow = false; DOG.waitT = 5; SND.bark(); say('Biscuit sits down and waits for you. 🐶', [DOG.x, 1.6, DOG.z], 2.2); hint('🐶 Walk back to Biscuit when you want him to come along again', 3.5); }, r: 3 });
 }
 function hoodMarks(poolEl, place) {
   const near = (p, d = 34) => Math.hypot(p[0] - PLY.x, p[2] - PLY.z) < d;
