@@ -511,7 +511,7 @@ function raceStep(Z, pos, dt) {
 
 /* ---------- wardrobe: divers, shirts, hats, sub paint ---------- */
 const SQ = ['🟥', '🟧', '🟨', '🟩', '🩵', '🟦', '🟪', '🩷'];
-HAT.ranger = { m: mk(b => { b.add(G.cyl(.62, .62, .05, 24), T(0, .08, 0), '#7a8a3a', 6); sph(b, 0, .24, 0, .34, '#7a8a3a', 6, .26, .34); b.add(G.cyl(.35, .35, .08, 20), T(0, .16, 0), '#4a3a2a', 6); b.add(starGeo(.08, .035, .02), T(0, .2, .34), '#ffd21f', 5); }) };
+HAT.ranger = { m: mk(b => { b.add(G.cyl(.64, .64, .05, 24), T(0, .08, 0), '#7a8a3a', 6); sph(b, 0, .2, 0, .44, '#7a8a3a', 6, .3, .44); b.add(G.cyl(.45, .45, .1, 20), T(0, .15, 0), '#4a3a2a', 6); b.add(starGeo(.08, .035, .02), T(0, .2, .45), '#ffd21f', 5); }) };
 HAT.dino = { m: mk(b => { sph(b, 0, .12, 0, .42, '#4fc84a', 3, .32, .44); for (let k = 0; k < 5; k++) b.add(G.cyl(.12, 0, .22, 4), T(0, .42 - Math.abs(k - 2) * .04, .3 - k * .16, 0, Math.PI / 4, 0, .5, 1, 1), '#ffb02e', 5); for (const s of [-1, 1]) sph(b, s * .16, .32, .3, .08, '#ffffff', 5); }) };
 HAT.bone = { m: mk(b => { b.add(G.cyl(.06, .06, .7, 8), T(0, .38, 0, 0, 0, Math.PI / 2), '#f6eed8', 5); for (const s of [-1, 1]) for (const t of [-1, 1]) sph(b, s * .36, .38 + t * .07, 0, .1, '#f6eed8', 5); }) };
 const SHOP = {

@@ -1,6 +1,8 @@
 'use strict';
 /* Rex Rangers: the dino balloon, the big sights of Dino Islands, the plants and the things you collect.
    Everything the player sees is in English. Every mesh stands on y = 0 and faces +Z. */
+// a white egg with coloured dots (like on the poster)
+const SPOTEGG = (b, x, y, z, rx, ry, dot, base = '#fbf6ea') => { b.add(G.sphere(18, 12), T(x, y, z, 0, 0, 0, rx, ry, rx), base, 5); for (let k = 0; k < 11; k++) { const v = 1 - (k + .5) / 11 * 2, r = Math.sqrt(1 - v * v), a = k * 2.4; b.add(G.sphere(8, 6), T(x + Math.cos(a) * r * rx * .97, y + v * ry * .95, z + Math.sin(a) * r * rx * .97, 0, 0, 0, rx * .2, rx * .2, rx * .2), dot, 5); } };
 const cone = (b, x, y, z, r, h, col, aux = 6, seg = 12) => b.add(G.cyl(r, 0, h, seg), T(x, y + h / 2, z), col, aux);
 const leg = (b, x, z, h, r, col, y0 = 0) => b.add(G.cyl(r, r * .9, h, 10), T(x, y0 + h / 2, z), col, 6);
 const tube = (b, a, c, r0, r1, col, aux = 6, seg = 12) => { const d = V.sub(c, a), l = len(d); b.add(G.cyl(r0, r1, l, seg), basis(mix3(a, c, .5), d, [0, 0, 1]), col, aux); };
@@ -105,7 +107,7 @@ const deadTreeM = mk(b => { b.add(G.cyl(.5, .8, 6, 9), T(0, 3, 0), '#6a5a4a', 3)
 const trackM = mk(b => { sph(b, 0, .02, 0, .55, '#6a5a3a', 6, .06, .65); for (const a of [-.55, 0, .55]) sph(b, Math.sin(a) * .7, .02, .55 + Math.cos(a) * .35, .2, '#6a5a3a', 6, .06, .38); });
 const mesaM = mk(b => { b.add(rockGeo(31), T(0, 5, 0, 0, 0, 0, 7, 6, 6), '#c8683a', 8); b.add(rockGeo(37), T(0, 10.5, 0, 0, 0, 0, 5.5, 1.2, 4.8), '#e08a52', 8); b.add(G.cyl(6.6, 6.3, .5, 18), T(0, 3, 0, 0, 0, 0, 1, 1, .9), '#a8502a', 8); });
 const bonesM = mk(b => { for (let k = 0; k < 6; k++) b.add(G.torus(1.4 - k * .08, .13, .3, Math.PI - .3, 12, 5), T(k * .55 - 1.4, .2, 0, 0, Math.PI / 2, 0), BONE, 5); b.add(G.cyl(.15, .15, 4.5, 8), T(0, .3, 0, 0, 0, Math.PI / 2), BONE, 5); b.add(G.rbox(1.1, .7, 1.4, .25), T(2.8, .4, .3, 0, .4, .2), BONE, 5); });
-const nestLM = mk(b => { b.add(G.torus(1.1, .35, 0, TAU, 20, 8), T(0, .3, 0, Math.PI / 2), '#8a6a3a', 3); b.add(G.cyl(1, 1, .2, 16), T(0, .15, 0), '#6a4a2a', 3); for (let k = 0; k < 4; k++) { const a = k / 4 * TAU; sph(b, Math.cos(a) * .45, .55, Math.sin(a) * .45, .3, k % 2 ? '#a8e8f0' : '#f2e6c8', 5, .4, .3); } });
+const nestLM = mk(b => { b.add(G.torus(1.1, .35, 0, TAU, 20, 8), T(0, .3, 0, Math.PI / 2), '#8a6a3a', 3); b.add(G.cyl(1, 1, .2, 16), T(0, .15, 0), '#6a4a2a', 3); for (let k = 0; k < 4; k++) { const a = k / 4 * TAU; SPOTEGG(b, Math.cos(a) * .45, .6, Math.sin(a) * .45, .3, .4, ['#38b6ff', '#ff6aa8', '#5fc84a', '#ffb02e'][k]); } });
 const hutM = mk(b => { b.add(G.cyl(3, 3.2, 3, 18), T(0, 1.5, 0), '#e8c88a', 7); b.add(G.cyl(4, 0, 3, 18), T(0, 4.4, 0), '#c9933f', 3); b.add(G.rbox(1.4, 2.2, .2, .1), T(0, 1.1, 3.05), '#6a3a1a', 6); for (let k = 0; k < 3; k++) sph(b, -1.6 + k * 1.6, .45, 3.6, .4, '#f2e6c8', 5, .5, .4); });
 const volcanoM = mk(b => { b.add(G.lathe([[24, 0], [18, 5], [10, 15], [5, 23], [4.2, 25], [3, 24], [0, 23.5]], 36), T(), '#4a3e3c', 8);
   b.add(G.cyl(3.2, 3.2, .3, 24), T(0, 24.1, 0), '#ff5a1f', 4); for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + .5; b.add(G.rbox(1.2, 12, .2, .3), T(Math.cos(a) * 9, 17, Math.sin(a) * 9, Math.sin(a) * .62, 0, -Math.cos(a) * .62, 1, 1, 1), '#ff7a1f', 4); } });
@@ -135,7 +137,7 @@ const mapItM = mk(b => { b.add(G.rbox(1, .04, .7, .02), T(0, .1, 0), '#f2e2b0', 
 const fernLeafM = mk(b => { b.add(G.cyl(.03, .02, 1.1, 5), T(0, .5, 0, .2), '#3a7a2a', 6); for (let k = 0; k < 6; k++) for (const s of [-1, 1]) sph(b, s * .14, .15 + k * .15, .03 * k, .14, '#4fbf3a', 3, .05, .06); });
 const plateM = mk(b => b.add(G.cyl(.6, 0, 1, 4), T(0, .55, 0, 0, Math.PI / 4, 0, .35, 1, 1), '#ff8a2a', 5));
 const trackItemM = mk(b => { sph(b, 0, .05, 0, .4, '#8a5a2a', 6, .08, .5); for (const a of [-.55, 0, .55]) sph(b, Math.sin(a) * .5, .05, .4 + Math.cos(a) * .25, .14, '#8a5a2a', 6, .08, .28); });
-const eggItM = mk(b => { sph(b, 0, .45, 0, .34, '#f2e6c8', 5, .46, .34); for (let k = 0; k < 4; k++) sph(b, Math.cos(k * 1.7) * .32, .4 + Math.sin(k) * .15, Math.sin(k * 1.7) * .32, .07, '#8fd06a', 5, .07, .03); });
+const eggItM = mk(b => SPOTEGG(b, 0, .46, 0, .34, .46, '#38b6ff'));
 const shellM = mk(b => { for (let k = 0; k < 14; k++) { const a = k * .55, r = .08 + k * .025; sph(b, Math.cos(a) * r * 1.4, .4 + Math.sin(a) * r * 1.4, 0, .07 + k * .012, k % 2 ? '#e8b878' : '#f2cc8f', 5, .07 + k * .012, .12); } });
 const cookieM = mk(b => { b.add(G.cyl(.42, .42, .12, 18), T(0, .15, 0), '#d9a05a', 6); for (let k = 0; k < 6; k++) sph(b, Math.cos(k * 1.9) * .25, .22, Math.sin(k * 1.9) * .25, .06, '#4a2a1a', 6); });
 const featherM = mk(b => { b.add(G.cyl(.02, .02, 1, 5), T(0, .5, 0, 0, 0, .3), '#ffffff', 6); sph(b, .1, .6, 0, .16, '#38b6ff', 3, .45, .05); sph(b, .08, .45, 0, .14, '#4fdc6a', 3, .3, .05); });
