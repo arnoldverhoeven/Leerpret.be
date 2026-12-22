@@ -50,6 +50,20 @@ const SHADES = (b, x, y, z, r, lens = '#1a1a2a', frame = '#ff5fa8', kind = 'roun
   }
   TUBE(b, [-x + r * .9, y + r * .15, z], [x - r * .9, y + r * .15, z], r * .14, r * .14, frame, 5, 6);
 };
+// sunglasses for dinos with eyes on the sides of the head: one lens over each eye, a bridge over the snout
+const SIDESHADES = (b, x, y, z, r, lens, frame, bz, ang = .6, tint = 4) => {
+  const R = r * 1.3, inner = [];
+  for (const s of [-1, 1]) {
+    const cx = s * (x + r * .6), cz = z + r * .7, M = T(cx, y, cz, 0, s * ang, 0);
+    b.add(G.sphere(20, 12), X(M, T(0, 0, 0, 0, 0, 0, R, R * .82, r * .28)), lens, 5);
+    b.add(G.torus(R, r * .17, 0, TAU, 20, 6), X(M, T(0, 0, 0, 0, 0, 0, 1, .82, 1)), frame, 5);
+    b.add(G.sphere(10, 6), X(M, T(-s * R * .35, R * .3, r * .22, 0, 0, 0, R * .22, R * .14, r * .06)), '#ffffff', tint);
+    const c = Math.cos(ang), sn = Math.sin(ang), out = [cx + s * c * R, y + r * .1, cz - sn * R]; inner.push([cx - s * c * R, y + r * .2, cz + sn * R]);
+    TUBE(b, out, [out[0] - s * r * .1, out[1] + r * .1, out[2] - r * 3], r * .14, r * .12, frame, 5, 6);
+  }
+  const mL = [-r * .5, y + r * .45, bz], mR = [r * .5, y + r * .45, bz];
+  TUBE(b, inner[0], mL, r * .2, r * .2, frame, 5, 6); TUBE(b, mL, mR, r * .22, r * .22, frame, 5, 6); TUBE(b, mR, inner[1], r * .2, r * .2, frame, 5, 6);
+};
 const BOWTIE = (b, x, y, z, w, col = '#e8332a', dot = '#ffffff', rx = 0) => { for (const s of [-1, 1]) { b.add(G.cyl(w * .55, 0, w, 4), T(x + s * w * .5, y, z, rx, 0, s * Math.PI / 2, 1, 1, .35), col, 5); EL(b, x + s * w * .55, y + w * .12, z + w * .1, w * .08, w * .08, w * .04, dot, 5); } EL(b, x, y, z + w * .05, w * .22, w * .22, w * .18, col, 5); };
 const FLOWER = (b, x, y, z, r, petal = '#ff5fa8', mid = '#ffd21f', rx = 0, ry = 0) => { for (let k = 0; k < 5; k++) { const a = k / 5 * TAU; EL(b, x + Math.cos(a) * r * Math.cos(ry), y + Math.sin(a) * r * Math.cos(rx), z + Math.sin(a) * r * Math.sin(rx) + Math.cos(a) * r * Math.sin(ry), r * .6, r * .6, r * .25, petal, 5, rx, ry); } EL(b, x, y, z + r * .1, r * .45, r * .45, r * .3, mid, 5, rx, ry); };
 // a ring around a neck: centre c, axis direction d, radius R
@@ -101,7 +115,7 @@ const codB = mk(b => { for (const s of [-1, 1]) { EL(b, s * .24, .1, .12, .14, .
   EL(b, 0, 1.3, 0, .38, .42, .75, C, 3); EL(b, 0, 1.2, .15, .28, .3, .55, '#ffe0b0', 3); for (let k = 0; k < 4; k++) b.add(G.torus(.38, .05, Math.PI * .1, Math.PI * .9, 10, 4), T(0, 1.3, -.4 + k * .25, 0, Math.PI / 2, 0, 1, 1.1, 1), S, 6);
   TAIL(b, 0, 1.35, -.6, 2, .26, C, .05); TUBE(b, [0, 1.5, .55], [0, 2.1, .85], .16, .12, C);
   for (const s of [-1, 1]) { TUBE(b, [s * .22, 1.2, 0], [s * .26, .7, .2], .14, .1, C); TUBE(b, [s * .26, .7, .2], [s * .24, .12, -.05], .08, .06, C); EL(b, s * .24, .08, .1, .1, .06, .2, S, 6); TUBE(b, [s * .25, 1.35, .5], [s * .3, 1.1, .75], .05, .04, C); } });
-const codH = mk(b => { SHADES(b, .12, .06, .34, .075, '#38b6ff', '#ffd21f', 'cool', -.25); const C = '#ff8a3a'; EL(b, 0, 0, .05, .2, .2, .38, C, 3); EL(b, 0, -.07, .3, .14, .1, .2, '#ffe0b0', 3); SEYES(b, .14, .08, .02, .09); SMILE(b, -.06, .45, .08); NOSTR(b, .05, .02, .44, .018);
+const codH = mk(b => { SIDESHADES(b, .14, .08, .02, .09, '#38b6ff', '#ffd21f', .39); const C = '#ff8a3a'; EL(b, 0, 0, .05, .2, .2, .38, C, 3); EL(b, 0, -.07, .3, .14, .1, .2, '#ffe0b0', 3); SEYES(b, .14, .08, .02, .09); SMILE(b, -.06, .45, .08); NOSTR(b, .05, .02, .44, .018);
   for (let k = 0; k < 3; k++) CONE(b, [0, .17, -.1 + k * .1], [0, .3, -.15 + k * .1], .05, '#c85a1a'); });
 CH_DINO.desert = { name: 'Cody the Coelophysis', snd: 'squeak', rad: 1.3,
   greet: ['New sneakers, new shades! Now I\'m even FASTER. Zoom!', 'Zoom zoom! Hi! I\'m Cody! I\'m one of the very FIRST dinosaurs! And the fastest! Probably!', 'Hey hey hey! Wanna race? I\'ll give you a head start! ...okay, a tiny one.'],
@@ -111,7 +125,7 @@ CH_DINO.desert = { name: 'Cody the Coelophysis', snd: 'squeak', rad: 1.3,
     let M = W; if (z >= 0) { const a = z * TAU, r = 2.2; M = X(W, T(Math.sin(a) * r, bump(z) * .2, (1 - Math.cos(a)) * r * .6, 0, a + Math.PI / 2, -.25)); }
     const run = z >= 0 ? t * 22 : t * 2;
     const B = X(M, T(0, Math.abs(Math.sin(run)) * .08, 0, z >= 0 ? .2 : 0, Math.sin(t * .7) * .2, 0, 1.15));
-    PS(B, codB); { const H_ = X(B, T(0, 2.2, .95, Math.sin(t * 3) * .1, Math.sin(t * 1.3) * .3, 0)); PS(H_, codH); GLINT(H_, -.14, .14, .31, t, 3); }
+    PS(B, codB); { const H_ = X(B, T(0, 2.2, .95, Math.sin(t * 3) * .1, Math.sin(t * 1.3) * .3, 0)); PS(H_, codH); GLINT(H_, -.22, .13, .2, t, 3); }
   } };
 
 /* ===================== Maia the Maiasaura (Egg Beach): juggles her eggs (carefully!) ===================== */
@@ -143,7 +157,11 @@ const rexH = mk(b => { const C = '#5fae4a'; EL(b, 0, 0, .15, .62, .58, .85, C, 3
   b.add(G.torus(.38, .04, Math.PI * 1.1, Math.PI * 1.9, 14, 6), T(0, -.12, .9), '#2a1a1a', 6); for (let k = 0; k < 5; k++) CONE(b, [-.3 + k * .15, -.12, .92 - Math.abs(k - 2) * .06], [-.3 + k * .15, -.24, .93 - Math.abs(k - 2) * .06], .045, '#ffffff', 5); NOSTR(b, .16, .18, .98, .04);
   for (const s of [-1, 1]) EL(b, s * .32, .44, .25, .14, .06, .2, '#3f8a3a', 6, -.4);
   b.add(G.cyl(.36, .38, .22, 20), T(0, .62, .05, -.15), '#ffd21f', 5); for (let k = 0; k < 7; k++) { const a = k / 7 * TAU; CONE(b, [Math.cos(a) * .34, .7, .05 + Math.sin(a) * .34], [Math.cos(a) * .36, .98, .05 + Math.sin(a) * .36], .07, '#ffd21f', 5, 8); EL(b, Math.cos(a) * .36, 1.0, .05 + Math.sin(a) * .36, .05, .05, .05, k % 2 ? '#ff5fa8' : '#38b6ff', 5); } for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + .4; EL(b, Math.cos(a) * .38, .62, .05 + Math.sin(a) * .38, .07, .07, .04, ['#e8332a', '#4fc84a', '#38b6ff', '#b47aff'][k], 5, 0, -a + Math.PI / 2); } });
-const rexArm = mk(b => { TUBE(b, [0, 0, 0], [0, -.28, .22], .1, .08, '#5fae4a'); for (const s of [-1, 1]) CONE(b, [s * .04, -.28, .22], [s * .06, -.33, .34], .035, '#ffffff'); });
+const rexArm = mk(b => { const C = '#5fae4a'; // a tiny arm with a little hand and TWO fingers (just like a real T-Rex)
+  EL(b, 0, 0, 0, .12, .12, .12, C, 3); TUBE(b, [0, 0, 0], [0, -.2, .1], .1, .085, C); EL(b, 0, -.2, .1, .085, .085, .085, C, 3); TUBE(b, [0, -.2, .1], [0, -.24, .28], .08, .07, C);
+  EL(b, 0, -.25, .31, .09, .07, .08, C, 3);
+  for (const s of [-1, 1]) { const tip = [s * .07, -.31, .46]; TUBE(b, [s * .035, -.26, .34], tip, .035, .03, C, 6, 8); EL(b, tip[0], tip[1], tip[2], .032, .032, .032, C, 6); CONE(b, [tip[0], tip[1] + .005, tip[2] + .01], [tip[0] + s * .01, tip[1] - .04, tip[2] + .07], .024, '#fff6e0', 5, 8); }
+});
 CH_DINO.volcano = { name: 'Rexy the T-Rex', snd: 'roar', rad: 2.6,
   greet: ['Behold my royal crown and my royal cape! I am the king! ...The king with tiny arms.', 'ROOOOAR! ...Oh, sorry. Hello! I\'m Rexy. I\'m the king of the dinosaurs. The king with the tiniest arms.', 'ROAR! Did I scare you? No? Oh. Do you want to be friends instead?'],
   good: ['ROAR-SOME!', 'T-Rex-cellent!', 'King-sized correct!', 'Mega-roar!'], bad: ['Grrr... not quite. Try again!', 'Oops! Roar again!'],
@@ -153,7 +171,7 @@ CH_DINO.volcano = { name: 'Rexy the T-Rex', snd: 'roar', rad: 2.6,
     PS(B, rexB);
     const hu = roar >= 0 ? -bump(roar) * .6 : 0;
     PS(B, rexH, T(0, 4.1, 1.55, .1 + hu + Math.sin(t * 1.6) * .05, Math.sin(t * .9) * .25, 0));
-    for (const s of [-1, 1]) { const reach = clap >= 0 ? Math.sin(clap * Math.PI * 6) * .35 : Math.sin(t * 3 + s) * .1; PS(B, rexArm, T(s * .52, 2.9, 1.05, -.4 - Math.abs(reach), 0, -s * reach)); }
+    for (const s of [-1, 1]) { const reach = clap >= 0 ? Math.sin(clap * Math.PI * 6) * .35 : Math.sin(t * 3 + s) * .1; PS(B, rexArm, T(s * .5, 2.95, 1.36, -.25 - Math.abs(reach), s * .15, -s * reach, 1.25)); }
   } };
 
 /* ===================== Rapto the Velociraptor (Raptor Canyon): a show-off who does cartwheels ===================== */
@@ -163,7 +181,7 @@ const rapB = mk(b => { COLLAR(b, [0, 1.55, .63], [0, .5, .2], .17, .03, '#ffd21f
     TUBE(b, [s * .28, 1.25, .45], [s * .38, .95, .75], .06, .05, C); for (let k = 0; k < 4; k++) EL(b, s * (.36 + k * .01), 1.1 - k * .06, .55 + k * .05, .03, .16, .1, k % 2 ? F : '#ff5fa8', 3, 0, 0, s * .4); }
   TAIL(b, 0, 1.2, -.6, 1.9, .22, C, .05); for (let k = 0; k < 4; k++) EL(b, 0, 1.25, -2.3 - k * .12, .2 - k * .03, .04, .12, k % 2 ? F : '#ff5fa8', 3);
   TUBE(b, [0, 1.35, .55], [0, 1.85, .75], .15, .12, C); });
-const rapH = mk(b => { SHADES(b, .13, .07, .36, .085, '#1a1a2a', '#ff5fa8', 'cool', -.3); const C = '#3a7ad8'; EL(b, 0, 0, .1, .22, .22, .4, C, 3); EL(b, 0, -.08, .35, .16, .1, .22, '#bfe0ff', 3); SEYES(b, .15, .08, .05, .1, '#ff7a1f'); SMILE(b, -.06, .52, .09); NOSTR(b, .05, .03, .52, .018);
+const rapH = mk(b => { SIDESHADES(b, .15, .08, .05, .1, '#1a1a2a', '#ff5fa8', .43); const C = '#3a7ad8'; EL(b, 0, 0, .1, .22, .22, .4, C, 3); EL(b, 0, -.08, .35, .16, .1, .22, '#bfe0ff', 3); SEYES(b, .15, .08, .05, .1, '#ff7a1f'); SMILE(b, -.06, .52, .09); NOSTR(b, .05, .03, .52, .018);
   for (let k = 0; k < 5; k++) EL(b, 0, .22 + Math.sin(k * .7) * .05, -.1 - k * .09, .03, .18 - k * .02, .06, k % 2 ? '#ffd21f' : '#ff5fa8', 3, -.5 - k * .15); });
 CH_DINO.canyon = { name: 'Rapto the Velociraptor', snd: 'squawk', rad: 1.3,
   greet: ['Skree! Check out my shades and my golden chain. I\'m the coolest raptor in the canyon!', 'Skree! I\'m Rapto! Did you know raptors had FEATHERS? Look at my fabulous feathers!', 'Skree-skree! Watch this! *cartwheel* ...Ta-daaa!'],
@@ -171,7 +189,7 @@ CH_DINO.canyon = { name: 'Rapto the Velociraptor', snd: 'squawk', rad: 1.3,
   draw(W, t, act) {
     const cw = act >= 0 ? act : ftr(t, 7, 1.1, 4);
     const B = X(W, T(0, bump(cw) * 1.6, 0, 0, Math.sin(t * .8) * .25, cw >= 0 ? TAU * ease(cw) : 0, 1.25));
-    PS(B, rapB); { const H_ = X(B, T(0, 1.9, .82, Math.sin(t * 2.6) * .1, Math.sin(t * 1.2) * .4, 0)); PS(H_, rapH); GLINT(H_, -.17, .17, .34, t, 1); }
+    PS(B, rapB); { const H_ = X(B, T(0, 1.9, .82, Math.sin(t * 2.6) * .1, Math.sin(t * 1.2) * .4, 0)); PS(H_, rapH); GLINT(H_, -.24, .14, .24, t, 1); }
   } };
 
 /* ===================== Bella the Brachiosaurus (Long Neck Lake): the tallest friend, with the biggest sneeze ===================== */
@@ -181,7 +199,7 @@ const braB = mk(b => { const C = '#6ab8e8', Bl = '#d8f0ff';
   TAIL(b, 0, 2.8, -2, 3.6, .6, C, .05, 5);
   for (let k = 0; k < 5; k++) EL(b, Math.sin(k * 2) * .6, 3.6 + Math.cos(k) * .4, -1 + k * .6, .2, .1, .2, '#4a98c8', 6); });
 const braNeck = mk(b => { PEARLS(b, [0, .35, .1], [0, 2, .6], .56, 18); const C = '#6ab8e8'; TUBE(b, [0, 0, 0], [0, 2, .6], .55, .42, C); TUBE(b, [0, 2, .6], [0, 4, .9], .42, .34, C); TUBE(b, [0, 4, .9], [0, 5.4, 1.05], .34, .3, C); });
-const braH = mk(b => { b.add(G.cyl(.78, .72, .05, 26), T(0, .38, .05, -.12), '#ffb6d8', 6); EL(b, 0, .5, .03, .4, .26, .4, '#ffb6d8', 6, -.12); b.add(G.cyl(.41, .41, .09, 22), T(0, .45, .04, -.12), '#ff5fa8', 5); FLOWER(b, .3, .5, .3, .1, '#ffffff', '#ffd21f', 0, .7); SHADES(b, .2, .14, .5, .13, '#ff5fa8', '#ffffff', 'heart', -.3); const C = '#6ab8e8'; EL(b, 0, 0, .15, .42, .4, .58, C, 3); EL(b, 0, .3, 0, .3, .26, .3, '#5aa8d8', 3); EYES(b, .2, .12, .38, .12, '#3a6a2a', C); BLUSH(b, .3, -.05, .45); SMILE(b, -.12, .68, .16);
+const braH = mk(b => { b.add(G.cyl(.78, .72, .05, 26), T(0, .38, .05, -.12), '#ffb6d8', 6); EL(b, 0, .5, .03, .4, .26, .4, '#ffb6d8', 6, -.12); b.add(G.cyl(.41, .41, .09, 22), T(0, .45, .04, -.12), '#ff5fa8', 5); FLOWER(b, .3, .5, .3, .1, '#ffffff', '#ffd21f', 0, .7); SHADES(b, .2, .14, .68, .13, '#ff5fa8', '#ffffff', 'heart', -.35); const C = '#6ab8e8'; EL(b, 0, 0, .15, .42, .4, .58, C, 3); EL(b, 0, .3, 0, .3, .26, .3, '#5aa8d8', 3); EYES(b, .2, .12, .38, .12, '#3a6a2a', C); BLUSH(b, .3, -.05, .45); SMILE(b, -.12, .68, .16);
   for (const s of [-1, 1]) for (let k = 0; k < 3; k++) b.add(G.cyl(.012, .005, .14, 4), T(s * (.16 + k * .05), .28, .45, -.6, 0, s * (.3 + k * .2)), '#1a1a2a', 6);
   b.add(G.torus(.38, .05, 0, TAU, 16, 5), T(0, .16, .02, 0, 0, 0, 1, .6, 1.2), '#ff5fa8', 5); EL(b, .32, .22, .25, .12, .12, .05, '#ffd21f', 5); });
 CH_DINO.lake = { name: 'Bella the Brachiosaurus', snd: 'whale', rad: 3,
@@ -279,7 +297,7 @@ const ankB = mk(b => { const C = '#8a7a5a'; EL(b, 0, 1.15, 0, 1.15, .75, 1.6, C,
   for (const [x, z] of [[-.7, .9], [.7, .9], [-.75, -.9], [.75, -.9]]) LEG4(b, x, z, .8, .28, C, .9);
   TAIL(b, 0, 1.0, -1.4, 1.6, .32, C, 0, 3); });
 const ankClub = mk(b => { EL(b, 0, 0, 0, .45, .35, .42, '#c8b88a', 8); for (const s of [-1, 1]) EL(b, s * .35, 0, 0, .25, .22, .25, '#b8a87a', 8); });
-const ankH = mk(b => { SHADES(b, .2, .12, .5, .12, '#ff5fa8', '#ffd21f', 'star', -.3); b.add(G.torus(.45, .04, Math.PI * .05, Math.PI * .95, 16, 6), T(0, .1, .05, 0, Math.PI / 2, 0), '#2a2a3a', 6); for (const s of [-1, 1]) { b.add(G.cyl(.16, .16, .1, 16), T(s * .46, .12, .05, 0, 0, Math.PI / 2), '#38b6ff', 5); b.add(G.cyl(.12, .12, .11, 16), T(s * .47, .12, .05, 0, 0, Math.PI / 2), '#2a2a3a', 6); } const C = '#8a7a5a'; EL(b, 0, 0, .1, .45, .36, .5, C, 3); EL(b, 0, -.12, .4, .32, .16, .22, '#e8d8a8', 3); EYES(b, .2, .1, .42, .1, '#3a2a1a', C); BLUSH(b, .3, -.08, .4); SMILE(b, -.14, .58, .12);
+const ankH = mk(b => { SHADES(b, .2, .12, .6, .12, '#ff5fa8', '#ffd21f', 'star', -.4); b.add(G.torus(.45, .04, Math.PI * .05, Math.PI * .95, 16, 6), T(0, .1, .05, 0, Math.PI / 2, 0), '#2a2a3a', 6); for (const s of [-1, 1]) { b.add(G.cyl(.16, .16, .1, 16), T(s * .46, .12, .05, 0, 0, Math.PI / 2), '#38b6ff', 5); b.add(G.cyl(.12, .12, .11, 16), T(s * .47, .12, .05, 0, 0, Math.PI / 2), '#2a2a3a', 6); } const C = '#8a7a5a'; EL(b, 0, 0, .1, .45, .36, .5, C, 3); EL(b, 0, -.12, .4, .32, .16, .22, '#e8d8a8', 3); EYES(b, .2, .1, .42, .1, '#3a2a1a', C); BLUSH(b, .3, -.08, .4); SMILE(b, -.14, .58, .12);
   for (const s of [-1, 1]) CONE(b, [s * .35, .15, -.05], [s * .55, .1, -.3], .1, '#f2e6c8', 5, 6); b.add(G.rbox(.6, .1, .2, .04), T(0, .3, .2), '#e8332a', 5); for (const s of [-1, 1]) b.add(G.rbox(.04, .2, .14, .02), T(s * .3, .18, .2), '#e8332a', 5); });
 CH_DINO.rocks = { name: 'Tank the Ankylosaurus', snd: 'boing', rad: 2.2,
   greet: ['Star shades, headphones on... BONK BONK! I\'m a ROCK star! Get it?', 'BONK BONK! Hi! I\'m Tank! I\'m covered in armour like a tank, and my tail is a drumstick!', 'Hey, Ranger! Want to hear my rock-and-roll? *BONK* *BONK* *BONK*'],
@@ -287,7 +305,7 @@ CH_DINO.rocks = { name: 'Tank the Ankylosaurus', snd: 'boing', rad: 2.2,
   draw(W, t, act) {
     const dr = act >= 0 ? act : ftr(t, 5, 2, 1), sw = dr >= 0 ? Math.sin(dr * Math.PI * 6) : Math.sin(t * 1.2) * .2;
     const B = X(W, T(0, act >= 0 ? bump(act) * .8 : 0, 0, 0, Math.sin(t * .4) * .2, 0, 1.1));
-    PS(B, ankB); { const H_ = X(B, T(0, 1.05, 1.75, Math.sin(t * 1.4) * .06 - (dr >= 0 ? Math.abs(sw) * .1 : 0), Math.sin(t * .9) * .25, 0)); PS(H_, ankH); GLINT(H_, -.25, .2, .58, t, 2); }
+    PS(B, ankB); { const H_ = X(B, T(0, 1.05, 1.75, Math.sin(t * 1.4) * .06 - (dr >= 0 ? Math.abs(sw) * .1 : 0), Math.sin(t * .9) * .25, 0)); PS(H_, ankH); GLINT(H_, -.25, .2, .68, t, 2); }
     PS(B, ankClub, T(sw * .9, 1.0 + Math.abs(sw) * .3, -3.1));
   } };
 
