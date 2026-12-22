@@ -1,0 +1,9 @@
+{
+  "appId": "be.agvit.rexrangers",
+  "appName": "Rex Rangers",
+  "webDir": "www",
+  "backgroundColor": "#1f5a3a",
+  "android": { "backgroundColor": "#1f5a3a", "allowMixedContent": false },
+  "ios": { "contentInset": "never", "backgroundColor": "#1f5a3a", "scrollEnabled": false },
+  "plugins": { "SplashScreen": { "launchAutoHide": true, "launchShowDuration": 1200, "backgroundColor": "#1f5a3a" } }
+}

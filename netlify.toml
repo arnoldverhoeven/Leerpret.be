@@ -276,6 +276,27 @@
   to = "/404"
   status = 404
   force = true
+# rex-rangers: privacyverklaring op een kort adres
+[[redirects]]
+  from = "/rex-rangers/privacy"
+  to = "/george/rex-rangers/privacy.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/rex-rangers/privacy.html"
+  to = "/george/rex-rangers/privacy.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/rex-rangers/fonts/*"
+  to = "/george/rex-rangers/fonts/:splat"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/rex-rangers-app/*"
+  to = "/404"
+  status = 404
+  force = true
 [[redirects]]
   from = "/football-fame-app/*"
   to = "/404"
