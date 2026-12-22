@@ -747,7 +747,7 @@ function markers() {
 }
 
 /* ---------- sky ---------- */
-const ENV = { sun: SUN, sunC: [1.55, 1.5, 1.38], sky: [.55, .68, .9], gnd: [.36, .34, .28], fog: [.78, .88, .98], fogD: .0016, top: [.28, .58, .95], up: [0, 1, 0], lit: 1, wet: 0 };
+const ENV = { sun: SUN, sunC: [1.72, 1.62, 1.45], sky: [.46, .58, .82], gnd: [.3, .29, .24], fog: [.74, .86, .98], fogD: .0011, top: [.28, .58, .95], up: [0, 1, 0], lit: 1, wet: 0 };
 
 /* ---------- main loop ---------- */
 let last = performance.now();
@@ -845,6 +845,14 @@ function drawZone(Z, here) {
 }
 function draw() {
   E.draw(terrainM, I4, { noShadow: true }); E.draw(seaM, I4, { noShadow: true, alpha: .72 });
+  for (const w of WILD) { const d = d2(camE, w.c); if (d < 560) E.draw(w.mesh, I4, d < 170 ? undefined : { noShadow: true }); }
+  E.draw(riverM, I4, { noShadow: true, alpha: .9 });
+  for (const R of MRIV) { if (d2(camE, [R.src[0], 0, R.src[1]]) > 360) continue; const P = R.pts, n = P.length;
+    for (let k = 0; k < 14; k++) { const u = (((time * 6 / n + k / 14) % 1) + 1) % 1, f = u * (n - 1), i = Math.min(n - 2, Math.floor(f)), q = f - i, x = lerp(P[i][0], P[i + 1][0], q), z = lerp(P[i][1], P[i + 1][1], q), a = Math.atan2(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]);
+      E.draw(fleckM, T(x + Math.sin(k * 3.1) * R.w * .5, R.sAt(u) - .12, z + Math.cos(k * 2.3) * R.w * .5, 0, a, 0, .22), { noShadow: true, alpha: .7 }); }
+    for (const [i, j] of R.falls) { const top = P[i], bot = P[j], ht = R.S[i], hb = R.S[j];
+      for (let k = 0; k < 16; k++) { const u = (((time * 1.3 + k / 10) % 1) + 1) % 1, e = u * u; E.draw(fleckM, T(lerp(top[0], bot[0], e) + Math.sin(k * 2.7) * R.w * .6, lerp(ht, hb, e) + .05, lerp(top[1], bot[1], e) + Math.cos(k * 1.9) * R.w * .6, Math.PI / 2, 0, 0, .13, .13, .3 + u * .3), { noShadow: true, alpha: .85 }); }
+      for (let k = 0; k < 7; k++) { const u = (((time * .7 + k / 7) % 1) + 1) % 1; E.draw(foamM, T(bot[0] + Math.sin(k * 2.2 + time) * R.w * .7, hb - .1 + u * 1.4, bot[1] + Math.cos(k * 1.7) * R.w * .7, 0, 0, 0, .3 + u * .55), { noShadow: true, alpha: .45 * (1 - u) }); } } }
   const me = MODE === 'sub' ? SUB.pos : mePos();
   for (const Z of ZONES) if (d2(camE, at(Z.c[0], Z.c[1])) - Z.r < 380) drawZone(Z, Z === ZH);
   for (const s of STARS) { if (s.got > 0 || dist(s.p, camE) > 300) continue; E.draw(starM, T(...s.p, 0, time * 2 + s.p[0], 0, 1.3), { noShadow: true }); }

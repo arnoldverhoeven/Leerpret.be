@@ -37,7 +37,10 @@ const LAND = [
   // south-east: canyon, bay and boulders
   [260, 160, 50], [400, 120, 50], [390, 260, 45], [500, 380, 40], [270, 380, 45], [150, 450, 35],
   // south-west: plains and Honk Valley
-  [-40, 340, 50], [-200, 400, 50], [-330, 370, 45], [-520, 330, 40], [-450, 450, 40]
+  [-40, 340, 50], [-200, 400, 50], [-330, 370, 45], [-520, 330, 40], [-450, 450, 40],
+  // mountain islands between the places (big ranges, rivers and waterfalls)
+  [70, -220, 55], [160, -270, 45], [330, -360, 55], [420, -400, 40], [480, 40, 45], [-470, -210, 50], [-540, -120, 35],
+  [-470, 250, 40], [60, 430, 40], [-130, 190, 35], [520, -260, 35], [-300, -470, 40]
 ];
 const LAKES = [[-318, 128, 17]];
 const sstep = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
@@ -47,9 +50,17 @@ const MOUNTS = [[300, -230, 34, 30], [450, -100, 26, 22], [-120, -300, 28, 26], 
 function landAmt(x, z) {
   let m = 0; const wob = Math.sin(x * .05 + Math.sin(z * .04) * 2) * 6 + Math.sin(z * .07 + x * .02) * 4;
   for (const Z of ZONES) { const d = Math.hypot(x - Z.c[0], z - Z.c[1]); m = Math.max(m, 1 - (d - wob) / (Z.r * 1.55)); }
-  for (const [lx, lz, r] of LAND) { const d = Math.hypot(x - lx, z - lz); m = Math.max(m, 1 - (d - wob) / r); }
+  for (const [lx, lz, r] of LAND) { const d = Math.hypot(x - lx, z - lz); m = Math.max(m, 1 - (d - wob) / (r * 1.32)); }
   return m; // > 0 is land
 }
+
+/* ---------- noise for the mountains ---------- */
+const hash2 = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+const vnoise = (x, z) => { const i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j, u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz); return lerp(lerp(hash2(i, j), hash2(i + 1, j), u), lerp(hash2(i, j + 1), hash2(i + 1, j + 1), u), v); };
+// ridged noise: long sharp mountain ridges with valleys in between (0..1)
+const ridged = (x, z) => { let s = 0, a = 1, f = 1 / 130, w = 1, tot = 0; for (let o = 0; o < 5; o++) { let n = 1 - Math.abs(vnoise(x * f + o * 17.3, z * f - o * 9.1) * 2 - 1); n *= n; s += n * a * w; w = clamp(n * 1.3, 0, 1); tot += a; a *= .5; f *= 2.05; } return s / tot; };
+// mountains grow in the middle of the islands, never on top of a play area
+const mountMask = (x, z, m) => { let zf = 1; for (const Z of ZONES) { const d = Math.hypot(x - Z.c[0], z - Z.c[1]); if (d < Z.r * 2) zf = Math.min(zf, sstep(Z.r * 1.18, Z.r * 2, d)); } return sstep(.12, .7, m) * zf; };
 // rivers carved into the land (the sea water fills them)
 const RIVERS = (() => { const Zb = id => ZONES.find(Z => Z.id === id), out = [];
   const add = (id, f, w) => { const Z = Zb(id), pts = []; for (let k = 0; k <= 40; k++) pts.push(f(Z.c[0], Z.c[1], Z.r, k / 40)); out.push({ id, pts, w }); };
@@ -61,22 +72,70 @@ function riverD(R, x, z) { let best = 1e9, bt = 0; const P = R.pts;
   for (let i = 0; i < P.length - 1; i++) { const [ax, az] = P[i], [bx, bz] = P[i + 1], vx = bx - ax, vz = bz - az, t = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz), 0, 1), d = Math.hypot(x - ax - vx * t, z - az - vz * t); if (d < best) { best = d; bt = (i + t) / (P.length - 1); } }
   return [best, bt]; }
 const riverAt = (R, t) => { const P = R.pts, f = clamp(t, 0, 1) * (P.length - 1), i = Math.min(P.length - 2, Math.floor(f)), u = f - i; return [lerp(P[i][0], P[i + 1][0], u), lerp(P[i][1], P[i + 1][1], u)]; };
-function gh(x, z) { return carve(x, z, gh0(x, z)); }
+// the ground height. Once the land is built we read it from a height grid (fast, and exactly the ground you see)
+let HG = null; const HGS = 4, HGN = Math.round(HALF * 2 / HGS);
+function gh(x, z) {
+  if (HG) { const fx = (x + HALF) / HGS, fz = (z + HALF) / HGS; if (fx >= 0 && fz >= 0 && fx < HGN && fz < HGN) { const i = Math.floor(fx), j = Math.floor(fz), u = fx - i, w = fz - j, k = j * (HGN + 1) + i;
+      return u + w < 1 ? HG[k] + (HG[k + 1] - HG[k]) * u + (HG[k + HGN + 1] - HG[k]) * w : HG[k + HGN + 2] + (HG[k + HGN + 1] - HG[k + HGN + 2]) * (1 - u) + (HG[k + 1] - HG[k + HGN + 2]) * (1 - w); } }
+  return carve(x, z, gh0(x, z)); }
+let MRIV = []; // mountain rivers (filled in below, once the land exists)
+// a mountain river at (x,z)? returns [distance, water height, river] for the closest one
+function mrivAt(x, z) { let best = [1e9, 0, null, 0]; for (const R of MRIV) { const [a, b, c, d] = R.box; if (x < a || x > b || z < c || z > d) continue; const [dd, t] = riverD(R, x, z); if (dd < best[0]) best = [dd, R.sAt(t), R, t]; } return best; }
 function carve(x, z, h) {
   for (const R of RIVERS) { const [a, b, c, d] = R.box; if (x < a || x > b || z < c || z > d) continue;
     const [dd] = riverD(R, x, z); const ww = 5; if (dd < R.w + ww) { const bed = -2.4, k = sstep(R.w + ww, R.w - 1.5, dd); h = lerp(h, Math.min(h, bed), k); } }
   for (const [lx, lz, lr] of LAKES) { const d = Math.hypot(x - lx, z - lz); if (d < lr + 6) h = lerp(h, Math.min(h, -2.6), sstep(lr + 5, lr - 2, d)); }
+  if (MRIV.length) { const [d, s, R, t] = mrivAt(x, z); if (R && d < R.w + 34) { const w = R.w;
+      h = lerp(h, Math.min(h, s + .5 + Math.max(0, d - w - 1.5) * .62), sstep(w + 34, w + 4, d)); // the valley the river cut
+      if (d < w + 4) h = Math.max(h, s + .35 * sstep(w + .6, w + 2.2, d));                         // little banks, so the water never spills
+      if (d < w + 1.6) h = lerp(h, Math.min(h, s - R.dAt(t)), sstep(w + 1.6, w - .4, d)); } }       // the river bed
   return h; }
 function gh0(x, z) {
   const m = landAmt(x, z), shore = sstep(-.12, .12, m);
   let h = lerp(SEA, 1.6, shore);
   if (m > .1) { const hill = (Math.sin(x * .06 + Math.sin(z * .05) * 1.4) * Math.cos(z * .055) * 1.8 + Math.sin(x * .15 + z * .11) * .5) * sstep(.1, .5, m); h += Math.max(0, hill) + sstep(.15, .6, m) * 1.2;
-    for (const [mx, mz, r, ht] of MOUNTS) { const d = Math.hypot(x - mx, z - mz); if (d < r) h += ht * Math.pow(1 - d / r, 1.6); } }
+    const mk_ = mountMask(x, z, m); if (mk_ > 0) h += mk_ * (5 + 92 * Math.pow(ridged(x, z), 2.3)); }
   let w = 0, hs = 0; for (const Z of ZONES) { const k = zoneW(Z, x, z); if (k > 0) { w = Math.max(w, k); hs = Z.h + Math.sin(x * .09) * Math.cos(z * .08) * .25; } }
   if (w > 0) h = lerp(h, hs, w);
   const edge = Math.max(Math.abs(x), Math.abs(z)); if (edge > HALF - 10) h = lerp(h, SEA - 2, sstep(HALF - 10, HALF + 20, edge));
   return h;
 }
+/* ---------- mountain rivers: water runs downhill from the peaks to the sea ---------- */
+MRIV = (() => {
+  const C = 8, N = Math.round(HALF * 2 / C), o = -HALF, E = new Float32Array(N * N), F = new Float32Array(N * N), dn = new Int32Array(N * N).fill(-1), done = new Uint8Array(N * N);
+  const inPlay = (x, z, k = 1.12) => ZONES.some(Z => Math.hypot(x - Z.c[0], z - Z.c[1]) < Z.r * k), H0 = new Float32Array(N * N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = o + i * C, z = o + j * C, h = gh0(x, z); H0[j * N + i] = h; E[j * N + i] = h > 0 && inPlay(x, z, 1.2) ? h + 400 : h; } // water flows around the play areas
+  // priority flood from the sea: every land cell gets a downhill neighbour that leads to the sea (pits are filled)
+  const heap = [], push = (k, v) => { heap.push([v, k]); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } },
+    pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = i * 2 + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+  for (let k = 0; k < N * N; k++) if (E[k] < 0) { done[k] = 1; F[k] = E[k]; push(k, E[k]); }
+  while (heap.length) { const [v, k] = pop(), i = k % N, j = (k - i) / N;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const ii = i + di, jj = j + dj; if ((!di && !dj) || ii < 0 || jj < 0 || ii >= N || jj >= N) continue; const q = jj * N + ii; if (done[q]) continue;
+      done[q] = 1; F[q] = Math.max(E[q], v + .02); dn[q] = k; push(q, F[q]); } }
+  const cand = []; for (let k = 0; k < N * N; k++) if (E[k] > 22 && E[k] < 300) cand.push(k); cand.sort((a, b) => E[b] - E[a]);
+  const out = [];
+  for (const k0 of cand) {
+    if (out.length >= 18) break;
+    const x0 = o + (k0 % N) * C, z0 = o + Math.floor(k0 / N) * C; if (out.some(R => Math.hypot(R.src[0] - x0, R.src[1] - z0) < 75)) continue;
+    // walk downhill, starting a little below the peak
+    let k = k0, path = [], bad = false; for (let n = 0; n < 400 && k >= 0; n++) { const x = o + (k % N) * C, z = o + Math.floor(k / N) * C; if (inPlay(x, z)) { bad = true; break; } const join = out.find(R => R.pts.some(p => Math.hypot(p[0] - x, p[1] - z) < 10)); path.push([x, z, F[k]]); if (join || E[k] < 0) break; k = dn[k]; } // a side stream may join a bigger river
+    if (bad || path.length < 9) continue;
+    path = path.slice(3); // the spring sits just below the top
+    // smooth the zig-zag (Chaikin), then lay the water surface: always flowing down
+    let P = path; for (let it = 0; it < 3; it++) { const Q = [P[0]]; for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1]; Q.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25, a[2] * .75 + b[2] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75, a[2] * .25 + b[2] * .75]); } Q.push(P[P.length - 1]); P = Q; }
+    let lvl = 1e9; const S = P.map(p => { lvl = Math.min(lvl, gh0(p[0], p[1]) - 1.1, p[2] - 1.1); return Math.max(lvl, -.45); });
+    for (let i = S.length - 2; i >= 0; i--) S[i] = Math.max(S[i], S[i + 1]); // never uphill
+    const pts = P.map(p => [p[0], p[1]]), w = 3.4 + Math.min(2.4, path.length * .06);
+    const R = { id: 'm' + out.length, src: [x0, z0], pts, S, w, falls: [] };
+    R.D = S.map((q, i) => { const j = Math.min(S.length - 1, i + 3), run = Math.hypot(pts[j][0] - pts[i][0], pts[j][1] - pts[i][1]) || 1; return 1.1 + clamp((q - S[j]) / run, 0, 2) * 3.2; }); // deeper where it is steep, so no rock pokes through
+    for (let i = 1; i < R.D.length - 1; i++) R.D[i] = Math.max(R.D[i], (R.D[i - 1] + R.D[i + 1]) * .45);
+    R.dAt = t => { const f = clamp(t, 0, 1) * (R.D.length - 1), i = Math.min(R.D.length - 2, Math.floor(f)); return lerp(R.D[i], R.D[i + 1], f - i); };
+    R.sAt = t => { const f = clamp(t, 0, 1) * (S.length - 1), i = Math.min(S.length - 2, Math.floor(f)); return lerp(S[i], S[i + 1], f - i); };
+    for (let i = 0, last = -99; i < S.length - 1; i++) { let j = i + 1, len = 0; while (j < S.length - 1 && len < 5) { len += Math.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]); j++; } if ((S[i] - S[j]) / Math.max(len, 1) > .6 && S[i] - S[j] > 2.5 && i - last > 8) { R.falls.push([i, j]); last = i; } }
+    let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const [x, z] of pts) { a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, z); d = Math.max(d, z); } R.box = [a - 40, b + 40, c - 40, d + 40];
+    out.push(R);
+  }
+  return out; })();
 const gn = (x, z) => V.norm([gh(x - .5, z) - gh(x + .5, z), 1, gh(x, z - .5) - gh(x, z + .5)]);
 const at = (x, z, off = 0) => [x, Math.max(gh(x, z), 0) + off, z];
 const atG = (x, z, off = 0) => [x, gh(x, z) + off, z];
@@ -96,17 +155,23 @@ const dir8 = a => Math.round(a / (TAU / 8)) % 8;
 /* ---------- the land itself ---------- */
 const COLD_Z = -375; // north of this line everything is snowy (Mammoth Glacier)
 const terrainM = (() => {
-  const S = 4, N = Math.round(HALF * 2 / S), o = -HALF, v = [], idx = [];
-  const grass = lin('#7ab65a'), sand = lin('#f0dca0'), sea = lin('#2a7a9a'), snow = lin('#f4f8ff'), rock = lin('#8a7e72'), zc = ZONES.map(Z => lin(Z.ground));
+  const S = HGS, N = HGN, o = -HALF, v = [], idx = [], H = new Float32Array((N + 1) * (N + 1));
+  for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) H[j * (N + 1) + i] = carve(o + i * S, o + j * S, gh0(o + i * S, o + j * S));
+  HG = H; const hAt = (i, j) => H[clamp(j, 0, N) * (N + 1) + clamp(i, 0, N)];
+  const grass = lin('#68ad45'), grass2 = lin('#8ec456'), forest = lin('#3f8a3a'), sand = lin('#f0dca0'), sea = lin('#2a7a9a'), snow = lin('#f6f9ff'), rock = lin('#8f8477'), rock2 = lin('#6f665e'), dirt = lin('#a08a62'), zc = ZONES.map(Z => lin(Z.ground));
+  const mixc = (a, b, k) => a.map((q, m) => lerp(q, b[m], k));
   for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) {
-    const x = o + i * S, z = o + j * S, y = gh(x, z), n = gn(x, z);
-    let c = y < -.2 ? sea.map((q, m) => lerp(q, sand[m], sstep(-6, -.2, y))) : y < 1.1 ? sand.slice() : grass.slice();
-    if (y > -.2 && y < 1.9) c = c.map((q, m) => lerp(sand[m], q, sstep(.9, 1.9, y)));
-    const cold = sstep(COLD_Z + 30, COLD_Z - 20, z); if (y > 0) c = c.map((q, m) => lerp(q, snow[m], cold));
-    if (y > 7) c = c.map((q, m) => lerp(q, rock[m], sstep(7, 12, y))); if (y > 18) c = c.map((q, m) => lerp(q, snow[m], sstep(18, 24, y) * (z < -200 ? 1 : .3)));
-    ZONES.forEach((Z, k) => { const w = zoneW(Z, x, z); if (w > 0.001) c = c.map((q, m) => lerp(q, zc[k][m], w)); });
-    const nz = .9 + .2 * Math.sin(x * .31 + Math.sin(z * .27) * 2) * Math.sin(z * .23); c = c.map(q => q * nz);
-    v.push(x, y, z, n[0], n[1], n[2], c[0], c[1], c[2], y > .5 ? 1 : 2, 0, 0);
+    const x = o + i * S, z = o + j * S, y = hAt(i, j), n = V.norm([(hAt(i - 1, j) - hAt(i + 1, j)) / (2 * S), 1, (hAt(i, j - 1) - hAt(i, j + 1)) / (2 * S)]), steep = 1 - n[1];
+    let c = y < -.2 ? mixc(sea, sand, sstep(-6, -.2, y)) : y < 1.1 ? sand.slice() : mixc(grass, grass2, sstep(.35, .7, vnoise(x * .02, z * .02)));
+    if (y > -.2 && y < 1.9) c = mixc(sand, c, sstep(.9, 1.9, y));
+    if (y > 6) c = mixc(c, forest, sstep(6, 14, y) * (1 - sstep(24, 32, y)));
+    const cold = sstep(COLD_Z + 30, COLD_Z - 20, z); if (y > 0) c = mixc(c, snow, cold);
+    const rk = Math.max(sstep(.3, .5, steep), sstep(26, 36, y)); if (rk > 0) c = mixc(c, mixc(rock, rock2, vnoise(x * .08, y * .3)), rk);
+    if (steep > .12 && steep < .3 && y > 3) c = mixc(c, dirt, .25);
+    const snowLine = z < -200 ? 20 : 34; if (y > snowLine - 6) c = mixc(c, snow, sstep(snowLine - 4, snowLine + 4, y + vnoise(x * .1, z * .1) * 6) * (1 - sstep(.55, .75, steep)));
+    ZONES.forEach((Z, k) => { const w = zoneW(Z, x, z); if (w > 0.001) c = mixc(c, zc[k], w); });
+    const nz = .92 + .16 * vnoise(x * .3, z * .3); c = c.map(q => q * nz);
+    v.push(x, y, z, n[0], n[1], n[2], c[0], c[1], c[2], steep > .38 || (y > 24 && steep > .2) ? 8 : y > .5 ? 1 : 2, 0, 0);
   }
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + N + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
   return E.mesh(v, idx);
@@ -477,11 +542,11 @@ function k3(R) { return Math.floor(R() * 3); }
 const RW = seeded(777);
 const inZone = (x, z, k = 1.35) => ZONES.some(Z => Math.hypot(x - Z.c[0], z - Z.c[1]) < Z.r * k);
 const seaSpot = (minH = -3) => { for (let t = 0; t < 800; t++) { const x = (RW() - .5) * (HALF * 2 - 120), z = (RW() - .5) * (HALF * 2 - 120); if (gh(x, z) < minH && !inZone(x, z, 1.8)) return [x, z]; } return [0, 300]; };
-const landSpot = () => { for (let t = 0; t < 800; t++) { const x = (RW() - .5) * (HALF * 2 - 80), z = (RW() - .5) * (HALF * 2 - 80); if (gh(x, z) > 1 && gh(x, z) < 6 && !inZone(x, z, 1.6)) return [x, z]; } return [0, -250]; };
+const landSpot = () => { for (let t = 0; t < 800; t++) { const x = (RW() - .5) * (HALF * 2 - 80), z = (RW() - .5) * (HALF * 2 - 80); if (gh(x, z) > 1 && gh(x, z) < 6 && !inZone(x, z, 1.6) && !(mrivAt(x, z)[0] < 12)) return [x, z]; } return [0, -250]; };
 const STARS = [], SHEEP = [], ROCKS = [], CHESTS = [], RINGS = [], SCHOOLS = [], AIRS = [], CLOUDS = [], GULLS = [];
 // star trails from Ranger Camp to the other places, high in the sky where the balloon flies
 ZONES.slice(1).forEach((Z, k) => { if (k % 2) return; const a = [ZONES[0].c[0], 0, ZONES[0].c[1]], b = [Z.c[0], 0, Z.c[1]];
-  for (let i = 3; i <= 14; i++) { const q = mix3(a, b, i / 17); STARS.push({ p: [q[0], 26 + Math.sin(i * .8) * 3, q[2]], got: 0 }); } });
+  for (let i = 3; i <= 14; i++) { const q = mix3(a, b, i / 17); STARS.push({ p: [q[0], Math.max(26 + Math.sin(i * .8) * 3, gh(q[0], q[2]) + 8), q[2]], got: 0 }); } });
 // lost dino eggs floating on little clouds above the sea (a clumsy pterosaur dropped them)
 for (let k = 0; k < 14; k++) { const [x, z] = seaSpot(); SHEEP.push({ id: k, p: [x, 18 + RW() * 22, z], ph: RW() * TAU }); }
 // treasure: fossil crates on land between the places
@@ -491,3 +556,52 @@ for (let k = 0; k < 18; k++) { const [x, z] = seaSpot(-1); RINGS.push({ p: [x, 2
 for (let k = 0; k < 26; k++) { const [x, z] = k % 2 ? seaSpot(-1) : landSpot(); CLOUDS.push({ p: [x, 55 + RW() * 30, z], s: .8 + RW() * 1.4, ph: RW() * 9 }); }
 for (let k = 0; k < 10; k++) { const [x, z] = seaSpot(); GULLS.push({ c: [x, 12 + RW() * 10, z], r: 8 + RW() * 10, ph: RW() * 9 }); }
 const edgeM = mk(b => {});
+
+/* ---------- the water of the mountain rivers (a ribbon that follows the river down, white where it falls) ---------- */
+const riverM = (() => {
+  const v = [], idx = [], blue = lin('#3aa6e0'), deep = lin('#2a86c8'), foam = lin('#eaf8ff');
+  for (const R of MRIV) {
+    const P = R.pts, S = R.S, base = v.length / 12;
+    for (let i = 0; i < P.length; i++) {
+      const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l;
+      const j = Math.min(S.length - 1, i + 2), run = Math.hypot(P[j][0] - P[i][0], P[j][1] - P[i][1]) || 1, slope = (S[i] - S[j]) / run, f = sstep(.25, .9, slope);
+      const w = R.w + 1.1 + f * .4, y = S[i] - .18, mouth = sstep(6, 0, P.length - 1 - i);
+      for (const sd of [-1, 0, 1]) { const c = (sd ? blue : deep).map((q, m) => lerp(q, foam[m], Math.max(f, sd ? .15 : 0))); v.push(P[i][0] + nx * w * sd, y - mouth * .25 + (sd ? 0 : -.03), P[i][1] + nz * w * sd, 0, 1, 0, c[0], c[1], c[2], f > .5 ? 4 : 5, 0, 0); }
+    }
+    for (let i = 0; i < P.length - 1; i++) for (let k = 0; k < 2; k++) { const a = base + i * 3 + k, b = a + 3; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+  }
+  return v.length ? E.mesh(v, idx) : mk(b => {});
+})();
+const foamM = mk(b => b.add(G.sphere(10, 7), T(), '#ffffff', 4));
+const fleckM = mk(b => b.add(G.sphere(8, 5), T(0, 0, 0, 0, 0, 0, 1, .25, 2.2), '#ffffff', 4));
+
+/* ---------- wild nature between the places: pine forests on the mountains, leafy woods below, boulders on the steep bits ---------- */
+const PINE = (b, x, z, s, snowy, R) => { const y = gh(x, z), m = T(x, y, z, 0, R() * 6, 0, s); const dk = ['#2f7a3a', '#2a6e34', '#3a8a44'][Math.floor(R() * 3)];
+  b.add(G.cyl(.32, .25, 1.6, 7), X(m, T(0, .8, 0)), '#6a4a32', 8);
+  for (let k = 0; k < 3; k++) { const r = 1.9 - k * .5, h = 2.2 - k * .35, yy = 1.3 + k * 1.25; b.add(G.cyl(r, .05, h, 9), X(m, T(0, yy + h / 2, 0)), dk, 6); if (snowy) b.add(G.cyl(r * .55, .04, h * .45, 9), X(m, T(0, yy + h * .78, 0)), '#f6f9ff', 6); } };
+const WILD = (() => {
+  const R = seeded(4242), CH = 150, NC = Math.ceil(HALF * 2 / CH), cells = Array.from({ length: NC * NC }, () => []);
+  for (let t = 0; t < 52000; t++) {
+    const x = (R() - .5) * (HALF * 2 - 40), z = (R() - .5) * (HALF * 2 - 40), y = gh(x, z);
+    if (y < 1.4 || inZone(x, z, 1.22)) continue;
+    const [rd, , RR] = mrivAt(x, z); if (RR && rd < RR.w + 3.5) continue;
+    if (RIVERS.some(Rv => { const [a, b, c, d] = Rv.box; return x > a && x < b && z > c && z < d && riverD(Rv, x, z)[0] < Rv.w + 4; })) continue;
+    const n = gn(x, z), steep = 1 - n[1], dens = vnoise(x * .013 + 5, z * .013 - 3), cold = z < COLD_Z + 20 || y > 30;
+    let kind = null;
+    if (steep > .42) { if (R() < .1) kind = 'rock'; }
+    else if (y > 40) { if (R() < .05) kind = 'rock'; }
+    else if (dens > .38 && R() < (y > 8 ? .6 : .3)) kind = y > 9 || cold ? 'pine' : y < 3 ? 'palm' : R() < .5 ? 'tree' : 'pine';
+    else if (R() < .04) kind = R() < .5 ? 'rock' : 'bush';
+    if (!kind) continue;
+    const c = cells[Math.min(NC - 1, Math.floor((z + HALF) / CH)) * NC + Math.min(NC - 1, Math.floor((x + HALF) / CH))];
+    if (c.length > 650) continue; c.push([kind, x, z, cold, R() * 1e6]);
+  }
+  return cells.map((list, k) => { if (!list.length) return null; const cx = (k % NC + .5) * CH - HALF, cz = (Math.floor(k / NC) + .5) * CH - HALF;
+    const mesh = mk(b => { for (const [kind, x, z, cold, seed] of list) { const r = seeded(Math.floor(seed));
+      if (kind === 'pine') PINE(b, x, z, .8 + r() * .7, cold, r);
+      else if (kind === 'tree') TREE(b, x, z, r, ['#4f9a3a', '#5fae4a', '#3f8a3a'][Math.floor(r() * 3)], .9 + r() * .5);
+      else if (kind === 'palm') { const m = G0(x, z, 0, r() * 6, .8 + r() * .3); b.add(G.cyl(.25, .18, 4, 7), X(m, T(.3, 2, 0, 0, 0, -.12)), '#9a7a4a', 8); for (let q = 0; q < 6; q++) { const a = q / 6 * TAU; b.add(G.sphere(8, 5), X(m, T(.55 + Math.cos(a) * 1.1, 4.1 - .25, Math.sin(a) * 1.1, 0, -a, .45, 1.5, .1, .45)), '#4fae3a', 6); } }
+      else if (kind === 'bush') BUSH(b, x, z, r, ['#5f9a3a', '#7ab04a'][Math.floor(r() * 2)]);
+      else rocky(b, x, z, 1 + r() * 2.2, cold ? '#a8aab0' : ['#8a8278', '#7a7268', '#958a7c'][Math.floor(r() * 3)]); } });
+    return { c: [cx, 0, cz], mesh }; }).filter(Boolean);
+})();
