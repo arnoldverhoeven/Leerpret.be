@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="msvalidate.01" content="DE3886F2342DD1CD33345E29D216E448" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Leerpret – Spelend leren op het grote scherm | Interactieve klasquizzen voor het 1ste tot 6de leerjaar</title>
-<meta name="description" content="Leerpret maakt van elke les een feestje: interactieve klasquizzen over rekenen, taal, ruimte, dieren en meer, gemaakt voor het grote scherm in de klas. Voor het 1ste tot 6de leerjaar.">
+<title>Leerpret – Leerrijke games voor kinderen en interactieve klasquizzen</title>
+<meta name="description" content="Leerpret maakt leren leuk: 7 leerrijke games voor kinderen van 6 tot 10 jaar (rekenen, programmeren, wereldkennis) in de browser, App Store en Google Play, plus interactieve klasquizzen voor het digibord.">
 <link rel="canonical" href="https://leerpret.be/">
 <meta name="theme-color" content="#1e2a78">
 
@@ -20,21 +20,52 @@
 <meta property="og:site_name" content="Leerpret">
 <meta property="og:locale" content="nl_BE">
 <meta property="og:url" content="https://leerpret.be/">
-<meta property="og:title" content="Leerpret – Spelend leren op het grote scherm">
-<meta property="og:description" content="Interactieve klasquizzen over rekenen, taal, ruimte, dieren en meer. Voor het 1ste tot 6de leerjaar. Eén klik en de hele klas doet mee!">
-<meta property="og:image" content="https://leerpret.be/assets/og-image.png">
-<meta property="og:image:secure_url" content="https://leerpret.be/assets/og-image.png">
-<meta property="og:image:type" content="image/png">
+<meta property="og:title" content="Leerpret – Fun learning games for kids">
+<meta property="og:description" content="7 leerrijke games voor kinderen van 6 tot 10 jaar: rekenen, programmeren en de wereld ontdekken. Gratis starten in de browser, App Store en Google Play. Plus klasquizzen voor het digibord.">
+<meta property="og:image" content="https://leerpret.be/assets/og-games.jpg">
+<meta property="og:image:secure_url" content="https://leerpret.be/assets/og-games.jpg">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Leerpret – spelend leren, interactieve klasquizzen">
+<meta property="og:image:alt" content="Leerpret.be – fun learning games for kids, free to start in de App Store en Google Play">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Leerpret – Spelend leren op het grote scherm">
-<meta name="twitter:description" content="Interactieve klasquizzen over rekenen, taal, ruimte, dieren en meer. Voor het 1ste tot 6de leerjaar.">
-<meta name="twitter:image" content="https://leerpret.be/assets/og-image.png">
+<meta name="twitter:title" content="Leerpret – Fun learning games for kids">
+<meta name="twitter:description" content="7 leerrijke games voor kinderen van 6 tot 10 jaar, plus klasquizzen voor het digibord.">
+<meta name="twitter:image" content="https://leerpret.be/assets/og-games.jpg">
 
 <link rel="stylesheet" href="/css/leerpret.css?v=2">
 <style>
+
+  /* ---------- Games bovenaan ---------- */
+  .ghero{background:linear-gradient(180deg,#dff3ff 0%,#f6f7ff 100%);padding:46px 0 30px}
+  .ghero .wrap{display:grid;grid-template-columns:.95fr 1.05fr;gap:40px;align-items:center}
+  .ghero h1{font-size:clamp(2.2rem,4.6vw,3.7rem);letter-spacing:-.5px;margin-bottom:.25em}
+  .ghero h1 em{font-style:normal;color:var(--orange-2)}
+  .ghero p.lead{font-size:clamp(1.08rem,1.5vw,1.28rem);color:var(--muted);max-width:540px;margin-bottom:1.3em}
+  .ghero .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .ghero .facts{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px}
+  .ghero .facts span{background:#fff;border:2px solid var(--line);border-radius:999px;padding:.3em .9em;font-weight:700;color:var(--navy);font-size:.95rem}
+  .ghero .art{border-radius:24px;overflow:hidden;box-shadow:0 18px 40px rgba(30,42,120,.22);line-height:0}
+  .ghero .art img{display:block;width:100%;height:auto}
+  .gallery{padding:30px 0 60px}
+  .ggrid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .gcard{display:flex;flex-direction:column;text-decoration:none;background:#fff;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);border:2px solid var(--line);transition:transform .15s,border-color .15s}
+  .gcard:hover{transform:translateY(-4px);border-color:var(--sky)}
+  .gcard img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover}
+  .gcard .t{padding:12px 14px 14px;display:flex;flex-direction:column;gap:2px}
+  .gcard b{font-family:var(--head);font-weight:800;font-size:1.2rem;color:var(--navy)}
+  .gcard small{color:var(--muted);font-weight:700;font-size:.92rem}
+  .gcard em{font-style:normal;background:var(--orange-2);color:#fff;border-radius:999px;font-size:.72rem;padding:.1em .6em;margin-left:.3em;vertical-align:2px}
+  .gcard.all{align-items:center;justify-content:center;text-align:center;padding:20px;background:var(--navy);border-color:var(--navy)}
+  .gcard.all b{color:#fff;font-size:1.35rem}.gcard.all small{color:#c9d3ff}
+  .gcard.all .big{font-size:2.6rem;line-height:1;margin-bottom:8px}
+  .klas-kicker{display:inline-block;font-family:var(--head);font-weight:800;color:var(--yellow);letter-spacing:.12em;text-transform:uppercase;font-size:.85rem;margin-bottom:.6em}
+  .hero h2.h1{color:#fff;font-size:clamp(2.2rem,4.6vw,3.7rem);letter-spacing:-.5px;margin-bottom:.3em}
+  .hero h2.h1 em{font-style:normal;color:var(--yellow)}
+  @media (max-width:980px){.ggrid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:860px){.ghero .wrap{grid-template-columns:1fr;gap:24px}.ghero{padding:28px 0 20px}}
+  @media (max-width:480px){.ggrid{grid-template-columns:1fr}}
+
   /* ---------- Hero ---------- */
   .hero{position:relative;overflow:hidden;color:#fff;
     background:radial-gradient(ellipse at 15% 20%,#3a4bb8 0%,transparent 50%),radial-gradient(ellipse at 85% 80%,#0c3b6e 0%,transparent 50%),linear-gradient(180deg,#1e2a78,#151f5e)}
@@ -148,6 +179,8 @@
   .price .big{font-family:var(--head);font-weight:800;font-size:2.4rem;color:var(--navy);line-height:1}
   .price .big small{font-size:1rem;color:var(--muted);font-weight:700}
   @media (max-width:900px){.schools{grid-template-columns:1fr}}
+  .schools>*{min-width:0}
+  @media (max-width:520px){.schools .btn{white-space:normal;text-align:center}.schools .card{padding:22px}}
 </style>
 </head>
 <body>
@@ -160,6 +193,7 @@
     </a>
     <nav class="nav" aria-label="Hoofdmenu">
       <a href="/games" class="nav-games">🎮 <span class="lbl">Games</span> <span class="nieuw">Nieuw</span></a>
+      <a href="#klas">Klasquizzen</a>
       <a href="#themas">Thema's</a>
       <a href="#hoe">Hoe werkt het</a>
       <a href="#scholen">Voor scholen</a>
@@ -168,12 +202,44 @@
   </div>
 </header>
 
+<!-- ============ LEERPRET GAMES (bovenaan) ============ -->
+<section class="ghero" id="games">
+  <div class="wrap">
+    <div>
+      <span class="kicker">Leerpret Games · 6 – 10 jaar</span>
+      <h1>Leren wordt <em>spelen</em> met 7 vrolijke games</h1>
+      <p class="lead">Voetballen, programmeren, de wereld rondreizen, duiken en naar de sterren vliegen. In elk avontuur zitten rekenen, maaltafels, meten, de klok en logisch denken verstopt.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="/games">🎮 Ontdek alle games</a>
+      </div>
+      <div class="facts"><span>🎁 Gratis starten</span><span>📱 App Store &amp; Google Play</span><span>🚫 Geen reclame</span><span>🤝 Samen spelen zonder chat</span></div>
+    </div>
+    <a class="art" href="/games"><img src="/assets/leerpret-games-banner.jpg" alt="Leerpret.be – fun learning games for kids: Robo Wobble, Football Fame, Compass Kids, Sub Squad, Planet Hop en Wacky Isle" width="1200" height="675"></a>
+  </div>
+</section>
+
+<section class="gallery">
+  <div class="wrap">
+    <div class="ggrid">
+      <a class="gcard" href="/games#robowobble"><img src="/assets/games/robowobble.jpg" alt="Robo Wobble" loading="lazy"><span class="t"><b>Robo Wobble <em>Nieuw</em></b><small>Programmeer je onhandige robotvriend</small></span></a>
+      <a class="gcard" href="/games#footballfame"><img src="/assets/games/footballfame.jpg" alt="Football Fame" loading="lazy"><span class="t"><b>Football Fame <em>Nieuw</em></b><small>Van je eigen club naar de wereldtitel</small></span></a>
+      <a class="gcard" href="/games#compasskids"><img src="/assets/games/compasskids.jpg" alt="Compass Kids" loading="lazy"><span class="t"><b>Compass Kids</b><small>Een reis rond de wereld</small></span></a>
+      <a class="gcard" href="/games#subsquad"><img src="/assets/games/subsquad.jpg" alt="Sub Squad" loading="lazy"><span class="t"><b>Sub Squad</b><small>Een rekenavontuur onder water</small></span></a>
+      <a class="gcard" href="/games#planethop"><img src="/assets/games/planethop.jpg" alt="Planet Hop" loading="lazy"><span class="t"><b>Planet Hop</b><small>Een rekenavontuur in de ruimte</small></span></a>
+      <a class="gcard" href="/games#wackyisle"><img src="/assets/games/wackyisle.jpg" alt="Wacky Isle" loading="lazy"><span class="t"><b>Wacky Isle</b><small>Gekke beestjes kweken en ontdekken</small></span></a>
+      <a class="gcard" href="/games#tacotijd"><img src="/assets/games/tacotijd.jpg" alt="Taco Team" loading="lazy"><span class="t"><b>Taco Team</b><small>Rekenen aan de tacokraam</small></span></a>
+      <a class="gcard all" href="/games"><span class="big">🎮</span><b>Alle games</b><small>App Store, Google Play en browser</small></a>
+    </div>
+  </div>
+</section>
+
 <!-- ============ HERO ============ -->
-<section class="hero" id="top">
+<section class="hero" id="klas">
   <div class="stars" id="stars"></div>
   <div class="wrap">
     <div>
-      <h1>Leren wordt een <em>feestje</em> op het grote scherm</h1>
+      <span class="klas-kicker">Voor juf en meester · Klasquizzen</span>
+      <h2 class="h1">Leren wordt een <em>feestje</em> op het grote scherm</h2>
       <p class="lead">Interactieve klasquizzen over rekenen, taal, ruimte, dieren en veel meer. De juf of meester start de quiz, Leerpret kiest wie aan de beurt is, en de hele klas leeft mee.</p>
       <div class="actions">
         <a class="btn btn-primary" href="/login.html">🚀 Inloggen als juf of meester</a>
@@ -197,23 +263,7 @@
 </section>
 
 
-<!-- ============ NIEUW: GAMES ============ -->
-<section class="games-teaser">
-  <div class="wrap">
-    <div class="section-head">
-      <span class="kicker">Nieuw · Leerpret Games</span>
-      <h2>Spelend leren, ook thuis op tablet en gsm</h2>
-      <p>Naast de klasquizzen maakt Leerpret nu ook echte games voor kinderen van 5 tot 10 jaar. Rekenen, de klok, maaltafels en meten zitten in elk avontuur verstopt.</p>
-    </div>
-    <div class="teaser-grid">
-      <a class="teaser" href="/games#tacotijd"><img src="/assets/games/tacotijd.jpg" alt="Taco Team" loading="lazy"><span>Taco Team</span></a>
-      <a class="teaser" href="/games#wackyisle"><img src="/assets/games/wackyisle.jpg" alt="Wacky Isle" loading="lazy"><span>Wacky Isle</span></a>
-      <a class="teaser" href="/games#planethop"><img src="/assets/games/planethop.jpg" alt="Planet Hop" loading="lazy"><span>Planet Hop</span></a>
-      <a class="teaser" href="/games#subsquad"><img src="/assets/games/subsquad.jpg" alt="Sub Squad" loading="lazy"><span>Sub Squad <em>Nieuw</em></span></a>
-    </div>
-    <p style="text-align:center;margin-top:26px"><a class="btn btn-primary" href="/games">🎮 Ontdek alle games</a></p>
-  </div>
-</section>
+
 
 <!-- ============ THEMA'S ============ -->
 <section id="themas">
