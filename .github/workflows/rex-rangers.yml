@@ -47,6 +47,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
+          cache-dependency-path: rex-rangers-app/android/**/*.gradle*
       - run: npm ci
       - run: node build-www.mjs && npx cap sync android
       - name: Versienaam
@@ -74,7 +76,8 @@ jobs:
         run: |
           export ANDROID_KEYSTORE_PASSWORD="${ANDROID_KEYSTORE_PASSWORD:-$LOS_KS_PW}"
           export ANDROID_KEY_PASSWORD="${ANDROID_KEY_PASSWORD:-$LOS_KEY_PW}"
-          ./gradlew --no-daemon bundleRelease
+          # Maven Central sometimes answers 429 (too many requests): try again after a pause
+          for i in 1 2 3; do ./gradlew --no-daemon bundleRelease && break; [ $i = 3 ] && exit 1; echo "Opnieuw proberen ($i)..."; sleep 90; done
       - uses: actions/upload-artifact@v4
         with:
           name: rex-rangers-app-android-${{ github.run_number }}
