@@ -889,7 +889,7 @@ hud(); missionCard();
 requestAnimationFrame(frame);
 window.SUB_ = window.CK = { setPeek: v => { peekT = v; }, PLY, SUB, S, ZONES, PL, CH, SHEEP, CHESTS, RINGS, act: w => { act = { who: w, t: 0 }; }, say, get mode() { return MODE; }, hopIn, hopOut, callSub,
   goTo(id, f = .25) { const Z = ZONES.find(q => q.id === id), a = Math.atan2(Z.home[1] - Z.c[1], Z.home[0] - Z.c[0]) + .6; if (MODE === "sub") hopOut(); PLY.ride = null; PLY.x = Z.home[0] + Math.cos(a) * Z.r * f; PLY.z = Z.home[1] + Math.sin(a) * Z.r * f; PLY.h = 0; PLY.vh = 0; PLY.air = false; PLY.yaw = Math.atan2(Z.home[0] - PLY.x, Z.home[1] - PLY.z); camYaw = PLY.yaw; SUB.pos = atG(PLY.x + 4, PLY.z + 4, 1.2); },
-  unlock() { S.unlocked = true; save(); }, step: (a, b) => { input.x = a; input.y = b; } };
+  unlock() { S.unlocked = true; save(); }, fuel: id => openFuel(ZONES.find(q => q.id === id)), map: () => openKaart(), cards: () => openPas(), wardrobe: () => openKast(), step: (a, b) => { input.x = a; input.y = b; } };
 
 /* ---------- the world map ---------- */
 const mapBg = (() => { const c = document.createElement('canvas'), W = 640; c.width = c.height = W; const g = c.getContext('2d'), img = g.createImageData(W, W), sc = (HALF * 2) / W;
