@@ -251,7 +251,7 @@ const spiH = mk(b => { SHADES(b, .17, .18, .42, .13, '#ff8a2a', '#1a1a2a', 'roun
   for (let k = 0; k < 6; k++) for (const s of [-1, 1]) CONE(b, [s * .14, -.22, .5 + k * .14], [s * .15, -.32, .52 + k * .14], .03, '#ffffff', 5); NOSTR(b, .08, -.05, 1.3, .025);
   { const P = T(0, .3, -.05, -.2); b.add(G.cyl(.62, .44, .12, 22), P, '#e8c23a', 6); b.add(G.cyl(.42, .34, .32, 20), X(P, T(0, .2, 0)), '#ffd21f', 6); EL(b, 0, .36, 0, .34, .1, .34, '#ffd21f', 6); b.add(G.cyl(.43, .42, .08, 20), X(P, T(0, .1, 0)), '#3a6a3a', 6); EL(b, .3, .42, .25, .09, .05, .14, '#ff5fa8', 5); CONE(b, [.3, .42, .13], [.3, .48, .02], .06, '#ff5fa8', 5, 6); } });
 const spiRod = mk(b => { TUBE(b, [0, 0, 0], [0, 2.2, 2.2], .05, .02, '#8a5a2a'); TUBE(b, [0, 2.2, 2.2], [0, -.6, 3.2], .006, .006, '#ffffff', 5); EL(b, 0, -.6, 3.2, .1, .1, .1, '#e8332a', 5); });
-CH_DINO.swamp = { name: 'Spike the Spinosaurus', snd: 'burp', rad: 2.4,
+CH_DINO.swamp = { name: 'Spike the Spinosaurus', snd: 'roar', rad: 2.4,
   greet: ['Sunglasses on, life vest on... Captain Spike is ready to fish!', 'Splish splash! I\'m Spike! I\'m the longest meat-eating dinosaur ever. But I only eat FISH. Yum!', 'Shhh! You\'ll scare the fish! ...Oh, hello! Want to go fishing?'],
   good: ['Fin-tastic!', 'Splash-tacular!', 'O-fish-ally correct!', 'What a catch!'], bad: ['Glub, not quite!', 'Swim back and try again!'],
   draw(W, t, act) {
