@@ -297,7 +297,7 @@ function zoneTick(dt) {
     if (Z) { syncItems(Z); tilesSetup(Z); const first = !S.visited[Z.id];
       if (first) { S.visited[Z.id] = 1; save(); checkDivers(); hud(); pop($('#paspoort')); setTimeout(() => { SND.chest(); banner('New dino card! 🃏', `${ZEM[Z.id]} ${DINO[Z.id].dino} · ${Object.keys(S.visited).length} of ${ZONES.length}`); }, 2600); }
       banner(`${ZEM[Z.id]} ${Z.name}`, open_(Z) ? `${Z.cont}${DINO[Z.id].call ? ' · ' + DINO[Z.id].call : ''}` : '🔒 You can take a peek!');
-      if (!open_(Z)) { peekT = 45; $('#kijk').hidden = false; $('#kijk .ik').textContent = '👀'; hint(`👀 You can explore ${Z.name} for 45 seconds`, 4); }
+      if (!open_(Z)) { peekT = 30; $('#kijk').hidden = false; $('#kijk .ik').textContent = '👀'; hint(`👀 You can explore ${Z.name} for 30 seconds`, 4); }
       else if (MODE === 'sub') setTimeout(() => { if (MODE === 'sub' && ZH === Z) hint(`Fly low over the land and hop out to explore ${Z.name}!`, 3.5); }, 2500);
     } else { peekT = 0; $('#kijk').hidden = true; }
     missionCard();

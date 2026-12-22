@@ -92,6 +92,6 @@ function drawKid(look, o) {
   P(m.romp, T(0, .38, 0)); P(m.arm, T(-.245, .75, 0, -aL[0], 0, -aL[1])); P(m.arm, T(.245, .75, 0, -aR[0], 0, -aR[1]));
   const hd = T(0, .83, .01, hx, hy, 0); P(m.hoofd, hd);
   const knip = (t % 3.7) < .12 ? .12 : 1, face = (mm, q) => E.draw(mm, X(root, q), { noShadow: true }); face(GEZ.oog, X(hd, T(0, .375, 0, 0, 0, 0, 1, knip, 1))); face(GEZ[o.mood || 'blij'], hd);
-  if (o.hat) { const hm = X(hd, T(0, 1.0, .03, -.05)); E.draw(o.hat.m, X(root, hm), o.opt || OL); if (o.hat.prop) E.draw(o.hat.prop, X(root, X(hm, T(0, 0, 0, 0, t * 14, 0))), o.opt || OL); }
+  if (o.hat) { const hm = X(hd, T(0, .6, .02, -.1)); E.draw(o.hat.m, X(root, hm), o.opt || OL); if (o.hat.prop) E.draw(o.hat.prop, X(root, X(hm, T(0, 0, 0, 0, t * 14, 0))), o.opt || OL); }
   return X(root, X(hd, T(0, .4, .03))); // helmet centre, for bubbles
 }
