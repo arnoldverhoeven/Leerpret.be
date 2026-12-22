@@ -304,7 +304,7 @@ function zoneTick(dt) {
   }
   if (Z && !open_(Z) && peekT > 0) { peekT -= dt; $('#kijkN').textContent = `0:${String(Math.max(0, Math.ceil(peekT))).padStart(2, '0')}`;
     if (peekT <= 0) { PLY.frozen = true; landB.hidden = true; const ch = CH[Z.who]; $('#slotTitel').textContent = `Want to stay at ${Z.name}?`;
-      $('#slotTekst').textContent = `${ch.name} has 3 missions, a hidden golden ammonite and lots more to discover here. Unlock the full game to play in all ${ZONES.length} places: ride Bella, race the raptors and visit T-Rex Volcano!`; $('#slot').hidden = false; act = { who: Z.who, t: 0 }; } }
+      $('#slotTekst').textContent = `${ch.name} has 3 missions, a hidden golden ammonite and lots more to discover here. Unlock the full game to play in all ${ZONES.length} places: ride Bruno the Brachiosaurus, race the raptors and explore Mammoth Glacier!`; $('#slot').hidden = false; act = { who: Z.who, t: 0 }; } }
   // greet the resident when you come close
   if (Z && MODE === 'walk' && !Z.hi && dist(mePos(), Z.homePos) < 9) { Z.hi = 1; const ch = CH[Z.who]; act = { who: Z.who, t: 0 }; SND[ch.snd]();
     if (!open_(Z)) say(`${pick(ch.greet)} Unlock the full game and I'll have missions for you!`, Z.who, 4.5);
@@ -543,7 +543,7 @@ function drawKast() {
   document.querySelectorAll('#kast .tab').forEach(b => b.classList.toggle('aan', b.dataset.t === kastTab));
   const grid = $('#kastGrid'); grid.innerHTML = '';
   if (!S.unlocked) { const u = document.createElement('button'); u.className = 'knop groot'; u.style.cssText = 'grid-column:1/-1;font-size:20px'; u.textContent = '🦖 Unlock all places';
-    u.onclick = () => { $('#kast').hidden = true; paused = false; $('#slotTitel').textContent = 'Unlock all of Dino Islands'; $('#slotTekst').textContent = `10 more wild places with 30 missions: T-Rex Volcano, the raptor race, a ride on Bella the Brachiosaurus, Spino Swamp, Pterosaur Peaks, Mammoth Glacier and lots more. One purchase, no ads, no subscriptions.`; $('#slot').hidden = false; }; grid.append(u); }
+    u.onclick = () => { $('#kast').hidden = true; paused = false; $('#slotTitel').textContent = 'Unlock all of Dino Islands'; $('#slotTekst').textContent = `10 more wild places with 30 missions: T-Rex Volcano, the raptor race, a ride on Bruno the Brachiosaurus, Spino Swamp, Pterosaur Peaks, Mammoth Glacier and lots more. One purchase, no ads, no subscriptions.`; $('#slot').hidden = false; }; grid.append(u); }
   for (const it of SHOP[kastTab]) {
     if (kastTab === 'diver') { const d = DIVERS.find(x => x.id === it.id), open = S.divers.includes(it.id) || diverOpen(d), on = S.diver === it.id, el = document.createElement('div');
       let need = ''; if (!open) { const [k, n] = Object.entries(it.need)[0]; need = `<small>🔒 ${NEEDTXT[k].replace('{n}', n)} (${Math.min(needHave(k), n)}/${n})</small>`; }
