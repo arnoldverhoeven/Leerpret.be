@@ -170,6 +170,11 @@ jobs:
           PY
           VERSION=$(node -p "require('../../package.json').version")
           AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          # Pakketten vooraf ophalen; bij een haperende download opnieuw met een lege cache
+          for i in 1 2 3; do
+            xcodebuild -resolvePackageDependencies -project App.xcodeproj -scheme App > "$RUNNER_TEMP/pakketten.log" 2>&1 && break
+            tail -n 5 "$RUNNER_TEMP/pakketten.log"; rm -rf ~/Library/Caches/org.swift.swiftpm; sleep 10
+          done
           xcodebuild -project App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
             CURRENT_PROJECT_VERSION="$VERSION_CODE" MARKETING_VERSION="$VERSION" \
