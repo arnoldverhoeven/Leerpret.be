@@ -1,0 +1,9 @@
+{
+  "appId": "be.agvit.wisselweek",
+  "appName": "Wisselweek",
+  "webDir": "www",
+  "backgroundColor": "#ffffff",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never", "scrollEnabled": false },
+  "plugins": { "SplashScreen": { "launchAutoHide": true, "launchShowDuration": 800, "backgroundColor": "#234a70" } }
+}

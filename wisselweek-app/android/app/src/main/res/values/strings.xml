@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Wisselweek</string>
+    <string name="title_activity_main">Wisselweek</string>
+    <string name="package_name">be.agvit.wisselweek</string>
+    <string name="custom_url_scheme">be.agvit.wisselweek</string>
+</resources>
