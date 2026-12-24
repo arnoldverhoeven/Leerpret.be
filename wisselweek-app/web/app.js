@@ -10,7 +10,7 @@ const near=n=>{const d=n-today();return d==0?'vandaag':d==1?'morgen':d<7?WDL[wd(
 const eur=c=>new Intl.NumberFormat('nl-BE',{style:'currency',currency:'EUR'}).format(c/100),tf=t=>{const[h,m]=(t||'18:00').split(':');return(+h*60+ +m)/1440};
 /* ---------- prijzen: hier aanpassen ---------- */
 const PRICE={year:4999,month:799,trial:14};
-const COL=[['light-dark(#234a70,#3b6a96)','#fff'],['#f6cdd3','#45242b'],['#a9cbe8','#142f47'],['#4a7aa5','#fff'],['#d6dbe8','#262d45']];
+const COL=[['var(--ld18)','#fff'],['#f6cdd3','#45242b'],['#a9cbe8','#142f47'],['#4a7aa5','#fff'],['#d6dbe8','#262d45']];
 const RH=[['week','Week om week','7-7'],['2-2-3','2-2-3'],['3-2-3','3-2-3'],['2-2-5-5','2-2-5-5'],['wk','Om de 2 weken een weekend'],['n','Om de x dagen'],['seq','Eigen ritme in cijfers'],['grid','Zelf dagen aantikken']];
 const handL=n=>[['give',`Wie ${n} heeft, brengt`],['take',`Wie ${n} krijgt, komt halen`],['school','Via school of opvang']],CAT=['School','Kledij','Hobby','Opvang','Andere'];
 /* ---------- rekenkern ---------- */
