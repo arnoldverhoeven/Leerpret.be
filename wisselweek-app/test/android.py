@@ -28,11 +28,16 @@ def taken(): print('taken:', [l.strip()[:150] for l in a('shell','dumpsys','acti
 for ronde in (2,3):
     a('shell','am','force-stop',P); a('shell','input','keyevent','KEYCODE_HOME'); time.sleep(2)
     a('shell','monkey','-p',P,'-c','android.intent.category.LAUNCHER','1'); time.sleep(15)
-    if '>' and 'Google' not in boom(): tik('Begin met jouw gezin'); time.sleep(3)
+    foto(f'app{ronde}')
+    if 'Verder met Google' not in boom(): tik('Begin met jouw gezin'); time.sleep(4)
+    foto(f'account{ronde}')
     tik('Google'); time.sleep(20); foto(f'google{ronde}'); print(ronde,'google open',voor()); taken()
+    if ronde==2 and 'Google' in boom(): pass
     # de browser stuurt na het inloggen deze link; de code is bewust ongeldig
     print(a('shell',"am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d 'be.agvit.wisselweek://login?code=test-ongeldig'").strip())
     for w in (2,6): time.sleep(w); foto(f'terug{ronde}'); print(ronde,'terug',voor())
     taken(); print(re.findall(r'text="([^"]+)"',boom())[:30])
+for t in ('Kalender','Kosten','Berichten'): tik(t); time.sleep(3); foto(t.lower())
+print('webweergave', re.findall(r'versionName=\S+',a('shell','dumpsys','package','com.google.android.webview'))[:1])
 print('fouten:', [l[:220] for l in a('logcat','-d').splitlines() if re.search(r'Capacitor|Browser|CustomTab',l) and re.search(r' [EW] ',l)][:20])
 print('crash:', [l for l in a('logcat','-d','-b','crash').splitlines() if P in l][:10])
