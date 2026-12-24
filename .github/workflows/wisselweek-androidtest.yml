@@ -3,7 +3,7 @@ name: Wisselweek test Android
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -25,8 +25,10 @@ jobs:
           arch: x86_64
           profile: pixel_6
           script: adb install -r apks/universal.apk && python3 wisselweek-app/test/android.py
-      - uses: actions/upload-artifact@v4
+      - name: Beelden op tak test-wisselweek
         if: always()
-        with:
-          name: beelden
-          path: beelden
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd beelden && git init -q -b test-wisselweek && git config user.name a && git config user.email a@a.a && git add -A && git commit -qm beelden
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" test-wisselweek
