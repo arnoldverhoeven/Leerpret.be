@@ -17,21 +17,22 @@ def tik(t):
         time.sleep(3)
     print('NIET GEVONDEN',t); print(re.findall(r'text="([^"]+)"',boom())[:40]); return 0
 def voor(): return re.findall(r'mCurrentFocus=.*|topResumedActivity=.*',a('shell','dumpsys','activity','activities')+a('shell','dumpsys','window'))[:2]
-a('logcat','-c'); a('shell','monkey','-p',P,'-c','android.intent.category.LAUNCHER','1'); time.sleep(20); foto('start'); print('start',voor())
-print(re.findall(r'text="([^"]+)"',boom())[:30])
-tik('Google'); time.sleep(12); foto('na-google'); print('na google',voor()); print(re.findall(r'text="([^"]+)"',boom())[:25])
-# Chrome kan eerst om instellingen vragen
-for t in ('Use without an account','No thanks','Accept'):
-    if t.lower() in boom().lower(): tik(t); time.sleep(6); foto('chrome'); print(voor())
-time.sleep(5); foto('google-pagina'); print('google-pagina',voor()); print(re.findall(r'text="([^"]+)"',boom())[:25])
+a('logcat','-c')
+# Chrome eenmalig instellen, zoals op een gewone telefoon
+a('shell',"am start -a android.intent.action.VIEW -d https://wisselweek.be com.android.chrome"); time.sleep(25)
+for t in ('Use without an account','No thanks','Got it','Continue'):
+    if t.lower() in boom().lower(): tik(t); time.sleep(6)
+foto('chrome-klaar'); print('chrome',voor())
 # Tweede ronde: Chrome is nu ingesteld, zoals bij een gewone gebruiker
 def taken(): print('taken:', [l.strip()[:150] for l in a('shell','dumpsys','activity','activities').splitlines() if re.search(r'\* Hist|\* Task\{',l)][:14])
 for ronde in (2,3):
     a('shell','am','force-stop',P); a('shell','input','keyevent','KEYCODE_HOME'); time.sleep(2)
-    a('shell','monkey','-p',P,'-c','android.intent.category.LAUNCHER','1'); time.sleep(12)
-    tik('Google'); time.sleep(12); foto(f'google{ronde}'); print(ronde,'google open',voor()); taken()
+    a('shell','monkey','-p',P,'-c','android.intent.category.LAUNCHER','1'); time.sleep(15)
+    if '>' and 'Google' not in boom(): tik('Begin met jouw gezin'); time.sleep(3)
+    tik('Google'); time.sleep(20); foto(f'google{ronde}'); print(ronde,'google open',voor()); taken()
     # de browser stuurt na het inloggen deze link; de code is bewust ongeldig
     print(a('shell',"am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d 'be.agvit.wisselweek://login?code=test-ongeldig'").strip())
     for w in (2,6): time.sleep(w); foto(f'terug{ronde}'); print(ronde,'terug',voor())
     taken(); print(re.findall(r'text="([^"]+)"',boom())[:30])
+print('fouten:', [l[:220] for l in a('logcat','-d').splitlines() if re.search(r'Capacitor|Browser|CustomTab',l) and re.search(r' [EW] ',l)][:20])
 print('crash:', [l for l in a('logcat','-d','-b','crash').splitlines() if P in l][:10])
