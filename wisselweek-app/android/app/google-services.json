@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "269825156960",
+    "project_id": "wisselweek-5cd1f",
+    "storage_bucket": "wisselweek-5cd1f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:269825156960:android:280b7b015ddc1201ce2005",
+        "android_client_info": {
+          "package_name": "be.agvit.wisselweek"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDTpI5QGhLRhQqsRRDlDCHfp-himlWg5fA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

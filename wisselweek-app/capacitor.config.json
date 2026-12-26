@@ -3,8 +3,34 @@
   "appName": "Wisselweek",
   "webDir": "www",
   "backgroundColor": "#ffffff",
-  "android": { "allowMixedContent": false },
-  "ios": { "contentInset": "never", "scrollEnabled": false },
-  "plugins": { "SplashScreen": { "launchAutoHide": true, "launchShowDuration": 800, "backgroundColor": "#234a70" },
-    "LocalNotifications": { "smallIcon": "ic_stat_wisselweek", "iconColor": "#234a70" } }
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "launchShowDuration": 800,
+      "backgroundColor": "#234a70"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_wisselweek",
+      "iconColor": "#234a70"
+    }
+  },
+  "experimental": {
+    "ios": {
+      "spm": {
+        "swiftToolsVersion": "6.1",
+        "packageTraits": {
+          "@capacitor-firebase/analytics": [
+            "AnalyticsWithoutAdIdSupport"
+          ]
+        }
+      }
+    }
+  }
 }

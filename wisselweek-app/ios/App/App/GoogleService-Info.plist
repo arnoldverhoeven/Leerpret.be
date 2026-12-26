@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>API_KEY</key>
+	<string>AIzaSyBuJ7ddJlnCbaL21MjyXn4ZaLMH1crobjQ</string>
+	<key>GCM_SENDER_ID</key>
+	<string>269825156960</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>be.agvit.wisselweek</string>
+	<key>PROJECT_ID</key>
+	<string>wisselweek-5cd1f</string>
+	<key>STORAGE_BUCKET</key>
+	<string>wisselweek-5cd1f.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:269825156960:ios:eff150d6eee0b8b1ce2005</string>
+</dict>
+</plist>

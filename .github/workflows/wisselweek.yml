@@ -54,10 +54,6 @@ jobs:
           cache: gradle
           cache-dependency-path: wisselweek-app/android/**/*.gradle*
       - run: npm ci
-      - name: Firebase-instellingen klaarzetten (voor meldingen)
-        env:
-          GS: ${{ secrets.WISSELWEEK_GOOGLE_SERVICES }}
-        run: if [ -n "$GS" ]; then printf '%s' "$GS" > android/app/google-services.json; fi
       - run: node build-www.mjs android && npx cap sync android
       - name: Versienaam
         run: echo "VERSION_NAME=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"

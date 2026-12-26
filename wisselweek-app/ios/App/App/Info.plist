@@ -57,5 +57,9 @@
 	<string>Kies een foto van een bonnetje of een schoolbrief.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
+	<false/>
+	<key>GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS</key>
+	<false/>
 </dict>
 </plist>
