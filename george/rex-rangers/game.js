@@ -11,6 +11,7 @@ S.visited.camp = 1;
 if (!DIVERS.some(d => d.id === S.diver)) S.diver = 'george';
 let saveT = 0; const save = () => { saveT = .5; };
 const reallySave = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+addEventListener('lp-save', () => reallySave()); // another language was chosen: save, the page starts again
 const IN_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 if (!IN_APP && !/[?&]app=1/.test(location.search)) S.unlocked = true; // on leerpret.be everything is free; in the app the wildest places are a one-time purchase (?app=1 shows the app version)
 const open_ = Z => Z.free || S.unlocked;
@@ -374,10 +375,11 @@ function openMission(Z, q, onWin, who) {
 }
 // a question is either a sum ({q, a, step}) or multiple choice ({q, opts: [right, ...wrong]})
 function toQ(Qd) { if (Qd.opts) { const right = Qd.opts[0]; return { q: Qd.q, c: shuffleA(Qd.opts).map(t => ({ t, ok: t === right })) }; } return { q: Qd.q, c: choices(Qd.a, Qd.step || 1, Qd.fmt || String, 0) }; }
+const shown = t => String(window.TR ? window.TR(t) : t).length; // how long the text is in the chosen language
 function showQ(q, cb) {
   if (QZ && QZ.kind === 'fuel') $('#qTank').hidden = false;
-  const v = $('#vraag'), box = $('#antw'); v.textContent = q.q; v.classList.toggle('lang', q.q.length > 34); box.innerHTML = ''; let busy = false;
-  for (const c of q.c) { const b = document.createElement('button'); b.textContent = c.t; if (/^\p{Regional_Indicator}{2}$/u.test(c.t)) b.className = 'vlag'; else if (c.t.length > 6) b.className = c.t.length > 14 ? 'klein mini' : 'klein';
+  const v = $('#vraag'), box = $('#antw'); v.textContent = q.q; v.classList.toggle('lang', shown(q.q) > 34); box.innerHTML = ''; let busy = false;
+  for (const c of q.c) { const b = document.createElement('button'), len = shown(c.t); b.textContent = c.t; if (/^\p{Regional_Indicator}{2}$/u.test(c.t)) b.className = 'vlag'; else if (len > 6) b.className = len > 14 ? 'klein mini' : 'klein';
     b.onclick = () => { if (busy || !QZ) return; if (c.ok) { busy = true; b.classList.add('goed'); const ch = CH[QZ.Z.who]; act = { who: QZ.Z.who, t: 0 }; say(pick(ch.good), QZ.Z.who, 2); setTimeout(() => SND[ch.snd](), 250); kidHop = 0; cb(true); }
       else { b.classList.add('fout'); b.disabled = true; SND.bad(); cb(false); } };
     box.append(b); }
@@ -397,7 +399,7 @@ function makeQ(Z) {
     return { q: `${o.name} is ${d} km away. You already flew ${done} km. How far is it still?`, c: choices(d - done, 10, v => v + ' km', 10) }; }
   if (r < .7) { const id = pick(DINOZ).id, d = DINO[id]; if (d.len >= 2 && d.len <= 22) return toQ(lenQ(id)); }
   if (r < .78) { const s = R_(1, 9), d = R_(1, 3), h = v => ((v - 1 + 12) % 12) + 1;
-    return { q: `Your balloon takes off at ${s} o'clock. The trip takes ${d} hour${d > 1 ? 's' : ''}. When do you land?`, c: choices(s + d, 1, v => h(v) + ' o\'clock', 1) }; }
+    return { q: `Your balloon takes off at ${s} o'clock. ${d > 1 ? `The trip takes ${d} hours.` : 'The trip takes 1 hour.'} When do you land?`, c: choices(s + d, 1, v => h(v) + ' o\'clock', 1) }; }
   const tab = (t, a) => ({ q: `${a} × ${t} = ?`, c: choices(a * t, t, String, 1) });
   if (Z.free) { const a = R_(2, 15), b = R_(1, 9); return Math.random() < .5 ? { q: `${a} + ${b} = ?`, c: choices(a + b, 1) } : tab(pick([2, 5, 10]), R_(1, 10)); }
   return Math.random() < .5 ? tab(R_(3, 9), R_(2, 10)) : (() => { const a = R_(20, 60), b = R_(5, 19); return { q: `${a} − ${b} = ?`, c: choices(a - b, 1) }; })();
