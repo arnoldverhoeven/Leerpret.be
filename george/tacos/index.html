@@ -149,6 +149,27 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;overscroll-beha
 }
 @media(max-height:520px){.logo{font-size:88px}#toog p{font-size:17px;margin-bottom:4px}.ing{min-height:60px}.ing img{width:44px}.antw button{min-height:54px}}
 </style>
+<style id="lichte-popups">
+/* Lichtere pop-ups (feedback van George): half doorzichtig, kleiner, en compact in liggende stand */
+#missie{background:rgba(255,251,240,.8)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 0 0 2px rgba(19,52,38,.5),0 4px 12px rgba(0,0,0,.25)!important}
+#melding{background:rgba(16,45,33,.76)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 3px 10px rgba(0,0,0,.3)!important;font-size:16px!important;line-height:1.3!important;padding:8px 16px!important}
+@media (orientation:landscape) and (max-height:540px){
+ #missie{top:calc(52px + env(safe-area-inset-top))!important;padding:4px 12px 4px 8px!important;gap:6px!important;max-width:min(420px,44vw)!important;border-radius:12px!important}
+ #missie .ik{font-size:20px!important}
+ #missie b{font-size:10px!important}
+ #missie span{font-size:13px!important;line-height:1.15!important}
+ #melding{top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;font-size:13px!important;padding:5px 14px!important;max-width:min(440px,48vw)!important;border-radius:12px!important}
+}
+@media (orientation:portrait) and (max-width:640px){
+ #melding{font-size:14px!important;padding:6px 12px!important;max-width:86vw!important}
+ #missie span{font-size:14px!important}
+}
+#praat,#wolkje{background:rgba(255,255,255,.86)!important;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+@media (orientation:landscape) and (max-height:540px){
+ #praat,#wolkje{font-size:13px!important;padding:5px 11px!important;max-width:min(240px,34vw)!important;border-radius:14px!important;line-height:1.2!important}
+}
+@media (orientation:portrait) and (max-width:640px){ #praat{font-size:15px!important;max-width:min(260px,66vw)!important} }
+</style>
 </head>
 <body>
 <canvas id="c" aria-label="3D playground"></canvas>
