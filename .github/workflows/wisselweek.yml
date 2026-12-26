@@ -82,10 +82,20 @@ jobs:
           export ANDROID_KEY_PASSWORD="${ANDROID_KEY_PASSWORD:-$LOS_KEY_PW}"
           # Maven Central sometimes answers 429 (too many requests): try again after a pause
           for i in 1 2 3; do ./gradlew --no-daemon bundleRelease && break; [ $i = 3 ] && exit 1; echo "Opnieuw proberen ($i)..."; sleep 90; done
+          # De vertaaltabel voor foutmeldingen is groter dan de app zelf: apart bewaren en de bundel opnieuw ondertekenen
+          A=app/build/outputs/bundle/release/app-release.aab
+          if [ -n "$ANDROID_KEYSTORE_PATH" ]; then
+            zip -qd $A 'BUNDLE-METADATA/com.android.tools.build.obfuscation/*' 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.EC' 'META-INF/MANIFEST.MF' || true
+            AL=${ANDROID_KEY_ALIAS:-$(keytool -list -keystore "$ANDROID_KEYSTORE_PATH" -storepass:env ANDROID_KEYSTORE_PASSWORD | grep -m1 PrivateKeyEntry | cut -d, -f1)}
+            jarsigner -keystore "$ANDROID_KEYSTORE_PATH" -storepass:env ANDROID_KEYSTORE_PASSWORD -keypass:env ANDROID_KEY_PASSWORD -digestalg SHA-256 -sigalg SHA256withRSA $A "$AL" > /dev/null
+            jarsigner -verify $A | tail -2; ls -la $A
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: wisselweek-app-android-${{ github.run_number }}
-          path: wisselweek-app/android/app/build/outputs/bundle/release/app-release.aab
+          path: |
+            wisselweek-app/android/app/build/outputs/bundle/release/app-release.aab
+            wisselweek-app/android/app/build/outputs/mapping/release/mapping.txt
       - name: App-bundel klaarzetten op tak play-aab-wisselweek (voor de eerste upload in Play Console)
         if: env.UPLOAD == 'true' && env.HAS_KEY == 'true'
         working-directory: ${{ runner.temp }}
