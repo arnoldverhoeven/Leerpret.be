@@ -88,3 +88,9 @@ img,svg{max-width:100%}
 .site-footer .wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:center}
 .site-footer a{color:#fff;text-decoration:none;margin-right:18px;font-weight:700}
 .site-footer small{opacity:.8}
+/* logo (Dec 2026) */
+.brand picture{display:block;line-height:0}
+.brand img.logo{height:48px;width:auto;display:block}
+.brand img.logo.logo-sm{height:40px}
+@media (max-width:720px){.brand img.logo{height:38px}}
+@media (max-width:420px){.brand img.logo{height:32px}}
