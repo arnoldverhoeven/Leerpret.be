@@ -199,7 +199,8 @@ function paneel(){
   const p=document.createElement('p'); t.append(p); const hulp=kr(S.verkoper,'kraam')==='hulp';
   const tip=s=>{let e=p.querySelector('.tip');if(!e){e=document.createElement('span');e.className='tip';p.append(e);}e.textContent=s;};
   if(k.stap==='maak'){
-    p.textContent=`Make the taco with ${k.g.map(g=>ING[g].naam.toLowerCase()).join(', ').replace(/, ([^,]*)$/,' and $1')}`;
+    const T_=window.TR||(x=>x), en_={nl:' en ',fr:' et ',de:' und ',es:' y ',it:' e ',pt:' e '}[window.LP_LANG]||' and ', kl_=window.LP_LANG==='de'?(x=>x):(x=>x.toLowerCase());
+    p.textContent=`Make the taco with ${k.g.map(g=>kl_(T_(ING[g].naam))).join(', ').replace(/, ([^,]*)$/,en_+'$1')}`;
     const r=document.createElement('div');r.className='ings';t.append(r);
     INGS.forEach(g=>{const b=document.createElement('button');b.className='ing'+(K.vul[g]?' klaar':'');b.dataset.g=g;b.innerHTML=`<img alt="" src="${ICO[g]}">${ING[g].naam}`;b.onclick=()=>{ if(K.rij[0]!==k||k.stap!=='maak')return; if(!k.g.includes(g)){fout(k);return;} K.vul[g]=1;K.pop=1;snd.plop();b.classList.add('klaar'); if(k.g.every(q=>K.vul[q])){k.stap='reken';setTimeout(()=>K.rij[0]===k&&paneel(),350);} };r.append(b);});
   } else if(k.stap==='reken'){
@@ -236,7 +237,7 @@ function naarKleed(){ toon_('kleed'); tekenKleed(); }
 function tekenKleed(){
   const l=KIDS[kl]; $('klNaam').textContent=l.naam; const o=$('klOpt'); o.innerHTML='';
   const zet=(k,v)=>{l[k]=v;snd.klik();if(k!=='raap'&&k!=='kraam')kinderen[kl].bouw();schrijf('tacos-looks',KIDS.map(({naam,...r})=>r));const s=$('kleed').querySelector('.paneel'),y=s.scrollTop;tekenKleed();s.scrollTop=y;};
-  const rij=(t,k,arr,fn)=>{const h=document.createElement('span');h.className='lab';h.textContent=t;const r=document.createElement('div');r.className='stalen';arr.forEach((a,i)=>r.append(fn(a,i,k)));o.append(h,r);};
+  const rij=(t,k,arr,fn)=>{const h=document.createElement('span');h.className='lab';h.textContent=t;const r=document.createElement('div');r.className='stalen';arr.forEach((a,i)=>{const q=fn(a,i,k);if(!q.textContent)q.setAttribute('aria-label',h.textContent+' '+(i+1));r.append(q);});o.append(h,r);};
   const kleur=(a,i,k)=>{const b=document.createElement('button');b.className='staal'+(l[k]===i?' aan':'');b.style.background=a;b.setAttribute('aria-label',k+' '+(i+1));b.onclick=()=>zet(k,i);return b;};
   const chip=(v,tx,k)=>{const b=document.createElement('button');b.className='chip'+(l[k]===v?' aan':'');b.textContent=tx;b.onclick=()=>zet(k,v);return b;};
   rij('Hair','haar',HAAR,(a,i,k)=>chip(a,HAARNAAM[a]||a,k)); rij('Hair colour','hk',HAARKLEUR,kleur); rij('Skin','huid',HUID,kleur); rij('Sweater','trui',TRUI,kleur);
