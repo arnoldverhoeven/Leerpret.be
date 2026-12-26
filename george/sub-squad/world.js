@@ -104,7 +104,7 @@ const QUESTS = {
       ask() { return { q: 'Each egg hatches 2 baby turtles. You found 3 eggs. How many baby turtles?', a: 6, step: 2 }; } },
     { title: 'Warm pearls', icon: '🔮', type: 'collect', mesh: 'fire', need: 5, high: true, text: n => `Ride the warm vents up to the glowing pearls (${n}/5)`,
       intro: 'Swim into a warm vent to float up high and grab 5 glowing pearls!',
-      ask() { const k = R_(1, 2); return { q: `You have 5 pearls. Grandpa sneezes and ${k} roll${k > 1 ? '' : 's'} away. How many are left?`, a: 5 - k, step: 1 }; } },
+      ask() { const k = R_(1, 2); return { q: `You have 5 pearls. Grandpa sneezes and ${k > 1 ? `${k} roll away.` : '1 rolls away.'} How many are left?`, a: 5 - k, step: 1 }; } },
     { title: 'Turtle school', icon: '🐢', type: 'visit', mesh: 'babydragon', need: 3, text: n => `Help the baby turtles with their homework (${n}/3)`,
       intro: 'My grandchildren have math homework. Can you help all 3?',
       ask() { const t = R_(3, 9), a = R_(2, 6); return { q: `Blub! What is ${a} × ${t}?`, a: a * t, step: t }; } }
