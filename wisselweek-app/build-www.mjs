@@ -4,5 +4,6 @@ import { cpSync, rmSync, existsSync, readFileSync, writeFileSync } from 'node:fs
 if (existsSync('www')) rmSync('www', { recursive: true });
 cpSync('web', 'www', { recursive: true });
 const p = process.argv[2], push = p === 'ios' || (p === 'android' && existsSync('android/app/google-services.json'));
-if (push) writeFileSync('www/instellingen.js', readFileSync('www/instellingen.js', 'utf8') + 'window.WISSELWEEK.push=true;\n');
+const meet = p === 'ios' ? existsSync('ios/App/App/GoogleService-Info.plist') : push; // Google Analytics, na toestemming
+if (push || meet) writeFileSync('www/instellingen.js', readFileSync('www/instellingen.js', 'utf8') + (push ? 'window.WISSELWEEK.push=true;\n' : '') + (meet ? 'window.WISSELWEEK.meet=true;\n' : ''));
 console.log('www klaar', p ?? '', push ? 'met meldingen' : 'zonder meldingen');
