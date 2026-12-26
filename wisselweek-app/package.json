@@ -1,6 +1,6 @@
 {
   "name": "wisselweek-app",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Wisselweek - app voor Android en iOS",
   "scripts": {
@@ -13,6 +13,7 @@
     "@capacitor/browser": "9.0.3",
     "@capacitor/core": "9.2.1",
     "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/local-notifications": "^9.0.1",
     "@capacitor/share": "9.0.3",
     "@capacitor/splash-screen": "9.0.3",
     "apple-login": "file:plugins/apple-login"

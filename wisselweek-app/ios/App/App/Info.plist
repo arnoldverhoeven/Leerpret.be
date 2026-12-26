@@ -52,9 +52,9 @@
 		<key>CFBundleURLSchemes</key><array><string>be.agvit.wisselweek</string></array>
 	</dict></array>
 	<key>NSCameraUsageDescription</key>
-	<string>Met de camera maak je een foto van een bonnetje bij een gedeelde kost.</string>
+	<string>Met de camera maak je een foto van een bonnetje of een schoolbrief.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Kies een foto van een bonnetje om bij een gedeelde kost te bewaren.</string>
+	<string>Kies een foto van een bonnetje of een schoolbrief.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 </dict>
