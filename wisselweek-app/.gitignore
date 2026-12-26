@@ -6,3 +6,4 @@ android/app/src/main/assets/capacitor*.json
 ios/App/App/public/
 ios/App/App/capacitor.config.json
 ios/App/App/config.xml
+android/app/google-services.json

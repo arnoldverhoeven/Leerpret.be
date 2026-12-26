@@ -54,7 +54,11 @@ jobs:
           cache: gradle
           cache-dependency-path: wisselweek-app/android/**/*.gradle*
       - run: npm ci
-      - run: node build-www.mjs && npx cap sync android
+      - name: Firebase-instellingen klaarzetten (voor meldingen)
+        env:
+          GS: ${{ secrets.WISSELWEEK_GOOGLE_SERVICES }}
+        run: if [ -n "$GS" ]; then printf '%s' "$GS" > android/app/google-services.json; fi
+      - run: node build-www.mjs android && npx cap sync android
       - name: Versienaam
         run: echo "VERSION_NAME=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
       - name: Ondertekensleutel klaarzetten
@@ -128,7 +132,7 @@ jobs:
           cache: npm
           cache-dependency-path: wisselweek-app/package-lock.json
       - run: npm ci
-      - run: node build-www.mjs && npx cap sync ios
+      - run: node build-www.mjs ios && npx cap sync ios
       - name: Controlebouw (zonder ondertekening)
         if: env.UPLOAD != 'true' || env.HAS_ASC != 'true'
         working-directory: wisselweek-app/ios/App
@@ -172,6 +176,9 @@ jobs:
           if 'APPLE_ID_AUTH' not in caps:
               call('POST', '/v1/bundleIdCapabilities', {'data': {'type': 'bundleIdCapabilities', 'attributes': {'capabilityType': 'APPLE_ID_AUTH', 'settings': [{'key': 'APPLE_ID_AUTH_APP_CONSENT', 'options': [{'key': 'PRIMARY_APP_CONSENT'}]}]}, 'relationships': {'bundleId': {'data': {'type': 'bundleIds', 'id': bid}}}}})
               print('Inloggen met Apple aangezet')
+          if 'PUSH_NOTIFICATIONS' not in caps:
+              call('POST', '/v1/bundleIdCapabilities', {'data': {'type': 'bundleIdCapabilities', 'attributes': {'capabilityType': 'PUSH_NOTIFICATIONS'}, 'relationships': {'bundleId': {'data': {'type': 'bundleIds', 'id': bid}}}}})
+              print('Meldingen aangezet')
           PY
           VERSION=$(node -p "require('../../package.json').version")
           AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
