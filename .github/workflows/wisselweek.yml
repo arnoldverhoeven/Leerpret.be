@@ -133,6 +133,7 @@ jobs:
         if: env.UPLOAD != 'true' || env.HAS_ASC != 'true'
         working-directory: wisselweek-app/ios/App
         run: |
+          for i in 1 2 3; do xcodebuild -resolvePackageDependencies -project App.xcodeproj -scheme App > pakketten.log 2>&1 && break; tail -n 3 pakketten.log; rm -rf ~/Library/Caches/org.swift.swiftpm; sleep 10; done
           xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { grep -E "error" build.log | head -60; exit 1; }
           tail -n 3 build.log
       - name: Archiveren en uploaden naar TestFlight

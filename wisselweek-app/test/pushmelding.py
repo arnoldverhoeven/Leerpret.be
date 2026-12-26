@@ -13,8 +13,8 @@ def js(x):
 a('shell','pm','grant',P,'android.permission.POST_NOTIFICATIONS')
 print('rechten',js("window.LN=Capacitor.registerPlugin?Capacitor.registerPlugin('LocalNotifications'):Capacitor.Plugins.LocalNotifications,LN.requestPermissions()"))
 import base64
-print('meet', js("Capacitor.registerPlugin('FirebaseAnalytics').setEnabled({enabled:true}).then(()=>Capacitor.registerPlugin('FirebaseAnalytics').logEvent({name:'test_emulator',params:{}})).then(()=>'ok',e=>String(e))"))
-tok=js("new Promise((r,f)=>{const N=Capacitor.registerPlugin('PushNotifications');window.__N=N;N.createChannel({id:'gezin',name:'Berichten en vragen',importance:4});N.addListener('registration',x=>r(x.value));N.addListener('registrationError',e=>r('FOUT '+JSON.stringify(e)));N.requestPermissions().then(()=>N.register());setTimeout(()=>r('GEEN TOKEN'),50000)})")
+print('meet', js("Capacitor.Plugins.FirebaseAnalytics.setEnabled({enabled:true}).then(()=>Capacitor.Plugins.FirebaseAnalytics.logEvent({name:'test_emulator',params:{}})).then(()=>'ok',e=>String(e))"))
+tok=js("new Promise((r,f)=>{const N=Capacitor.Plugins.PushNotifications;window.__N=N;N.createChannel({id:'gezin',name:'Berichten en vragen',importance:4});N.addListener('registration',x=>r(x.value));N.addListener('registrationError',e=>r('FOUT '+JSON.stringify(e)));N.requestPermissions().then(()=>N.register());setTimeout(()=>r('GEEN TOKEN'),50000)})")
 print('token', str(tok)[:14]); d='/tmp/tok'; os.makedirs(d,exist_ok=True); open(d+'/token.txt','w').write(json.loads(tok))
 s.run(f"cd {d} && git init -q -b push-test && git config user.name a && git config user.email a@a.a && git add -A && git commit -qm t && git push -q -f https://x-access-token:{os.environ['GH_TOKEN']}@github.com/{os.environ['GITHUB_REPOSITORY']}.git push-test",shell=True)
 a('shell','input','keyevent','KEYCODE_HOME')
