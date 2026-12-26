@@ -71,7 +71,7 @@ function measureQ(lvl) {
   if (k === 0) { const w = R_(5, 9), g = w + R_(6, lvl < 2 ? 10 : 25); return Qm(`The wall is ${w} m away. The goal is ${g} m away. How far is it from the wall to the goal?`, g - w, `${g} − ${w} = ${g - w} metres`, v => v + ' m'); }
   if (k === 1) { const a = R_(3, 9) * (lvl < 2 ? 1 : 5), b = R_(2, 9) * (lvl < 2 ? 1 : 5); return Qm(`You dribble ${a} m and then ${b} m more. How far did you dribble?`, a + b, `${a} + ${b} = ${a + b} metres`, v => v + ' m'); }
   if (k === 2) { const L = pick(lvl < 2 ? [20, 30, 40, 60] : [50, 70, 90, 100, 120]); return Qm(`The pitch is ${L} m long. How far is it to the middle line?`, L / 2, `Half of ${L} is ${L} ÷ 2 = ${L / 2}`, v => v + ' m', [5, -5, 10, -10]); }
-  const n = R_(2, lvl < 2 ? 4 : 9), w = pick([2, 3, 5]); return Qm(`${n} cones stand ${w} m apart in a line, from the first to the last. How long is the line?`, (n - 1) * w, `${n} cones have ${n - 1} gap${n - 1 === 1 ? '' : 's'}: ${n - 1} × ${w} = ${(n - 1) * w} metres`, v => v + ' m');
+  const n = R_(2, lvl < 2 ? 4 : 9), w = pick([2, 3, 5]); return Qm(`${n} cones stand ${w} m apart in a line, from the first to the last. How long is the line?`, (n - 1) * w, (n - 1 === 1 ? `2 cones have 1 gap: 1 × ${w} = ${w} metres` : `${n} cones have ${n - 1} gaps: ${n - 1} × ${w} = ${(n - 1) * w} metres`), v => v + ' m');
 }
 function patternQ(lvl) {
   const step = pick([[1, 2], [2, 5], [2, 5, 10], [3, 4, 5, 10], [3, 4, 6, 25], [6, 7, 8, 9, 25, 50]][Math.min(5, lvl)]), down = lvl >= 2 && Math.random() < .3;

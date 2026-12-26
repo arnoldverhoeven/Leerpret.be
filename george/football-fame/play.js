@@ -10,7 +10,7 @@ const NUMTEX = {}; const numTex = (s, col = '#13203d', bg = '#ffffff') => NUMTEX
 const mgEl = $('#mg'), mgA = [...$('#mgA').children];
 function mgAsk(title, prog, Q, onPick) {
   $('#mgT').textContent = title; $('#mgN').textContent = prog; $('#mgQ').textContent = Q.q; { const t = tipOf(Q), el = $('#mgTip'); el.textContent = t ? '💡 ' + t : ''; el.hidden = !t; } mgEl.hidden = false;
-  $('#mgA').classList.toggle('klein', Q.o.some(s => s.length > 5));
+  $('#mgA').classList.toggle('klein', Q.o.some(s => String(window.TR ? window.TR(s) : s).length > 5));
   mgA.forEach((b, i) => { b.className = ''; b.innerHTML = esc(Q.o[i]); b.disabled = false; b.onclick = () => { if (b.disabled) return; mgA.forEach(x => x.disabled = true); const ok = Q.o[i] === Q.a; b.classList.add(ok ? 'goed' : 'fout');
     if (!ok) { mgA.forEach((x, j) => { if (Q.o[j] === Q.a) x.classList.add('goed'); }); $('#mgQ').textContent = Q.learn; $('#mgTip').hidden = true; SND.wrong(); } else SND.good(); onPick(i, ok); }; });
 }
@@ -111,13 +111,13 @@ function dribbleTick(dt) {
       if (c.n === m.seq[m.k]) { c.got = 1; c.pop = 1; m.k++; SND.good(); burst(add(c.p, [0, 1.5, 0]), 16); say(String(c.n) + '!', 'me', .9);
         if (m.k >= m.seq.length) { m.done = true; SND.win(); banner('All numbers! 🎉', 'Now SHOOT into the goal! ⚽', 2200); } }
       else if (!c.bump || time - c.bump > 2) { c.bump = time; SND.wrong(); m.t -= 2; say(`That's ${c.n}! Count in ${m.step}s: ${m.seq[m.k]} is next.`, 'me', 2.2); shake = .05; } } }
-  if (m.t <= 0 && !m.done) { const got = m.k; exitMG(); showResult('⏱ Time is up!', `<p style="text-align:center">You collected <b>${got} of 5</b> numbers.</p><p class="leer">Counting in ${m.step}s: ${m.seq.join(', ')}</p>`, got * rewardMult(), got >= 3 ? 1 : 0); }
+  if (m.t <= 0 && !m.done) { const got = m.k; exitMG(); showResult('⏱ Time is up!', `<p style="text-align:center">You collected ${got} of 5 numbers.</p><p class="leer">Counting in ${m.step}s: ${m.seq.join(', ')}</p>`, got * rewardMult(), got >= 3 ? 1 : 0); }
 }
 function dribbleGoal(g, b) {
   const m = MG; if (!m.done || g.name !== 'west') { setTimeout(() => { b.inNet = null; }, 800); return; }
   SND.cheer(); crowdJump = 2.5; flash(); burst([g.x, 1.4, g.z], 40); banner('GOAL! ⚽', 'Number dribble complete!');
   const left = Math.max(0, Math.ceil(m.t)); MG.onGoal = () => {};
-  stick('dribble'); setTimeout(() => { exitMG(); S.trained.dribble = (S.trained.dribble || 0) + 1; showResult('🏆 Super dribble!', `<p style="text-align:center">You counted in <b>${m.step}s</b> and scored with <b>${left}</b> seconds left!</p><p class="leer">${m.seq.join(' → ')}</p>`, 12 * rewardMult(), 3 + (left >= 20 ? 1 : 0)); }, 1600);
+  stick('dribble'); setTimeout(() => { exitMG(); S.trained.dribble = (S.trained.dribble || 0) + 1; showResult('🏆 Super dribble!', `<p style="text-align:center">You counted in ${m.step}s and scored with ${left} seconds left!</p><p class="leer">${m.seq.join(' → ')}</p>`, 12 * rewardMult(), 3 + (left >= 20 ? 1 : 0)); }, 1600);
 }
 
 /* ---------- sprint race: every right answer is a turbo boost ---------- */

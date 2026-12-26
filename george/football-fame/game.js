@@ -9,6 +9,7 @@ S = Object.assign({ coins: 30, stars: 0, club: 0, clubs: [0], name: 'GEORGE', nu
   home: 'flat', homes: ['flat'], rides: [], ride: null, pets: [], pet: null, saved: 0, unlocked: false, matches: 0, wins: 0, goals: 0, trained: {}, introDone: 0, offerSeen: -1, best: {} }, S);
 let saveT = 0; const save = () => { saveT = .5; };
 const reallySave = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+addEventListener('lp-save', () => reallySave()); // another language was chosen: save, the page starts again
 const IN_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 if (!IN_APP) S.unlocked = true; // on leerpret.be everything is free; in the app the big clubs, villa, castle, fast rides and fun kits are a one-time purchase
 const open_ = it => !it || !it.pay || S.unlocked;
