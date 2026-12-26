@@ -25,6 +25,7 @@ S = Object.assign({ stars: 0, sheep: [], fuel: 100, visited: {}, quest: {}, secr
 S.visited.cheese = 1;
 let saveT = 0; const save = () => { saveT = .5; };
 const reallySave = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+addEventListener('lp-save', () => reallySave()); // another language was chosen: save, the page starts again
 const IN_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 if (!IN_APP) S.unlocked = true; // on leerpret.be everything is free; in the app the far planets are a one-time purchase
 const open_ = p => p.free || S.unlocked;
@@ -248,10 +249,11 @@ function openMission(p, q, onWin, who) {
   const Qd = q.ask(), fmt = Qd.fmt || String;
   showQ({ q: Qd.q, c: choices(Qd.a, Qd.step || 1, fmt, 0) }, ok => { if (ok) { SND.good(); setTimeout(() => { closePanels(); onWin(); }, 800); } else say(pick(CH[p.who].bad), who || p.who, 2.2); });
 }
+const shown = t => String(window.TR ? window.TR(t) : t).length; // how long the text is in the chosen language
 function showQ(q, cb) {
   if (QZ && QZ.kind === 'fuel') $('#qTank').hidden = false;
-  const v = $('#vraag'), box = $('#antw'); v.textContent = q.q; v.classList.toggle('lang', q.q.length > 34); box.innerHTML = ''; let busy = false;
-  for (const c of q.c) { const b = document.createElement('button'); b.textContent = c.t; if (c.t.length > 6) b.className = 'klein';
+  const v = $('#vraag'), box = $('#antw'); v.textContent = q.q; v.classList.toggle('lang', shown(q.q) > 34); box.innerHTML = ''; let busy = false;
+  for (const c of q.c) { const b = document.createElement('button'), len = shown(c.t); b.textContent = c.t; if (len > 6) b.className = len > 14 ? 'klein mini' : 'klein';
     b.onclick = () => { if (busy || !QZ) return; if (c.ok) { busy = true; b.classList.add('goed'); const ch = CH[QZ.p.who]; act = { who: QZ.p.who, t: 0 }; say(pick(ch.good), QZ.p.who, 2); setTimeout(() => SND[ch.snd](), 250); blipHop = 0; cb(true); }
       else { b.classList.add('fout'); b.disabled = true; SND.bad(); cb(false); } };
     box.append(b); }
@@ -267,7 +269,7 @@ function makeQ(p) {
   if (r < .15) { const o = pick(PL.filter(q => q !== p)), d = r10(dist(p.pos, o.pos) - p.r - o.r), flown = r10(d * (.2 + Math.random() * .6)) % d || 10;
     return { q: `${o.name} is ${d} km away. You already flew ${flown} km. How many km are left?`, c: choices(d - flown, 10, v => v + ' km', 10) }; }
   if (r < .27) { const s = R_(1, 9), d = R_(1, 3), h = v => ((v - 1 + 12) % 12) + 1;
-    return { q: `You blast off at ${s} o'clock. The trip takes ${d} hour${d > 1 ? 's' : ''}. When do you land?`, c: choices(s + d, 1, v => h(v) + ' o\'clock', 1) }; }
+    return { q: `You blast off at ${s} o'clock. ${d > 1 ? `The trip takes ${d} hours.` : 'The trip takes 1 hour.'} When do you land?`, c: choices(s + d, 1, v => h(v) + ' o\'clock', 1) }; }
   const tab = (t, a) => ({ q: `${a} × ${t} = ?`, c: choices(a * t, t, String, 1) });
   switch (p.id) {
     case 'cheese': { const a = R_(2, 12), b = R_(1, 9); return { q: `${a} + ${b} = ?`, c: choices(a + b, 1) }; }
