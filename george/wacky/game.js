@@ -9,9 +9,9 @@ const schud = a => { a=a.slice(); for(let i=a.length;i-->1;){const j=Math.floor(
 const IN_APP = !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 
 /* ---------- talen ---------- */
-let TAAL = lees('wacky-taal', /^nl/i.test(navigator.language||'')?'nl':'en');
+let TAAL = window.LP_LANG ? (window.LP_LANG==='nl'?'nl':'en') : lees('wacky-taal', /^nl/i.test(navigator.language||'')?'nl':'en');
 const TXT = {
- nl:{ speel:'Spelen', samen:'Samen spelen', kleed:'Mijn look', taal:'English', geluidAan:'Geluid aan', geluidUit:'Geluid uit', menu:'Menu',
+ nl:{ speel:'Spelen', samen:'Samen spelen', kleed:'Mijn look', taal:'🌐 Taal', geluidAan:'Geluid aan', geluidUit:'Geluid uit', menu:'Menu',
   schelpjes:'schelpjes', wezens:'beestjes', wezen1:'beestje',
   ei:'Eierkraam', fusie:'Mengmachine', boom:'Weetjesboom', weeg:'Weegschaal', klok:'Klokkentoren', boot:'Boot', boek:'Verzamelboek', kast:'Kledingkraam', open:'Open: {n}', volle:'Volledige versie', cadeau:'Cadeau geven', cadeauUit:'Geef een van je beestjes aan een vriend. Hij verhuist naar hun eiland.', cadeauNaar:'Aan wie?', cadeauWeg:'Je gaf het aan {n}!', cadeauKrijg:'Een cadeau van {n}!', cadeauGeenVriend:'Er is nog geen vriend op het eiland.', nieuweWereld:'{e} is open! Neem de boot.', nogNodig:'Ontdek nog {n} dieren', groot:'Grote wereld',
   kastTitel:'Kledingkraam', kastUit:'Kies een beestje en koop iets leuks om aan te trekken!', kastKies:'Voor wie?', kastAan:'Aan!', kastWeg:'Uittrekken', kastGeen:'Je hebt nog geen beestjes. Koop eerst een ei!', vrKast:'Je hebt {s} schelpjes. De {i} kost {p}. Hoeveel schelpjes hou je over?', kastNodig:'Je hebt {s} schelpjes, maar de {i} kost {p}. Hoeveel heb je nog nodig?', kastKlaar:'Staat goed!', eiOpen:'Ei openen!',
@@ -34,7 +34,7 @@ const TXT = {
   klHaar:'Haar', klHaarKl:'Haarkleur', klHuid:'Huid', klTrui:'Trui', klKlaar:'Klaar',
   spNaam:'Kies je spelersnaam', spNaamUit:'Zo zien je vrienden jou. Elke naam bestaat maar één keer.', spNeem:'Deze wil ik', spAnder:'Andere naam', spBezet:'Die naam is al bezet. Kies een andere.', spGeenNet:'Geen verbinding. Samen spelen werkt alleen met internet.',
   spMenu:'Samen spelen', spMenuUit:'Speel samen met vrienden op hun gsm, tablet of computer. Jullie lopen samen rond op één eiland, rapen schelpjes en zwaaien naar elkaar.', spNieuw:'Mijn eiland openen', spMee:'Naar een vriend', spCode:'Typ de code van je vriend', spMeedoen:'Meedoen', spTerug:'Terug', spVerbind:'Verbinden…', spCodeGeef:'Geef deze code aan je vrienden', spSpelen:'Op het eiland: {n}', spStart:'Naar het eiland!', spStop:'Stoppen', spGeen:'Geen eiland gevonden met code {c}.', spVol:'Dit eiland is al vol (4 spelers).', spWeg:'{n} is weg.', spErbij:'{n} is er!', spGastEi:'Je ei wacht thuis op je eigen eiland.', spGastMix:'Mengen kan alleen op je eigen eiland.', spHost:'Gastheer', spHernoem:'Andere naam kiezen', spEen:'Een code heeft 4 letters.', spFout:'Verbinden lukt niet. Is er internet?', spEindeHost:'Het eiland van je vriend is gesloten.' },
- en:{ speel:'Play', samen:'Play together', kleed:'My look', taal:'Nederlands', geluidAan:'Sound on', geluidUit:'Sound off', menu:'Menu',
+ en:{ speel:'Play', samen:'Play together', kleed:'My look', taal:'🌐 Language', geluidAan:'Sound on', geluidUit:'Sound off', menu:'Menu',
   schelpjes:'shells', wezens:'critters', wezen1:'critter',
   ei:'Egg Shop', fusie:'Mix Machine', boom:'Fact Tree', weeg:'Scale', klok:'Clock Tower', boot:'Boat', boek:'Collection Book', kast:'Dress-Up Shop', open:'Open: {n}', volle:'Full version', cadeau:'Give a gift', cadeauUit:'Give one of your critters to a friend. It moves to their island.', cadeauNaar:'To who?', cadeauWeg:'You gave it to {n}!', cadeauKrijg:'A gift from {n}!', cadeauGeenVriend:'No friend on the island yet.', nieuweWereld:'{e} is unlocked! Take the boat.', nogNodig:'Discover {n} more animals', groot:'Big world',
   kastTitel:'Dress-Up Shop', kastUit:'Pick a critter and buy something fun to wear!', kastKies:'For who?', kastAan:'On!', kastWeg:'Take off', kastGeen:'You have no critters yet. Buy an egg first!', vrKast:'You have {s} shells. The {i} costs {p}. How many shells are left?', kastNodig:'You have {s} shells, but the {i} costs {p}. How many more do you need?', kastKlaar:'Looking good!', eiOpen:'Open the egg!',
@@ -145,12 +145,12 @@ function aai(px,py){ if(toest!=="spel"||!$("venster").hidden)return; let best=nu
 
 /* ---------- schermen ---------- */
 function teksten(){
-  document.documentElement.lang=TAAL; $('bSpeel').textContent=tx('speel'); $('bSamen').textContent=tx('samen'); $('bKleed').textContent=tx('kleed');
+  document.documentElement.lang=window.LP_LANG||TAAL; $('bSpeel').textContent=tx('speel'); $('bSamen').textContent=tx('samen'); $('bKleed').textContent=tx('kleed');
   $('bTaal').textContent=tx('taal'); $('bGeluid').textContent=stil?tx('geluidUit'):tx('geluidAan'); $('bMenu').textContent=tx('menu'); labelsOpnieuw(); balk();
 }
-$('bTaal').onclick=()=>{ TAAL=TAAL==='nl'?'en':'nl'; schrijf('wacky-taal',TAAL); snd.klik(); teksten(); if(open&&open.her)open.her(); };
+$('bTaal').onclick=()=>{ snd.klik(); if(window.LP_PICK)window.LP_PICK(); };
 $('bGeluid').onclick=()=>{ stil=!stil; schrijf('wacky-stil',stil); wek(); if(master)master.gain.value=stil?0:.5; teksten(); };
-function naar(t){ toest=t; $('titel').hidden=t!=='titel'; $('kleed').hidden=t!=='kleed'; $('balk').hidden=t!=='spel'; $('bMenu').hidden=t!=='spel'; $('bTaal').hidden=t!=='titel'; $('bGeluid').hidden=t!=='titel'; $('emobalk').hidden=!(t==='spel'&&D); if(t!=='spel'){$('actie').hidden=true;} sluit(); }
+function naar(t){ toest=t; $('titel').hidden=t!=='titel'; $('kleed').hidden=t!=='kleed'; $('balk').hidden=t!=='spel'; $('bMenu').hidden=t!=='spel'; $('bTaal').hidden=true; $('bGeluid').hidden=t!=='titel'; $('emobalk').hidden=!(t==='spel'&&D); if(t!=='spel'){$('actie').hidden=true;} sluit(); }
 $('bSpeel').onclick=()=>{ wek(); snd.klik(); startSpel(); };
 $('bKleed').onclick=()=>{ wek(); snd.klik(); naar('kleed'); tekenKleed(); };
 $('bSamen').onclick=()=>{ wek(); snd.klik(); naarSamen(); };
@@ -524,19 +524,20 @@ function reis(i,stil){ sluit(); KIST=null; kistT=20; EIL=i; if(!KIJK){ S.eil=i; 
 /* ---------- menu ---------- */
 function openMenu(){
   venster(`<h2>${tx('menu')}</h2><div class="rij" style="margin-top:14px;flex-direction:column;align-items:stretch">
-   <button class="knop" id="mTaken">📋 ${tx('taken')}</button>${D&&Object.keys(gasten).length?`<button class="knop" id="mRuil">🔄 ${tx('ruil')}</button><button class="knop" id="mCadeau">🎁 ${tx('cadeau')}</button>`:''}<button class="knop" id="mBoek">📖 ${tx('boek')}</button><button class="knop" id="mKleed">👕 ${tx('kleed')}</button><button class="knop" id="mTaal">🌍 ${tx('taal')}</button><button class="knop" id="mGeluid">🔊 ${stil?tx('geluidUit'):tx('geluidAan')}</button>${volledig?'':`<button class="knop" id="mKoop">🏝️ ${tx('betaalTitel')}</button>`}<button class="knop licht" id="mTitel">🏠 ${D?tx('spStop'):'Wacky Isle'}</button></div>`, openMenu);
-  on('mBoek',openBoek); on('mCadeau',openCadeau); on('mTaken',openTaken); on('mRuil',openRuil); on('mKleed',()=>{naar('kleed');tekenKleed();}); on('mTaal',()=>{$('bTaal').click();openMenu();}); on('mGeluid',()=>{$('bGeluid').click();openMenu();}); on('mKoop',naarBetaal);
+   <button class="knop" id="mTaken">📋 ${tx('taken')}</button>${D&&Object.keys(gasten).length?`<button class="knop" id="mRuil">🔄 ${tx('ruil')}</button><button class="knop" id="mCadeau">🎁 ${tx('cadeau')}</button>`:''}<button class="knop" id="mBoek">📖 ${tx('boek')}</button><button class="knop" id="mKleed">👕 ${tx('kleed')}</button><button class="knop" id="mTaal">${tx('taal')}</button><button class="knop" id="mGeluid">🔊 ${stil?tx('geluidUit'):tx('geluidAan')}</button>${volledig?'':`<button class="knop" id="mKoop">🏝️ ${tx('betaalTitel')}</button>`}<button class="knop licht" id="mTitel">🏠 ${D?tx('spStop'):'Wacky Isle'}</button></div>`, openMenu);
+  on('mBoek',openBoek); on('mCadeau',openCadeau); on('mTaken',openTaken); on('mRuil',openRuil); on('mKleed',()=>{naar('kleed');tekenKleed();}); on('mTaal',()=>$('bTaal').click()); on('mGeluid',()=>{$('bGeluid').click();openMenu();}); on('mKoop',naarBetaal);
   on('mTitel',()=>{ if(D)verlaat(); if(KIJK){ const v=KIJK.van; KIJK=null; EIL=v; } naar('titel'); });
 }
 
 /* ---------- kleedkamer ---------- */
 let mij=null;
+const HAARNAAM={kort:['Kort','Short'],stekels:['Stekels','Spiky'],krullen:['Krullen','Curly'],kuif:['Kuif','Quiff'],pet:['Pet','Cap'],lang:['Lang','Long'],staart:['Paardenstaart','Ponytail'],knotjes:['Knotjes','Buns'],vlechten:['Vlechten','Braids']};
 function tekenKleed(){
   const l=S.look, o=$('klPaneel'); o.innerHTML=`<h2>${tx('kleed')}</h2>`;
   const zet=(k,v)=>{ l[k]=v; snd.klik(); mij.l=l; mij.bouw(); bewaar(); const y=o.scrollTop; tekenKleed(); o.scrollTop=y; if(D)D.kamer.track(); };
-  const rij=(t,k,arr,fn)=>{ const h=document.createElement('span'); h.className='lab'; h.textContent=t; const r=document.createElement('div'); r.className='stalen'; arr.forEach((a,i)=>r.append(fn(a,i,k))); o.append(h,r); };
+  const rij=(t,k,arr,fn)=>{ const h=document.createElement('span'); h.className='lab'; h.textContent=t; const r=document.createElement('div'); r.className='stalen'; arr.forEach((a,i)=>{ const q=fn(a,i,k); if(!q.textContent)q.setAttribute('aria-label',h.textContent+' '+(i+1)); r.append(q); }); o.append(h,r); };
   const kleur=(a,i,k)=>{ const b=document.createElement('button'); b.className='staal'+(l[k]===i?' aan':''); b.style.background=a; b.setAttribute('aria-label',k+' '+(i+1)); b.onclick=()=>zet(k,i); return b; };
-  const chip=(v,i,k)=>{ const b=document.createElement('button'); b.className='chip'+(l[k]===v?' aan':''); b.textContent=v[0].toUpperCase()+v.slice(1); b.onclick=()=>zet(k,v); return b; };
+  const chip=(v,i,k)=>{ const b=document.createElement('button'); b.className='chip'+(l[k]===v?' aan':''); b.textContent=L2(HAARNAAM[v]||[v,v]); b.onclick=()=>zet(k,v); return b; };
   rij(tx('klHaar'),'haar',HAAR,chip); rij(tx('klHaarKl'),'hk',HAARKLEUR,kleur); rij(tx('klHuid'),'huid',HUID,kleur); rij(tx('klTrui'),'trui',TRUI,kleur);
   const k=document.createElement('button'); k.className='knop groot'; k.textContent=tx('klKlaar'); k.onclick=()=>{ snd.klik(); if(S.zoo.length||!S.eerste)startSpel(); else naar('titel'); }; o.append(k);
 }
@@ -580,7 +581,7 @@ function tekenSamen(){
   const f=spFout?`<p class="duFout">${esc(spFout)}</p>`:''; let h='';
   if(spView==='naam') h=`<h2>${tx('spNaam')}</h2><p class="sub">${tx('spNaamUit')}</p><div class="spnaam">${esc(voorstel.join(' '))}</div>${f}<div class="rij"><button class="knop groot" id="sNeem">${tx('spNeem')}</button><button class="knop" id="sAnder">${tx('spAnder')}</button></div>`;
   else if(spView==='menu') h=`<h2>${tx('spMenu')}</h2><p class="sub">${tx('spMenuUit')}</p><div class="spnaam">${esc(ME.naam)}</div>${f}<div class="rij"><button class="knop groot" id="sNieuw">${tx('spNieuw')}</button><button class="knop" id="sMee">${tx('spMee')}</button></div><p style="margin-top:12px"><button class="knop klein licht" id="sHernoem">${tx('spHernoem')}</button></p>`;
-  else if(spView==='code') h=`<h2>${tx('spCode')}</h2><input class="codein" id="sIn" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="code">${f}<div class="rij"><button class="knop groot" id="sJoin">${tx('spMeedoen')}</button><button class="knop licht" id="sTerug">${tx('spTerug')}</button></div>`;
+  else if(spView==='code') h=`<h2>${tx('spCode')}</h2><input class="codein" id="sIn" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code">${f}<div class="rij"><button class="knop groot" id="sJoin">${tx('spMeedoen')}</button><button class="knop licht" id="sTerug">${tx('spTerug')}</button></div>`;
   else if(spView==='wacht') h=`<h2>${tx('spVerbind')}</h2>${f}<div class="rij" style="margin-top:14px"><button class="knop licht" id="sStop">${tx('spStop')}</button></div>`;
   else if(spView==='lobby'){ const namen=[ME.naam+(D.host?' ⭐':''),...Object.values(gasten).map(g=>g.naam+(g.host?' ⭐':''))];
     h=(D.host?`<h2>${tx('spCodeGeef')}</h2><div class="code">${esc(D.code)}</div>`:`<h2>${esc(D.code)}</h2>`)+`<p class="lab">${esc(tx('spSpelen',{n:namen.length}))}</p><div class="spelers">${namen.map(n=>`<div>${esc(n)}</div>`).join('')}</div>${f}<div class="rij"><button class="knop groot" id="sStart" ${D.host||D.zoo?'':'disabled'}>${tx('spStart')}</button><button class="knop licht" id="sStop">${tx('spStop')}</button></div>`; }
@@ -755,6 +756,7 @@ async function begin(){
   requestAnimationFrame(lus);
 }
 let TITELZOO=null; const _zoo=ZOO; ZOO=()=>toest==='titel'&&TITELZOO&&!S.zoo.length?TITELZOO:_zoo();
+addEventListener('lp-save',()=>bewaar());
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ bewaar(); if(AC)AC.suspend(); } else if(AC&&!stil)AC.resume(); });
 for(const t of['gesturestart','gesturechange','gestureend'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
