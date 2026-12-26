@@ -9,6 +9,7 @@ let S = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } cat
 S = Object.assign({ nuts: 0, lv: {}, roam: {}, paint: 'orange', head: 'toaster', owned: ['orange', 'toaster'], unlocked: false, dog: false, sound: true, world: 'junk', intro: false, best: {} }, S);
 let saveT = 0; const save = () => { saveT = .4; };
 const reallySave = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+addEventListener('lp-save', () => reallySave()); // another language was chosen: save, the page starts again
 const IN_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 if (!IN_APP) S.unlocked = true; // on leerpret.be everything is free; in the app worlds 4–10 are a one-time purchase
 const stars = (w, i) => ((S.lv[w] || [])[i] || 0);
@@ -113,7 +114,10 @@ function loadWorld(id) {
 let hintT = 0; const melding = $('#melding');
 function hint(txt, dur = 4) { melding.textContent = txt; melding.hidden = false; hintT = dur; }
 function banner(big, small) { const b = $('#banner'); b.innerHTML = `${big}${small ? `<small>${small}</small>` : ''}`; b.hidden = false; b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; clearTimeout(banner.t); banner.t = setTimeout(() => b.hidden = true, 2400); }
-function hud() { $('#nutN').textContent = S.nuts; $('#sterN').textContent = totalStars(); }
+function hud() { $('#nutN').textContent = S.nuts; $('#sterN').textContent = totalStars(); barH(); }
+// the top bar can need two lines (long world names): the mission card moves down with it
+function barH() { const h = $('#balk').offsetHeight; if (h) document.documentElement.style.setProperty('--balk', h + 'px'); }
+addEventListener('resize', barH);
 const nextPad = () => { for (let i = 0; i < 5; i++) if (!stars(W.id, i)) return i; return -1; };
 const padOpen = i => paidOK(W) && (i === 0 || stars(W.id, i - 1) > 0);
 function missionCard() {

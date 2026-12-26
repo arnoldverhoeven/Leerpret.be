@@ -22,7 +22,7 @@ button{font-family:inherit;cursor:pointer}
 #balk{position:fixed;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;display:flex;gap:7px;z-index:5;pointer-events:none;align-items:center;flex-wrap:wrap}
 #balk .r{margin-left:auto}
 #balk button.pil{cursor:pointer;font-family:inherit;color:var(--navy)}
-#missie{position:fixed;top:calc(52px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:4;background:var(--cream);border:3px solid var(--navy);border-radius:16px;padding:3px 12px;font-weight:800;font-size:15px;box-shadow:0 3px 0 var(--navy);text-align:center;max-width:calc(100% - 24px);line-height:1.2;pointer-events:none}
+#missie{position:fixed;top:calc(14px + var(--balk,38px) + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:4;background:var(--cream);border:3px solid var(--navy);border-radius:16px;padding:3px 12px;font-weight:800;font-size:15px;box-shadow:0 3px 0 var(--navy);text-align:center;max-width:calc(100% - 24px);line-height:1.2;pointer-events:none}
 #missie small{display:block;font-weight:700;font-size:13px;opacity:.8}
 #stuur{position:fixed;z-index:9;translate:-50% -50%;pointer-events:none;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,#ffffff22,#ffffff0c 60%,#ffffff2a);box-shadow:inset 0 0 0 3px #ffffff55}
 #knuppel{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd08a,var(--orange) 55%,#c24f00);box-shadow:0 6px 14px #0008}
@@ -31,7 +31,7 @@ button{font-family:inherit;cursor:pointer}
 @keyframes wiebel{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.06)}}
 #praat{position:fixed;z-index:4;background:#fff;border:3px solid var(--navy);border-radius:16px;padding:5px 11px;font-weight:800;font-size:16px;max-width:230px;transform:translate(-50%,-100%);pointer-events:none;line-height:1.2}
 #praat:after{content:'';position:absolute;left:50%;bottom:-11px;margin-left:-8px;border:8px solid transparent;border-top-color:var(--navy)}
-#melding{position:fixed;left:50%;top:calc(118px + env(safe-area-inset-top));transform:translateX(-50%);z-index:7;background:var(--navy);color:#fff;border-radius:14px;padding:5px 14px;font-weight:800;font-size:16px;max-width:calc(100% - 30px);text-align:center;pointer-events:none}
+#melding{position:fixed;left:50%;top:max(calc(80px + var(--balk,38px) + env(safe-area-inset-top)),calc(var(--mb,0px) + 8px));transform:translateX(-50%);z-index:7;background:var(--navy);color:#fff;border-radius:14px;padding:5px 14px;font-weight:800;font-size:16px;max-width:calc(100% - 30px);text-align:center;pointer-events:none}
 #banner{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);z-index:12;font-weight:800;font-size:38px;color:var(--yellow);-webkit-text-stroke:2px var(--navy);text-shadow:0 5px 0 var(--navy);text-align:center;pointer-events:none;white-space:nowrap;animation:ban 2.4s ease-out forwards}
 #banner small{display:block;font-size:20px;color:#fff;-webkit-text-stroke:0;text-shadow:0 2px 0 var(--navy)}
 @keyframes ban{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}12%{transform:translate(-50%,-50%) scale(1.12);opacity:1}20%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
@@ -106,14 +106,14 @@ button{font-family:inherit;cursor:pointer}
 #slot .knop{width:100%;margin-top:8px}
 #slotKoop{font-size:22px}
 #slotMsg{font-weight:800;color:#c0392b;min-height:1em;font-size:15px}
-#kijk{position:fixed;top:calc(52px + env(safe-area-inset-top));right:10px;z-index:6}
+#kijk{position:fixed;top:calc(14px + var(--balk,38px) + env(safe-area-inset-top));right:10px;z-index:6}
 @media (max-width:420px){.tile,.slot{width:40px;height:40px;font-size:21px;border-radius:11px}.pil{font-size:16px;padding:0 9px}#spring{width:84px;height:84px;font-size:17px}}
 </style><style id="lichte-popups">
 /* Lichtere pop-ups (feedback van George): half doorzichtig, kleiner, en compact in liggende stand */
 #missie{background:rgba(255,251,240,.8)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 0 0 2px rgba(19,52,38,.5),0 4px 12px rgba(0,0,0,.25)!important}
 #melding{background:rgba(16,45,33,.76)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 3px 10px rgba(0,0,0,.3)!important;font-size:16px!important;line-height:1.3!important;padding:8px 16px!important}
 @media (orientation:landscape) and (max-height:540px){
- #missie{top:calc(52px + env(safe-area-inset-top))!important;padding:4px 12px 4px 8px!important;gap:6px!important;max-width:min(420px,44vw)!important;border-radius:12px!important}
+ #missie{top:calc(14px + var(--balk,38px) + env(safe-area-inset-top))!important;padding:4px 12px 4px 8px!important;gap:6px!important;max-width:min(420px,44vw)!important;border-radius:12px!important}
  #missie .ik{font-size:20px!important}
  #missie b{font-size:10px!important}
  #missie span{font-size:13px!important;line-height:1.15!important}
@@ -173,7 +173,7 @@ button{font-family:inherit;cursor:pointer}
   <div class="rij"><button class="knop" id="uOpnieuw">↺ Again</button><button class="knop groot" id="uVerder">▶ Next</button></div>
 </div>
 
-<div id="kaart" hidden><h2>🌍 Robot Worlds</h2><div class="grid" id="kGrid"></div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="knop" id="kaartDicht">⬅ Back</button><button class="knop geel" id="kaartKoop" hidden>🔓 Unlock all worlds</button></div></div>
+<div id="kaart" hidden><h2>🌍 Robot Worlds</h2><div class="grid" id="kGrid"></div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="knop" id="kaartDicht">⬅ Back</button><button class="knop" data-lp-lang style="margin:14px 0 0"></button><button class="knop geel" id="kaartKoop" hidden>🔓 Unlock all worlds</button></div></div>
 <div id="shop" hidden><h2>🛠️ Bolt's Workshop</h2><div style="text-align:center;font-weight:800">You have 🔩 <span id="shopN">0</span></div>
   <div class="tabs"><button class="knop aan" data-tab="head">Heads</button><button class="knop" data-tab="paint">Paint</button></div>
   <div class="grid" id="sGrid"></div><button class="knop groot" id="shopDicht">✔ Done</button></div>
@@ -188,6 +188,8 @@ button{font-family:inherit;cursor:pointer}
   <button class="knop" id="slotTerug">⬅ Later</button>
 </div>
 
+<script src="lang.js"></script>
+<script src="i18n.js"></script>
 <script src="engine.js"></script>
 <script src="bolt.js"></script>
 <script src="levels.js"></script>
