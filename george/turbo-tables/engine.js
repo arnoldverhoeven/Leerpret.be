@@ -356,11 +356,13 @@ const FR = (() => {
     for (const c of t.slice(b, e).split(/\n  else ?(?=if\(s[<>]|\{)/)) { const q = c.trim(), i = q.indexOf('{'), n = i ? +q.slice(5, i - 1) : 19; R.push([i ? (q[4] === '>' ? 20 : Math.round(n - .5)) : 19, q.slice(i)]); } }
   return { head: FRAG.slice(0, a), M, R, road, tail: FRAG.slice(z) };
 })();
-const fragOf = (mats, cau, how = 'switch') => {
-  const has = m => !mats || mats.has(m), roads = FR.R.filter(r => has('r' + r[0])), P = [], cut = t => t.slice(t.indexOf('{'));
-  const pick = (v, L) => how === 'switch' ? `switch(${v}){\n` + L.map(([ids, c]) => ids.map(i => `case ${i}:`).join('') + c + '\nbreak;').join('\n') + '\n}' : L.map(([ids, c]) => `if(${ids.map(i => v + '==' + i).join('||')})` + c).join(how === 'flat' ? '\n' : '\nelse ');
-  for (const [id, t] of FR.M) if (id) { if (id.some(has)) P.push([id, cut(t)]); } else if (roads.length) P.push([['11'], '{' + cut(FR.road[0]).slice(1) + '\nint r=int(s+.5);' + pick('r', roads.map(([n, c]) => [[n], c])) + FR.road[1] + (has('r0') || has('r6') ? FR.road[2] : '') + '}']);
-  return (cau ? '#define CAU\n' : '') + FR.head + (P.length ? pick('k', P) : '') + '\n' + FR.tail;
+// One 'if' after another, not 'else if': Windows gets that ready in half the time. Materials stand in groups of six, so a dot
+// only has to look through its own group.
+const fragOf = (mats, cau, group = 6) => {
+  const has = m => !mats || mats.has(m), roads = FR.R.filter(r => has('r' + r[0])), P = [], cut = t => t.slice(t.indexOf('{')), test = (v, ids, c) => `if(${ids.map(i => v + '==' + i).join('||')})` + c;
+  for (const [id, t] of FR.M) if (id) { if (id.some(has)) P.push([id.map(Number), cut(t)]); } else if (roads.length) P.push([[11], '{' + cut(FR.road[0]).slice(1) + '\nint r=int(s+.5);' + roads.map(([n, c]) => test('r', [n], c)).join('\n') + FR.road[1] + (has('r0') || has('r6') ? FR.road[2] : '') + '}']);
+  P.sort((a, b) => a[0][0] - b[0][0]); const G = []; for (let k = 0; k < P.length; k += group) { const g = P.slice(k, k + group), all = g.flatMap(q => q[0]).sort((a, b) => a - b), c = g.map(([ids, t]) => test('k', ids, t)).join('\n'); G.push(P.length > group ? `if(k>=${all[0]}&&k<=${all[all.length - 1]}){${c}\n}` : c); }
+  return (cau ? '#define CAU\n' : '') + FR.head + G.join('\n') + '\n' + FR.tail;
 };
 
 const E = {
@@ -369,9 +371,17 @@ const E = {
   light(p, r, c, dir, cone) { this.lights.push({ p, r, c, dir, cone }); },
   init(cv) {
     const gl = this.gl = cv.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance', stencil: true }); if (!gl) return false; this.cv = cv;
-    const sh = (t, s, d = '') => { const o = gl.createShader(t); gl.shaderSource(o, '#version 300 es\nprecision highp float;precision highp int;\n#define TAU 6.2831853\n' + d + s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
-    const prog = (v, f, d) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v, d)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f, d)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let k = 0; k < n; k++) { const a = gl.getActiveUniform(p, k).name; u[a] = gl.getUniformLocation(p, a); } return { p, u }; };
-    this.nzT = noiseT(gl); this.mkP = () => { const d = this.q >= 2 ? '#define SSR\n' : ''; if (this.pM && this.pKind === d) return; for (const o of [this.pM, this.pI]) if (o) gl.deleteProgram(o.p); this.pM = prog(VERT, FRAG, d); this.pI = prog(VERT, FRAG, '#define INST\n' + d); this.pKind = d; }; this.mkP();
+    // Programs are only started here. The computer finishes them in the background, several at a time: Windows needs seconds for
+    // the big one, and nothing may stand still meanwhile. ok() tells whether one can be used.
+    const par = gl.getExtension('KHR_parallel_shader_compile'), sh = (t, s, d = '') => { const o = gl.createShader(t); gl.shaderSource(o, '#version 300 es\nprecision highp float;precision highp int;\n#define TAU 6.2831853\n' + d + s); gl.compileShader(o); return o; }, base = [];
+    const prog = (v, f, d) => { const p = gl.createProgram(), a = sh(gl.VERTEX_SHADER, v, d), b = sh(gl.FRAGMENT_SHADER, f, d); gl.attachShader(p, a); gl.attachShader(p, b); gl.linkProgram(p); const q = { p, a, b, u: null }; base.push(q); return q; };
+    this.ok = q => { if (q.u) return true; if (q.bad || gl.isContextLost() || par && !gl.getProgramParameter(q.p, par.COMPLETION_STATUS_KHR)) return false;
+      if (!gl.getProgramParameter(q.p, gl.LINK_STATUS)) { q.bad = 1; console.error('shader: ' + [gl.getShaderInfoLog(q.a), gl.getShaderInfoLog(q.b), gl.getProgramInfoLog(q.p)].filter(Boolean).join(' ').slice(0, 600)); return false; }
+      const u = {}, n = gl.getProgramParameter(q.p, gl.ACTIVE_UNIFORMS); for (let k = 0; k < n; k++) { const a = gl.getActiveUniform(q.p, k).name; u[a] = gl.getUniformLocation(q.p, a); } q.u = u; gl.deleteShader(q.a); gl.deleteShader(q.b); return true; };
+    this.nzT = noiseT(gl); this.PG = new Map(); this.pM = this.pI = this.cur = this.want = this.any = null;
+    // the big shader (for loose things and for many copies): kind 0 light, 1 full, 2 with mirrors; for one world, or for all of them
+    this.pair = (kind, id) => { const key = kind + (id || '*'); let g = this.PG.get(key); if (!g) { const d = ['#define LITE\n', '', '#define SSR\n'][kind], f = fragOf(id && new Set((WMAT[id] + ' ' + WMAT.all).split(' ')), !id || id === 'bath'); this.PG.set(key, g = { key, M: prog(VERT, f, d), I: prog(VERT, f, '#define INST\n' + d) }); base.length -= 2; } return g; };
+    this.small = () => { for (const q of base) if (q.bad) throw new Error('shader'); return base.map(this.ok).every(Boolean); };
     const SF = 'void main(){}';
     this.sM = prog(VERT, SF); this.sI = prog(VERT, SF, '#define INST\n');
     const TRI = 'out vec2 v;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);v=p;gl_Position=vec4(p,.99999,1.);}';
@@ -423,7 +433,14 @@ void main(){vec2 u=v*.5+.5;vec3 p=ps(u);if(-p.z>150.){o=vec4(1.);return;}vec2 px
     return true;
   },
   // quality: 0 = light, 1 = normal, 2 = everything
-  setQ(q) { this.q = q; this.post = q >= 1; this.pvK = 0; if (this.mkP) this.mkP(); this.shSize = q === 2 ? 2048 : q === 1 ? 1536 : 1024; this.sh.forEach((s, k) => { if (s) { this.gl.deleteTexture(s.t); this.gl.deleteFramebuffer(s.f); this.sh[k] = null; } }); this.freeT(); },
+  setQ(q) { this.q = q; this.post = q >= 1; this.pvK = 0; if (this.id) this.plan(this.id); this.shSize = q === 2 ? 2048 : q === 1 ? 1536 : 1024; this.sh.forEach((s, k) => { if (s) { this.gl.deleteTexture(s.t); this.gl.deleteFramebuffer(s.f); this.sh[k] = null; } }); this.freeT(); },
+  // which world is coming? Its shader starts at once (also before the world is built)
+  plan(id) { this.id = id; this.want = this.pair(this.q, id); },
+  // the best one that is ready. The light version for all worlds steps in when the real one takes long
+  best(late) { const r = g => g && !!(this.ok(g.M) & this.ok(g.I)), w = this.want; let g = r(w) ? w : null; if (!g && (late || w && (w.M.bad || w.I.bad))) { this.any = this.any || this.pair(0); if (r(this.any)) g = this.any; } if (g && g !== this.cur) { this.cur = g; this.pM = g.M; this.pI = g.I; this.fresh = 1; } return g; },
+  async settle(s = 8) { const t = performance.now(); while (!this.small() || !this.best(performance.now() - t > s * 1000)) { if (this.gl.isContextLost()) return; await new Promise(r => setTimeout(r, 25)); } },
+  // until the picture card has really drawn everything (the very first time it has to get its things ready)
+  async drawn(s = 10) { const gl = this.gl, f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t = performance.now(); gl.flush(); while (f && gl.clientWaitSync(f, 0, 0) === gl.TIMEOUT_EXPIRED && performance.now() - t < s * 1000) await new Promise(r => setTimeout(r, 25)); if (f) gl.deleteSync(f); },
   shadow(k) { if (this.sh[k]) return this.sh[k]; const gl = this.gl, s = this.shSize, t = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, s, s);
     for (const [a, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, a, v);
     const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return this.sh[k] = { t, f }; },
