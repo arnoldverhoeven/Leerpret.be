@@ -1,0 +1,25 @@
+d3d11 ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11) parallel 1
+TITLE after 6739 ms q 2 s 1
+  program {"n":94,"inst":0,"ssr":0,"lite":0,"at":742,"ms":0,"done":1624}
+  program {"n":987,"inst":0,"ssr":0,"lite":0,"at":742,"ms":0,"done":1624}
+  program {"n":1400,"inst":0,"ssr":0,"lite":0,"at":742,"ms":0,"done":1624}
+  program {"n":215,"inst":0,"ssr":0,"lite":0,"at":742,"ms":0,"done":1624}
+  program {"n":544,"inst":0,"ssr":0,"lite":0,"at":742,"ms":0,"done":1624}
+  program {"n":1169,"inst":0,"ssr":0,"lite":0,"at":742,"ms":0,"done":1624}
+  program {"n":280,"inst":0,"ssr":0,"lite":0,"at":742,"ms":0,"done":1624}
+  program {"n":557,"inst":0,"ssr":0,"lite":0,"at":742,"ms":0,"done":1624}
+  program {"n":1573,"inst":0,"ssr":0,"lite":0,"at":743,"ms":0,"done":1624}
+  program {"n":14972,"inst":0,"ssr":1,"lite":0,"at":1121,"ms":0,"done":3940}
+  slow calls []
+AFTER 9 s q 2 s 1 2hub28 ready: 2hub28
+spook: ready after 6942 ms with 2spook28, longest pause 3175 ms, q 2 s 1.00
+toy: ready after 5222 ms with 2toy16, longest pause 3094 ms, q 2 s 1.00
+waffle: ready after 4629 ms with 0waffle26, longest pause 3167 ms, q 0 s 0.42
+space: ready after 3206 ms with 0space24, longest pause 1103 ms, q 0 s 0.42
+  program {"n":14972,"inst":0,"ssr":1,"lite":0,"at":1121,"ms":0,"done":3940}
+  program {"n":14947,"inst":0,"ssr":1,"lite":0,"at":20216,"ms":0,"done":25750}
+  program {"n":10782,"inst":0,"ssr":1,"lite":0,"at":35128,"ms":0,"done":39115}
+  program {"n":10783,"inst":0,"ssr":0,"lite":1,"at":46638,"ms":0}
+  program {"n":14747,"inst":0,"ssr":0,"lite":1,"at":49573,"ms":0,"done":53216}
+  program {"n":13684,"inst":0,"ssr":0,"lite":1,"at":59426,"ms":0,"done":61700}
+  slow calls []
