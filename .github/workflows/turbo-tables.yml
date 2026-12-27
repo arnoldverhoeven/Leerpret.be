@@ -1,12 +1,12 @@
 # Bouwt de Turbo Tables-app voor Android en iOS.
-# - Bij elke push naar turbo-tables/ of turbo-tables-app/: enkel bouwen en controleren.
+# - Bij elke push naar george/turbo-tables/ of turbo-tables-app/: enkel bouwen en controleren.
 # - Handmatig starten (Actions > Turbo Tables app > Run workflow): bouwen, ondertekenen en
 #   uploaden naar Google Play (interne test) en TestFlight, als de geheimen ingevuld zijn.
 name: Turbo Tables app
 
 on:
   push:
-    branches: [main, turbo-tables]
+    branches: [main]
     paths: ['george/turbo-tables/**', 'turbo-tables-app/**', '.github/workflows/turbo-tables.yml']
   workflow_dispatch:
     inputs:

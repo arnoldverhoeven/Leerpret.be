@@ -1,10 +1,10 @@
 # Test van samen spelen in Turbo Tables: twee spelers racen tegen elkaar over de echte live server.
-# Enkel bij een push naar tak turbo-tables met [net] in het bericht, of handmatig.
+# Enkel bij een push naar tak turbo-tables-test met [net] in het bericht, of handmatig.
 name: Turbo Tables net
 
 on:
   push:
-    branches: [turbo-tables]
+    branches: [turbo-tables-test]
   workflow_dispatch:
 
 permissions:
