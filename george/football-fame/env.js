@@ -24,9 +24,6 @@ const wx = () => WEATHERS[WX];
 // what is the light like now, at your place? (morning and afternoon: sun, after dinner: evening, later: night)
 function clockWX() { const h = new Date().getHours(); return h >= 21 || h < 6 ? 'night' : h >= 18 ? 'evening' : 'day'; }
 function setWeather(id) { WX = WEATHERS[id] ? id : 'day'; ENV = { ...WEATHERS[WX].env, cheer: 1 }; if (skyWX !== WX) { skyWX = WX; E.setSky(wx().sky(ENV.sun)); } }
-// inside: soft light from the ceiling and the windows
-const ROOMENV = { sun: [.35, .86, .5], sunC: [.92, .84, .72], sky: [.62, .62, .66], gnd: [.42, .38, .34], fog: 0, fogMin: 999, fill: .55, disc: 0, cheer: 0 };
-
 /* rain and snow around the camera, splashes on the ground, leaves in the wind, dust in the sunlight */
 function weatherTick(dt, eye, at_) {
   if (E.q < 1 && Math.random() < .5) return; const f = V.norm(V.sub(at_, eye)), c = [eye[0] + f[0] * 9, 0, eye[2] + f[2] * 9], n = E.q === 2 ? 1 : .55;

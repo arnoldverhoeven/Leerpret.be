@@ -87,7 +87,7 @@ function drawMe() {
     if (R.fly) E.draw(rotorM, X(RM, T(0, 2.34, .2, 0, time * 25, 0)), OL); if (ENV.nite) E.light(M4.pt(RM, [0, .9, 1.4]).slice(0, 3), 12, [1.3, 1.2, .9], V.norm([Math.sin(yaw), -.2, Math.cos(yaw)]), .75);
     const seat = { bike: [.95, -.3], scooter: [.95, -.35], kart: [.35, -.35], car: [.5, -.3], heli: [.75, .1] }[R.id]; M = X(RM, T(0, seat[0] - .45, seat[1], 0, 0, 0, 1)); anim = 'zit'; }
   if (PLY.nap > 0) { M = X(T(p[0], .78, p[2], 0, 0, 0, 1.15), T(0, 0, 0, -Math.PI / 2, 0, 0)); anim = 'sta'; }
-  if (PLY.sit > 0 && !R) M = X(M, T(0, ROOM ? .22 : 0, 0));
+  if (PLY.sit > 0 && !R) M = X(M, T(0, (ROOM ? .22 : 0) + (PLY.hs || 0) / 1.15, 0));
   const jam = (WX === 'rain' && PLY.mv < .1 && !MG && !ROOM && !R && anim === 'sta');
   drawKid(myLook(), { M, t: time, anim, ph: PLY.ph, hold: !!HELD, k: PLY.kick > 0 ? 1 - PLY.kick : PLY.k, name: S.name, num: S.num, mood: dizzy > 0 || PLY.freeze > 0 ? 'oh' : PLY.mood || null, dizzy: dizzy > 0, brolly: jam ? '#e3262b' : null });
   if (HELD && KIDHAND) { const hm = { cone: iceConeM, waffle: waffleM, banana: bananaM, box: boxHeldM, fries: friesHeldM, flowers: flowersHeldM }[HELD.m]; const up = HELD.m === 'cone' || HELD.m === 'fries' || HELD.m === 'flowers'; E.draw(hm, X(KIDHAND, T(0, up ? .1 : .04, .05, HELD.m === 'waffle' ? 1.2 : up ? .85 : 0, 0, 0, 1.3)), OL); }
@@ -116,12 +116,14 @@ const project = p => VIEW ? E.project(VIEW, p) : { x: 0, y: 0, ok: false };
 function place(el, wp) { const q = project(wp); if (!q.ok || q.x < -40 || q.x > innerWidth + 40 || q.y < 40 || q.y > innerHeight + 40) { el.hidden = true; return; } el.style.transform = `translate(${q.x}px,${q.y}px) translate(-50%,-100%)`; }
 const TRAIN = ['penalty', 'freekick', 'header', 'keeper', 'passing', 'dribble', 'sprint'];
 const LABELS = [['coach', '⚽ Coach Bart', 'doel'], ['shop', '🏠 Dream Shop'], ['bank', '🐷 Piggy Bank'], ['waffle', '🧇 Waffles'], ['penalty', '🎯 Penalty'], ['freekick', '🧱 Free kick'], ['header', '💥 Header'], ['keeper', '🧤 Keeper'], ['passing', '🔁 Passing'], ['dribble', '🔢 Dribble'], ['sprint', '🏃 Sprint'], ['mascot', '🦊 Hovey'], ['home', '🏠 My home'], ['tramp', '🤸 Trampoline']];
+// far away: only a small round picture. Close by: the words too
+const tag = (txt, near, cls) => { const i = txt.indexOf(' '); return poolEl(near || i < 1 ? `<b>${txt}</b>` : `<i>${txt.slice(0, i)}</i>`, cls); };
 function markers() {
   poolN = 0;
-  if (MODE === 'walk' && ROOM) { for (const q of ROOM.opts) { const d = Math.hypot(ROOM.o[0] + q.p[0] - PLY.x, ROOM.o[2] + q.p[1] - PLY.z); if (d < 1.6) continue; place(poolEl(`<b>${q.label}</b>`), [ROOM.o[0] + q.p[0], 2.2, ROOM.o[2] + q.p[1]]); }
-    place(poolEl('<b>🚪 Exit</b>', 'doel'), [ROOM.o[0], 1.2, ROOM.o[2] + ROOM.d / 2 - .3]); }
+  if (MODE === 'walk' && ROOM) { let best = null, bd = 4.2; const L = ROOM.opts.map(q => { const dd = Math.hypot(ROOM.o[0] + q.p[0] - PLY.x, ROOM.o[2] + q.p[1] - PLY.z); if (dd < bd) { bd = dd; best = q; } return [q, dd]; }); if (PLY.sit <= 0 && PLY.nap <= 0) for (const [q, dd] of L) if (dd >= 1.6) place(tag(q.label, q === best), [ROOM.o[0] + q.p[0], 1.9, ROOM.o[2] + q.p[1]]);
+    place(tag('🚪 Exit', PLY.z - ROOM.o[2] > ROOM.d / 2 - 2.6, 'doel'), [ROOM.o[0], 1.0, ROOM.o[2] + ROOM.d / 2 - .1]); }
   else if (MODE === 'walk' && !MG) {
-    for (const [k, txt, cls] of LABELS) { const p = SPOT[k], d = Math.hypot(p[0] - PLY.x, p[2] - PLY.z); if (d > 38 || d < 2.5) continue; place(poolEl(`<b>${txt}</b>`, k === 'coach' && S.matches === 0 ? 'doel' : cls), add(p, [0, k === 'coach' ? 3.2 : k === 'mascot' ? 3.4 : k === 'home' ? 2.2 : 2.4, 0])); }
+    for (const [k, txt, cls] of LABELS) { const p = SPOT[k], d = Math.hypot(p[0] - PLY.x, p[2] - PLY.z); if (d > 38 || d < 2.5) continue; const f = k === 'coach' && S.matches === 0; place(tag(txt, d < 13 || f, f ? 'doel' : cls), add(p, [0, k === 'coach' ? 3.2 : k === 'mascot' ? 3.6 : k === 'home' ? 2.2 : 2.4, 0])); }
     if (NETS) for (const id in friends) { const f = friends[id], fp = friendPos(f); if (!fp) continue; place(poolEl(`${f.emo ? `<span class="e">${f.emo.e}</span>` : ''}<b>⚽ ${esc(f.name)}</b>`, 'vriend'), add(fp, [0, 2.6, 0])); }
     if (myEmo) place(poolEl(`<span class="e">${myEmo.e}</span>`, 'vriend'), add(mePos(), [0, 2.4, 0]));
     hoodMarks(poolEl, place);
@@ -197,7 +199,7 @@ function drawTitle() {
   for (const [k, q] of TPAL.entries()) drawKid(q.l, { M: f(k + 1, q.x, q.z, -q.x * .09), t: time + k * 1.7, anim: up ? 'juich' : ['klap', 'zwaai', 'dans1'][(k + Math.floor(time / 6.5)) % 3], name: q.n, num: q.num, mood: 'lach' });
 }
 function drawAll(dt) {
-  const sh = shake > 0 ? mul([Math.sin(time * 70), Math.cos(time * 63), Math.sin(time * 51)], shake * .5) : [0, 0, 0], env = ROOM ? ROOMENV : ENV;
+  const sh = shake > 0 ? mul([Math.sin(time * 70), Math.cos(time * 63), Math.sin(time * 51)], shake * .5) : [0, 0, 0], env = ROOM ? roomEnv() : ENV;
   setScene(); if (ROOM) drawRoom(); else drawWorld(); if (MODE === 'title') { PLY.x = 0; PLY.z = PC[1] + 4; PLY.yaw = 0; drawTitle(); } else drawMe(); drawMG(); if (!ROOM) { drawFriends(); townLights(); weatherTick(dt, camE, camA); hoodFx(dt); }
   if (ROOM && S.pet && S.pet !== 'parrot') drawPet();
   ENV.cheer = clamp(.28 + (crowdJump > 0 ? 1.3 : 0) + (MATCH ? .3 : 0), 0, 2);

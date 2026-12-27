@@ -23,8 +23,8 @@ function needStadium() { const t = Math.min(5, S.club); if (!SC.stad[t]) { for (
 function needHome() { const k = S.home + '|' + (S.paint || 0); if (SC.homeK !== k) { if (SC.home) for (const m of SC.home) E.free(m); SC.homeK = k; SC.home = E.cells(buildHome(S.home, S.paint || 0), 60, 'home'); } return SC.home; }
 // which things are on stage now? (another club, another home, another season, in or out of a building)
 function setScene(force) {
-  const key = ROOM ? 'room' + ROOM.id : [Math.min(5, S.club), S.home, S.paint || 0, WX].join('|'); if (!force && key === SC.key) return; SC.key = key;
-  if (ROOM) { E.stat = ROOM.stat || []; E.unbake(); if (E.id !== 'room') E.plan('room'); return; }
+  const key = ROOM ? 'room' + roomKey() + WX : [Math.min(5, S.club), S.home, S.paint || 0, WX].join('|'); if (!force && key === SC.key) return; SC.key = key;
+  if (ROOM) { const q = roomSet(), o = ROOM.o; ROOM.lights = q.lights; E.stat = q.stat; if (E.id !== 'room') E.plan('room'); for (const m of E.stat) if (m.mt) E.know(m); E.bake(roomEnv(), [o[0] - ROOM.w / 2 - 3, o[2] - ROOM.d / 2 - 4, o[0] + ROOM.w / 2 + 3, o[2] + ROOM.d / 2 + 5], -.5, 6); return; }
   const st = needStadium(), hm = needHome(), sn = wx().snow; XSOL.length = 0; XSOL.push(...st.XS); ALLSOL = SOLIDS.concat(XSOL); ENV.snow = sn ? 1 : 0;
   E.stat = SC.base.filter(m => !(sn && m.grs)).concat(st.out, hm); if (E.id !== 'town') E.plan('town'); for (const m of E.stat) if (m.mt) E.know(m); E.bake(ENV, [-92, -98, 92, 116], -1, 44);
 }

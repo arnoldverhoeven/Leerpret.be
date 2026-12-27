@@ -28,6 +28,6 @@ function drawExtras() {
 const XDRAW = [], XTICK = [];
 function extrasTick(dt) {
   rocketTick(dt); olaTick(dt); MILL.a += dt * .55; TRAIN_.t -= dt; if (!TRAIN_.on && TRAIN_.t <= 0) { TRAIN_.on = 1; TRAIN_.x = -290; if (!ROOM && AC) { tone(740, 740, .3, 'square', .012); tone(622, 622, .5, 'square', .012, .32); } } if (TRAIN_.on) { TRAIN_.x += 34 * dt; if (TRAIN_.x > 380) { TRAIN_.on = 0; TRAIN_.t = 38 + Math.random() * 25; } }
-  for (const f of XTICK) f(dt);
+  for (const f of XTICK) f(dt); for (const f of XTICK_) f(dt); if (ROOM) ROOMNET.tick(dt);
 }
 function startMusic() {}
