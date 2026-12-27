@@ -52,7 +52,7 @@ const PLAN = {
     K.put('hammock', 41, 21, .5); K.solid(41, 21, .5, 1); K.keep(41, 21, 3);
     K.put('hatcher', 21, -15); K.solid(21, -15, 2.7, 1.2); K.Z.nest = K.w(21, -15); K.keep(21, -15, 5); K.lamp(20.6, 3.6, -15, 8, [1, .8, .5]);
     K.put('crates', 9, 21, .4); K.solid(9.4, 21, 1.1, 1.6); K.put('crates', -17, -17.4, 1.2); K.solid(-17, -17.4, 1, 1.6); K.put('cooler', -9.6, 29.4, .4);
-    for (const [x, z] of [[-6, 9], [6.5, 13.5], [-18, -7.5], [22, -3.5], [2.5, 32]]) { K.put('lantern', x, z, x); K.lamp(x + .4, 2, z, 7); K.solid(x, z, .2, 2.5); }
+    for (const [x, z] of [[-6, 9], [6.5, 13.5], [-18, -7.5], [22, -3.5], [13, 31]]) { K.put('lantern', x, z, x); K.lamp(x + .4, 2, z, 7); K.solid(x, z, .2, 2.5); }
     for (const [x, z, r, L] of [[-32, -14, .85, 8], [34, -13, -.95, 8], [-34, 34, .7, 8], [22, 36, -.5, 8]]) { K.put('fence', x, z, r, 1, L); K.box(x, z, r, L, .3, 1); }
     K.put('bunting', -2, 14, 0, 1, 9, 3.3); for (const s of [-1, 1]) K.solid(-2 + s * 4.5, 14, .2, 3);
     K.plants('leafy', 9, .6, 1.1, 7); K.plants('apple', 5, .55, 1.0, 7); K.plants('poplar', 6, .85, 1.12, 5); K.plants('bush', 14, .3, 1.1, 3.4); K.plants('rock', 5, .5, 1.1, 5);

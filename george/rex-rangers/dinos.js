@@ -21,6 +21,7 @@ function SC(b, name, M = T(), mat = MT.skin, o = {}) {
 /* ---------- small helpers ---------- */
 const HI = { ol: .028 }, ftr = (t, period, dur, off = 0) => { const c = (t + off) % period; return c < dur ? c / dur : -1; }; // a little timed gimmick: 0..1 or -1
 const starGeo = (R = 1, r = .45, d = .28) => G.star(5, R, r, d);
+let BODYM = null; // where the body was drawn last (for a saddle)
 let DGR = 1; // parts of one body share a number, so no dark line runs between them
 const PS = (W, m, M, o = HI) => E.draw(m, M ? X(W, M) : W, o);
 const sk = (name, s = 3, f, mat = MT.skin) => mk(b => { if (name) SC(b, name, T(), mat, { s }); if (f) f(b); });
@@ -111,7 +112,7 @@ CH_DINO.camp = {
   good: ['Hoo-ray!', 'Owl-standing!', 'Dino-mite!', 'Excellent, Ranger!'], bad: ['Hoo... not quite! Try again.', 'Hmm, think again, Ranger!'],
   draw(W, t, act, o = {}) {
     const spin = act >= 0 ? TAU * act : (() => { const g = ftr(t, 8, 1.6, 2); return g >= 0 ? TAU * Math.sin(g * Math.PI * .5) ** 2 : 0; })(), up = act >= 0 ? bump(act) * .8 : bob(o.mv, .15), fl = act >= 0 ? Math.abs(Math.sin(act * 22)) * 1.3 : .12 + Math.sin(t * 1.3) * .04;
-    const B = X(W, T(0, up, 0, 0, Math.sin(t * .6) * .2, 0, 1.3)); PS(B, pipB); for (const s of [-1, 1]) { PS(B, pipW, T(s * .55, 1.2, -.05, 0, 0, s * (.1 + fl))); PS(B, pipF, T(s * .2, 0, .12, 0, s * .15, 0)); }
+    const B = BODYM = X(W, T(0, up, 0, 0, Math.sin(t * .6) * .2, 0, 1.3)); PS(B, pipB); for (const s of [-1, 1]) { PS(B, pipW, T(s * .55, 1.2, -.05, 0, 0, s * (.1 + fl))); PS(B, pipF, T(s * .2, 0, .12, 0, s * .15, 0)); }
     const H_ = X(B, T(0, 1.72, 0, Math.sin(t * 1.4) * .08, spin, 0, o.baby ? 1.25 : 1)); PS(H_, pipH); LIDS(H_, PIPF, t, .1);
   } };
 
@@ -127,7 +128,7 @@ CH_DINO.fern = {
   good: ['Plate-tastic!', 'Stomp-endous!', 'Fern-tastic!', 'Yay, that\'s right!'], bad: ['Oopsie, not quite!', 'Hmm, try again, friend!'],
   draw(W, t, act, o = {}) {
     const sn = act >= 0 ? act : ftr(t, 7, 1.2, 3), jolt = sn > .55 ? bump((sn - .55) / .45) : 0, pre = sn >= 0 && sn <= .55 ? sn / .55 : 0, mv = o.mv, g = { ...HI, one: ++DGR };
-    const B = X(W, T(0, jolt * .25 + bob(mv, .06), -jolt * .3, 0, mv == null ? Math.sin(t * .4) * .15 : 0, Math.sin(t * 40) * .02 * jolt + swing(mv, 0, .04)));
+    const B = BODYM = X(W, T(0, jolt * .25 + bob(mv, .06), -jolt * .3, 0, mv == null ? Math.sin(t * .4) * .15 : 0, Math.sin(t * 40) * .02 * jolt + swing(mv, 0, .04)));
     PS(B, stegB, null, g); PS(B, stegT, T(0, 1.68, -1.32, 0, Math.sin(t * 1.3) * .22, 0), g); LEGS(B, stegL, .56, 1.52, -.68, mv, 0, .42); LEGS(B, stegF, .5, 1.24, .85, mv, Math.PI, .42);
     const H_ = X(B, T(0, 1.18 + pre * .25, 2.1, -pre * .5 + jolt * .6 + .05, Math.sin(t * .8) * .3, 0, o.baby ? 1.45 : 1.12)); PS(H_, stegH, null, g); LIDS(H_, STEGF, t, .3, pre * .9);
     if (jolt > .1) for (let k = 0; k < 6; k++) { const u = (sn - .55) / .45; E.draw(leafPuffM, X(B, T(Math.sin(k * 2) * u * 1.5, 1.3 + u * 1.2 + Math.cos(k) * .3, 2.6 + u * 2.4, k, k * 2, 0, 1 + u)), { ...HI, alpha: 1 - u * .8 }); }
@@ -143,7 +144,7 @@ CH_DINO.desert = {
   good: ['Zoom-tastic!', 'Speedy and smart!', 'Wheee, correct!', 'Super fast answer!'], bad: ['Too fast! Try again!', 'Nope! Zoom back and try again!'],
   draw(W, t, act, o = {}) {
     const z = act >= 0 ? act : o.mv == null ? ftr(t, 6, 1.6, 1) : -1; let M = W; if (z >= 0) { const a = z * TAU, r = 2.2; M = X(W, T(Math.sin(a) * r, bump(z) * .2, (1 - Math.cos(a)) * r * .6, 0, a + Math.PI / 2, -.25)); }
-    const mv = z >= 0 ? t * 20 : o.mv, g = { ...HI, one: ++DGR }, B = X(M, T(0, bob(mv, .08) + (mv == null ? Math.abs(Math.sin(t * 2)) * .03 : 0), 0, z >= 0 ? .2 : 0, mv == null ? Math.sin(t * .7) * .2 : 0, 0, 1.15));
+    const mv = z >= 0 ? t * 20 : o.mv, g = { ...HI, one: ++DGR }, B = BODYM = X(M, T(0, bob(mv, .08) + (mv == null ? Math.abs(Math.sin(t * 2)) * .03 : 0), 0, z >= 0 ? .2 : 0, mv == null ? Math.sin(t * .7) * .2 : 0, 0, 1.15));
     PS(B, codB, null, g); PS(B, codT, T(0, 1.34, -.56, Math.sin(t * 2) * .05, Math.sin(t * 2.3) * .3, 0), g); LEGS(B, codL, .23, 1.22, -.05, mv, 0, .85); for (const s of [-1, 1]) PS(B, codA, T(s * .25, 1.36, .5, swing(mv, s > 0 ? 0 : Math.PI, .6), s * .25, 0));
     const H_ = X(B, T(0, 2.2, .92, Math.sin(t * 3) * .1, Math.sin(t * 1.3) * .3, 0, o.baby ? 1.5 : 1.15)); PS(H_, codH, null, g); PS(H_, codJ, T(0, -.09, .1, .1 + chat('desert', t) + (act >= 0 ? .25 * bump(act) : 0), 0, 0), g); LIDS(H_, CODF, t, .62); PS(H_, codLens, null, { alpha: .42, noSh: true }); GLINT(H_, -.24, .16, .24, t, 3);
   } };
@@ -157,7 +158,7 @@ CH_DINO.eggbeach = {
   greet: ['Do you like the flower in my hair? The babies picked it for me!', 'Hello, sweetie! I\'m Maia. My name means "good mother lizard". I look after ALL the babies on this beach!', 'Welcome to Egg Beach! Shhh... the eggs are sleeping. Mostly.'],
   good: ['That\'s my clever Ranger!', 'Egg-cellent!', 'You make me so proud!', 'Wonderful!'], bad: ['Oh dear, not quite, sweetie.', 'Try again, little one!'],
   draw(W, t, act, o = {}) {
-    const mv = o.mv, g = { ...HI, one: ++DGR }, B = X(W, T(0, (act >= 0 ? bump(act) * .6 : 0) + bob(mv, .08), 0, 0, mv == null ? Math.sin(t * .5) * .2 : 0, 0, 1.1)), jug = act < 0 && mv == null && !o.baby;
+    const mv = o.mv, g = { ...HI, one: ++DGR }, B = BODYM = X(W, T(0, (act >= 0 ? bump(act) * .6 : 0) + bob(mv, .08), 0, 0, mv == null ? Math.sin(t * .5) * .2 : 0, 0, 1.1)), jug = act < 0 && mv == null && !o.baby;
     PS(B, maiB, null, g); PS(B, maiT, T(0, 1.52, -1.08, 0, Math.sin(t * 1.1) * .2, 0), g); LEGS(B, maiL, .54, 1.42, -.34, mv, 0, .5); for (const s of [-1, 1]) PS(B, maiA, T(s * .5, 1.86, .84, jug ? -.35 + Math.sin(t * 9.6 + (s > 0 ? 0 : 2)) * .16 : swing(mv, s > 0 ? 0 : Math.PI, .3), s * .2, 0));
     const H_ = X(B, T(0, 2.9, 1.5, -.18 + (jug ? Math.abs(Math.sin(t * 2.2)) * .2 : 0), Math.sin(t * 2.2) * .12, 0, o.baby ? 1.45 : 1.15)); PS(H_, maiH, null, g); PS(H_, maiJ, T(0, -.13, .22, .08 + chat('eggbeach', t) + (act >= 0 ? .2 * bump(act) : 0), 0, 0), g); LIDS(H_, MAIF, t, .5);
     if (!o.baby && mv == null) for (let k = 0; k < 3; k++) { const a = t * 3.2 + k * TAU / 3; E.draw([eggPropM, eggPropM2, eggPropM3][k], X(B, T(Math.cos(a) * .7, 1.4 + Math.abs(Math.sin(a)) * .9, 1.75, a * .3, a, 0, .8)), HI); }
@@ -177,7 +178,7 @@ CH_DINO.volcano = {
   good: ['ROAR-SOME!', 'T-Rex-cellent!', 'King-sized correct!', 'Mega-roar!'], bad: ['Grrr... not quite. Try again!', 'Oops! Roar again!'],
   draw(W, t, act, o = {}) {
     const clap = o.mv == null ? ftr(t, 6, 2.2, 2) : -1, roar = act >= 0 ? act : -1, mv = o.mv, g = { ...HI, one: ++DGR }, r = roar >= 0 ? bump(roar) : 0;
-    const B = X(W, T(0, r * 1.0 + bob(mv, .12) + (mv == null ? Math.abs(Math.sin(t * 1.4)) * .03 : 0), 0, mv == null ? 0 : .06, mv == null ? Math.sin(t * .35) * .2 : 0, swing(mv, 0, .05), 1.15));
+    const B = BODYM = X(W, T(0, r * 1.0 + bob(mv, .12) + (mv == null ? Math.abs(Math.sin(t * 1.4)) * .03 : 0), 0, mv == null ? 0 : .06, mv == null ? Math.sin(t * .35) * .2 : 0, swing(mv, 0, .05), 1.15));
     PS(B, rexB, null, g); PS(B, rexT, T(0, 2.2, -1.25, -.05 + r * .2, Math.sin(t * 1.2) * .2 + swing(mv, 1, .12), 0), g); LEGS(B, rexL, .72, 2.0, -.15, mv, 0, .55); PS(B, o.baby ? rexSpk : rexCape);
     const H_ = X(B, T(0, 4.3, 1.45, .06 - r * .55 + Math.sin(t * 1.6) * .05, Math.sin(t * .9) * .25, 0, o.baby ? 1.3 : 1.08)); PS(H_, rexH, null, g); PS(H_, rexJ, T(0, -.24, .1, .16 + chat('volcano', t) + r * .55, 0, 0), g); LIDS(H_, REXF, t, .7, r * .5); if (!o.baby) PS(H_, rexCrown, T(0, .52, -.1, -.12));
     for (const s of [-1, 1]) { const reach = clap >= 0 ? Math.sin(clap * Math.PI * 6) * .35 : Math.sin(t * 3 + s) * .1; PS(B, rexArm, T(s * .55, 2.95, 1.12, -.3 - Math.abs(reach), s * .12, -s * reach, 1.3)); }
@@ -194,7 +195,7 @@ CH_DINO.canyon = {
   good: ['Fabulous!', 'Feather-tastic!', 'Skree-mendous!', 'Claw-some!'], bad: ['Skree! Not quite!', 'Nope! Show me again!'],
   draw(W, t, act, o = {}) {
     const mv = o.mv, cw = act >= 0 ? act : mv == null ? ftr(t, 7, 1.1, 4) : -1, g = { ...HI, one: ++DGR };
-    const B = X(W, T(0, bump(cw) * 1.6 + bob(mv, .08), 0, 0, mv == null ? Math.sin(t * .8) * .25 : 0, cw >= 0 ? TAU * ease(cw) : 0, 1.25));
+    const B = BODYM = X(W, T(0, bump(cw) * 1.6 + bob(mv, .08), 0, 0, mv == null ? Math.sin(t * .8) * .25 : 0, cw >= 0 ? TAU * ease(cw) : 0, 1.25));
     PS(B, rapB, null, g); PS(B, rapT, T(0, 1.2, -.56, Math.sin(t * 1.7) * .05, Math.sin(t * 2.1) * .28, 0), g); LEGS(B, rapL, .21, 1.08, 0, mv, 0, .8); for (const s of [-1, 1]) PS(B, rapA, T(s * .25, 1.24, .46, cw >= 0 ? -1.2 : swing(mv, s > 0 ? 0 : Math.PI, .4), s * .3, s * (cw >= 0 ? .9 : .12)));
     const H_ = X(B, T(0, 1.98, .82, Math.sin(t * 2.6) * .1, Math.sin(t * 1.2) * .4, 0, o.baby ? 1.5 : 1.15)); PS(H_, rapH, null, g); PS(H_, rapJ, T(0, -.08, .1, .12 + chat('canyon', t) + (act >= 0 ? .3 * bump(act) : 0), 0, 0), g); LIDS(H_, RAPF, t, .33); PS(H_, rapLens, null, { alpha: .6, noSh: true }); GLINT(H_, -.25, .18, .28, t, 1);
   } };
@@ -210,7 +211,7 @@ CH_DINO.lake = {
   good: ['Sky-high correct!', 'Long-neck-tastic!', 'Mmmwoo-nderful!', 'Tall-ented!'], bad: ['Not quite, little one!', 'Hmm, stretch your brain and try again!'],
   draw(W, t, act, o = {}) {
     const dip = act >= 0 ? bump(act) : 0, sn = o.mv == null ? ftr(t, 9, 1.4, 5) : -1, jolt = sn > .6 ? bump((sn - .6) / .4) : 0, mv = o.mv, g = { ...HI, one: ++DGR };
-    const B = X(W, T(0, bob(mv, .1), 0, 0, mv == null ? Math.sin(t * .25) * .12 : 0, swing(mv, 0, .03)));
+    const B = BODYM = X(W, T(0, bob(mv, .1), 0, 0, mv == null ? Math.sin(t * .25) * .12 : 0, swing(mv, 0, .03)));
     PS(B, braB, null, g); PS(B, braT, T(0, 2.95, -1.75, 0, Math.sin(t * .8) * .2, 0), g); LEGS(B, braF, .82, 2.88, 1.2, mv, Math.PI, .32); LEGS(B, braL, .8, 2.52, -1.05, mv, 0, .32);
     const a = .3 + dip * .75 - jolt * .22 + Math.sin(t * .7) * .04, k = o.baby ? .62 : 1, N = X(B, T(0, 3.85, 1.75, a, Math.sin(t * .5) * .22, 0, k)); PS(N, braN, null, g); const N2 = X(N, T(0, 2.85, .58, -.12 - a * .35 + Math.sin(t * .7 + .6) * .05, Math.sin(t * .5 + .5) * .15, 0)); PS(N2, braM, null, g);
     const H_ = X(N2, T(0, 2.98, .55, .18 - a * .35 + jolt * .3, Math.sin(t * 1.1) * .2, 0, o.baby ? 2.1 : 1.6)); PS(H_, braH, null, g); LIDS(H_, BRAF, t, .2, jolt); if (!o.baby) { PS(H_, braHat, T(0, .52, -.06, -.24, 0, 0, .9)); PS(H_, braShades); PS(H_, braLens, null, { alpha: .38, noSh: true }); }
@@ -227,7 +228,7 @@ CH_DINO.plains = {
   greet: ['It\'s a party! I wear my party hat every day, because every day is a party!', 'Hrrumph! Hi there! I\'m Trixie. Three horns, one frill, and a LOT of flowers!', 'Hello, Ranger! Want to see a trick? *toss* ...Ha! Right on my horn!'],
   good: ['Horn-tastic!', 'Three cheers!', 'Tri-umphant!', 'Frill-iant!'], bad: ['Hrrumph, not quite!', 'Try again, buddy!'],
   draw(W, t, act, o = {}) {
-    const mv = o.mv, tr = mv == null && !o.baby ? ftr(t, 5, 2, 1) : -1, g = { ...HI, one: ++DGR }, B = X(W, T(0, (act >= 0 ? bump(act) : 0) + bob(mv, .07), 0, 0, mv == null ? Math.sin(t * .4) * .2 : 0, swing(mv, 0, .04), 1.15)), nod = tr > .8 ? -bump((tr - .8) / .2) * .3 : 0;
+    const mv = o.mv, tr = mv == null && !o.baby ? ftr(t, 5, 2, 1) : -1, g = { ...HI, one: ++DGR }, B = BODYM = X(W, T(0, (act >= 0 ? bump(act) : 0) + bob(mv, .07), 0, 0, mv == null ? Math.sin(t * .4) * .2 : 0, swing(mv, 0, .04), 1.15)), nod = tr > .8 ? -bump((tr - .8) / .2) * .3 : 0;
     PS(B, triB, null, g); PS(B, triT, T(0, 1.55, -1.28, 0, Math.sin(t * 1.5) * .25, 0), g); LEGS(B, triL, .62, 1.52, -.68, mv, 0, .42); LEGS(B, triF, .6, 1.38, .84, mv, Math.PI, .42);
     const H_ = X(B, T(0, 1.82, 1.5, -.1 + nod + Math.sin(t * 1.5) * .05, Math.sin(t * .8) * .2, 0, o.baby ? 1.3 : 1.05)), k = o.baby ? .55 : 1; PS(H_, triV, T(0, .12, -.22, -.42, 0, 0, o.baby ? .8 : 1)); PS(H_, triH, null, g); PS(H_, triK, T(0, (1 - k) * .3, (1 - k) * .4, 0, 0, 0, 1, k, k)); LIDS(H_, TRIF, t, .85); if (!o.baby) PS(H_, triHat, T(.02, .46, .16, .12, 0, -.12));
     if (tr >= 0) { const y = tr < .8 ? 2 + Math.sin(tr / .8 * Math.PI) * 2.5 : 2.75, z = tr < .8 ? 2.6 : 2.32; E.draw(tossRingM, X(B, T(.38, y, z, Math.PI / 2 - tr * 6, 0, 0)), HI); }
@@ -245,7 +246,7 @@ CH_DINO.swamp = {
   good: ['Fin-tastic!', 'Splash-tacular!', 'O-fish-ally correct!', 'What a catch!'], bad: ['Glub, not quite!', 'Swim back and try again!'],
   draw(W, t, act, o = {}) {
     const mv = o.mv, catchT = act >= 0 ? act : mv == null ? ftr(t, 8, 1.6, 3) : -1, pulse = catchT < 0 ? 0 : bump(catchT), g = { ...HI, one: ++DGR };
-    const B = X(W, T(0, pulse * .3 + bob(mv, .1), 0, 0, mv == null ? Math.sin(t * .3) * .2 : 0, swing(mv, 0, .04), 1.1));
+    const B = BODYM = X(W, T(0, pulse * .3 + bob(mv, .1), 0, 0, mv == null ? Math.sin(t * .3) * .2 : 0, swing(mv, 0, .04), 1.1));
     PS(B, spiB, null, g); PS(B, spiT, T(0, 2.05, -1.15, 0, Math.sin(t * 1.1) * .22, 0), g); PS(B, spiSail, T(0, 2.62, -.18, -.12, 0, 0), { ...HI, tint: [1 + pulse * .4, 1 - pulse * .3, 1 + pulse * .6] }); LEGS(B, spiL, .58, 1.75, -.12, mv, 0, .5);
     const H_ = X(B, T(0, 3.72, 1.42, .05 + Math.sin(t * 1.2) * .05, Math.sin(t * .7) * .3, 0, o.baby ? 1.3 : 1.05)); PS(H_, spiH, null, g); PS(H_, spiJ, T(0, -.2, .12, .1 + chat('swamp', t, .16) + pulse * .2, 0, 0), g); LIDS(H_, SPIF, t, .4); if (!o.baby) { PS(H_, spiHat, T(0, .36, -.06, -.16)); }
     for (const s of [-1, 1]) PS(B, spiA, T(s * .52, 2.5, .88, s > 0 && !o.baby ? -.35 - pulse * .5 : swing(mv, s > 0 ? 0 : Math.PI, .3), s * .15, 0)); if (!o.baby && mv == null) PS(B, spiRod, T(.6, 2.12, 1.45, catchT >= 0 ? -pulse * .7 : Math.sin(t * 2) * .03, 0, 0));
@@ -266,7 +267,7 @@ CH_DINO.cliffs = {
   good: ['Sky-high!', 'Wing-credible!', 'Kraa-zy good!', 'Soaring!'], bad: ['Kraa! Not quite!', 'Flap back and try again!'],
   draw(W, t, act, o = {}) {
     const fly = act >= 0 ? act : o.mv == null && !o.baby ? ftr(t, 9, 2.6, 2) : -1, up = fly < 0 ? 0 : bump(fly) * 2.5, air = o.fly, flap = air ? Math.sin(t * 5) * .4 + .1 : fly >= 0 ? Math.sin(t * 14) * .9 : Math.sin(t * 1.2) * .06 + .5, g = { ...HI, one: ++DGR };
-    const B = X(W, T(0, up + bob(o.mv, .06), 0, air ? 1.05 : 0, air ? 0 : Math.sin(t * .5) * .3 + (fly >= 0 ? fly * TAU : 0), 0, 1.2));
+    const B = BODYM = X(W, T(0, up + bob(o.mv, .06), 0, air ? 1.05 : 0, air ? 0 : Math.sin(t * .5) * .3 + (fly >= 0 ? fly * TAU : 0), 0, 1.2));
     PS(B, ptB, null, g); for (const s of [-1, 1]) { PS(X(X(B, T(s * .24, 1.92, .0, 0, s < 0 ? Math.PI : 0, 0, 1, 1, s < 0 ? -1 : 1)), T(0, 0, 0, 0, air ? -flap : .18, air ? .06 : flap)), ptWing, T(0, 0, 0, -1.42, 0, 0)); PS(B, ptL, T(s * .17, 1.26, 0, air ? 1.2 : swing(o.mv, s > 0 ? 0 : Math.PI, .5), s * .1, 0)); }
     const H_ = X(B, T(0, 2.52, .56, (air ? -.95 : 0) + Math.sin(t * 1.6) * .1, Math.sin(t * .9) * .4, 0, o.baby ? 1.5 : 1.15)); PS(H_, ptH, null, g); PS(H_, ptJ, T(0, -.07, .14, .05 + chat('cliffs', t, .18) + (fly >= 0 ? .1 : 0), 0, 0), g); LIDS(H_, PTF, t, .6);
     if (!o.baby && !air) { const h = fly >= 0 ? Math.min(1, fly * 2.5) : 0; E.draw(sunHatM, X(B, T(h * 1.4, 2.83 + h * (1 - h) * 3 - h * 2.4 + (fly >= 0 ? -up / 1.2 * h : 0), .5 - h * .8, h * 2 - .1, h * 4, 0)), HI); }
@@ -283,7 +284,7 @@ CH_DINO.bay = {
   good: ['Shell-ebrate!', 'Shell-tastic!', 'Turtle-y awesome!', 'Bloop bloop, correct!'], bad: ['Slow down and try again!', 'Not quite, bloop!'],
   draw(W, t, act, o = {}) {
     const nap = o.mv == null && act < 0 ? ftr(t, 10, 3, 4) : -1, hide = nap >= 0 ? bump(nap) : 0, mv = o.mv, sw = mv == null ? Math.sin(t * 1.3) * .12 : Math.sin(mv) * .6;
-    const B = X(W, T(0, (act >= 0 ? bump(act) * .8 : 0) - hide * .12, 0, 0, act >= 0 ? act * TAU : mv == null ? Math.sin(t * .3) * .2 : 0, 0));
+    const B = BODYM = X(W, T(0, (act >= 0 ? bump(act) * .8 : 0) - hide * .12, 0, 0, act >= 0 ? act * TAU : mv == null ? Math.sin(t * .3) * .2 : 0, 0));
     PS(B, shB); for (const s of [-1, 1]) { PS(B, shF, T(s * (1.1 - hide * .3), .72, 1.05, 0, (s < 0 ? Math.PI : 0) - s * (.25 + sw) , s * .12, 1, 1, s < 0 ? -1 : 1)); PS(B, shR, T(s * (1.0 - hide * .3), .66, -1.2, 0, (s < 0 ? Math.PI : 0) + s * sw * .5, s * .1, 1, 1, s < 0 ? -1 : 1)); }
     const H_ = X(B, T(0, 1.12 - hide * .1, 2.12 - hide * .85, Math.sin(t * .9) * .08, Math.sin(t * .6) * .3 * (1 - hide), 0, (1.15 - hide * .3) * (o.baby ? 1.3 : 1))); PS(H_, shH); LIDS(H_, SHF, t, .75, hide > .2 ? 1 : 0);
   } };
@@ -298,7 +299,7 @@ CH_DINO.rocks = {
   good: ['Rock on!', 'Bonk-tastic!', 'Rock-solid answer!', 'Armour-zing!'], bad: ['Bonk! Not quite.', 'Try again, rock star!'],
   draw(W, t, act, o = {}) {
     const mv = o.mv, dr = act >= 0 ? act : mv == null ? ftr(t, 5, 2, 1) : -1, sw = dr >= 0 ? Math.sin(dr * Math.PI * 6) : Math.sin(t * 1.2) * .25, g = { ...HI, one: ++DGR };
-    const B = X(W, T(0, (act >= 0 ? bump(act) * .8 : 0) + bob(mv, .05), 0, 0, mv == null ? Math.sin(t * .4) * .2 : 0, swing(mv, 0, .04), 1.1));
+    const B = BODYM = X(W, T(0, (act >= 0 ? bump(act) * .8 : 0) + bob(mv, .05), 0, 0, mv == null ? Math.sin(t * .4) * .2 : 0, swing(mv, 0, .04), 1.1));
     PS(B, ankB, null, g); const Q = X(B, T(0, 1.08, -1.32, Math.abs(sw) * (dr >= 0 ? .16 : .03), -sw * .42, 0)); PS(Q, ankT, null, g); PS(Q, ankClub, T(0, 0, -1.72)); LEGS(B, ankL, .76, 1.0, -.8, mv, 0, .4); LEGS(B, ankF, .72, .94, .78, mv, Math.PI, .4);
     const H_ = X(B, T(0, 1.12, 1.72, Math.sin(t * 1.4) * .06 + (dr >= 0 ? Math.abs(sw) * .14 : 0), Math.sin(t * .9) * .25, 0, o.baby ? 1.35 : 1.08)); PS(H_, ankH, null, g); LIDS(H_, ANKF, t, .15); PS(H_, ankLens(), null, { alpha: .4, noSh: true }); GLINT(H_, -.25, .2, .68, t, 2);
   } };
@@ -312,7 +313,7 @@ CH_DINO.honk = {
   good: ['HONK-tastic!', 'Music to my crest!', 'Toot toot, correct!', 'Hooonk-erful!'], bad: ['Honk? Not quite!', 'Off-key! Try again!'],
   draw(W, t, act, o = {}) {
     const mv = o.mv, hk = act >= 0 ? act : mv == null ? ftr(t, 6, 2, 2) : -1, blow = hk < 0 ? 0 : bump(hk), g = { ...HI, one: ++DGR };
-    const B = X(W, T(0, (act >= 0 ? bump(act) * .9 : 0) + bob(mv, .08), 0, 0, mv == null ? Math.sin(t * .4) * .2 : 0, 0, 1.1));
+    const B = BODYM = X(W, T(0, (act >= 0 ? bump(act) * .9 : 0) + bob(mv, .08), 0, 0, mv == null ? Math.sin(t * .4) * .2 : 0, 0, 1.1));
     PS(B, parB, null, g); PS(B, parT, T(0, 1.58, -1.08, 0, Math.sin(t * 1.3) * .22, 0), g); LEGS(B, parL, .54, 1.42, -.32, mv, 0, .5); for (const s of [-1, 1]) PS(B, parA, T(s * .47, 1.92, .82, blow * -.5 + swing(mv, s > 0 ? 0 : Math.PI, .35), s * .2, 0));
     const H_ = X(B, T(0, 3.0, 1.45, -.06 - blow * .4 + Math.sin(t * 1.5) * .05, Math.sin(t * .8) * .25, 0, (o.baby ? 1.4 : 1.15) * (1 + blow * .06))); PS(H_, parH, null, g); PS(H_, parJ, T(0, -.13, .24, .06 + chat('honk', t) + blow * .3, 0, 0), g); LIDS(H_, PARF, t, .35, blow * .9); if (!o.baby) PS(H_, topHat, T(.2, .27, .04, -.12, 0, -.5, 1.1));
     if (hk >= 0) for (let k = 0; k < 3; k++) { const u = (hk * 1.4 + k / 3) % 1; E.draw(noteM, X(H_, T(Math.sin(u * 9 + k) * .4, .9 + u * 2, -1.3 - u * 1.2, 0, u * 3, 0, 1.6)), { ...HI, alpha: 1 - u }); }
@@ -328,7 +329,7 @@ CH_DINO.ice = {
   good: ['Ice-tastic!', 'Cool answer!', 'Snow-perb!', 'Woolly wonderful!'], bad: ['Brrr, not quite!', 'Snow problem, try again!'],
   draw(W, t, act, o = {}) {
     const mv = o.mv, sn = act >= 0 ? act : mv == null ? ftr(t, 7, 1.6, 3) : -1, blow = sn > .5 ? bump((sn - .5) / .5) : 0, g = { ...HI, one: ++DGR };
-    const B = X(W, T(0, (act >= 0 ? bump(act) * .9 : 0) + bob(mv, .08), 0, 0, mv == null ? Math.sin(t * .35) * .2 : 0, swing(mv, 0, .035), 1.3));
+    const B = BODYM = X(W, T(0, (act >= 0 ? bump(act) * .9 : 0) + bob(mv, .08), 0, 0, mv == null ? Math.sin(t * .35) * .2 : 0, swing(mv, 0, .035), 1.3));
     PS(B, mamB, null, g); LEGS(B, mamL, .66, 1.75, .78, mv, Math.PI, .35); LEGS(B, mamL, .66, 1.75, -.95, mv, 0, .35); if (!o.baby) PS(B, mamScarf);
     const H_ = X(B, T(0, 3.15, 1.35, Math.sin(t * 1.2) * .05, Math.sin(t * .7) * .2, 0, o.baby ? 1.2 : 1)); PS(H_, mamH, null, g); for (const s of [-1, 1]) PS(H_, mamE, T(s * .6, .02, -.12, 0, s * (-.35 - Math.abs(Math.sin(t * 1.3)) * .2), 0, s, 1, 1)); if (!o.baby) { PS(H_, mamHat, T(0, .72, -.1, -.12)); PS(H_, mamK); } else { PS(H_, mamTuft); PS(H_, mamK, T(0, 0, .2, 0, 0, 0, .8, .5, .5)); } LIDS(H_, MAMF, t, .55, blow * .9);
     PS(H_, mamTrunk, T(0, -.2, .58, -blow * 1.3 + Math.sin(t * 1.6) * .15, 0, Math.sin(t * 1.1) * .15), g);
