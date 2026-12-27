@@ -252,7 +252,7 @@ function questHit(t, k = 1) { questInit(); const q = S.q.list.find(x => x.t === 
   if (q.got >= q.n) { const r = questReward(); S.q.done++; S.q.last = t; S.q.list = S.q.list.filter(x => x !== q); if (t === 'dog') DOG.lost = false; questInit();
     setTimeout(() => { SND.win(); flash(); banner(`${QDEF[t].em} Mission complete!`, `${QDEF[t].title} · +${r.c} coins · +${r.st} ⭐`, 3000); gain(r.c, r.st, mePos()); stick('quest'); if (S.q.done >= 10) stick('quest10');
       save(); missionCard(); }, 700); }
-  else { hint(`${QDEF[t].em} ${QDEF[t].title}: ${q.got} / ${q.n}`, 2.5); missionCard(); } }
+  else { hint(`${QDEF[t].em} ${QDEF[t].title} · ${q.got} / ${q.n}`, 2.5); missionCard(); } }
 function dogLose() { const p = pick(DOG_SPOTS); DOG.x = p[0]; DOG.z = p[1]; DOG.lost = true; DOG.follow = false; }
 function openBoard() { if (busy()) return; questInit();
   const r = questReward();

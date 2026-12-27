@@ -40,9 +40,11 @@ function pfDown(f) {
   PF.ok = PF.top = 0; if (PF.up) { if (PF.t - PF.up.t < 12) { E.scale = PF.up.s; PF.wait = Math.min(240, PF.wait * 2); PF.up = null; PF.skip = .6; return; } PF.up = null; }
   const s0 = E.scale, lo = pfFloor(), k = f / PF.base; if (f < 9) { lowerQ(2); E.scale = pfFloor(); } else { if (s0 > lo + .02) E.scale = Math.max(lo, s0 * clamp(Math.sqrt(k), .6, .92)); if (f * (s0 / E.scale) ** 2 < PF.base * .66 || s0 <= lo + .02) lowerQ(); } PF.skip = .6;
 }
+// gives true when this frame must not be drawn: an empty frame tells whether the game is slow, or the browser holds back (a covered window ticks once a second)
 function perf(raw) {
+  if (PF.test) { if (raw < .6) { PF.test = 0; pfDown(2); return false; } if (--PF.test === 0) { PF.skip = 8; return false; } return true; }
   if (MODE === 'laad' || paused) { PF.n = PF.s = PF.stuck = 0; PF.skip = Math.max(PF.skip, 1.2); return; } if (PF.skip > 0) { PF.skip -= Math.min(raw, .3); return; }
-  PF.t += raw; if (raw > .25) { PF.n = PF.s = 0; if (++PF.stuck >= 5) { PF.stuck = 0; pfDown(2); } return; } PF.stuck = 0;
+  PF.t += raw; if (raw > .25) { PF.n = PF.s = 0; if (++PF.stuck >= 5) { PF.stuck = 0; if (raw > .7) { PF.test = 3; return true; } pfDown(2); } return; } PF.stuck = 0;
   PF.n++; PF.s += raw; if (PF.s < 1.1) return; const f = PF.n / PF.s; PF.n = PF.s = 0; if (PF.base < 60 && f > 40) PF.base = 60;
   if (f < PF.base * .7) { PF.ok = PF.top = 0; if (++PF.bad >= 2) { PF.bad = 0; pfDown(f); } return; } PF.bad = 0;
   if (f < PF.base * .92) { PF.ok = PF.top = 0; return; }
@@ -401,7 +403,7 @@ function receive(p) {
 /* ================================================================ the clock ================================================================ */
 function stepScene(dt) { if (MODE === 'title' || MODE === 'hub') sceneHub(dt); else if ((MODE === 'race' || MODE === 'podium') && RC.R) { if (!paused) RC.step(dt); if (RC.R) RC.draw(); } }
 function mainLoop(ts) {
-  requestAnimationFrame(mainLoop); const raw = (ts - lastT) / 1000; lastT = ts; if (saveT > 0) { saveT -= raw; if (saveT <= 0) reallySave(); } if (MODE === 'laad' || document.hidden || !W) { PF.skip = 1.2; return; } if (E.want !== E.cur && (MODE !== 'race' || RC.ph === 'intro' || E.cur && E.want.kind < E.cur.kind) && E.best()) { PF.skip = 2.5; } perf(raw); const dt = clamp(raw, .001, .05); clock += dt; E.resize(); makeLow(2); stepScene(dt); if (DEBUG) $('#melding').hidden = false, $('#melding').textContent = `${Math.round(1 / Math.max(.001, raw))} fps · q${E.q} · ${E.scale.toFixed(2)} · ${Math.round(E.cntT / 1000)}k · ${E.cntD}`;
+  requestAnimationFrame(mainLoop); const raw = (ts - lastT) / 1000; lastT = ts; if (saveT > 0) { saveT -= raw; if (saveT <= 0) reallySave(); } if (MODE === 'laad' || document.hidden || !W) { PF.skip = 1.2; return; } if (E.want !== E.cur && (MODE !== 'race' || RC.ph === 'intro' || E.cur && E.want.kind < E.cur.kind) && E.best()) { PF.skip = 2.5; } if (perf(raw)) return; const dt = clamp(raw, .001, .05); clock += dt; E.resize(); makeLow(2); stepScene(dt); if (DEBUG) $('#melding').hidden = false, $('#melding').textContent = `${Math.round(1 / Math.max(.001, raw))} fps · q${E.q} · ${E.scale.toFixed(2)} · ${Math.round(E.cntT / 1000)}k · ${E.cntD}`;
 }
 async function boot() {
   icons(); SND.vol(S.music, S.sound); const cv = $('#c'); $('#laadT').textContent = '💡 ' + TRN(pick(TIPS)); pfRate(); await paint(); E.q = wantQ(); if (!E.init(cv)) { $('#laadT').textContent = 'This device cannot show the 3D picture. Please update your browser.'; return; }

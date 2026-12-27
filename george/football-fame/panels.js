@@ -4,6 +4,8 @@
 const anyOpen = () => ['#album', '#instel', '#kast', '#winkel', '#vraagK', '#carriere', '#samen', '#slot', '#uitslag'].some(s => !$(s).hidden);
 function openCard(sel) { paused = true; PLY.frozen = true; $(sel).hidden = false; }
 function closeCard(sel) { $(sel).hidden = true; PICQ.length = 0; if (!anyOpen()) { paused = false; PLY.frozen = false; } }
+// a round close button that stays in the corner while you scroll
+for (const [k, done] of Object.entries({ album: '#albumDicht', kast: '#kastDicht', winkel: '#winkelDicht', carriere: '#carDicht', instel: '#instelDicht', slot: '#slotTerug' })) { const b = document.createElement('button'); b.className = 'sluit'; b.setAttribute('aria-label', 'Close'); b.textContent = '✕'; b.onclick = () => $(done).click(); $('#' + k).prepend(b); }
 // a small card with buttons: [[label, fn, cls], ...]
 function vraag(html, buttons) {
   $('#vraagIn').innerHTML = html + `<div class="rij2">${buttons.map((b, i) => `<button class="knop ${b[2] || (i ? 'licht' : 'groot')}" data-i="${i}">${b[0]}</button>`).join('')}</div>`;

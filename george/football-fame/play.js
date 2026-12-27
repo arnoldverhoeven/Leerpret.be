@@ -9,13 +9,14 @@ const tgtPos = i => [HL + .15, TY[i], PC[1] + TZ[i]], tgtWest = i => [-HL - .15,
 const NUMTEX = {}; const numTex = (s, col = '#13203d', bg = '#ffffff') => NUMTEX[s + col + bg] || (NUMTEX[s + col + bg] = textTex([s], { bg, c: col, w: 256, h: 128, fs: 84, r: 40 }));
 const mgEl = $('#mg'), mgA = [...$('#mgA').children];
 function mgAsk(title, prog, Q, onPick) {
+  clearTimeout(hideT);
   if (MG) MG.Q = Q;
   $('#mgT').textContent = title; $('#mgN').textContent = prog; $('#mgQ').textContent = Q.q; { const t = tipOf(Q), el = $('#mgTip'); el.textContent = t ? '💡 ' + t : ''; el.hidden = !t; } mgEl.hidden = false;
   $('#mgA').classList.toggle('klein', Q.o.some(s => String(window.TR ? window.TR(s) : s).length > 5));
   mgA.forEach((b, i) => { b.className = ''; b.innerHTML = esc(Q.o[i]); b.disabled = false; b.onclick = () => { if (b.disabled) return; mgA.forEach(x => x.disabled = true); const ok = Q.o[i] === Q.a; b.classList.add(ok ? 'goed' : 'fout');
     if (!ok) { mgA.forEach((x, j) => { if (Q.o[j] === Q.a) x.classList.add('goed'); }); $('#mgQ').textContent = Q.learn; $('#mgTip').hidden = true; SND.wrong(); } else SND.good(); onPick(i, ok); }; });
 }
-const mgHide = () => { mgEl.hidden = true; };
+let hideT = 0; const mgHide = () => { mgEl.hidden = true; }, mgHideIn = ms => { clearTimeout(hideT); hideT = setTimeout(mgHide, ms); };
 const oppKit = () => MATCH ? MATCH.opp.kit : pick(OPP[lvl()]).kit;
 function rewardMult() { return club().mult; }
 const sub2 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], isTall = () => innerWidth < innerHeight;
@@ -105,7 +106,7 @@ function nextShot() {
   const back = sub2(m.spot, mul(m.dir, m.variant === 'header' ? 0 : 1.8)); PLY.x = back[0]; PLY.z = back[2]; PLY.h = 0; PLY.yaw = Math.atan2(m.dir[0], m.dir[2]); PLY.anim = 'sta';
   m.Q = VAR[m.variant].q(); m.labels = m.Q.o.map((s, i) => numTex(s, '#13203d', LBG[i]));
   const prog = m.ctx === 'match' ? `${MATCH.min}'` : `Shot ${m.i + 1} of ${m.shots} · ⚽ ${m.made}`;
-  mgAsk(VAR[m.variant].title + (m.ctx === 'match' ? ' · your chance!' : ''), prog, m.Q, (i, ok) => { m.pick = i; m.ok = ok; m.dive = ok ? pick([0, 1, 2].filter(j => j !== i)) : i; m.phase = 'run'; m.t = 0; setTimeout(mgHide, ok ? 300 : 1900); });
+  mgAsk(VAR[m.variant].title + (m.ctx === 'match' ? ' · your chance!' : ''), prog, m.Q, (i, ok) => { m.pick = i; m.ok = ok; m.dive = ok ? pick([0, 1, 2].filter(j => j !== i)) : i; m.phase = 'run'; m.t = 0; mgHideIn(ok ? 300 : 1900); });
 }
 const durOf = m => m.variant === 'freekick' ? .85 : .6;
 // ball, keeper and wall at moment t after the kick: for the shot itself and for the replay
@@ -152,9 +153,9 @@ function goalFx(p, mine, g = GOALS[0]) { netHit(g, p, 1.1); SND.net(); if (mine)
 function startReplay(m, t0, t1, pose, done) {
   m.phase = 'replay'; m.rep = 1; m.rn = 0; m.R = { t: t0, t1, pose, done, cam: R_(0, 2) }; m.old = m.kind; document.body.classList.add('rep'); PLY.dance = 0; cut(); SND.photo(); m.skip = () => { if (m.R) m.R.t = m.R.t1; };
 }
-function replayTick(dt) { const m = MG, R = m.R, b = m.ball, T0 = R.t; R.t += dt * .42; R.pose(R.t); b.rx += dt * 12; stageStill(); const p = b.p, W = m.west ? -1 : 1, tall = isTall();
+function replayTick(dt) { const m = MG, R = m.R, b = m.ball; R.t += dt * .42; R.pose(R.t); b.rx += dt * 12; stageStill(); const p = b.p, W = m.west ? -1 : 1, tall = isTall();
   CAMX = R.cam === 0 ? [[W * (HL + 5.2), 2.5, PC[1] + 3.4], [lerp(p[0], W * HL, .35), 1.15, lerp(p[2], PC[1], .3)], tall ? .9 : .62, 60] : R.cam === 1 ? [[W * (HL - 4.6), .75, PC[1] + 7.6], [p[0], Math.max(.7, p[1] * .8), p[2]], tall ? .9 : .6, 60] : [[p[0] - W * 3.4, p[1] + 1.15, p[2] + 1.0], [p[0] + W * 3, p[1] * .7 + .3, lerp(p[2], PC[1], .15)], tall ? .95 : .8, 60];
-  if (T0 < R.t1 && R.t >= R.t1) { document.body.classList.remove('rep'); m.R = null; const f = R.done; m.phase = 'done'; f(); } }
+  if (!R.end && R.t >= R.t1) { R.end = 1; document.body.classList.remove('rep'); m.R = null; const f = R.done; m.phase = 'done'; f(); } }
 const stageStill = () => { for (const q of OP.all) if (q.anim !== 'juich') q.anim = q.anim === 'loop' ? 'sta' : q.anim; };
 function finishShot() {
   if (MG.variant === 'penalty' && MG.made === MG.shots) stick('perfect');
@@ -170,7 +171,7 @@ function startSave(o) {
 }
 function nextSave() {
   const m = MG; m.phase = 'ask'; m.t = 0; m.rep = 0; m.ball.p = m.spot.slice(); m.ball.tr = null; m.sh = { x: m.spot[0] + 2.2, z: m.spot[2] + .5, ph: 0, anim: 'sta', k: 0, look: { huid: R_(0, 3), haar: pick(['kort', 'stekels', 'krullen', 'paard', 'bob']), hk: R_(0, 4), kit: m.opp, hat: hatFor(m.opp) } }; PLY.x = -HL + .55; PLY.z = PC[1]; PLY.h = 0; PLY.yaw = Math.PI / 2; PLY.anim = 'klaar'; PLY.diveR = 0;
-  m.Q = mathQ(lvl()); m.labels = m.Q.o.map((s, i) => numTex(s, '#13203d', LBG[i])); mgAsk('🧤 Keeper' + (m.ctx === 'match' ? ' · save it!' : ''), m.ctx === 'match' ? `${MATCH.min}'` : `Shot ${m.i + 1} of ${m.shots} · 🧤 ${m.made}`, m.Q, (i, ok) => { m.pick = i; m.ok = ok; m.aim = m.Q.o.indexOf(m.Q.a); m.phase = 'run'; m.t = 0; setTimeout(mgHide, ok ? 300 : 1900); });
+  m.Q = mathQ(lvl()); m.labels = m.Q.o.map((s, i) => numTex(s, '#13203d', LBG[i])); mgAsk('🧤 Keeper' + (m.ctx === 'match' ? ' · save it!' : ''), m.ctx === 'match' ? `${MATCH.min}'` : `Shot ${m.i + 1} of ${m.shots} · 🧤 ${m.made}`, m.Q, (i, ok) => { m.pick = i; m.ok = ok; m.aim = m.Q.o.indexOf(m.Q.a); m.phase = 'run'; m.t = 0; mgHideIn(ok ? 300 : 1900); });
 }
 function saveAt(m, t) { const b = m.ball, dur = .62, u = clamp(t / dur, 0, 1), to = tgtWest(m.aim), s = m.pick - 1, ku = ease(clamp((t - .08) / .44, 0, 1)), cu = m.ok ? .9 : 1; if (t < 0) b.p = m.spot.slice(); else { b.p = mix3(m.spot, to, Math.min(u, cu)); b.p[1] += Math.sin(Math.min(u, cu) * Math.PI) * .9; }
   PLY.z = PC[1] - s * 1.05 * ku; PLY.h = Math.sin(clamp((t - .08) / .72, 0, 1) * Math.PI) * (s ? .5 : .4); PLY.diveR = -s * ku * 1.2; PLY.anim = 'vlieg'; PLY.k = ku;
@@ -196,7 +197,7 @@ function nextPass(first) {
   U.forEach((q, i) => { q.off = 0; q.tx = m.x + 8.6 + (i === 1 ? 2.2 : 0) + rr(-.6, .6); q.tz = PC[1] + zs[i]; if (first) { q.x = q.tx - 3; q.z = q.tz; } }); D_.forEach((q, i) => { q.off = 0; q.tx = m.x + 6 + (i === 1 ? 1 : 0); q.tz = PC[1] + zs[i] + (i - 1) * -2.6 + (i === 1 ? 2.4 : 0); if (first) { q.x = q.tx + 3; q.z = q.tz; } });
   for (const q of OP.all) if (!U.includes(q) && !D_.includes(q)) q.off = 1; const k = OP.them[0]; k.off = 0; k.x = HL - .7; k.z = PC[1]; k.yaw = -Math.PI / 2; PLY.x = m.x; PLY.z = PC[1] + m.z; PLY.h = 0; PLY.yaw = Math.PI / 2; PLY.anim = 'sta';
   m.Q = Math.random() < .5 ? mathQ(lvl()) : patternQ(lvl()); m.labels = m.Q.o.map((s, i) => numTex(s, '#13203d', LBG[i]));
-  mgAsk('🔁 Passing' + (m.ctx === 'match' ? ' · build the attack!' : ''), m.ctx === 'match' ? `${MATCH.min}'` : `Pass ${m.i + 1} of ${m.need}`, m.Q, (i, ok) => { m.pick = i; m.ok = ok; m.phase = 'pass'; m.t = 0; m.from = m.ball.p.slice(); PLY.kick = 1; SND.kick(.8); PLY.anim = 'kick'; const q = m.U[i]; PLY.yaw = Math.atan2(q.x - PLY.x, q.z - PLY.z); setTimeout(mgHide, ok ? 300 : 1900); });
+  mgAsk('🔁 Passing' + (m.ctx === 'match' ? ' · build the attack!' : ''), m.ctx === 'match' ? `${MATCH.min}'` : `Pass ${m.i + 1} of ${m.need}`, m.Q, (i, ok) => { m.pick = i; m.ok = ok; m.phase = 'pass'; m.t = 0; m.from = m.ball.p.slice(); PLY.kick = 1; SND.kick(.8); PLY.anim = 'kick'; const q = m.U[i]; PLY.yaw = Math.atan2(q.x - PLY.x, q.z - PLY.z); mgHideIn(ok ? 300 : 1900); });
 }
 function passTick(dt) {
   const m = MG; m.t += dt; const b = m.ball, tall = isTall(), lead = m.phase === 'shoot' || m.phase === 'after';
@@ -281,7 +282,7 @@ function startDefend(onDone) {
   MG = { kind: 'def', phase: 'ask', t: 0, onDone, att: [-10, 0, PC[1]], kit: MATCH.opp.kit, ball: { p: [-9.4, BR, PC[1]], v: [0, 0, 0], rx: 0, rz: 0, hold: 0, lock: true }, gk: { z: PC[1], roll: 0 } };
   setStage('def', [-14, 0, PC[1]]); enterMG(); cut(); PLY.x = -20; PLY.z = PC[1]; PLY.yaw = Math.PI / 2; PLY.h = 0;
   const Q = mathQ(lvl());
-  mgAsk(`🛡️ Defend! ${MATCH.opp.name} attack`, `${MATCH.min}'`, Q, (i, ok) => { MG.ok = ok; MG.phase = ok ? 'tackle' : 'dodge'; MG.t = 0; setTimeout(mgHide, ok ? 300 : 1900); });
+  mgAsk(`🛡️ Defend! ${MATCH.opp.name} attack`, `${MATCH.min}'`, Q, (i, ok) => { MG.ok = ok; MG.phase = ok ? 'tackle' : 'dodge'; MG.t = 0; mgHideIn(ok ? 300 : 1900); });
 }
 function defTick(dt) {
   const m = MG; m.t += dt; const b = m.ball;
