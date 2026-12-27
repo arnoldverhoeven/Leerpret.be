@@ -40,7 +40,7 @@ function kidParts(l, flat) {
   for (const s of [-1, 1]) {
     h.add(SPHs, at(s * R * .98, -.04, -.02, 0, 0, 0, .07, .1, .08), skin, MT.soft);
     h.add(SPHs, at(s * .235, -.12, .325, 0, s * .62, 0, .07, .045, .02), [Math.min(1, sk[0] * 1.02), sk[1] * .62, sk[2] * .6], MT.soft);
-    h.add(G.capsule(.018, .09, 8), at(s * .155, .125, .378, -.3, s * .35, Math.PI / 2 - s * .14), mulc(hair, .8), HM);
+    h.add(G.capsule(.018, .09, 8), at(s * .155, .137, .374, -.3, s * .35, Math.PI / 2 - s * .02), mulc(hair, .8), HM);
   }
   h.add(SPHs, at(0, -.065, .405, 0, 0, 0, .042, .036, .04), sk.map((v, i) => v * [.97, .86, .82][i]), MT.soft);
   const H = flat && l.haar !== 'lang' && l.haar !== 'staart' && l.haar !== 'vlechten' ? 'kort' : l.haar, hr = (g, m, c = hair) => h.add(g, m, c, HM, c === hair ? HO : null);
@@ -67,8 +67,8 @@ let GEZ = null;
 function faces() {
   const R = .36, o = b => { for (const s of [-1, 1]) { b.add(SPHs, T(s * .15, 0, .372, 0, s * .36, 0, .053, .082, .03), '#1d1512', MT.gloss); b.add(SPHs, T(s * .15 + .017, .03, .4, 0, 0, 0, .018, .022, .012), '#ffffff', MT.glow); } };
   const mouth = (w, t, a0, a1, y) => mk(b => b.add(G.torus(w, t, Math.PI * a0, Math.PI * a1, 18, 6), T(0, R + y, .389, .28), '#d0322a', MT.gloss));
-  GEZ = { oog: mk(o), blij: mouth(.09, .012, 1.14, 1.86, -.125), oh: mouth(.035, .012, 0, 2, -.19),
-    lach: mk(b => { b.add(G.sheet((u, v) => { const a = Math.PI * (1 + u), r = v * .115; return [Math.cos(a) * r, Math.sin(a) * r * .95, Math.sqrt(Math.max(0, .06 - r * r * .7)) * .12]; }, 18, 5, 0, false), T(0, R - .125, .37, .24), '#7a1420', MT.gloss); b.add(SPHs, T(0, R - .205, .381, .3, 0, 0, .055, .026, .012), '#ff6a7a', MT.gloss); b.add(G.rbox(.17, .026, .02, .01), T(0, R - .138, .386, .24), '#ffffff', MT.gloss); }),
+  GEZ = { oog: mk(o), blij: mouth(.09, .012, 1.14, 1.86, -.125), oh: mk(b => { b.add(G.torus(.05, .013, 0, TAU, 20, 6), T(0, R - .18, .386, .3, 0, 0, 1, 1.15, 1), '#d0322a', MT.gloss); b.add(SPHs, T(0, R - .18, .383, .3, 0, 0, .05, .057, .01), '#6e101c', MT.matte); }),
+    lach: mk(b => { const S1 = (r, y0, z, c, m = MT.matte) => b.add(G.sheet((u, v) => { const a = Math.PI * (1 + u), q = v * r; return [Math.cos(a) * q * 1.08, Math.sin(a) * q * .92, Math.sqrt(Math.max(0, .06 - q * q * .7)) * .12]; }, 20, 5, 0, true), T(0, R - .118 + y0, z, .24), c, m); S1(.125, 0, .37, '#6e101c'); b.add(SPHs, T(0, R - .2, .389, .3, 0, 0, .062, .032, .012), '#ff6a7a', MT.soft); b.add(G.rbox(.19, .034, .02, .012), T(0, R - .134, .3885, .24), '#ffffff', MT.gloss); b.add(G.torus(.127, .0095, Math.PI * 1.0, Math.PI * 2, 20, 6), T(0, R - .118, .394, .24, 0, 0, 1.08, .92, 1), '#c8303a', MT.gloss); }),
     tong: mk(b => { b.add(G.torus(.075, .012, Math.PI * 1.14, Math.PI * 1.86, 14, 6), T(0, R - .13, .389, .28), '#d0322a', MT.gloss); b.add(SPHs, T(.05, R - .205, .392, .4, 0, .2, .032, .045, .016), '#ff6a7a', MT.gloss); }),
     dizzy: mk(b => { for (const s of [-1, 1]) { const q = []; for (let k = 0; k <= 26; k++) { const a = k / 26 * TAU * 2.2, r = .012 + k / 26 * .062; q.push([Math.cos(a * s) * r, Math.sin(a) * r, 0]); } b.add(G.tube(q, .0095, 5), T(s * .15, 0, .398, 0, s * .36, 0), '#1d1512', MT.gloss); } }),
     // racing goggles on the forehead and a long white scarf
@@ -87,7 +87,7 @@ function drawKid(look, o) {
   if (an === 'dans') { const s = Math.sin(t * 5); roll = s * .14; aL = [.9 + s * .5, .7]; aR = [.9 - s * .5, -.7]; y += Math.abs(s) * .1; hy = s * .3; mood = 'lach'; }
   if (an === 'spring') { aL = [0, 1.9]; aR = [0, -1.9]; lL = .5; lR = -.3; mood = 'lach'; }
   if (an === 'rijd') { const st = o.steer || 0, bo = o.boost || 0, hit = o.hit || 0; lean = -.05 - bo * .16; roll = -st * .16; aL = [1.22 + st * .3 + bo * .1, .1 - st * .1]; aR = [1.22 - st * .3 + bo * .1, -.1 - st * .1]; hxr = bo * .2 + Math.sin(t * 17) * .012; hy = -st * .42; hz = -st * .1; sq = 1 + Math.sin(t * 15) * .006; mood = bo > .3 ? 'lach' : o.mood || 'blij';
-    if (o.air) { aL = [2.5 + Math.sin(t * 14) * .2, .5]; aR = [2.5 - Math.sin(t * 14) * .2, -.5]; mood = 'lach'; }
+    if (o.air || o.cheer) { aL = [2.5 + Math.sin(t * 14) * .2, .5]; aR = [2.5 - Math.sin(t * 14) * .2, -.5]; mood = 'lach'; }
     if (hit > 0) { hz = Math.sin(t * 13) * .28; roll = Math.sin(t * 9) * .1; mood = 'oh'; }
     if (o.cheer) { aR = [.2, -2.6 + Math.sin(t * 12) * .3]; mood = 'lach'; } }
   const root = X(o.M, X(T(0, y + .7, 0, lean, 0, roll, 1, sq, 1), T(0, -.7, 0))), P = (mm, q, pp = op) => E.draw(mm, X(root, q), pp);
