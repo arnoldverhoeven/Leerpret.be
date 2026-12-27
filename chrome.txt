@@ -1,0 +1,30 @@
+d3d11 ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11) parallel 1
+CON Failed to load resource: the server responded with a status of 404 (Not Found)
+TITLE after 6921 ms q 2 s 1
+  program {"n":94,"inst":0,"ssr":0,"lite":0,"at":1694,"ms":0,"done":4132}
+  program {"n":987,"inst":0,"ssr":0,"lite":0,"at":1695,"ms":0,"done":4132}
+  program {"n":1400,"inst":0,"ssr":0,"lite":0,"at":1695,"ms":0,"done":4132}
+  program {"n":215,"inst":0,"ssr":0,"lite":0,"at":1695,"ms":0,"done":4132}
+  program {"n":544,"inst":0,"ssr":0,"lite":0,"at":1695,"ms":0,"done":4132}
+  program {"n":1169,"inst":0,"ssr":0,"lite":0,"at":1695,"ms":0,"done":4132}
+  program {"n":280,"inst":0,"ssr":0,"lite":0,"at":1695,"ms":0,"done":4132}
+  program {"n":557,"inst":0,"ssr":0,"lite":0,"at":1695,"ms":0,"done":4132}
+  program {"n":1573,"inst":0,"ssr":0,"lite":0,"at":1695,"ms":0,"done":4132}
+  program {"n":18456,"inst":0,"ssr":1,"lite":0,"at":1696,"ms":0,"done":4872}
+  slow calls []
+AFTER 9 s q 0 s 0.42 2town35 ready: 2town35, 0town35 (busy)
+CON Failed to load resource: the server responded with a status of 404 (Not Found)
+town: longest pause 1190 ms, 53 frames in 7 s, 0town35, q 0 s 0.42, 457k
+pitch: longest pause 246 ms, 65 frames in 7 s, 0town35, q 0 s 0.42, 382k
+market: longest pause 361 ms, 68 frames in 7 s, 0town35, q 0 s 0.42, 329k
+room: longest pause 582 ms, 100 frames in 7 s, 0town35, q 0 s 0.42, 123k
+shop: longest pause 444 ms, 69 frames in 7 s, 0room33, q 0 s 0.42, 235k
+night: longest pause 296 ms, 60 frames in 7 s, 0town35, q 0 s 0.42, 413k
+snow: longest pause 214 ms, 62 frames in 7 s, 0town35, q 0 s 0.42, 361k
+match: longest pause 723 ms, 42 frames in 7 s, 0town35, q 0 s 0.42, 585k
+play: longest pause 611 ms, 55 frames in 7 s, 0town35, q 0 s 0.42, 450k
+  program {"n":18456,"inst":0,"ssr":1,"lite":0,"at":1696,"ms":0,"done":4872}
+  program {"n":18457,"inst":0,"ssr":0,"lite":1,"at":11782,"ms":0,"done":26532}
+  program {"n":16432,"inst":0,"ssr":0,"lite":1,"at":51750,"ms":0}
+  program {"n":16525,"inst":0,"ssr":0,"lite":1,"at":51759,"ms":114,"done":79620}
+  slow calls []
