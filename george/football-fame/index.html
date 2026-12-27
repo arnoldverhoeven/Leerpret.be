@@ -25,6 +25,13 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:4px solid var(--goud);outline-offset:3px}
 h1,h2,h3,h4,p{margin:0}
+#laad{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:repeating-linear-gradient(90deg,#3f9a3c 0 11vmin,#4aa845 11vmin 22vmin);color:#fff;font:800 34px/1 "Baloo 2",sans-serif;text-shadow:0 3px 0 #1c5a2a;transition:opacity .5s}
+#laad.dicht{opacity:0;pointer-events:none}
+#laad .bal{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#1d1f2a 0 16%,#0000 17%),conic-gradient(from 18deg,#fff 0 100%);box-shadow:inset -10px -12px 0 #0002,0 10px 0 #0002;position:relative;animation:rol 1.1s linear infinite}
+#laad .bal:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 8deg,#1d1f2a 0 20deg,#0000 0 72deg,#1d1f2a 0 92deg,#0000 0 144deg,#1d1f2a 0 164deg,#0000 0 216deg,#1d1f2a 0 236deg,#0000 0 288deg,#1d1f2a 0 308deg,#0000 0);-webkit-mask:radial-gradient(circle,#0000 39px,#000 40px);mask:radial-gradient(circle,#0000 39px,#000 40px)}
+@keyframes rol{to{transform:rotate(360deg)}}
+#laad .lb{width:min(260px,60vw);height:12px;border-radius:9px;background:#0003;overflow:hidden}#laad .lb i{display:block;height:100%;width:2%;border-radius:9px;background:var(--goud);transition:width .3s}
+#fps{position:fixed;z-index:70;right:8px;bottom:8px;background:#000a;color:#fff;font:600 13px monospace;padding:3px 8px;border-radius:8px}
 .knop{background:var(--navy);color:#fff;border-radius:18px;padding:12px 24px;min-height:54px;font-weight:700;font-size:20px;box-shadow:0 6px 0 var(--rood),0 12px 22px #00000066;transition:transform .08s,box-shadow .08s}
 .knop:active{transform:translateY(5px);box-shadow:0 1px 0 var(--rood)}
 .knop.groot{font:800 30px/1 "Baloo 2",sans-serif;padding:18px 44px;background:var(--rood);box-shadow:0 8px 0 var(--diep),0 16px 28px #00000077}
@@ -208,6 +215,7 @@ button.pil{pointer-events:auto;cursor:pointer}
 </style>
 </head>
 <body>
+<div id="laad"><div class="bal"></div><b id="laadW">Football Fame</b><div class="lb"><i id="laadB"></i></div></div><div id="fps" hidden></div>
 <canvas id="c"></canvas>
 <div id="merkers"></div>
 <div id="balk" hidden>
@@ -292,8 +300,10 @@ button.pil{pointer-events:auto;cursor:pointer}
 <script src="lang.js"></script>
 <script src="i18n.js"></script>
 <script src="engine.js"></script>
+<script src="models.js"></script>
 <script src="util.js"></script>
 <script src="net.js"></script>
+<script src="env.js"></script>
 <script src="kid.js"></script>
 <script src="world.js"></script>
 <script src="learn.js"></script>
@@ -303,6 +313,8 @@ button.pil{pointer-events:auto;cursor:pointer}
 <script src="panels.js"></script>
 <script src="town2.js"></script>
 <script src="album.js"></script>
+<script src="scene.js"></script>
+<script src="extras.js"></script>
 <script src="draw.js"></script>
 </body>
 </html>

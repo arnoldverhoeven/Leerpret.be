@@ -73,10 +73,10 @@ const SND = {
 };
 
 /* ---------- state ---------- */
-const PLY = { x: SPOT.spawn[0], z: SPOT.spawn[2], h: 0, vh: 0, yaw: Math.PI, vel: [0, 0], air: false, mv: 0, ph: 0, frozen: false, anim: 'sta', kick: 0, dance: 0, danceK: 1, flip: 0, inPool: false, slide: -1, freeze: 0, spd: 1, sugar: 0, k: 0, sit: 0, nap: 0, wet: 0 };
+const PLY = { lean: 0, diveR: 0, mood: null, x: SPOT.spawn[0], z: SPOT.spawn[2], h: 0, vh: 0, yaw: Math.PI, vel: [0, 0], air: false, mv: 0, ph: 0, frozen: false, anim: 'sta', kick: 0, dance: 0, danceK: 1, flip: 0, inPool: false, slide: -1, freeze: 0, spd: 1, sugar: 0, k: 0, sit: 0, nap: 0, wet: 0 };
 let HELD = null, camSnap = false; // HELD: an ice cream, waffle or banana in George's hand
 let MODE = 'title';
-let time = 0, camE = [0, 8, 20], camA = [0, 1, -10], camYaw = Math.PI, shake = 0, bonkCD = 0, idleT = 0, dizzy = 0, goalCD = 0, starCD = {}, confetti = [];
+let time = 0, camE = [0, 8, 20], camA = [0, 1, -10], camYaw = Math.PI, shake = 0, bonkCD = 0, idleT = 0, dizzy = 0, goalCD = 0, starCD = {};
 const input = { x: 0, y: 0, keys: {}, kickHit: false };
 const mePos = () => [PLY.x, PLY.h, PLY.z];
 const fwdY = y => [Math.sin(y), 0, Math.cos(y)];
@@ -239,7 +239,7 @@ function ballStep(b, dt) {
       if (Math.abs(b.p[1] - g.h) < BR + .08 && was < .1 && Math.abs(side) < g.w) { b.v[1] = -Math.abs(b.v[1]) * .5; b.v[ax] *= -.4; SND.post(); if (!MG && b.byMe && time - b.lastKick < 3) crossbar(); }
       if (was <= 0 && now_ > 0 && Math.abs(side) < g.w - BR && b.p[1] < g.h) { b.inNet = g; goalScored(g, b); }
     }
-    if (b.inNet === g) { const deep = park ? 1 : 1.6; if (now_ > deep) { b.p[ax] = line + sgn * deep; b.v[ax] *= -.2; } if (Math.abs(side) > g.w - BR) { b.p[lat] = mid + Math.sign(side) * (g.w - BR); b.v[lat] *= -.3; } if (b.p[1] > g.h - BR) { b.p[1] = g.h - BR; b.v[1] = -1; } b.v[0] *= .96; b.v[2] *= .96; }
+    if (b.inNet === g) { const deep = park ? 1 : 1.6; if (now_ > deep) { b.p[ax] = line + sgn * deep; const q = Math.abs(b.v[ax]); if (q > 3) { netHit(g, b.p, Math.min(1.3, q / 16)); SND.net(); } b.v[ax] *= -.2; } if (Math.abs(side) > g.w - BR) { b.p[lat] = mid + Math.sign(side) * (g.w - BR); b.v[lat] *= -.3; } if (b.p[1] > g.h - BR) { b.p[1] = g.h - BR; b.v[1] = -1; } b.v[0] *= .96; b.v[2] *= .96; }
   }
   // headers: a ball falling on George's head bounces up again
   if (!MG && b.v[1] < 0 && Math.abs(b.p[1] - (PLY.h + 1.75)) < .3 && Math.hypot(b.p[0] - PLY.x, b.p[2] - PLY.z) < .55 && !S.ride) { b.v[1] = 7.5; b.v[0] = Math.sin(PLY.yaw) * 3; b.v[2] = Math.cos(PLY.yaw) * 3; SND.tap(); if (bonkCD <= 0) { bonkCD = 1.5; say(pick(['Header! 💥', 'Boink!', 'Use your head!']), 'me', 1.2); } }
@@ -365,5 +365,3 @@ function sprinklerTick(dt) { if (MG || MATCH) { sprinkOn = 0; return; } sprinkT 
 function sprinklerTouch(dt) { if (sprinkOn <= 0) return; for (const [x, z] of SPRINK) { if (Math.hypot(PLY.x - x, PLY.z - z) < 3.2) { PLY.wet = 2; if (!sprinkWet) { sprinkWet = true; stick('sprinkler'); SND.splash(); say(pick(['SPLASH! So refreshing! 💦', 'I\'m soaked! Haha!', 'Free shower! 🚿']), 'me', 2); gain(0, 1, mePos()); } } } }
 let fireworks = 0;
 
-/* ---------- confetti and stars ---------- */
-function burst(at_, n = 24, col = null) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, u = Math.random(); confetti.push({ p: at_.slice(), v: [Math.cos(a) * (2 + u * 4), 4 + Math.random() * 5, Math.sin(a) * (2 + u * 4)], t: 0, c: col || [[1.5, .3, .3], [1.5, 1.4, .4], [.4, .8, 1.6], [.5, 1.5, .6], [1.5, 1.5, 1.5]][i % 5], r: Math.random() * 6 }); } }

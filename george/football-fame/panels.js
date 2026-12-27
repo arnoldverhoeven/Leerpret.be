@@ -47,7 +47,7 @@ $('#slotTerug').addEventListener('click', () => closeCard('#slot'));
 checkBuy();
 
 /* ---------- wardrobe: name, number, kits (try the locked ones on), hair, skin ---------- */
-const ENVI = { sun: SUN, sunC: [1.5, 1.45, 1.35], sky: [.7, .78, .95], gnd: [.45, .42, .38], fog: [.9, .95, 1], fogD: 0, top: [.3, .6, .95], up: [0, 1, 0], lit: 1, wet: 0 };
+const ENVI = { sun: [.42, .78, .46], sunC: [1.05, 1, .92], sky: [.74, .78, .86], gnd: [.46, .43, .4], fog: 0, fogMin: 999, fill: .5, disc: 0, cheer: 0 };
 const PICS = {};
 function portrait(look, back, name = S.name, num = S.num, size = 220) {
   const k = `${look.huid}-${look.haar}-${look.hk}-${look.kit}-${look.g}-${look.acc}-${back ? 1 : 0}-${name}-${num}-${size}`; if (PICS[k]) return PICS[k];

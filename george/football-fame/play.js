@@ -216,3 +216,32 @@ function showResult(title, html, coins, stars) {
   el.hidden = false; if (coins || stars) setTimeout(() => gain(coins, stars, null), 300); save();
 }
 $('#uitslagOk').addEventListener('click', () => { $('#uitslag').hidden = true; paused = false; PLY.frozen = false; reallySave(); missionCard(); checkOffer(); });
+
+/* ---------- drawing the games ---------- */
+function drawMG() {
+  const m = MG; if (!m) return;
+  if (m.kind === 'shot') {
+    const k = m.keeper, km = T(HL - .6, k.h || 0, k.z, 0, -Math.PI / 2, k.roll || 0);
+    drawKid({ huid: 3, haar: 'kort', hk: 0, kit: m.keeperKit }, { M: X(km, T(0, 0, 0, 0, 0, 0, 1.22)), t: time, anim: k.catch ? (m.t > .5 ? 'dans4' : 'juich') : m.phase === 'fly' ? 'juich' : 'sta', name: 'KEEPER', num: 1 });
+    if (m.phase === 'ask' || m.phase === 'run' || (m.phase === 'fly' && m.t < .3)) m.labels.forEach((tx, i) => { const p = tgtPos(i), pulse = 1 + Math.sin(time * 4 + i) * .05;
+      E.draw(ringM, T(p[0] - .05, p[1], p[2], 0, 0, Math.PI / 2, .74 * pulse), { tint: TCOL[i], noSh: true });
+      E.draw(QUADM, T(p[0] - .12, p[1], p[2], 0, -Math.PI / 2, 0, 1.3, .65, 1), { tex: tx, noSh: true }); });
+    for (const w of m.wall) drawKid({ huid: 1, haar: 'kort', hk: 1, kit: m.opp }, { M: T(w[0], w.jump || 0, w[2], 0, Math.atan2(-m.dir[0], -m.dir[2]), 0, 1.15), t: time, anim: w.jump > .1 ? 'juich' : 'sta', name: '', num: R_(2, 2) });
+  }
+  if (m.kind === 'dribble') {
+    for (const c of m.cones) { if (c.got && c.pop <= 0) continue; const s = c.got ? 1 + (1 - c.pop) * .6 : 1, y = c.got ? (1 - c.pop) * 2 : 0;
+      E.draw(trafficConeM, T(c.p[0], y, c.p[2], 0, 0, 0, s * 1.2), c.got ? { ...OL, alpha: c.pop } : OL);
+      const yaw = Math.atan2(camE[0] - c.p[0], camE[2] - c.p[2]), nxt = !c.got && c.n === m.seq[m.k];
+      E.draw(QUADM, T(c.p[0], 1.6 + y + Math.sin(time * 3 + c.p[0]) * .08, c.p[2], 0, yaw, 0, 1.25, .62, 1), { tex: numTex(String(c.n), '#13203d', '#ffffff'), noSh: true, alpha: c.got ? c.pop : 1 }); }
+  }
+  if (m.kind === 'sprint') { drawKid({ huid: 2, haar: 'stekels', hk: 0, kit: m.kit }, { M: T(m.rival, 0, -13.4, 0, Math.PI / 2, 0, 1.15), t: time, anim: m.t < 0 ? 'sta' : m.done ? (m.win ? 'think' : 'juich') : 'loop', ph: m.rph, name: 'RIVAL', num: 9 });
+    E.draw(QUADM, T(18, 2.6, -12.9, 0, -Math.PI / 2, 0, 2.4, .6, 1), { tex: numTex('FINISH', '#ffffff', '#e3262b'), noSh: true });
+    for (const z of [-11.8, -14]) E.draw(G_POLE, T(18, .2, z, 0, 0, 0, 1, 1.5, 1), OL); }
+  if (m.kind === 'def') {
+    drawKid({ huid: 1, haar: 'stekels', hk: 1, kit: m.kit }, { M: T(m.att[0], 0, m.att[2], 0, m.phase === 'dodge' ? -Math.PI / 2 + Math.sin(m.t * 3) * .5 : -Math.PI / 2, 0, 1.15), t: time, anim: m.fall ? 'val' : 'loop', ph: m.ph || 0, name: '', num: 9 });
+    drawKid({ huid: 0, haar: 'kort', hk: 3, kit: 'gk2' }, { M: T(-HL + .7, 0, m.gk.z, 0, Math.PI / 2, m.gk.roll, 1.22), t: time, anim: 'juich', name: 'MAX', num: 1 });
+    if (m.fall && m.t < 2.4) for (let k = 0; k < 3; k++) { const a = time * 5 + k * 2; E.draw(starM, T(m.att[0] + Math.cos(a) * .5, 2, m.att[2] + Math.sin(a) * .5, 0, a, 0, .14), { ...OL, noSh: true }); }
+  }
+}
+
+const MGT = { shot: shotTick, dribble: dribbleTick, sprint: sprintTick, def: defTick, idle: () => { CAMX = [[-4, 9, -6], [4, 0, PC[1]]]; PLY.anim = 'sta'; } };

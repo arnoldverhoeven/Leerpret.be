@@ -271,44 +271,44 @@ const vaultDoorM = mk(b => { b.add(G.cyl(1.55, 1.55, .35, 40), T(1.55, 0, 0, Mat
   for (let k = 0; k < 3; k++) b.add(G.cyl(.06, .06, 1.6, 8), T(1.55, 0, .32, 0, 0, k * Math.PI / 3), '#5a5e68', 5); sphAt(b, 1.55, 0, .32, .2, '#f2b51b', 5); });
 function drawRoom() {
   const R = ROOM, o = R.o, O = T(o[0], 0, o[2]);
-  E.draw(ROOM_MESH[R.id](), O, OL); E.draw(ROOM_BASE, O, { noShadow: true });
+  E.draw(ROOM_MESH[R.id](), O, NOOL); E.draw(ROOM_BASE, O, { noSh: true });
   const L = (x, y, z) => T(o[0] + x, y, o[2] + z);
   if (R.npc) { const n = R.npc, M = T(o[0] + n.p[0], 0, o[2] + n.p[1], 0, Math.atan2(PLY.x - o[0] - n.p[0], PLY.z - o[2] - n.p[1]) * .6, 0, 1.4), near = Math.hypot(PLY.x - o[0] - n.p[0], PLY.z - o[2] - n.p[1]) < 4;
     const root = drawKid(n.look, { M, t: time + 1, anim: R.bell > 0 || R.flip > 0 ? 'juich' : near ? 'zwaai' : 'sta', name: n.name, num: '' });
     if (n.hat === 'chef') E.draw(chefHatM, X(root, T(0, 1.58, 0, -.08)), OL); }
   if (R.id === 'shop') {
-    HOMES.forEach((h, i) => { if (i === 0) return; const x = [.8, 3.2, 5.6][i - 1]; E.draw(homeM[h.id], X(L(x, .95, -4), X(T(0, 0, 0, 0, time * .4 + i, 0, .07), T(-HX, 0, -HZ - 3))), OL);
-      E.draw(QUADM, L(x, 2.35 + Math.sin(time * 2 + i) * .05, -3.4), { tex: rtex('pt' + h.id, () => textTex([h.name, `${h.price} coins${h.pay && !S.unlocked ? ' 🔒' : ''}`], { bg: '#ffffff', c: '#13203d', c2: '#e3262b', w: 512, h: 192, fs: 54 })), noShadow: true, ...{} });
+    HOMES.forEach((h, i) => { if (i === 0) return; const x = [.8, 3.2, 5.6][i - 1]; E.draw(homeMini(h.id), X(L(x, .95, -4), X(T(0, 0, 0, 0, time * .4 + i, 0, .07), T(-HX, 0, -HZ - 3))), OL);
+      E.draw(QUADM, L(x, 2.35 + Math.sin(time * 2 + i) * .05, -3.4), { tex: rtex('pt' + h.id, () => textTex([h.name, `${h.price} coins${h.pay && !S.unlocked ? ' 🔒' : ''}`], { bg: '#ffffff', c: '#13203d', c2: '#e3262b', w: 512, h: 192, fs: 54 })), noSh: true, ...{} });
     });
     const TT = L(4.4, .26, 1.6), a = time * .5; E.draw(rideM.bike, X(TT, T(Math.cos(a) * .9, 0, Math.sin(a) * .9, 0, -a, 0)), OL); E.draw(rideM.scooter, X(TT, T(-Math.cos(a) * .9, 0, -Math.sin(a) * .9, 0, -a + Math.PI, 0)), OL);
     const ph = R.pet > 0 ? Math.abs(Math.sin(time * 14)) * .35 : Math.abs(Math.sin(time * 3)) * .03;
     E.draw(petM.dog, L(-5, .2 + ph, 2, 0, .3, 0, 1.1), OL); E.draw(tailM, X(L(-5, .2 + ph, 2, 0, .3, 0, 1.1), T(0, .45, -.32, -.8, 0, Math.sin(time * 18) * .6)), OL); E.draw(petM.cat, L(-3.2, .2, 3, 0, .6 + Math.sin(time) * .2, 0, 1.1), OL);
-    E.draw(QUADM, L(-4.2, 2.4, -5.48), { tex: rtex('sale', () => textTex(['BIG SALE!', 'homes · rides · pets'], { bg: '#e3262b', c: '#ffffff', c2: '#ffe08a', w: 512, h: 192 })), noShadow: true });
+    E.draw(QUADM, L(-4.2, 2.4, -5.48), { tex: rtex('sale', () => textTex(['BIG SALE!', 'homes · rides · pets'], { bg: '#e3262b', c: '#ffffff', c2: '#ffe08a', w: 512, h: 192 })), noSh: true });
     E.draw(BELL, L(-1.6, 1.18 + (R.bell > 0 ? Math.abs(Math.sin(time * 30)) * .05 : 0), -3.3, 0, 0, R.bell > 0 ? Math.sin(time * 40) * .3 : 0), OL);
   }
   if (R.id === 'bank') {
     const open = R.vault ? 1 : 0; R.va = lerp(R.va || 0, open, .06);
     if (R.va > .05) E.draw(goldPileM, L(4, .1, -3.9, 0, 0, 0, R.va), OL);
     E.draw(vaultDoorM, X(L(4 - 1.55, 2.1, -4.75), T(0, 0, 0, 0, -R.va * 1.9, 0)), OL);
-    const wig = R.piggy > 0 ? Math.sin(time * 30) * .08 : 0; if (wig) E.draw(starM, L(-4.3 + Math.sin(time * 8), 3.2, 1.2, 0, time * 4, 0, .2), { tint: [1.6, 1.3, .3], noShadow: true });
+    const wig = R.piggy > 0 ? Math.sin(time * 30) * .08 : 0; if (wig) E.draw(starM, L(-4.3 + Math.sin(time * 8), 3.2, 1.2, 0, time * 4, 0, .2), { tint: [1.6, 1.3, .3], noSh: true });
     if (R.coinFly > 0) { const u = 1 - R.coinFly; E.draw(coinM, L(lerp(PLY.x - o[0], -4.3, u), 1.6 + Math.sin(u * Math.PI) * 1.4 + u * 1.1, lerp(PLY.z - o[2], 1.1, u), 0, time * 10, 0, .6), OL); }
-    E.draw(QUADM, L(-6.94, 2.8, -.2, 0, Math.PI / 2, 0, 3.4, 1.7, 1), { tex: rtex('sv' + S.saved, () => textTex(['YOUR SAVINGS', `${S.saved} coins`, S.saved >= 10 ? `+${Math.floor(S.saved * .1)} after your next match` : 'put in 10 to start'], { bg: '#1f3363', c: '#f2b51b', c2: '#ffffff', w: 512, h: 256, fs: 56, sub: .7 })), noShadow: true });
-    E.draw(QUADM, L(-2.5, 2.7, -4.98), { tex: rtex('b10', () => textTex(['10% INTEREST', 'save 100 → get 10 more'], { bg: '#e85a9b', c: '#ffffff', c2: '#ffe9f2', w: 512, h: 192 })), noShadow: true, ...{} });
+    E.draw(QUADM, L(-6.94, 2.8, -.2, 0, Math.PI / 2, 0, 3.4, 1.7, 1), { tex: rtex('sv' + S.saved, () => textTex(['YOUR SAVINGS', `${S.saved} coins`, S.saved >= 10 ? `+${Math.floor(S.saved * .1)} after your next match` : 'put in 10 to start'], { bg: '#1f3363', c: '#f2b51b', c2: '#ffffff', w: 512, h: 256, fs: 56, sub: .7 })), noSh: true });
+    E.draw(QUADM, L(-2.5, 2.7, -4.98), { tex: rtex('b10', () => textTex(['10% INTEREST', 'save 100 → get 10 more'], { bg: '#e85a9b', c: '#ffffff', c2: '#ffe9f2', w: 512, h: 192 })), noSh: true, ...{} });
   }
   if (R.id === 'waffle') {
-    for (const x of [-2.6, -.4]) for (let k = 0; k < 2; k++) { const u = (time * .6 + k * .5 + x) % 1; E.draw(SPH_STEAM, L(x + Math.sin(u * 6) * .1, 1.5 + u * 1.4, -4.1, 0, 0, 0, .12 + u * .25), { alpha: .5 * (1 - u), noShadow: true }); }
+    for (const x of [-2.6, -.4]) for (let k = 0; k < 2; k++) { const u = (time * .6 + k * .5 + x) % 1; E.draw(SPH_STEAM, L(x + Math.sin(u * 6) * .1, 1.5 + u * 1.4, -4.1, 0, 0, 0, .12 + u * .25), { alpha: .5 * (1 - u), noSh: true }); }
     if (R.flip > 0) { const u = 1 - R.flip; E.draw(waffleM, L(-1.5, 1.6 + Math.sin(u * Math.PI) * 2.2, -3.1, u * TAU * 2, 0, 0, 1.6), OL); }
-    E.draw(QUADM, L(-1.5, 3, -4.48, 0, 0, 0, 4, 2, 1), { tex: rtex('menu', () => textTex(['MENU', 'Waffle · 3   Choco · 4', 'Milkshake · 2'], { bg: '#2a2d35', c: '#ffcc1f', c2: '#ffffff', w: 512, h: 256, fs: 70, sub: .6 })), noShadow: true });
+    E.draw(QUADM, L(-1.5, 3, -4.48, 0, 0, 0, 4, 2, 1), { tex: rtex('menu', () => textTex(['MENU', 'Waffle · 3   Choco · 4', 'Milkshake · 2'], { bg: '#2a2d35', c: '#ffcc1f', c2: '#ffffff', w: 512, h: 256, fs: 70, sub: .6 })), noSh: true });
   }
   if (R.id === 'home') {
     const [w, d] = HOMEROOM[S.home], Lx = -w / 2, B = -d / 2, Rx = w / 2;
     // TV picture, the club poster, the framed shirt and the trophies
-    const tvOn = R.tv > 0; E.draw(QUADM, L(Rx - 3, 1.45, B + .31, 0, 0, 0, 1.95, 1.1, 1), { tex: rtex(tvOn && (time % 1) < .5 ? 'tvG' : 'tv' + (S.matches > 0 ? 'm' : ''), () => tvOn && (time % 1) < .5 ? textTex(['GOAL!'], { bg: '#3fa34d', c: '#ffcc1f', w: 256, h: 160, fs: 90 }) : textTex(['⚽ FOOTBALL TV', 'live 24/7'], { bg: '#1f6f3a', c: '#ffffff', c2: '#ffcc1f', w: 256, h: 160, fs: 34 })), noShadow: true });
-    if (CLUBTEX) E.draw(QUADM, L(Lx + 4.2 + 2.3, 2.9, B + .04, 0, 0, 0, 2, .38, 1), { tex: CLUBTEX, noShadow: true });
+    const tvOn = R.tv > 0; E.draw(QUADM, L(Rx - 3, 1.45, B + .31, 0, 0, 0, 1.95, 1.1, 1), { tex: rtex(tvOn && (time % 1) < .5 ? 'tvG' : 'tv' + (S.matches > 0 ? 'm' : ''), () => tvOn && (time % 1) < .5 ? textTex(['GOAL!'], { bg: '#3fa34d', c: '#ffcc1f', w: 256, h: 160, fs: 90 }) : textTex(['⚽ FOOTBALL TV', 'live 24/7'], { bg: '#1f6f3a', c: '#ffffff', c2: '#ffcc1f', w: 256, h: 160, fs: 34 })), noSh: true });
+    if (CLUBTEX) E.draw(QUADM, L(Lx + 4.2 + 2.3, 2.9, B + .04, 0, 0, 0, 2, .38, 1), { tex: CLUBTEX, noSh: true });
     E.draw(posterM, L(Rx - 3, 3.1, B + .03, 0, 0, 0, 1.5, 1.2, 1), { ...OL, tint: lin(club().col).map(v => v * 1.4 + .1) });
-    E.draw(BACK, X(L(Rx - 3, 2.65, B + .25), T(0, 0, 0, 0, Math.PI, 0, 2.8, 2.8, 1)), { tex: shirtTex(S.name, S.num, '#ffffff'), noShadow: true });
+    E.draw(BACK, X(L(Rx - 3, 2.65, B + .25), T(0, 0, 0, 0, Math.PI, 0, 2.8, 2.8, 1)), { tex: shirtTex(S.name, S.num, '#ffffff'), noSh: true });
     const n = Math.min(12, S.wins); for (let i = 0; i < n; i++) { const r = Math.floor(i / 4), k = i % 4; E.draw(TROPHY, L(Rx - .3, 1.24 + r * .7, B + 2.3 + k * .6, 0, time * .3 + i, 0, .55), OL); }
-    if (S.home !== 'flat') { const f = .8 + Math.sin(time * 13) * .12 + (R.fire > 0 ? .4 : 0); for (let k = 0; k < 3; k++) E.draw(FLAME, L(Lx + .6, .3, d / 2 - 2.6 + (k - 1) * .25, 0, time * 3 + k, 0, .35 * f * (1 - Math.abs(k - 1) * .3)), { noShadow: true }); }
+    if (S.home !== 'flat') { const f = .8 + Math.sin(time * 13) * .12 + (R.fire > 0 ? .4 : 0); for (let k = 0; k < 3; k++) E.draw(FLAME, L(Lx + .6, .3, d / 2 - 2.6 + (k - 1) * .25, 0, time * 3 + k, 0, .35 * f * (1 - Math.abs(k - 1) * .3)), { noSh: true }); }
     if (S.home === 'villa' || S.home === 'castle') for (let k = 0; k < 4; k++) { const a = time * (.6 + k * .15) * (R.fish > 0 ? 3 : 1) + k * 1.6; E.draw(FISH, L(.4 + Math.sin(a) * .8, 1.3 + k * .18, B + .55 + Math.cos(a * 2) * .15, 0, Math.cos(a) > 0 ? 0 : Math.PI, 0, .9), OL); }
     const b = R.ball; E.draw(ballM, X(L(b.p[0], b.p[1], b.p[2]), T(0, 0, 0, b.rx, 0, b.rz, BR)), OL);
   }

@@ -44,8 +44,8 @@ const OPP = [
    ['Mexico City Cactus', 'Mexico City', '🇲🇽', 'Mexico City was built on a lake, a long, long time ago.', '#2f8a3a', '#e3262b']]
 ].map(L => L.map(([name, city, flag, fact, c1, c2]) => ({ name, city, flag, fact, short: name.split(' ')[0].toUpperCase().slice(0, 9), kit: 'opp_' + name.replace(/\W/g, '').toLowerCase(), c1, c2 })));
 for (const L of OPP) for (const o of L) KITS.push({ id: o.kit, hide: 1, name: o.name, shirt: o.c1, sleeve: o.c1, shorts: o.c2, socks: o.c1, boots: '#1d1f2a', text: o.c2, trim: o.c2 });
-KITS.push({ id: 'gk', hide: 1, name: 'Keeper', shirt: '#3fe08a', sleeve: '#1d1f2a', shorts: '#1d1f2a', socks: '#3fe08a', boots: '#1d1f2a', text: '#1d1f2a', trim: '#1d1f2a' });
-KITS.push({ id: 'gk2', hide: 1, name: 'Keeper', shirt: '#ff7a1a', sleeve: '#1d1f2a', shorts: '#1d1f2a', socks: '#ff7a1a', boots: '#1d1f2a', text: '#1d1f2a', trim: '#1d1f2a' });
+KITS.push({ id: 'gk', hide: 1, gl: '#ffcc1f', ls: 1, name: 'Keeper', shirt: '#3fe08a', sleeve: '#1d1f2a', shorts: '#1d1f2a', socks: '#3fe08a', boots: '#1d1f2a', text: '#1d1f2a', trim: '#1d1f2a' });
+KITS.push({ id: 'gk2', hide: 1, gl: '#ffffff', ls: 1, name: 'Keeper', shirt: '#ff7a1a', sleeve: '#1d1f2a', shorts: '#1d1f2a', socks: '#ff7a1a', boots: '#1d1f2a', text: '#1d1f2a', trim: '#1d1f2a' });
 
 /* ---------- questions ---------- */
 // every question: { q: text, a: right answer (string), o: three options (strings, shuffled), learn: a short explanation }
