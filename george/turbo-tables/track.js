@@ -46,7 +46,7 @@ class Decor {
   b(x, z, layer = '') { const k = layer + '|' + this.key(x, z); let b = this.B.get(k); if (!b) this.B.set(k, b = new Build()); return b; }
   put(m, q, o = {}) { const c = o.cell || this.cell, k = (m.id || (m.id = ++Decor.n)) + '|' + Math.floor(q[0] / c) + ',' + Math.floor(q[2] / c) + '|' + (o.lod || 0); let g = this.In.get(k); if (!g) this.In.set(k, g = { m, l: [], o }); g.l.push(q); }
   add(m, o) { if (o) Object.assign(m, o); this.out.push(m); this.meshes.push(m); return m; }
-  done() { for (const [k, b] of this.B) { const m = b.mesh(), L = k.split('|')[0]; if (L === 'soft') m.noSh = 1; if (L === 'water') m.noSh = 1; if (L === 'glass') { m.noSh = 1; m.blend = 1; m.alpha = .35; } if (m.mx[1] - m.mn[1] < 15) m.cell = 1; this.out.push(m); } for (const g of this.In.values()) this.out.push(E.inst(g.m, g.l, g.o.lod ? { ...g.o, lo: g.m.mkLow() } : g.o)); this.B.clear(); this.In.clear(); return this.out; }
+  done() { for (const [k, b] of this.B) { const m = b.mesh(), L = k.split('|')[0]; if (L === 'soft') m.noSh = 1; if (L === 'water') m.noSh = 1; if (L === 'glass') { m.noSh = 1; m.blend = 1; m.alpha = .35; } if (m.mx[1] - m.mn[1] < 15) m.cell = 1; m.key = 'cel' + L; if (b.I.length > 1500 && L !== 'water' && L !== 'glass') m.thin = E.thin(m, b, .42); this.out.push(m); } for (const g of this.In.values()) this.out.push(E.inst(g.m, g.l, g.o.lod ? { ...g.o, lo: g.m.mkLow() } : g.o)); this.B.clear(); this.In.clear(); return this.out; }
 }
 Decor.n = 0;
 
@@ -65,7 +65,7 @@ function roadMesh(tr, look, dec) {
         for (let k = 0; k < P.length - 1; k++) { const [x0, y0, n0] = P[k], [x1, y1, n1] = P[k + 1], id = [[s, x0, y0, n0], [s, x1, y1, n1], [t, x0, y0, n0], [t, x1, y1, n1]].map(([w, x, y, m]) => { const p = V1(w, q * (w.w + x), y), n = V.norm(V.add(V.mul(w.u, 1 - Math.abs(m) * .7), V.mul(w.r, m * q))), cl = k === 4 ? sk : c; return b.vert(p[0], p[1], p[2], n[0], n[1], n[2], cl[0], cl[1], cl[2], k === 4 && y < 0 ? 120 : 255, k === 4 ? MT.matte : cm, 0, 0, 0, 0, 0); }); if (q > 0) b.I.push(id[0], id[1], id[2], id[1], id[3], id[2]); else b.I.push(id[0], id[2], id[1], id[1], id[2], id[3]); } } }
     // underside for bridges, loops and jumps
     let any = false; for (let i = a; i < e; i++) if (at(i).br || at(i).loop) any = true; if (any) strip(s => [1, -1].map(x => [V1(s, x * (s.w + cw), -th), V.mul(s.u, -1), sk, 0, 200]), MT.matte);
-    if (b.n) dec.add(b.mesh());
+    if (b.n) dec.add(b.mesh()).key = 'road';
   }
 }
 
@@ -77,7 +77,7 @@ function landscape(tr, o, dec) {
   const g = (i, j) => Y[clamp(j, 0, nz) * (nx + 1) + clamp(i, 0, nx)], tl = o.tile || 14;
   for (let tj = 0; tj < nz; tj += tl) for (let ti = 0; ti < nx; ti += tl) { const b = new Build(), ei = Math.min(nx, ti + tl), ej = Math.min(nz, tj + tl), w = ei - ti + 1; let vis = 0;
     for (let j = tj; j <= ej; j++) for (let i = ti; i <= ei; i++) { const x = o.x0 + i * st, z = o.z0 + j * st, y = g(i, j), n = V.norm([g(i - 1, j) - g(i + 1, j), 2 * st, g(i, j - 1) - g(i, j + 1)]), d = D[j * (nx + 1) + i], [c, m, em] = o.paint(x, z, y, 1 - n[1], d), k = hx(c), cv = clamp((g(i - 1, j) + g(i + 1, j) + g(i, j - 1) + g(i, j + 1)) / 4 - y, -1, 1); if (!o.cut || !o.cut(x, z)) vis++; b.vert(x, y, z, n[0], n[1], n[2], k[0], k[1], k[2], clamp(255 - cv * 110 - (d < 2.2 ? 46 : 0), 110, 255), m, em || 0, 0, 0, x * .1, z * .1); }
-    if (!vis) continue; for (let j = 0; j < ej - tj; j++) for (let i = 0; i < ei - ti; i++) { if (o.cut && o.cut(o.x0 + (ti + i + .5) * st, o.z0 + (tj + j + .5) * st)) continue; const p = j * w + i; b.I.push(p, p + w, p + 1, p + 1, p + w, p + w + 1); } if (b.I.length) dec.add(b.mesh()); }
+    if (!vis) continue; for (let j = 0; j < ej - tj; j++) for (let i = 0; i < ei - ti; i++) { if (o.cut && o.cut(o.x0 + (ti + i + .5) * st, o.z0 + (tj + j + .5) * st)) continue; const p = j * w + i; b.I.push(p, p + w, p + 1, p + 1, p + w, p + w + 1); } if (b.I.length) dec.add(b.mesh()).key = 'land'; }
   // beyond the edge the land goes on to the horizon
   if (o.skirt !== 0) { const b = new Build(), P = [], k = 5, cx = (o.x0 + o.x1) / 2, cz = (o.z0 + o.z1) / 2, hx2 = (o.x1 - o.x0) / 2, hz2 = (o.z1 - o.z0) / 2, R = [0, 24, 80, 190, 460], bs = o.skirtY ?? -1; for (let i = 0; i < nx; i += k) P.push([i, 0]); for (let j = 0; j < nz; j += k) P.push([nx, j]); for (let i = nx; i > 0; i -= k) P.push([i, nz]); for (let j = nz; j > 0; j -= k) P.push([0, j]); const n = P.length;
     P.forEach(([i, j]) => { const x = o.x0 + i * st, z = o.z0 + j * st, y = g(i, j), d = V.norm([Math.sign(x - cx) * Math.pow(Math.abs(x - cx) / hx2, 4), 0, Math.sign(z - cz) * Math.pow(Math.abs(z - cz) / hz2, 4)]), [c, m] = o.paint(x, z, y, 0, 99), q = hx(c); R.forEach((r, v) => { const X0 = x + d[0] * r, Z0 = z + d[2] * r, u = v / 4, h = v === 0 ? y - .05 : lerp(lerp(y, bs, Math.min(1, u * 1.6)), bs, u) + (v < 4 ? (fbm(X0 * .012 + 7, Z0 * .012 + 3) - .42) * 26 * Math.sin(Math.PI * Math.min(1, u * 1.15)) : -9); b.vert(X0, h, Z0, 0, 1, 0, q[0], q[1], q[2], 235, m === MT.road ? MT.matte : m, 0, 0, 0, X0 * .1, Z0 * .1); }); });
