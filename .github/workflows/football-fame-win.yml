@@ -1,8 +1,8 @@
-# Test on Windows (Direct3D 11): how long does Turbo Tables take to start?
-name: Turbo Tables Windows
+# Test on Windows (Direct3D 11): how long does Football Fame take to start?
+name: Football Fame Windows
 on:
   push:
-    branches: [turbo-win-test]
+    branches: [ff-win-test]
 permissions:
   contents: write
 jobs:
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{ kanaal: chrome, wat: run }]
+        include: [{ kanaal: chrome, wat: ff }]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -32,5 +32,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cd winout; git init -q -b turbo-win-out-${{ matrix.kanaal }}; git add .; git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "win ${{ github.run_number }}: ${{ github.event.head_commit.message }}"
-          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" turbo-win-out-${{ matrix.kanaal }}
+          cd winout; git init -q -b ff-win-out-${{ matrix.kanaal }}; git add .; git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "win ${{ github.run_number }}: ${{ github.event.head_commit.message }}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" ff-win-out-${{ matrix.kanaal }}

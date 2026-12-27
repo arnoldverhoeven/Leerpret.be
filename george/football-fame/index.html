@@ -25,6 +25,13 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:4px solid var(--goud);outline-offset:3px}
 h1,h2,h3,h4,p{margin:0}
+#laad{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:repeating-linear-gradient(90deg,#3f9a3c 0 11vmin,#4aa845 11vmin 22vmin);color:#fff;font:800 34px/1 "Baloo 2",sans-serif;text-shadow:0 3px 0 #1c5a2a;transition:opacity .5s}
+#laad.dicht{opacity:0;pointer-events:none}
+#laad .bal{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#1d1f2a 0 16%,#0000 17%),conic-gradient(from 18deg,#fff 0 100%);box-shadow:inset -10px -12px 0 #0002,0 10px 0 #0002;position:relative;animation:rol 1.1s linear infinite}
+#laad .bal:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 8deg,#1d1f2a 0 20deg,#0000 0 72deg,#1d1f2a 0 92deg,#0000 0 144deg,#1d1f2a 0 164deg,#0000 0 216deg,#1d1f2a 0 236deg,#0000 0 288deg,#1d1f2a 0 308deg,#0000 0);-webkit-mask:radial-gradient(circle,#0000 39px,#000 40px);mask:radial-gradient(circle,#0000 39px,#000 40px)}
+@keyframes rol{to{transform:rotate(360deg)}}
+#laad .lb{width:min(260px,60vw);height:12px;border-radius:9px;background:#0003;overflow:hidden}#laad .lb i{display:block;height:100%;width:2%;border-radius:9px;background:var(--goud);transition:width .3s}
+#fps{position:fixed;z-index:70;right:8px;bottom:8px;background:#000a;color:#fff;font:600 13px monospace;padding:3px 8px;border-radius:8px}
 .knop{background:var(--navy);color:#fff;border-radius:18px;padding:12px 24px;min-height:54px;font-weight:700;font-size:20px;box-shadow:0 6px 0 var(--rood),0 12px 22px #00000066;transition:transform .08s,box-shadow .08s}
 .knop:active{transform:translateY(5px);box-shadow:0 1px 0 var(--rood)}
 .knop.groot{font:800 30px/1 "Baloo 2",sans-serif;padding:18px 44px;background:var(--rood);box-shadow:0 8px 0 var(--diep),0 16px 28px #00000077}
@@ -41,6 +48,8 @@ h1,h2,h3,h4,p{margin:0}
 @keyframes pop{40%{transform:scale(1.18)}}
 @keyframes wiebel{50%{transform:translateX(-50%) scale(1.06)}}
 @keyframes schud{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.knoppen{display:flex;flex-direction:column;align-items:center;gap:14px}
+@media (orientation:landscape){.knoppen{flex-direction:row;justify-content:center;gap:18px}.knoppen .knop.groot{padding:16px 40px}.logo{font-size:clamp(48px,17vh,132px)}.logo span{display:inline-block;margin-left:.2em;transform:rotate(-3deg)}}
 /* top bar */
 #balk{position:fixed;z-index:8;top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
 .pil{display:flex;align-items:center;gap:8px;background:var(--navy);color:#fff;border-radius:99px;padding:5px 16px 5px 10px;min-height:44px;font-weight:700;font-size:19px;box-shadow:0 3px 0 var(--rood),0 8px 18px #0006;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -68,7 +77,8 @@ button.pil{pointer-events:auto;cursor:pointer}
 #praat{position:fixed;z-index:7;left:0;top:0;width:max-content;max-width:min(300px,70vw);background:#fff;color:var(--inkt);border-radius:20px;padding:10px 16px;font-weight:700;font-size:18px;line-height:1.25;box-shadow:0 0 0 4px var(--navy),0 10px 24px #0008;transform:translate(-50%,-100%);pointer-events:none}
 #praat.pop{animation:pop .3s}
 .merk{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;font-weight:700;font-size:15px;text-shadow:0 2px 4px #000,0 0 10px #000;white-space:nowrap;pointer-events:none}
-.merk b{font-weight:800;font-size:16px;background:#13203dd0;border-radius:12px;padding:1px 10px;text-shadow:none}
+.merk b{font-weight:800;font-size:16px;background:#13203db8;border-radius:12px;padding:1px 10px;text-shadow:none}
+.merk i{font-style:normal;font-size:19px;line-height:1;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#13203da8;box-shadow:0 0 0 2px #ffffffb0,0 3px 8px #0005;text-shadow:none}.merk.doel i{background:#e3262bd0}
 .merk.doel b{background:var(--rood)}
 .merk.vriend b{background:var(--blauw)}
 .merk .e{font-size:34px}
@@ -204,22 +214,100 @@ button.pil{pointer-events:auto;cursor:pointer}
 #titel .ondertitel,#titel .tip{width:fit-content;max-width:min(94vw,720px);margin-left:auto;margin-right:auto;background:rgba(8,26,52,.5);border-radius:99px;text-shadow:0 1px 2px #0009}
 #titel .ondertitel{padding:7px 16px 6px} #titel .tip{padding:5px 16px;color:#fff}
 @media (max-width:520px){#titel .tip{border-radius:18px;padding:7px 14px}}
-@media (orientation:landscape) and (max-height:540px){#titel{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))} #titel .logo{font-size:clamp(54px,16.5vh,84px)} #titel .ondertitel{margin-top:10px;font-size:17px;padding:5px 14px 4px} #titel .tip{margin-top:12px;font-size:14px}}
+@media (orientation:landscape) and (max-height:540px){#titel{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))} #titel .logo{font-size:clamp(46px,17vh,84px)} #titel .ondertitel{margin-top:8px;font-size:15px;padding:4px 14px 3px} #titel .tip{margin-top:12px;font-size:14px} #titel .knop{min-height:46px;padding:8px 18px;font-size:17px} #titel .knop.groot{font-size:24px;padding:11px 30px}}
+</style>
+<style id="v12">
+/* question strip: one flat line at the bottom, half see-through, so you keep seeing the game */
+#mg{background:rgba(255,252,244,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:20px;padding:9px 12px 11px;box-shadow:0 0 0 2px #fff,0 10px 30px #0006;width:min(520px,calc(100vw - 20px))}
+#mg .kop{font-size:13px;gap:10px}
+#mgQ{font-size:clamp(20px,3.6vmin,28px);margin:3px 0 8px;line-height:1.12}
+#mgTip{margin:-5px 0 7px;color:#5b6480;font-weight:700;text-align:center;font-size:15px;line-height:1.15}
+#mgA{gap:8px}
+#mgA button{min-height:54px;border-radius:15px;font-size:27px}
+@media (orientation:landscape){#mg{display:grid;grid-template-columns:minmax(200px,1fr) minmax(270px,1.05fr);align-items:center;gap:14px;width:min(760px,calc(100vw - 24px));text-align:left;padding:8px 10px 10px 16px;bottom:calc(10px + env(safe-area-inset-bottom))}#mg[hidden]{display:none}#mg .kop{justify-content:flex-start}#mg .kop #mgN{color:var(--navy2);opacity:.8}#mgQ{margin:2px 0 0;font-size:clamp(19px,4.2vmin,28px)}#mgTip{text-align:left;margin:1px 0 0}}
+/* while a game is on only the score is on top of the picture */
+.spel #balk>*:not(#mgPil){display:none}.spel #merkers{display:none}
+.spel #score{top:calc(12px + env(safe-area-inset-top))}
+#score{box-shadow:0 0 0 2px #fff,0 6px 18px #0006;border-radius:13px;font-size:18px}#score .n{font-size:23px;padding:6px 12px}#score span{padding:6px 12px}
+/* replay: film bars and a red dot */
+#rep{position:fixed;z-index:8;inset:0;pointer-events:none}
+.rep #rep{display:block!important}
+#rep:before,#rep:after{content:"";position:absolute;left:0;right:0;height:7vh;background:#0b0f1ee6}#rep:before{top:0}#rep:after{bottom:0}
+.rep #score{display:none}
+#repT{position:fixed;z-index:9;left:calc(18px + env(safe-area-inset-left));top:calc(8.5vh + 8px);color:#fff;font:800 21px/1 "Baloo 2",sans-serif;letter-spacing:.08em;text-shadow:0 2px 6px #000;display:none;align-items:center;gap:9px}.rep #repT{display:flex}#repT:before{content:"";width:14px;height:14px;border-radius:50%;background:#ff2d3c;animation:knip 1s steps(2) infinite}
+@keyframes knip{50%{opacity:.15}}
+.rep #banner{display:none}
+/* top bar: counters on the left, round buttons on the right, the mission in between */
+#balk{align-items:center}#balk .gat{flex:1}
+.pil{background:rgba(16,24,52,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 0 0 1.5px rgba(255,255,255,.35),0 4px 12px #0004;min-height:38px;padding:3px 13px 3px 8px;font-size:17px}
+.pil .ik{font-size:20px}
+#clubB{background:rgba(255,255,255,.8);box-shadow:0 0 0 1.5px #fff,0 4px 12px #0004}
+#kastB,#rideB,#albumB{background:rgba(16,24,52,.62)}
+.pil.rond{position:relative;width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border-radius:50%}
+.pil.rond .ik{font-size:23px}
+.pil.rond span:not(.ik){position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);font-size:10.5px;line-height:1;background:var(--goud);color:var(--navy);border-radius:8px;padding:2px 5px;font-weight:800;display:block!important}
+#samenB:not(.in) span:not(.ik),#rideB span:not(.ik){display:none!important}
+#mgPil{background:rgba(255,204,31,.9)}#kijk{background:rgba(255,95,168,.85)}
+#missie{top:calc(8px + env(safe-area-inset-top))!important;left:0;right:0;margin:0 auto;transform:none;width:fit-content;padding:5px 14px 5px 9px!important;border-radius:16px!important;gap:8px!important;max-width:min(400px,calc(100vw - 590px))!important}
+#missie .ik{font-size:24px}#missie b{font-size:11px}#missie span#mTekst{font-size:14.5px;line-height:1.15}
+@media (max-width:900px){#missie{top:calc(58px + env(safe-area-inset-top))!important;max-width:min(400px,calc(100vw - 24px))!important}}
+@media (orientation:landscape) and (max-height:540px){.pil{min-height:34px;font-size:15px!important}.pil.rond{width:40px;height:40px;min-height:40px;padding:0!important}.pil.rond .ik{font-size:21px!important}#missie{top:calc(6px + env(safe-area-inset-top))!important;max-width:min(330px,calc(100vw - 560px))!important}#missie b{font-size:9.5px!important}#missie span#mTekst{font-size:12.5px!important}}
+@media (orientation:landscape) and (max-height:540px) and (max-width:830px){#missie{top:calc(50px + env(safe-area-inset-top))!important;max-width:min(330px,60vw)!important}}
+@media (max-width:460px){#balk{gap:5px}.pil{font-size:15px;padding:2px 9px 2px 6px}.pil.rond{width:38px;height:38px;min-height:38px;padding:0}#clubB{order:9}#balk .gat{order:0}#missie{top:calc(98px + env(safe-area-inset-top))!important}}
+/* cards: light and a little see-through */
+.kaart{background:rgba(255,252,244,.93);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 0 0 2px #fff,0 18px 50px #0007;border-radius:24px}
+.kaart .knop{box-shadow:0 4px 0 #0002,0 8px 16px #0002}.kaart .knop.groot{box-shadow:0 5px 0 var(--diep)}.kaart .knop.licht{box-shadow:0 3px 0 #e3c48d}
+.ding,.trede{box-shadow:0 0 0 2px #e8dcc4}@keyframes pop{0%{opacity:0;transform:scale(.8)}100%{opacity:1;transform:none}}img.pop{animation:pop .25s ease-out}
+.inst{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:7px 0;border-bottom:2px solid #0f1b3a14;flex-wrap:wrap}.inst b{font-size:18px;white-space:nowrap}
+.keuze{display:flex;gap:6px;flex-wrap:wrap}.keuze button{min-width:46px;min-height:44px;border-radius:13px;background:#efe3cc;font-weight:800;font-size:16px;padding:4px 12px}.keuze button.aan{background:var(--navy);color:#fff}
+/* the action button: smaller, see-through */
+#land{background:rgba(63,224,138,.92);box-shadow:0 4px 0 #1f9a55,0 0 0 2px #fff,0 10px 22px #0005;font-size:20px;padding:12px 22px}
+@media (max-width:640px){#land{font-size:18px;padding:12px 18px}}
+#kick{width:104px;height:104px;font-size:19px;opacity:.94}#kick b{font-size:34px}#dansB{width:58px;height:58px;font-size:28px;right:calc(134px + env(safe-area-inset-right))}
+@media (max-width:640px),(max-height:540px){#kick{width:92px;height:92px;font-size:17px}#kick b{font-size:30px}#dansB{right:calc(120px + env(safe-area-inset-right));width:52px;height:52px;font-size:25px}}
+#praat{border-radius:16px;padding:7px 13px;font-size:16px;box-shadow:0 0 0 2px rgba(19,32,61,.75),0 6px 16px #0005}
+/* wide screens: broader cards, the wardrobe in two halves; only the choices scroll */
+#voorbeeld{margin:0 0 8px}#voorbeeld img{background:none;mix-blend-mode:multiply;width:min(48%,220px)}#voorbeeld{background:radial-gradient(circle at 50% 40%,#fff,#d9efff 75%);border-radius:20px}
+.ding img{border-radius:12px}.ding{background:linear-gradient(#e6f4ff,#fff 62%)}.ding img{mix-blend-mode:multiply}
+.ding .lock{z-index:1}
+@media (min-width:720px){#winkel,#album{width:min(860px,calc(100vw - 24px))}
+ #kast{width:min(900px,calc(100vw - 24px))}#kast .half{display:flex;gap:16px}#kast .lnk{flex:0 0 40%}#kast .rts{flex:1;min-width:0;display:flex;flex-direction:column;max-height:calc(100dvh - 190px)}#kastIn{overflow:auto;padding:3px}
+ #winkel{display:flex;flex-direction:column}#winkel[hidden]{display:none}#winkelIn{overflow:auto;padding:3px}#winkel .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+@media (min-width:720px) and (max-height:540px){.kaart{padding:10px 14px}.kaart .kop2{margin-bottom:4px}.kaart h3{font-size:22px}.kaart .knop{margin-top:6px;min-height:40px;padding:6px 12px;font-size:17px}#kast .rts{max-height:calc(100dvh - 136px)}#winkel .grid{grid-template-columns:repeat(5,1fr)}#winkel .ding img{aspect-ratio:1.5}#winkel .ding small{font-size:11px;line-height:1.1}#winkel .leer{display:none}#kast .lnk{flex-basis:36%}.naamRij input{font-size:20px;padding:4px 8px}.naamRij{flex-wrap:wrap}.tabs{margin-bottom:6px}.tab{padding:5px 4px;font-size:15px}}
+#clubB i{width:22px;height:26px;border-radius:0;box-shadow:none;background:center/contain no-repeat}
+.trede img{width:34px;height:40px;flex:none;object-fit:contain}.wapen{overflow:hidden}.wapen img{float:left;width:56px;height:65px;margin:0 12px 4px 0;object-fit:contain}
+.rij2 .knop{flex:1 1 0;width:auto;min-width:0}#vraagIn .rij2 .knop,#kastIn .rij2 .knop{white-space:normal}
+@media (min-width:720px){#carriere{width:min(760px,calc(100vw - 24px))}.ladder{display:grid;grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.keuze{gap:5px}.keuze button{min-width:39px;padding:4px 7px;font-size:15px}}
+.duel{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0}.duel div{flex:1;text-align:center;font:800 19px/1.1 "Baloo 2",sans-serif}.duel img{display:block;width:84px;height:98px;margin:0 auto 4px;object-fit:contain}.duel i{font:800 26px/1 "Baloo 2",sans-serif;color:var(--rood)}
+.prijs{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#fff2c0,#ffffff);border-radius:18px;padding:6px 12px;margin:8px 0;box-shadow:0 0 0 2px var(--goud)}.prijs img{width:104px;height:104px;object-fit:contain;mix-blend-mode:multiply;flex:none}.prijs b{display:block;font:800 21px/1.1 "Baloo 2",sans-serif;color:var(--rood)}.prijs span{display:block;font-weight:800;font-size:18px}.prijs small{color:#4a5578;font-weight:600}
+.sticker b img{width:52px;height:52px;object-fit:contain;display:block;margin:0 auto;mix-blend-mode:multiply}
+@media (max-width:460px){#kast .tabs{gap:5px}#kast .tab{font-size:14px;padding:8px 2px}}
+@media (max-height:540px){.duel img{width:60px;height:70px}.duel div{font-size:16px}.prijs img{width:76px;height:76px}}
+#slotPic{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 6px;background:radial-gradient(circle at 50% 40%,#fff,#d9efff 80%);border-radius:18px;padding:6px 4px;margin:6px 0}#slotPic img{width:76px;height:76px;object-fit:contain;mix-blend-mode:multiply}#slotPic img.w{width:34px;height:40px;mix-blend-mode:normal}
+@media (min-width:720px){#slot{width:min(660px,calc(100vw - 24px))}}
+@media (max-height:540px){#slotPic img{width:54px;height:54px}#slotPic img.w{width:26px;height:31px}#slotPic{padding:3px;margin:3px 0}#slotTekst{font-size:14px;line-height:1.25;margin:3px 0}#slotKoop{min-height:42px!important;font-size:19px!important}}
+@media (max-width:460px){#slotPic img{width:56px;height:56px}#slotPic img.w{width:30px;height:35px}}
+.sluit{position:sticky;top:2px;float:right;z-index:6;width:40px;height:40px;border-radius:50%;background:rgba(16,24,52,.86);color:#fff;font:800 19px/1 "Baloo 2",sans-serif;margin:-6px -6px 0 10px;box-shadow:0 0 0 2px #fff,0 3px 8px #0004;display:grid;place-items:center;padding:0}
+@media (min-width:720px){#winkel .sluit{align-self:flex-end;margin:-6px -6px -34px 0}#winkel .kop2{margin-right:46px}}
 </style>
 </head>
 <body>
+<div id="laad"><div class="bal"></div><b id="laadW">Football Fame</b><div class="lb"><i id="laadB"></i></div></div><div id="fps" hidden></div>
 <canvas id="c"></canvas>
 <div id="merkers"></div>
 <div id="balk" hidden>
   <div class="pil" id="munten"><span class="ik">💰</span><span id="muntN">0</span></div>
   <div class="pil" id="sterren"><span class="ik">⭐</span><span id="sterN">0</span></div>
   <button class="pil" id="clubB" aria-label="My career"><i id="clubKl"></i><span id="clubN">Hove Sport</span></button>
-  <button class="pil" id="kastB" aria-label="Wardrobe"><span class="ik">👕</span><span>Wardrobe</span></button>
-  <button class="pil" id="samenB" aria-label="Play together"><span class="ik">🤝</span><span id="samenN">Friends</span></button>
-  <button class="pil" id="albumB" aria-label="Sticker album"><span class="ik">📒</span><span id="albumN">1/60</span></button>
-  <button class="pil" id="rideB" hidden aria-label="Ride"><span class="ik" id="rideIk">🚲</span><span id="rideN">Ride</span></button>
   <div class="pil" id="kijk" hidden><span class="ik">👀</span><span id="kijkN">0:30</span></div>
   <div class="pil" id="mgPil" hidden><span id="mgPilT"></span></div>
+  <span class="gat"></span>
+  <button class="pil rond" id="rideB" hidden aria-label="Ride"><span class="ik" id="rideIk">🚲</span><span id="rideN">Ride</span></button>
+  <button class="pil rond" id="kastB" aria-label="Wardrobe"><span class="ik">👕</span></button>
+  <button class="pil rond" id="samenB" aria-label="Play together"><span class="ik">🤝</span><span id="samenN">Friends</span></button>
+  <button class="pil rond" id="albumB" aria-label="Sticker album"><span class="ik">📒</span><span id="albumN">1/60</span></button>
+  <button class="pil rond" id="instelB" aria-label="Settings"><span class="ik">⚙️</span></button>
 </div>
 <div id="missie" hidden><span class="ik" id="mIk">⚽</span><div><b id="mTitel"></b><span id="mTekst"></span></div></div>
 <div id="score" hidden><span id="scA">HOVE</span><span class="n" id="scN">0 – 0</span><span id="scB">GHENT</span><span class="min" id="scM">0'</span></div>
@@ -232,16 +320,18 @@ button.pil{pointer-events:auto;cursor:pointer}
 <button id="land" hidden></button>
 
 <div id="mg" hidden>
-  <div class="kop"><span id="mgT">Penalty</span><span id="mgN"></span></div>
+  <div class="vr"><div class="kop"><span id="mgT">Penalty</span><span id="mgN"></span></div>
   <p id="mgQ"></p>
-  <p id="mgTip" hidden style="margin:-4px 0 8px;color:#8b8f99;font-weight:700;text-align:center"></p>
+  <p id="mgTip" hidden></p></div>
   <div id="mgA"><button></button><button></button><button></button></div>
 </div>
+<div id="rep" hidden></div><div id="repT">REPLAY</div>
 
 <div id="uitslag" class="kaart" hidden><div id="uitslagIn"></div><button class="knop groot" id="uitslagOk" style="width:100%;margin-top:12px">⚽ Great!</button></div>
 
 <div id="slot" class="kaart" hidden>
   <h3 id="slotTitel"></h3>
+  <div id="slotPic"></div>
   <p id="slotTekst"></p>
   <button class="knop groot" id="slotKoop" style="width:100%;font-size:24px">🏆 Unlock everything</button>
   <p id="slotMsg" class="fout" style="min-height:1.2em;margin:6px 0 0"></p>
@@ -252,10 +342,10 @@ button.pil{pointer-events:auto;cursor:pointer}
 
 <div id="kast" class="kaart" hidden>
   <div class="kop2"><h3>👕 Wardrobe</h3><span class="pil" id="kastMunt">💰 0</span></div>
-  <div id="voorbeeld"><img id="vbVoor" alt="George from the front"><img id="vbAchter" alt="George from the back"></div>
-  <div class="naamRij"><input id="naamIn" maxlength="10" autocomplete="off" spellcheck="false" aria-label="Name on your shirt"><div class="nummer"><button id="numMin" aria-label="Lower number">−</button><b id="numN">8</b><button id="numPlus" aria-label="Higher number">+</button></div></div>
-  <div class="tabs"><button class="tab aan" data-t="kit">👕 Kits</button><button class="tab" data-t="hair">💇 Hair</button><button class="tab" data-t="skin">🙂 Me</button></div>
-  <div id="kastIn"></div>
+  <div class="half"><div class="lnk"><div id="voorbeeld"><img id="vbVoor" alt="George from the front"><img id="vbAchter" alt="George from the back"></div>
+  <div class="naamRij"><input id="naamIn" maxlength="10" autocomplete="off" spellcheck="false" aria-label="Name on your shirt"><div class="nummer"><button id="numMin" aria-label="Lower number">−</button><b id="numN">8</b><button id="numPlus" aria-label="Higher number">+</button></div></div></div>
+  <div class="rts">  <div class="tabs"><button class="tab aan" data-t="kit">👕 Kits</button><button class="tab" data-t="hair">💇 Hair</button><button class="tab" data-t="hat">🎩 Hats</button><button class="tab" data-t="skin">🙂 Me</button></div>
+  <div id="kastIn"></div></div></div>
   <div class="onderRij"><button class="knop licht" data-lp-lang></button><button class="knop licht" id="kastDicht">✔ Done</button></div>
 </div>
 
@@ -266,6 +356,14 @@ button.pil{pointer-events:auto;cursor:pointer}
   <button class="knop licht" id="winkelDicht">✔ Done</button>
 </div>
 
+<div id="instel" class="kaart" hidden>
+  <div class="kop2"><h3>⚙️ Settings</h3></div>
+  <div class="inst"><b>🎵 Music</b><div class="keuze" id="insM"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+  <div class="inst"><b>🔊 Sound</b><div class="keuze" id="insS"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+  <div class="inst"><b>🌤️ Weather</b><div class="keuze" id="insW"><button data-v="auto">Auto</button><button data-v="day" aria-label="Sunny">☀️</button><button data-v="evening" aria-label="Evening">🌇</button><button data-v="night" aria-label="Night">🌙</button><button data-v="rain" aria-label="Rain">🌧️</button><button data-v="snow" aria-label="Snow">❄️</button></div></div>
+  <div class="inst"><b>✨ Picture</b><div class="keuze" id="insQ"><button data-v="auto">Auto</button><button data-v="0">Fast</button><button data-v="1">Nice</button><button data-v="2">Super</button></div></div>
+  <div class="onderRij"><button class="knop licht" data-lp-lang></button><button class="knop licht" id="instelDicht">✔ Done</button></div>
+</div>
 <div id="vraagK" class="kaart" hidden><div id="vraagIn"></div></div>
 <div id="carriere" class="kaart" hidden><div id="carIn"></div><button class="knop licht" id="carDicht">✔ Done</button></div>
 <div id="album" class="kaart" hidden>
@@ -283,8 +381,7 @@ button.pil{pointer-events:auto;cursor:pointer}
     <p class="ondertitel">FROM HOVE SPORT TO THE WORLD CUP</p>
   </div>
   <div style="text-align:center">
-    <button class="knop groot" id="start">⚽ Let's play!</button>
-    <p style="margin-top:14px"><button class="knop" id="startSamen">🤝 Play with friends</button></p>
+    <div class="knoppen"><button class="knop groot" id="start">⚽ Let's play!</button><button class="knop" id="startSamen">🤝 Play with friends</button></div>
     <p class="tip">Score goals, solve maths on the pitch, earn coins and grow from Hove Sport to the World Cup!</p>
   </div>
 </div>
@@ -292,17 +389,25 @@ button.pil{pointer-events:auto;cursor:pointer}
 <script src="lang.js"></script>
 <script src="i18n.js"></script>
 <script src="engine.js"></script>
+<script src="models.js"></script>
 <script src="util.js"></script>
+<script src="audio.js"></script>
 <script src="net.js"></script>
+<script src="env.js"></script>
 <script src="kid.js"></script>
 <script src="world.js"></script>
 <script src="learn.js"></script>
+<script src="hats.js"></script>
+<script src="rooms.js"></script>
 <script src="interior.js"></script>
 <script src="game.js"></script>
 <script src="play.js"></script>
 <script src="panels.js"></script>
 <script src="town2.js"></script>
 <script src="album.js"></script>
+<script src="scene.js"></script>
+<script src="extras.js"></script>
+<script src="toys.js"></script>
 <script src="draw.js"></script>
 </body>
 </html>

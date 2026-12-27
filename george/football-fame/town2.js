@@ -4,7 +4,6 @@
    panna cage, the skate park, a row of houses with numbers, cars and a bus that stop for you, people walking around,
    fans who want your autograph, lost golden balls, and missions that keep changing. */
 
-LOWBOX = true; // everything in the neighbourhood is built from plain boxes (fast on phones)
 const PR_Z = 46, SR_Z = 88, LANES = [-30, 14, 62];
 const ROADC = '#4c4f58', WALKC = '#cfc8b8', LINEC = '#f3f0e2';
 const HOUSES = []; for (let i = 0; i < 15; i++) HOUSES.push({ x: -66 + i * 9.4, n: 2 + i * 2 });
@@ -24,235 +23,165 @@ KITS.push({ id: 'npc_yel', hide: 1, name: 'Yellow', shirt: '#ffcc1f', sleeve: '#
 KITS.push({ id: 'npc_blue', hide: 1, name: 'Blue', shirt: '#2f80e0', sleeve: '#2f80e0', shorts: '#1d1f2a', socks: '#1d1f2a', boots: '#ffffff', text: '#ffffff', trim: '#ffffff' });
 
 /* ---------- roads and pavements ---------- */
-const hoodGroundM = mk(b => {
-  for (const z of [PR_Z, SR_Z]) { box(b, 0, .03, z, 152, .04, 7, ROADC, 6); for (let x = -74; x < 76; x += 6) box(b, x, .055, z, 3, .012, .22, LINEC, 4);
-    for (const s of [-1, 1]) { box(b, 0, .08, z + s * 4.5, 152, .14, 2, WALKC, 6); box(b, 0, .16, z + s * 3.55, 152, .04, .12, '#a8a296', 6); } }
-  for (const x of LANES) { box(b, x, .031, (4 + SR_Z + 3.5) / 2, 7, .04, SR_Z + 3.5 - 4, ROADC, 6);
-    for (let z = 8; z < SR_Z; z += 6) if (Math.abs(z - PR_Z) > 5) box(b, x, .056, z, .22, .012, 3, LINEC, 4);
-    for (const s of [-1, 1]) box(b, x + s * 4.5, .08, (51.5 + 82.5) / 2, 2, .14, 31, WALKC, 6);
-    // zebra crossings where the lanes meet the roads
-    for (const z of [PR_Z - 4.5, PR_Z + 4.5, SR_Z - 4.5]) for (let k = -3; k <= 3; k++) box(b, x + k * .95, .17, z, .5, .012, 2, '#ffffff', 4); }
-  for (const x of LANES) for (let k = -2; k <= 2; k++) box(b, x + k * 1.2, .06, 5.6 + 1.2, .6, .012, 2, '#ffffff', 4);
-  for (let k = -3; k <= 3; k++) box(b, 0, .06, k * 1, 3, .012, .5, '#ffffff', 4); // zebra crossing in front of the stadium
-  for (const x of [-8, 30]) for (let k = -3; k <= 3; k++) box(b, x, .06, PR_Z + k, 3, .012, .5, '#ffffff', 4);
-  // the market square: big pale tiles with darker lines
-  box(b, -8, .07, 67, 33, .1, 31, '#e2d7c0', 6); for (let x = -24; x <= 8; x += 2) box(b, x, .125, 67, .06, .01, 31, '#c9bda3', 6); for (let z = 52; z <= 82; z += 2) box(b, -8, .125, z, 33, .01, .06, '#c9bda3', 6);
-  // schoolyard and playground
-  box(b, -60, .06, 62, 25, .08, 19, '#9aa0a8', 6); box(b, -41.2, .065, 61.5, 9.4, .09, 17, '#e0704f', 6);
-  [[0, 0], [0, 1.1], [-.55, 2.2], [.55, 2.2], [0, 3.3], [-.55, 4.4], [.55, 4.4], [0, 5.5]].forEach(([dx, dz], k) => box(b, -66 + dx, .11, 55.5 + dz, 1, .01, 1, ['#ffcc1f', '#2f80e0', '#ff5fa8', '#3fa34d', '#ff7a1a', '#7a4fd0', '#e3262b', '#3fe0d0'][k], 4));
-  b.add(G.torus(2.4, .06, 0, TAU, 32, 3), T(-55, .11, 62, Math.PI / 2, 0, 0, 1, 1, .1), '#ffffff', 4); box(b, -55, .11, 62, .12, .01, 9, '#ffffff', 4); box(b, -55, .11, 62, 9, .01, .12, '#ffffff', 4);
-  // panna cage: artificial grass with lines; skate park: concrete
-  box(b, 29, .06, 61, 16, .08, 14, '#3fa34d', 6); box(b, 29, .11, 61, .1, .01, 14, '#ffffff', 4); b.add(G.torus(1.8, .05, 0, TAU, 28, 3), T(29, .11, 61, Math.PI / 2, 0, 0, 1, 1, .1), '#ffffff', 4);
-  box(b, 48, .06, 66, 16, .08, 28, '#b9bcc4', 6); for (let z = 53; z < 80; z += 4) box(b, 48, .105, z, 16, .01, .05, '#a3a6ae', 6);
-  // front gardens of the houses
-  for (const h of HOUSES) { box(b, h.x, .05, 94.8, 8, .06, 2.6, '#78be57', 1); box(b, h.x, .07, 94.8, 1.4, .08, 2.6, '#d8cfbd', 6); }
-});
+function buildHoodGround(D) {
+  const r = rng(44), G1 = heap(b => {
+    for (const z of [PR_Z, SR_Z]) { strip(b, -84, z, 84, z, 7, .031, '#5c606c', MT.street); for (const s of [-1, 1]) { plate(b, -80, Math.min(z + s * 3.6, z + s * 5.6), 80, Math.max(z + s * 3.6, z + s * 5.6), .06, PAVE, MT.paving); for (let x = -78; x < 80; x += 12) if (!LANES.some(l => Math.abs(x + 6 - l) < 9 && s * (z === SR_Z ? 1 : 0) !== 1)) box(b, x + 6, .02, z + s * 3.56, 12, .15, .16, CURB, MT.stone, 0, .03); } }
+    for (const x of LANES) { strip(b, x, 4, x, SR_Z - 3.4, 7, .033, '#5c606c', MT.street); for (const [z0, z1] of [[7, 40.6], [51.6, 82.6]]) for (const s of [-1, 1]) { plate(b, Math.min(x + s * 3.6, x + s * 5.6), z0, Math.max(x + s * 3.6, x + s * 5.6), z1, .062, PAVE, MT.paving); box(b, x + s * 3.56, .02, (z0 + z1) / 2, .16, .15, z1 - z0 - 1, CURB, MT.stone, 0, .03); }
+      for (const z of [PR_Z, SR_Z]) plate(b, x - 3.4, z - 3.4, x + 3.4, z + 3.4, .037, '#5c606c', MT.street, 1); plate(b, x - 3.4, 3.2, x + 3.4, 4.2, .035, '#5c606c', MT.street, 1);
+      for (const z of [PR_Z - 4.6, PR_Z + 4.6, SR_Z - 4.6, 6]) for (let k = -3; k <= 3; k++) paint_(b, x + k * .95, z, .52, 2, .05); }
+    for (const x of [-8, 30]) for (let k = -3; k <= 3; k++) paint_(b, x, PR_Z + k * .95, 3, .52, .052);
+    // the market square: red clinkers, bands of pale stone, a round carpet around the fountain
+    plate(b, -24.5, 51.6, 8.5, 82.5, .066, '#c98a6c', MT.paving, 1); for (const x of [-24.1, -8, 8.1]) plate(b, x - .4, 51.6, x + .4, 82.5, .07, '#e6d7ba', MT.paving, 2); for (const z of [52, 67, 73.4]) plate(b, -24.5, z - .4, 8.5, z + .4, .071, '#e6d7ba', MT.paving, 2);
+    for (const [r0, r1, c, ex] of [[3.3, 5.6, '#e6d7ba', 2], [5.6, 6.2, '#8d6a5a', 3], [6.2, 7.2, '#c98a6c', 3]]) for (let k = 0; k < 44; k++) { const c0 = hx(c), q = [[k, r0], [k, r1], [k + 1, r1], [k + 1, r0]].map(([a, R]) => b.vert(-8 + Math.cos(a / 44 * TAU) * R, .075, 62 + Math.sin(a / 44 * TAU) * R, 0, 1, 0, c0[0], c0[1], c0[2], 255, MT.paving, 0, 0, ex, 0, 0)); b.I.push(q[0], q[1], q[2], q[0], q[2], q[3]); fixUp(b, 6); }
+    // school yard, playground with soft rubber, hopscotch, circles, a painted snake with numbers
+    plate(b, -72.5, 52.6, -47.4, 71.6, .064, '#a9adb8', MT.paving); plate(b, -46.2, 53, -36.4, 70, .064, '#d9694a', MT.rubber); for (const [x, z, R, c] of [[-41, 57, 2.6, '#f2b84a'], [-39, 66, 2.2, '#4f9fe0'], [-44.4, 62.4, 1.9, '#6cc45a']]) b.add(G.disc(34), T(x, .069, z, 0, 0, 0, R), c, MT.rubber);
+    [[0, 0], [0, 1.1], [-.55, 2.2], [.55, 2.2], [0, 3.3], [-.55, 4.4], [.55, 4.4], [0, 5.5]].forEach(([dx, dz], k) => { paint_(b, -66 + dx, 55.5 + dz, 1.06, 1.06, .072); paint_(b, -66 + dx, 55.5 + dz, .94, .94, .076, ['#ffcc1f', '#4f9fe0', '#ff7fb0', '#5cc46a', '#ff8a3a', '#9a6fe0', '#ff5a5a', '#4fd8c8'][k]); });
+    b.add(G.ring(2.32, 2.44, 40), T(-55, .072, 62), '#ffffff', MT.paint); paint_(b, -55, 62, .12, 9, .072); paint_(b, -55, 62, 9, .12, .073); for (let k = 0; k < 10; k++) b.add(G.disc(20), T(-61.5 + k * .9, .074, 68.6 + Math.sin(k * .9) * .7, 0, 0, 0, .5), k % 2 ? '#6cc45a' : '#ffcc1f', MT.paint);
+    // cage: artificial turf with lines; skate park: smooth concrete
+    plate(b, 21, 54, 37, 68, .066, '#3fa34d', MT.turf); paint_(b, 29, 61, .1, 14, .072); b.add(G.ring(1.76, 1.86, 34), T(29, .073, 61), '#ffffff', MT.paint); for (const s of [-1, 1]) { b.add(G.lathe([[2.5, 0], [2.4, 0]], 20, s > 0 ? Math.PI / 2 : -Math.PI / 2, s > 0 ? Math.PI * 1.5 : Math.PI / 2, true), T(29 + s * 8, .073, 61), '#ffffff', MT.paint); }
+    plate(b, 40, 52, 57.2, 80, .064, '#c3c6cf', MT.conc); for (const [x, z, w, d, c] of [[44, 54.5, 3, .5, '#ffcc1f'], [50, 79, 3, .5, '#4fd8c8']]) paint_(b, x, z, w, d, .07, c);
+    // little paths and lawns of the gardens, a path to every front door
+    for (const h of HOUSES) { plate(b, h.x - .75, 93.6, h.x + .75, 95.9, .064, '#d8c3a0', MT.paving, 2); }
+    plate(b, 38.6, 51.6, 57.4, 52, .06, PAVE, MT.paving);
+  });
+  for (const m of E.cells(G1, 34, 'street')) { m.noSh = 1; D.add(m); }
+  // drains, manhole covers, a parking place with lines
+  for (const [x, z] of [[-31.4, 20], [15.3, 66], [-20, 44], [40, 47.2], [60.8, 30], [-52, 86.8], [20, 89.2], [-18, 1.6], [34, -1.4]]) { const b = D.b(x, z); b.add(G.puck(.42, .03, .01, 24), T(x, .05, z), '#6d7384', MT.metal); for (let k = -2; k <= 2; k++) b.add(G.box(.6 - Math.abs(k) * .1, .02, .05), T(x, .068, z + k * .13), '#565c6c', MT.metal); }
+}
 
 /* ---------- Hove Primary School and the playground ---------- */
-const schoolM = mk(b => {
-  const x0 = -71, x1 = -49, z0 = 72, z1 = 82, cx = -60;
-  box(b, cx, .25, 77, 22.4, .5, 10.4, '#bdb6a6', 8); box(b, cx, 3.6, 77, 22, 7, 10, '#e9a15e', 7);
-  for (let k = 0; k < 9; k++) box(b, cx, .9 + k * .75, z0 - .02, 22, .05, .04, '#d68a48', 6); // brick lines
-  box(b, cx, 7.25, 77, 22.6, .5, 10.6, '#ffffff', 6); box(b, cx, 7.6, 77, 21.6, .3, 9.6, '#8a8f9a', 6);
-  for (const f of [0, 1]) for (let i = -4; i <= 4; i++) { if (f === 0 && Math.abs(i) < 1) continue; const wx = cx + i * 2.3, wy = 2.1 + f * 3;
-    box(b, wx, wy, z0 - .05, 1.6, 1.5, .12, '#ffffff', 6); box(b, wx, wy, z0 - .1, 1.36, 1.26, .06, '#a8dcff', 5); box(b, wx, wy, z0 - .14, .06, 1.26, .04, '#ffffff', 6);
-    // children's drawings in some windows
-    if ((i + f) % 3 === 0) { box(b, wx - .3, wy + .1, z0 - .16, .4, .5, .02, pick_(['#ffcc1f', '#ff8ab6', '#7fd3f7', '#c8f03c']), 4); sphAt(b, wx - .3, wy + .2, z0 - .18, .08, '#ff7a1a', 4); } }
-  // the door with a little roof and steps
-  box(b, cx, 1.4, z0 - .06, 2.6, 2.8, .14, '#ffffff', 6); box(b, cx, 1.3, z0 - .12, 2.2, 2.5, .1, '#2f80e0', 6); box(b, cx, 1.3, z0 - .18, .05, 2.5, .04, '#ffffff', 6);
-  b.add(G.rbox(3.6, .2, 1.6, .06), T(cx, 3, z0 - .7, .25, 0, 0), '#e3262b', 6); for (const s of [-1, 1]) cylAt(b, cx + s * 1.6, 1.4, z0 - 1.3, .08, 2.8, '#ffffff', 5);
-  for (let k = 0; k < 2; k++) box(b, cx, .1 + k * .1, z0 - .7 - k * .3, 3.4 - k * .4, .2, 1.4 - k * .6, '#cfc8b8', 6);
-  // clock tower
-  box(b, cx, 9, 77, 4, 3.6, 4, '#e9a15e', 7); b.add(G.cyl(3, .05, 2.6, 4), T(cx, 12.1, 77, 0, Math.PI / 4, 0), '#c4473a', 6); cylAt(b, cx, 14, 77, .05, 1.6, '#ddd', 5, 5);
-  b.add(G.cyl(1.25, 1.25, .12, 28), T(cx, 9.2, z0 + 2.94, Math.PI / 2, 0, 0), '#ffffff', 5); b.add(G.torus(1.25, .08, 0, TAU, 28, 5), T(cx, 9.2, z0 + 2.9), '#2a3550', 5);
-  for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; box(b, cx + Math.sin(a) * 1.05, 9.2 + Math.cos(a) * 1.05, z0 + 2.86, k % 3 ? .06 : .12, k % 3 ? .15 : .25, .03, '#2a3550', 5, 0); }
-  // yard fence with a gate, basketball hoop, a bench, a flagpole
-  const fence = (ax, az, bx, bz) => { const l = Math.hypot(bx - ax, bz - az), n = Math.round(l / .5); for (let k = 0; k <= n; k++) cylAt(b, lerp(ax, bx, k / n), .6, lerp(az, bz, k / n), .03, 1.2, '#2f80e0', 5, 5);
-    const a = Math.atan2(bz - az, bx - ax); for (const y of [.15, 1.15]) b.add(G.rbox(l, .06, .06, .02), T((ax + bx) / 2, y, (az + bz) / 2, 0, -a, 0), '#2f80e0', 5); };
-  fence(-72.5, 52.6, -63, 52.6); fence(-57, 52.6, -46.4, 52.6); fence(-72.5, 52.6, -72.5, 71.5);
-  for (const x of [-63, -57]) { box(b, x, .9, 52.6, .3, 1.8, .3, '#ffffff', 6); sphAt(b, x, 1.9, 52.6, .2, '#ffcc1f', 5); }
-  cylAt(b, -71.5, 1.6, 64, .1, 3.2, '#5a5e68', 5); box(b, -71.1, 3.3, 64, .1, 1.1, 1.6, '#ffffff', 6); b.add(G.torus(.25, .03, 0, TAU, 16, 4), T(-70.75, 3, 64, Math.PI / 2, 0, 0), '#ff7a1a', 5);
-  cylAt(b, -51, 4, 70.5, .07, 8, '#dddddd', 5, 6);
-  for (const [x, z] of [[-67, 70], [-53, 70]]) { box(b, x, .48, z, 2.2, .1, .6, '#8a5a2b', 6); box(b, x, .85, z + .28, 2.2, .45, .08, '#8a5a2b', 6); for (const s of [-.9, .9]) box(b, x + s, .24, z, .1, .48, .5, '#444', 6); }
-  // playground: swing frame, slide, see-saw base, sandbox, little climbing frame
-  for (const x of [-44.4, -37.6]) { b.add(G.cyl(.08, .08, 3.2, 8), T(x, 1.5, 56.4, .32, 0, 0), '#e3262b', 5); b.add(G.cyl(.08, .08, 3.2, 8), T(x, 1.5, 57.6, -.32, 0, 0), '#e3262b', 5); }
-  b.add(G.cyl(.09, .09, 7, 10), T(-41, 3, 57, 0, 0, Math.PI / 2), '#ffcc1f', 5);
-  box(b, -44.5, 1.1, 66.9, 1, 2.2, 1, '#2f80e0', 6); box(b, -44.5, 2.25, 66.9, 1.2, .1, 1.2, '#ffcc1f', 6); for (let k = 0; k < 5; k++) box(b, -44.5, .4 + k * .45, 67.5, .8, .06, .1, '#ffffff', 6);
-  b.add(G.sheet((u, v) => [-44.5 + (v - .5) * .9, 2.2 - u * 2.05 + Math.sin(u * Math.PI) * .25 * 0, 66.4 - u * 3.4], 14, 4, .04), T(), '#ff7a1a', 5);
-  for (const s of [-1, 1]) b.add(G.rbox(.08, .25, 3.4, .03), T(-44.5 + s * .48, 1.25, 64.7, -.52, 0, 0), '#ff7a1a', 5);
-  b.add(G.cyl(.2, .35, .5, 10), T(-39, .25, 66), '#2a3550', 5);
-  box(b, -45, .15, 60.6, 2.4, .3, 2.4, '#8a5a2b', 6); box(b, -45, .2, 60.6, 2.1, .3, 2.1, '#f2dc9b', 6); b.add(G.cyl(.25, .3, .3, 10), T(-44.6, .45, 60.2), '#ff5fa8', 5);
-});
+function buildSchool(D, SG) {
+  const cx = -60, z0 = 72, b = D.b(cx, 77), W = '#fff8ec', C = '#e8a45c', M = T(cx, 0, z0, 0, Math.PI, 0), B = (w, h, d, x, y, z, c, m = MT.paint, o) => b.add(Math.max(w, h, d) > 1.6 && Math.min(w, h, d) > .1 ? G.rbox(w, h, d, .04, 1) : G.box(w, h, d), X(M, T(x, y, z)), c, m, o);
+  B(22, 7, 10, 0, 3.5, -5, C, MT.brick); B(22.3, .6, 10.3, 0, .3, -5, '#8d8a84', MT.stone); B(22.2, .3, .3, 0, 3.75, .05, W, MT.gloss); B(22.5, .34, 10.5, 0, 7.1, -5, W, MT.gloss); for (const s of [-1, 1]) b.add(G.rbox(23, .24, 6.3, .05, 1), X(M, T(0, 8.5, -5 + s * 2.75, s * .5, 0, 0)), '#b84a34', MT.roof); for (const s of [-1, 1]) b.add(G.slab([[-5.1, 0], [5.1, 0], [0, 2.8]], .3, .02, [0, 1]), X(M, T(s * 10.95, 7.2, -5, 0, Math.PI / 2, 0)), C, MT.brick); B(23, .24, .4, 0, 9.95, -5, '#8a3626', MT.roof);
+  for (const f of [0, 1]) for (let i = -4; i <= 4; i++) { if (f === 0 && !i) continue; const x = -i * 2.3, y = 2.05 + f * 3.3, k = (i + f) % 3 === 0; B(1.8, 2.05, .12, x, y, .03, W, MT.gloss); B(1.54, 1.8, .08, x, y, .07, '#8fd4ff', MT.pane, { x: 20 + (i + 4) * 23 + f * 11 }); B(.07, 1.8, .1, x, y, .09, W, MT.gloss); B(1.54, .07, .1, x, y + .3, .09, W, MT.gloss); B(2, .12, .34, x, y - 1.06, .14, W, MT.gloss); if (k) { const c = ['#ffcc1f', '#ff8ab6', '#7fd3f7', '#c8f03c'][(i + 8) & 3]; B(.46, .56, .02, x + .36, y - .3, .13, '#ffffff'); b.add(SPHt, X(M, T(x + .36, y - .22, .145, 0, 0, 0, .13, .13, .01)), c, MT.paint); B(.05, .2, .02, x + .36, y - .42, .145, '#5cc46a'); } else if (f === 0) for (let j = 0; j < 4; j++) b.add(SPHt, X(M, T(x - .6 + j * .4, y - .92, .2, 0, 0, 0, .14)), ['#ff4a6a', '#ffd21f', '#ffffff', '#b46bff'][j], MT.soft); }
+  // the door: steps, blue doors with round windows, a red roof on posts
+  B(3, 3.2, .16, 0, 1.6, .03, W, MT.gloss); for (const s of [-1, 1]) { B(1.2, 2.7, .12, s * .63, 1.4, .1, '#2f6fe0', MT.gloss); b.add(G.puck(.3, .06, .02, 22), X(M, T(s * .63, 1.95, .17, Math.PI / 2)), '#ffe6a8', MT.pane, { x: 200 }); b.add(G.torus(.3, .035, 0, TAU, 22, 6), X(M, T(s * .63, 1.95, .19)), W, MT.gloss); b.add(G.capsule(.03, .36, 7, 3), X(M, T(s * .14, 1.2, .2)), '#ffc51f', MT.metal); tubeAt(b, [cx + s * 1.75, 0, z0 - 1.5], [cx + s * 1.75, 3, z0 - 1.5], .08, W); ST.planter(b, T(cx + s * 2.5, 0, z0 - .8), '#4f9fe0', s + 2); } b.add(G.rbox(4, .16, 1.9, .05, 1), T(cx, 3.12, z0 - .85, .12, 0, 0), '#e3262b', MT.gloss); for (let k = 0; k < 2; k++) B(3.6 - k * .5, .16, 1.5 - k * .5, 0, .08 + k * .16, .7 - k * .2, '#c9c4ba', MT.stone); SHOPLAMP.push([cx, 2.7, z0 - 1.6]);
+  // clock tower with a bell
+  B(4, 4.6, 4, 0, 9.9, -4.4, C, MT.brick); B(4.4, .26, 4.4, 0, 12.2, -4.4, W, MT.gloss); for (const [x, z] of [[-1.7, -6.1], [1.7, -6.1], [-1.7, -2.7], [1.7, -2.7]]) B(.3, 1.8, .3, x, 13.2, z, W, MT.gloss); b.add(G.lathe([[.62, 0], [.56, .14], [.36, .66], [.2, .8], [0, .82]], 18), X(M, T(0, 12.75, -4.4)), '#ffc51f', MT.metal); b.add(G.cyl(3.5, .05, 2.9, 4), X(M, T(0, 15.5, -4.4, 0, Math.PI / 4, 0)), '#b84a34', MT.roof); cylAt(b, cx, 17.6, z0 + 4.4, .04, 1.5, '#ffc51f', MT.metal, 6);
+  b.add(G.puck(1.32, .16, .05, 34), X(M, T(0, 9.2 + .4, -2.36, Math.PI / 2)), W, MT.gloss); b.add(G.torus(1.32, .1, 0, TAU, 34, 7), X(M, T(0, 9.6, -2.3)), '#2a3550', MT.gloss); for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; b.add(G.box(k % 3 ? .06 : .13, k % 3 ? .16 : .28, .04), X(M, T(Math.sin(a) * 1.08, 9.6 + Math.cos(a) * 1.08, -2.26, 0, 0, -a)), '#2a3550', MT.paint); }
+  SG.text(['HOVE PRIMARY', 'school'], T(cx, 6.72, z0 - .24, 0, Math.PI, 0), 6.6, 1.36, { bg: '#2f6fe0', c: '#ffffff', c2: '#ffe14d', h: 160, fs: 84 });
+  // yard: fence with coloured pencils, gate, basketball, benches, a bike shed, a tree with a bench around it
+  const PC_ = ['#e3262b', '#ffcc1f', '#4f9fe0', '#5cc46a', '#ff8a3a', '#9a6fe0'], fence = (ax, az, bx, bz) => { const l = Math.hypot(bx - ax, bz - az), n = Math.round(l / .42), a = Math.atan2(bz - az, bx - ax), q = D.b((ax + bx) / 2, (az + bz) / 2); for (let k = 0; k <= n; k++) { const x = lerp(ax, bx, k / n), z = lerp(az, bz, k / n), c = PC_[k % 6]; q.add(G.cyl(.075, .075, .95, 6), T(x, .5, z), c, MT.gloss); q.add(G.cyl(.075, .02, .18, 6), T(x, 1.06, z), '#f0cfa0', MT.wood); q.add(G.cyl(.025, .004, .06, 5), T(x, 1.17, z), c, MT.paint); } for (const y of [.25, .75]) q.add(G.rbox(l, .07, .05, .02, 1), T((ax + bx) / 2, y, (az + bz) / 2 + .08, 0, -a, 0), '#ffffff', MT.gloss); };
+  fence(-72.5, 52.6, -63.2, 52.6); fence(-56.8, 52.6, -46.4, 52.6); fence(-72.5, 52.8, -72.5, 71.5); { const q = D.b(cx, 52.6); for (const x of [-63, -57]) { box(q, x, 1.2, 52.6, .42, 2.4, .42, '#e8a45c', MT.brick); box(q, x, 2.45, 52.6, .56, .12, .56, W, MT.gloss); q.add(SPHm, T(x, 2.72, 52.6, 0, 0, 0, .24), '#ffcc1f', MT.gloss); } PIPE(q, [[-63, 2.5, 52.6], [-62, 3.15, 52.6], [cx, 3.45, 52.6], [-58, 3.15, 52.6], [-57, 2.5, 52.6]], .08, '#2f6fe0', MT.gloss); }
+  { const q = D.b(-71, 64); tubeAt(q, [-71.6, 0, 64], [-71.6, 3.2, 64], .1, '#5b657e', MT.metal); tubeAt(q, [-71.6, 3, 64], [-71.05, 3.3, 64], .07, '#5b657e', MT.metal); box(q, -71, 3.35, 64, .1, 1.15, 1.7, '#ffffff', MT.gloss); box(q, -70.94, 3.2, 64, .03, .5, .62, '#e3262b', MT.paint); q.add(G.torus(.27, .03, 0, TAU, 20, 6), T(-70.62, 3, 64, Math.PI / 2), '#ff7a1a', MT.gloss); for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; tubeAt(q, [-70.62 + Math.cos(a) * .27, 3, 64 + Math.sin(a) * .27], [-70.62 + Math.cos(a + .6) * .15, 2.55, 64 + Math.sin(a + .6) * .15], .012, '#ffffff', MT.soft, 3); } }
+  { const q = D.b(-51, 70.5); tubeAt(q, [-51, 0, 70.5], [-51, 8, 70.5], .07, '#e8ecf4', MT.metal); q.add(SPHt, T(-51, 8.05, 70.5, 0, 0, 0, .12), '#ffc51f', MT.metal); ['#1d1f2a', '#ffcc1f', '#e3262b'].forEach((c, k) => q.add(G.sheet((u, v) => [(k + u) * .72, v * 1.35, 0], 4, 3, .02), T(-51, 6.5, 70.5, 0, .3, 0), c, MT.cloth, { s: .5, uv: [1 / 3, 1, k / 3, 0] })); }
+  for (const x of [-67, -53]) ST.bench(D.b(x, 70), T(x, 0, 70, 0, Math.PI, 0)); for (let k = 0; k < 5; k++) ST.bike(D.b(-69, 70), T(-71.6 + k * .55, 0, 68.4 - (k % 2) * .1, 0, Math.PI / 2, 0, .92), PC_[k]);
+  // playground: swings, a slide tower, a see-saw, a sandbox, a climbing dome, a spring horse
+  { const q = D.b(-41, 60); for (const x of [-44.4, -37.6]) { tubeAt(q, [x, 0, 55.9], [x, 3.1, 57], .085, '#e3262b'); tubeAt(q, [x, 0, 58.1], [x, 3.1, 57], .085, '#e3262b'); tubeAt(q, [x, 1.2, 56.35], [x, 1.2, 57.65], .05, '#ffcc1f'); q.add(SPHs, T(x, 3.12, 57, 0, 0, 0, .16), '#ffcc1f', MT.gloss); } tubeAt(q, [-44.4, 3.1, 57], [-37.6, 3.1, 57], .095, '#ffcc1f');
+    const S1 = '#4f9fe0'; for (const [x, z] of [[-45, 66.4], [-44, 66.4], [-45, 67.4], [-44, 67.4]]) tubeAt(q, [x, 0, z], [x, 3.5, z], .07, S1); box(q, -44.5, 2.2, 66.9, 1.15, .1, 1.15, '#ffcc1f', MT.gloss); for (const x of [-45, -44]) box(q, x, 2.65, 66.9, .06, .7, .95, '#5cc46a', MT.gloss); q.add(G.cyl(1.02, .04, .85, 4), T(-44.5, 3.95, 66.9, 0, Math.PI / 4, 0), '#e3262b', MT.gloss); for (let k = 0; k < 6; k++) tubeAt(q, [-44.85, .35 + k * .36, 67.75 - k * .05], [-44.15, .35 + k * .36, 67.75 - k * .05], .03, '#ffffff', MT.gloss, 6); for (const x of [-44.9, -44.1]) tubeAt(q, [x, 0, 67.8], [x, 2.9, 67.4], .035, '#ffffff'); q.add(G.sheet((u, v) => { const a = (v - .5) * 2.6, y = 2.2 - u * 2 + Math.sin(u * 5) * .06 + (u > .85 ? (u - .85) * .7 : 0); return [-44.5 + Math.sin(a) * .42, y + (1 - Math.cos(a)) * .34, 66.35 - u * 3.5]; }, 22, 8, .05), T(), '#ff8a3a', MT.gloss);
+    q.add(G.lathe([[.4, 0], [.28, .3], [.1, .52], [0, .52]], 14), T(-39, 0, 66), '#2a3550', MT.gloss); for (let k = 0; k < 14; k++) { const a = k / 14 * TAU; q.add(G.capsule(.16, .34, 8, 3), T(-45 + Math.cos(a) * 1.25, .16, 60.6 + Math.sin(a) * 1.25, Math.PI / 2, 0, a), PC_[k % 6], MT.gloss); } q.add(G.disc(28), T(-45, .13, 60.6, 0, 0, 0, 1.2), '#f2dc9b', MT.sand); q.add(G.lathe([[.18, 0], [.24, .3], [.2, .3], [0, .06]], 12), T(-44.6, .14, 60.2), '#ff5fa8', MT.gloss); q.add(G.lathe([[0, 0], [.3, 0], [.22, .32], [0, .34]], 6), T(-45.4, .13, 60.9), '#e0c47a', MT.sand); q.add(G.lathe([[0, 0], [.2, 0], [.14, .24], [0, .26]], 6), T(-45.4, .45, 60.9), '#e0c47a', MT.sand);
+    { const X0 = -38.4, Z0 = 61.4, N = 8; for (let k = 0; k < N; k++) for (let j = 0; j < 3; j++) { const p = (a, h) => { const t = h / 3 * Math.PI / 2; return [X0 + Math.cos(a / N * TAU) * 1.5 * Math.cos(t), Math.sin(t) * 1.5, Z0 + Math.sin(a / N * TAU) * 1.5 * Math.cos(t)]; }; tubeAt(q, p(k, j), p(k + .5 * 0, j + 1), .035, PC_[(k + j) % 6], MT.gloss, 6); if (j) tubeAt(q, p(k, j), p(k + 1, j), .035, '#ffffff', MT.gloss, 6); } } }
+}
 box_(-71, -49, 72, 82, 9); box_(-61.8, -58.2, 70.6, 72, 3);
 box_(-72.6, -63, 52.5, 52.7, 1.3); box_(-57, -46.4, 52.5, 52.7, 1.3); box_(-72.6, -72.4, 52.6, 71.5, 1.3);
 circ_(-63, 52.6, .3, 2); circ_(-57, 52.6, .3, 2); circ_(-71.5, 64, .2, 3.5); circ_(-51, 70.5, .15, 8);
 for (const x of [-44.4, -37.6]) for (const z of [56, 58]) circ_(x, z, .15, 3.4);
-box_(-45.05, -43.95, 66.4, 67.4, 2.4); circ_(-39, 66, .35, .5); box_(-46.2, -43.8, 59.4, 61.8, .35);
-const swingSeatM = mk(b => { for (const s of [-1, 1]) b.add(G.cyl(.015, .015, 2.4, 4), T(s * .32, -1.2, 0), '#c9ccd2', 5); box(b, 0, -2.45, 0, .8, .08, .36, '#2a3550', 6); });
-const seesawM = mk(b => { box(b, 0, 0, 0, 4.4, .12, .4, '#3fa34d', 6); for (const s of [-1, 1]) { box(b, s * 1.9, .15, 0, .4, .2, .4, '#ffcc1f', 6); b.add(G.torus(.12, .03, 0, Math.PI, 10, 4), T(s * 1.6, .25, 0, 0, Math.PI / 2, 0), '#e3262b', 5); } });
-const clockHandM = mk(b => box(b, 0, .5, 0, .09, 1, .03, '#2a3550', 5));
+box_(-45.05, -43.95, 66.4, 67.4, 2.4); circ_(-39, 66, .35, .5); circ_(-45, 60.6, 1.35, .35); circ_(-38.4, 61.4, 1.45, 1.5);
+const swingSeatM = mk(b => { for (const s of [-1, 1]) for (let k = 0; k < 12; k++) b.add(G.torus(.05, .012, 0, TAU, 8, 4), T(s * .32, -.1 - k * .2, 0, 0, k % 2 * Math.PI / 2, 0, 1, 2, 1), '#c9ccd2', MT.metal); b.add(G.rbox(.8, .08, .36, .035, 2), T(0, -2.45, 0), '#2a3550', MT.matte); });
+const seesawM = mk(b => { b.add(G.rbox(4.4, .13, .42, .05, 2), T(), '#5cc46a', MT.gloss); for (const s of [-1, 1]) { b.add(G.rbox(.42, .1, .42, .04, 2), T(s * 1.9, .1, 0), '#ffcc1f', MT.gloss); PIPE(b, [[s * 1.55, .05, -.14], [s * 1.55, .42, -.14], [s * 1.55, .42, .14], [s * 1.55, .05, .14]], .03, '#e3262b', MT.gloss, 7); b.add(G.torus(.17, .06, 0, TAU, 14, 6), T(s * 2.05, -.2, 0, 0, Math.PI / 2, 0), '#22242c', MT.matte); } });
+const clockHandM = mk(b => b.add(G.rbox(.1, 1, .05, .02, 1), T(0, .45, 0), '#e3262b', MT.gloss));
 
 /* ---------- the market square ---------- */
-const marketM = mk(b => {
-  // fountain
-  b.add(G.cyl(3.3, 3.4, .6, 36), T(-8, .3, 62), '#cfc8b8', 6); b.add(G.cyl(2.95, 2.95, .55, 36), T(-8, .34, 62), '#3d8fd0', 5);
-  b.add(G.torus(3.15, .18, 0, TAU, 40, 6), T(-8, .62, 62, Math.PI / 2, 0, 0), '#e8e4da', 6);
-  cylAt(b, -8, 1.2, 62, .35, 2.4, '#e8e4da', 6, 16); b.add(G.lathe([[0, 0], [1.2, .05], [1.3, .35], [0, .3]], 24), T(-8, 2.3, 62), '#e8e4da', 6);
-  sphAt(b, -8, 2.95, 62, .35, '#f2b51b', 5); // a golden football on top
-  // the mission board
-  for (const s of [-1, 1]) box(b, -8 + s * 1.7, 1.2, 54, .2, 2.4, .2, '#8a5a2b', 6); box(b, -8, 1.65, 54, 3.6, 1.7, .14, '#a8743f', 6);
-  b.add(G.rbox(4, .2, .8, .05), T(-8, 2.65, 54.1, -.3, 0, 0), '#e3262b', 6);
-  for (let k = 0; k < 3; k++) { box(b, -9.1 + k * 1.1, 1.55, 53.91, .9, 1.1, .02, '#fff8e0', 4); sphAt(b, -9.1 + k * 1.1, 2.05, 53.88, .05, '#e3262b', 5); }
-  // market stalls (west side) facing the square
-  const stall = (z, c, goods) => { for (const dz of [-1.2, 1.2]) for (const dx of [-.8, .8]) cylAt(b, -21 + dx, 1.25, z + dz, .06, 2.5, '#8a5a2b', 6, 6);
-    box(b, -21, .9, z, 1.9, .1, 2.8, '#c9a26b', 6); box(b, -21, .45, z, 1.8, .9, .1, '#a8743f', 6);
-    for (let k = 0; k < 5; k++) b.add(G.rbox(.6, .06, 2.1, .02), T(-21 - .6 + k * .32 - .1, 2.55 + Math.sin(k) * 0, z, 0, 0, -.35 + (k > 2 ? .7 : 0) * 0), k % 2 ? c : '#ffffff', 6);
-    b.add(G.rbox(2.4, .08, 3.2, .03), T(-21, 2.6, z, 0, 0, -.12), c, 6); for (let k = -1; k <= 1; k++) b.add(G.cyl(.4, .4, .06, 10, 1), T(-19.85, 2.45, z + k * 1, Math.PI / 2, 0, 0, 1, 1, .5), c, 6);
-    goods(z); };
-  stall(60, '#3fa34d', z => { for (let i = 0; i < 12; i++) sphAt(b, -21.5 + (i % 4) * .3, 1.05, z - .9 + Math.floor(i / 4) * .55 + (i % 2) * .1, .13, ['#e3262b', '#ffcc1f', '#ff7a1a', '#3fa34d'][i % 4], 6);
-    for (let k = 0; k < 3; k++) b.add(G.torus(.14, .035, 0, Math.PI * .9, 10, 5), T(-20.6, 1.05, z + .6 + k * .2, 0, 0, -.3), '#ffd21f', 6); });
-  stall(66, '#ff5fa8', z => { for (let i = 0; i < 9; i++) { const x = -21.4 + (i % 3) * .35, zz = z - .8 + Math.floor(i / 3) * .7; b.add(G.cyl(.12, .1, .3, 8), T(x, 1.1, zz), '#3a6ea5', 6);
-    cylAt(b, x, 1.4, zz, .02, .4, '#3f9a3c', 6, 4); sphAt(b, x, 1.62, zz, .1, ['#ff5fa8', '#ffcc1f', '#e3262b', '#ffffff', '#7a4fd0'][i % 5], 6); } });
-  stall(72, '#ffcc1f', z => { for (let i = 0; i < 4; i++) b.add(G.cyl(.32, .32, .22, 16), T(-21.3 + (i % 2) * .7, 1.08 + Math.floor(i / 2) * .23, z - .5 + (i % 2) * .3), '#f2c84b', 6); });
-  // benches and tree planters around the square
-  for (const [x, z, r] of [[-13, 58, 0], [-3, 58, 0], [-13, 67, Math.PI], [-3, 67, Math.PI]]) { box(b, x, .48, z, 2, .1, .6, '#8a5a2b', 6, r); box(b, x, .85, z + (r ? .28 : -.28), 2, .45, .08, '#8a5a2b', 6, r); for (const s of [-.8, .8]) box(b, x + s, .24, z, .1, .48, .5, '#444', 6, r); }
-  for (const [x, z] of [[-23, 53], [7, 53], [7, 71]]) { box(b, x, .4, z, 1.8, .8, 1.8, '#a8743f', 6); cylAt(b, x, 1.6, z, .14, 2, '#7a4e2c', 6, 8); sphAt(b, x, 3, z, 1.2, '#4aa846', 6); sphAt(b, x + .4, 2.6, z + .3, .7, '#3f9a3c', 6); }
-  // bus stop on Park Road
-  box(b, -3.5, 2.4, 52.2, 4.2, .12, 1.8, '#2a3550', 6); box(b, -3.5, 1.2, 52.9, 4, 2.3, .06, '#cfeeff', 4); for (const s of [-1, 1]) box(b, -3.5 + s * 2, 1.2, 52.2, .1, 2.4, 1.6, '#2a3550', 6);
-  box(b, -3.5, .45, 52.6, 3, .1, .5, '#8a5a2b', 6); cylAt(b, -1, 1.5, 51.1, .05, 3, '#c9ccd2', 5, 6);
-  // the starting arch of the number run
-  for (const s of [-1, 1]) box(b, 3 + s * 1.8, 1.3, 54.6, .25, 2.6, .25, '#2f80e0', 6); box(b, 3, 2.7, 54.6, 4, .5, .2, '#2f80e0', 6);
-});
+function buildMarket(D, SG) {
+  { const b = D.b(-8, 62), S = '#e9e2d2'; b.add(G.lathe([[3.45, 0], [3.45, .18], [3.3, .24], [3.25, .52], [3.42, .58], [3.42, .7], [3.02, .7], [3.02, .3], [0, .3]], 40), T(-8, 0, 62), S, MT.stone); plate(b, -8.01, 61.99, -7.99, 62.01, .5, '#58c8ee', MT.water); b.add(G.disc(36), T(-8, .54, 62, 0, 0, 0, 3.04), '#4fb8e4', MT.water); b.add(G.lathe([[.62, 0], [.4, .3], [.26, .8], [.32, 1.3], [.5, 1.45], [1.3, 1.62], [1.42, 1.86], [1.28, 1.9], [0, 1.72]], 26), T(-8, .5, 62), S, MT.stone); b.add(G.disc(24), T(-8, 2.32, 62, 0, 0, 0, 1.25), '#8fe0f8', MT.water); b.add(G.lathe([[.34, 0], [.2, .3], [.16, .6], [.3, .74], [0, .8]], 18), T(-8, 2.2, 62), S, MT.stone); // a golden football on top
+    b.add(G.sphere(24, 16), T(-8, 3.42, 62, 0, 0, 0, .46), '#ffc51f', MT.metal); for (const [x, y, z] of [[0, 1, 0], [.9, .4, 0], [-.7, .4, .55], [.25, .4, .85], [-.7, .4, -.55], [.25, .4, -.85], [0, -.2, 1], [0, -.2, -1], [-1, -.2, 0]]) { const v = V.norm([x, y, z]); b.add(G.lathe([[0, .05], [.13, .03], [.15, 0]], 5), X(T(-8 + v[0] * .445, 3.42 + v[1] * .445, 62 + v[2] * .445), basisY(v)), '#b9790f', MT.metal); } for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + .78; EL(b, -8 + Math.cos(a) * 1.35, 2.36, 62 + Math.sin(a) * 1.35, .2, .17, .2, S, MT.stone); }
+    for (let k = 0; k < 12; k++) { const a = k / 12 * TAU, r = .4 + (k * 7 % 5) * .42; b.add(G.puck(.07, .02, .008, 9), T(-8 + Math.cos(a) * (r + .5), .565, 62 + Math.sin(a) * (r + .5)), '#ffc51f', MT.metal); } }
+  // the mission board: a wooden notice board with a tiled roof and lamps
+  { const b = D.b(-8, 54); for (const s of [-1, 1]) { box(b, -8 + s * 1.75, 1.35, 54, .2, 2.7, .2, '#7a4a28', MT.wood); b.add(G.lathe([[.05, 0], [.12, .07], [.1, .28], [0, .3]], 8), T(-8 + s * 1.75, 2.2, 53.75), '#ffeab0', MT.lamp); } box(b, -8, 1.6, 54, 3.4, 1.8, .14, '#a8743f', MT.plank); for (const y of [.68, 2.52]) box(b, -8, y, 54, 3.7, .12, .22, '#7a4a28', MT.wood); for (const s of [-1, 1]) b.add(G.rbox(4.3, .1, .75, .03, 1), T(-8, 2.92, 54 + s * .3, s * .55, 0, 0), '#e3262b', MT.roof); box(b, -8, 3.08, 54, 4.3, .12, .16, '#a81c20', MT.roof); for (let k = 0; k < 3; k++) { const x = -9.15 + k * 1.15; b.add(G.box(.92, 1.12, .02), T(x, 1.45, 53.9, 0, 0, (k - 1) * .03), '#fff8e0', MT.paint); for (let j = 0; j < 4; j++) b.add(G.box(.62 - (j % 2) * .16, .05, .02), T(x - (j % 2) * .06, 1.6 - j * .15, 53.885), '#b9b2a0', MT.paint); b.add(SPHt, T(x, 1.95, 53.87, 0, 0, 0, .06), ['#e3262b', '#4f9fe0', '#5cc46a'][k], MT.gloss); b.add(G.star(5, .13, .06, .04), T(x, 1.8, 53.88), '#ffc51f', MT.metal); } }
+  // market stalls (west side): fruit, flowers, cheese
+  const stall = (z, c, f) => { const b = D.b(-21, z), M = T(-21, 0, z, 0, Math.PI / 2, 0), A = at(b, M); for (const s of [-1, 1]) for (const q of [-.75, .75]) A(G.box(.1, 2.6, .1), T(s * 1.6, 1.3, q), '#a87446', MT.wood); A(G.rbox(3.4, .12, 1.7, .03, 1), T(0, .82, 0), '#c98b4e', MT.plank); A(G.box(3.4, .74, .06), T(0, .42, .78), shade(c, .25), MT.paint); for (let k = 0; k < 5; k++) A(G.star(5, .14, .065, .03), T(-1.3 + k * .65, .42, .83), '#ffffff', MT.paint); for (let k = 0; k < 9; k++) { const u0 = -1.95 + k * .433; A(G.sheet((u, v) => [u0 + v * .433, 2.75 - u * .5 + Math.sin(u * 3) * .06, -1 + u * 2.3], 4, 1, .035), T(), k % 2 ? '#ffffff' : c, MT.cloth); A(G.sheet((u, v) => [u0 + v * .433, 2.26 - u * (.12 + Math.sin(v * Math.PI) * .12), 1.31], 1, 4, .025), T(), k % 2 ? '#ffffff' : c, MT.cloth); } f(A, b, M); A(G.rbox(.3, .22, .26, .05, 2), T(1.35, .98, -.35), '#5b657e', MT.metal); A(G.puck(.16, .03, .01, 14), T(1.35, 1.12, -.35), '#d8dde6', MT.metal); };
+  stall(60, '#3f9a45', A => { const r = rng(5), F = ['#ff3b3b', '#ffb01f', '#8fd24a', '#ff7a1a', '#b46bff']; for (let k = 0; k < 5; k++) { const x = -1.3 + k * .6; A(G.rbox(.54, .2, 1.1, .03, 1), T(x, .97, .12, .12), '#b97b40', MT.plank); for (let j = 0; j < 12; j++) A(SPHt, T(x - .17 + (j % 3) * .17, 1.1 + r() * .05 - Math.floor(j / 3) * .03, -.28 + Math.floor(j / 3) * .25, 0, 0, 0, .092), F[k], MT.gloss); } for (let k = 0; k < 4; k++) A(G.torus(.15, .035, 0, Math.PI * .85, 9, 6), T(1.2, 1.7, .5, 0, 0, -.5 + k * .28), '#ffd21f', MT.soft); A(G.sphere(16, 10), T(-.2, 1.12, -.6, 0, 0, 0, .24, .22, .24), '#2f8a3f', MT.gloss); A(G.sphere(16, 10), T(.35, 1.12, -.6, 0, 0, 0, .24, .22, .24), '#2f8a3f', MT.gloss); });
+  stall(66, '#ff5fa8', A => { const F = ['#ff5f8f', '#ffd21f', '#e3262b', '#ffffff', '#b46bff', '#ff8a1f']; for (let i = 0; i < 12; i++) { const x = -1.35 + (i % 6) * .54, z = -.35 + Math.floor(i / 6) * .75, c = F[i % 6]; A(G.lathe([[.12, 0], [.17, .3], [.15, .3], [0, .04]], 12), T(x, .88, z), i % 2 ? '#8d95a6' : '#4f9fe0', MT.metal); for (let k = 0; k < 9; k++) { const a = k * 2.4, d = .055 * Math.sqrt(k), h = 1.5 - d * .5; A(G.cyl(.01, .01, .4, 4), T(x + Math.cos(a) * d, 1.28, z + Math.sin(a) * d, 0, 0, 0), '#4a9e3a', MT.leaf); A(SPHt, T(x + Math.cos(a) * d * 1.7, h, z + Math.sin(a) * d * 1.7, 0, 0, 0, .075, .06, .075), c, MT.soft); } A(SPHs, T(x, 1.32, z, 0, 0, 0, .16, .08, .16), '#4aa845', MT.leaf); } });
+  stall(72, '#ffcc1f', A => { for (let i = 0; i < 5; i++) { const x = -1.2 + i * .56, h = .98 + (i % 2) * .22; for (let j = 0; j <= i % 2; j++) A(G.puck(.25, .2, .05, 22), T(x, .98 + j * .21, -.2), ['#f2b84a', '#e3262b'][j % 2], MT.gloss); } for (const [x, c] of [[-.9, '#ffd76a'], [.1, '#ffe39a'], [.95, '#ffcf5a']]) { A(G.lathe([[0, 0], [.3, 0], [.3, .18], [0, .18]], 16, 0, 5.2), T(x, .88, .42), c, MT.candy); for (let k = 0; k < 4; k++) A(SPHt, T(x + Math.cos(k * 1.9) * .2, 1.06, .42 + Math.sin(k * 1.9) * .2, 0, 0, 0, .04, .02, .04), shade(c, -.25), MT.matte); } });
+  // benches, trees in tubs, planters, parasols of the waffle terrace
+  for (const [x, z, r] of [[-13, 57.8, Math.PI], [-3, 57.8, Math.PI], [-13, 66.6, 0], [-3, 66.6, 0]]) ST.bench(D.b(x, z), T(x, 0, z, 0, r, 0));
+  for (const [x, z] of [[-23, 53], [7, 53], [7, 71]]) { const b = D.b(x, z); box(b, x, .42, z, 1.7, .84, 1.7, '#a8743f', MT.plank); box(b, x, .86, z, 1.84, .1, 1.84, '#8a5c38', MT.wood); D.put(TREE.apple(1, x > 0 ? '#ff8fc8' : '#ffffff'), [x, .7, z, x, .62, .62, 0, 0], { lod: 28 }); for (let k = 0; k < 14; k++) { const a = k / 14 * TAU; sphAt(b, x + Math.cos(a) * .66, .95, z + Math.sin(a) * .66, .11, ['#ff4a6a', '#ffd21f', '#ffffff'][k % 3], MT.soft); } }
+  for (const [x, z, k] of [[-13.9, 72.4, 0], [-3.1, 72.4, 1], [8, 60, 2], [8, 64, 0]]) ST.planter(D.b(x, z), T(x, 0, z, 0, 0, 0, 1.15), ['#c9683c', '#4f9fe0', '#e85a9b'][k], k);
+  for (const [x, z, c] of [[4.4, 60.6, '#e3262b'], [5.2, 64.2, '#ffcc1f'], [4.2, 69.2, '#e3262b']]) { ST.cafe(D.b(x, z), T(x, 0, z, 0, x, 0), c); circ_(x, z, .6, 2.6); }
+  // bus stop with a bench, a map and a glass roof; the arch of the number run
+  { const b = D.b(-3.5, 52.3), gl = D.b(-3.5, 52.3, 'glass'), N = '#2a3550'; for (const s of [-1, 1]) for (const z of [51.6, 52.9]) tubeAt(b, [-3.5 + s * 2, 0, z], [-3.5 + s * 2, 2.4, z], .055, N, MT.metal); b.add(G.sheet((u, v) => [-3.5 + (u - .5) * 4.5, 2.42 + Math.sin(v * Math.PI) * .28, 51.3 + v * 1.9], 8, 8, .06), T(), N, MT.gloss); gl.add(G.box(3.9, 1.9, .03), T(-3.5, 1.3, 52.9), '#bfe4ff', MT.ice); for (const s of [-1, 1]) gl.add(G.box(.03, 1.9, 1.1), T(-3.5 + s * 2, 1.3, 52.25), '#bfe4ff', MT.ice); box(b, -3.5, .5, 52.6, 2.8, .08, .42, '#a8743f', MT.plank); for (const x of [-4.7, -2.3]) tubeAt(b, [x, 0, 52.6], [x, .48, 52.6], .04, N, MT.metal); box(b, -2.4, 1.45, 52.83, .9, 1.1, .05, '#ffffff', MT.paint); for (let k = 0; k < 4; k++) b.add(G.box(.7, .04, .02), T(-2.4, 1.75 - k * .2, 52.8, 0, 0, (k % 2 - .5) * .5), ['#e3262b', '#4f9fe0', '#5cc46a', '#ffcc1f'][k], MT.paint); tubeAt(b, [-1, 0, 51.1], [-1, 3, 51.1], .05, '#c9d2e2', MT.metal); b.add(G.puck(.34, .06, .02, 24), T(-1, 3.15, 51.08, Math.PI / 2), '#ffcc1f', MT.gloss); }
+  { const b = D.b(3, 54.6); for (const s of [-1, 1]) { b.add(G.puck(.42, .3, .08, 18), T(3 + s * 1.8, .15, 54.6), '#ffcc1f', MT.gloss); for (let k = 0; k < 6; k++) b.add(G.cyl(.16, .16, .42, 12), T(3 + s * 1.8, .5 + k * .42, 54.6), k % 2 ? '#ffffff' : '#2f6fe0', MT.gloss); b.add(SPHs, T(3 + s * 1.8, 3.15, 54.6, 0, 0, 0, .24), '#ffc51f', MT.metal); } box(b, 3, 2.75, 54.6, 4.2, .66, .26, '#2f6fe0', MT.gloss); for (let k = 0; k < 10; k++) b.add(G.box(.2, .12, .02), T(1.2 + k * .4, 3.02, 54.45), k % 2 ? '#ffffff' : '#ffcc1f', MT.paint); }
+  SG.text(['MISSIONS'], T(-8, 2.36, 53.9, 0, Math.PI, 0), 2.6, .34, { bg: '#e3262b', c: '#ffffff', h: 80, fs: 60 }); SG.text(['MISSIONS'], T(-8, 1.6, 54.09), 3.1, .8, { bg: '#e3262b', c: '#ffffff', h: 112, fs: 80 }); SG.text(['NUMBER RUN'], T(3, 2.7, 54.45, 0, Math.PI, 0), 3.7, .44, { c: '#ffffff', h: 80, fs: 62 }); SG.text(['BUS · HOVE'], T(-1, 2.62, 51.05, 0, Math.PI, 0), 1, .34, { bg: '#ffcc1f', c: '#1d1f2a', h: 80, fs: 50 });
+}
 for (const s of [-1, 1]) circ_(-8 + s * 1.7, 54, .2, 3);
-circ_(-8, 62, 3.35, .62); circ_(-8, 62, .4, 3);
-for (const z of [60, 66, 72]) box_(-22, -19.95, z - 1.5, z + 1.5, 3);
+circ_(-8, 62, 3.45, .62); circ_(-8, 62, .4, 3);
+for (const z of [60, 66, 72]) box_(-22, -19.95, z - 1.7, z + 1.7, 3);
 for (const [x, z] of [[-23, 53], [7, 53], [7, 71]]) box_(x - .9, x + .9, z - .9, z + .9, 3);
 box_(-5.6, -1.4, 52.8, 53, 2.5); for (const s of [-1, 1]) box_(-3.5 + s * 2 - .05, -3.5 + s * 2 + .05, 51.4, 53, 2.5); circ_(-1, 51.1, .1, 3);
-for (const s of [-1, 1]) circ_(3 + s * 1.8, 54.6, .2, 3);
-
+for (const s of [-1, 1]) circ_(3 + s * 1.8, 54.6, .3, 3);
 /* the three shops on the south side of the square */
-const shopsM = mk(b => {
-  shopFront(b, -24.5, -14.5, 74, 82, '#bfe8ff', '#2a3550', '#e3262b', (b, x, z, k) => { // Hair Hero: a mirror and wigs on stands
-    if (k < 0) { box(b, x, 1.6, z, 1, 1.2, .06, '#e8f7ff', 4); box(b, x, 1.6, z + .04, 1.1, 1.3, .04, '#f2b51b', 5); } else for (let i = -1; i <= 1; i++) { cylAt(b, x + i * .7, 1.1, z, .04, .5, '#ddd', 5, 5); sphAt(b, x + i * .7, 1.45, z, .2, ['#ffd9b8', '#f0bd92', '#b0744a'][i + 1], 6); sphAt(b, x + i * .7, 1.52, z - .02, .21, ['#e8c063', '#2a1b14', '#b8452b'][i + 1], 6, .18, .21); } });
-  shopFront(b, -13.5, -3.5, 74, 82, '#fff4c4', '#7a4fd0', '#7a4fd0', (b, x, z, k) => { // Paint Pot: paint tins in all colours
-    for (let i = 0; i < 6; i++) b.add(G.cyl(.18, .18, .32, 14), T(x - .9 + (i % 3) * .9, 1.06 + Math.floor(i / 3) * .4, z), ['#ffe27a', '#a9d8ff', '#ffc4dd', '#b9f0d3', '#d9c8ff', '#ffc58a'][i + (k > 0 ? 0 : 0)], 6); });
-  shopFront(b, -2.5, 7.5, 74, 82, '#ffe0c4', '#e3262b', '#ffcc1f', (b, x, z, k) => { // Fox Fries: cones of fries
-    for (let i = -1; i <= 1; i++) { b.add(G.cyl(.18, .08, .4, 10), T(x + i * .7, 1.15, z), '#e3262b', 6); for (let j = 0; j < 6; j++) box(b, x + i * .7 + Math.sin(j * 2) * .08, 1.42 + (j % 3) * .03, z + Math.cos(j * 2) * .06, .04, .28, .04, '#ffd21f', 6, j); } });
-  // a barber pole (the stripes turn in drawHood) and a giant paint tin and fries box on the roofs
-  b.add(G.cyl(.7, .7, .9, 18), T(-8.5, 6.35, 78), '#a9d8ff', 6); b.add(G.cyl(.72, .72, .08, 18), T(-8.5, 6.8, 78), '#c9ccd2', 5); b.add(G.torus(.5, .04, 0, Math.PI, 12, 4), T(-8.5, 6.85, 78), '#c9ccd2', 5);
-  box(b, 2.5, 6.6, 78, 1.6, 1.4, 1, '#e3262b', 6); for (let j = 0; j < 9; j++) box(b, 2 + (j % 3) * .5, 7.6, 77.7 + Math.floor(j / 3) * .3, .12, .9, .12, '#ffd21f', 6, j * .3);
-});
-const barberPoleM = mk(b => { b.add(G.cyl(.16, .16, 1.4, 14), T(0, 0, 0), '#ffffff', 6); for (let k = 0; k < 4; k++) b.add(G.torus(.17, .04, 0, TAU, 14, 4), T(0, -.5 + k * .33, 0, Math.PI / 2 + .45, 0, 0), '#e3262b', 6); sphAt(b, 0, .78, 0, .19, '#f2b51b', 5); sphAt(b, 0, -.78, 0, .19, '#f2b51b', 5); });
+function buildSquareShops(D, SG) {
+  shopFront(D, -24.5, -14.5, 74, 82, { wall: '#7fb0c9', roof: '#4a5a7a', awn: '#e3262b', trim: '#22304f', door: '#e3262b', shut: '#ffffff', pot: '#e3262b', display: (b, x, z, k) => { // Hair Hero: a mirror, a chair, wigs on heads
+    if (k < 0) { b.add(G.rbox(1.1, 1.5, .08, .1, 2), T(x - .4, 1.95, z + .3), '#ffc51f', MT.metal); b.add(G.rbox(.94, 1.32, .06, .06, 2), T(x - .4, 1.95, z + .24), '#cfeaff', MT.ice); b.add(G.rbox(.6, .12, .5, .05, 2), T(x + .9, 1.4, z), '#e3262b', MT.gloss); b.add(G.rbox(.6, .7, .12, .05, 2), T(x + .9, 1.75, z + .24), '#e3262b', MT.gloss); tubeAt(b, [x + .9, .98, z], [x + .9, 1.4, z], .06, '#d8dde6', MT.metal); } else for (let i = -1; i <= 1; i++) { const q = x + i * .85, c = ['#e8c063', '#e3262b', '#4a2d1c'][i + 1]; tubeAt(b, [q, .98, z], [q, 1.4, z], .05, '#d8dde6', MT.metal); b.add(SPHs, T(q, 1.6, z, 0, 0, 0, .19, .23, .19), ['#ffd9b8', '#f0bd92', '#b0744a'][i + 1], MT.soft); b.add(SPHs, T(q, 1.7, z + .03, 0, 0, 0, .22, .19, .22), c, MT.cloth); if (i < 0) for (const s of [-1, 1]) b.add(G.capsule(.05, .34, 7, 3), T(q + s * .2, 1.45, z), c, MT.cloth); if (!i) for (let j = 0; j < 9; j++) b.add(spike, T(q + Math.cos(j * 2.4) * .1, 1.8, z + Math.sin(j * 2.4) * .1, Math.sin(j) * .5, j, Math.cos(j) * .5, .1, .24, .1), c, MT.cloth); } } });
+  shopFront(D, -13.5, -3.5, 74, 82, { wall: '#efe0a8', roof: '#6a4a9a', awn: '#7a4fd0', trim: '#4f3290', door: '#ffcc1f', shut: '#7a4fd0', pot: '#7a4fd0', display: (b, x, z, k) => { const C = ['#ffe27a', '#a9d8ff', '#ffc4dd', '#b9f0d3', '#d9c8ff', '#ffc58a']; for (let i = 0; i < 9; i++) { const c = C[(i + (k > 0 ? 3 : 0)) % 6], q = x - 1 + (i % 3) * 1, y = 1.0 + Math.floor(i / 3) * .36, zz = z + .15 - Math.floor(i / 3) * .02; if (Math.floor(i / 3) === 2 && i % 3 !== 1) continue; b.add(G.puck(.2, .32, .03, 18), T(q, y + .16, zz), '#d8dde6', MT.metal); b.add(G.cyl(.205, .205, .2, 18), T(q, y + .15, zz), c, MT.paint); b.add(G.puck(.17, .03, .01, 16), T(q, y + .325, zz), c, MT.gloss); } b.add(G.rbox(.1, .5, .03, .015, 1), T(x + .5, 1.3, z - .15, 0, 0, .7), '#c98b4e', MT.wood); } });
+  shopFront(D, -2.5, 7.5, 74, 82, { wall: '#e07a4a', roof: '#a8322a', awn: '#ffcc1f', trim: '#8a1f1f', door: '#ffcc1f', shut: '#ffcc1f', pot: '#ffcc1f', display: (b, x, z) => { for (let i = -1; i <= 1; i++) friesP(b, T(x + i * .85, .98, z, 0, Math.PI, 0, i ? 1.1 : 1.5)); } });
+  { const b = D.b(-8.5, 78), y = 11.2; b.add(G.puck(1.15, 1.9, .06, 30), T(-8.5, y, 76), '#d8dde6', MT.metal); b.add(G.cyl(1.17, 1.17, 1.2, 30), T(-8.5, y - .1, 76), '#a9d8ff', MT.paint); b.add(G.torus(1.12, .09, 0, TAU, 30, 7), T(-8.5, y + .98, 76, Math.PI / 2), '#d8dde6', MT.metal); b.add(G.puck(1.02, .1, .04, 28), T(-8.5, y + .9, 76), '#ff5fa8', MT.gloss); for (const [a, l] of [[-1.9, .9], [-1.4, 1.5], [-1.1, .7], [-2.3, .5]]) b.add(G.capsule(.13, l, 10, 4), T(-8.5 + Math.cos(a) * 1.18, y + .85 - l / 2, 76 + Math.sin(a) * 1.18), '#ff5fa8', MT.gloss); b.add(G.torus(.95, .05, 0, Math.PI, 18, 6), T(-8.5, y + .95, 76), '#8d95a6', MT.metal); box(b, -8.5, y - 1.2, 76, 2.8, .5, 2.6, '#fff8ec', MT.gloss); }
+  { const b = D.b(2.5, 78); friesP(b, T(2.5, 10.2, 75.6, 0, Math.PI, 0, 5.4)); } { const b = D.b(-19.5, 78), y = 12.0; for (const s of [-1, 1]) { b.add(G.rbox(.24, 2.5, .1, .05, 2), T(-19.5, y + .9, 75.4, 0, 0, s * .42), '#d8dde6', MT.metal); b.add(G.torus(.34, .1, 0, TAU, 20, 8), T(-19.5 + s * .68, y - .55, 75.4), '#e3262b', MT.gloss); } b.add(SPHs, T(-19.5, y + .6, 75.3, 0, 0, 0, .13), '#ffc51f', MT.metal); }
+  const N = [['HAIR HERO', 'new look!', -19.5, '#7fd3f7'], ['PAINT POT', 'paint your home', -8.5, '#ffe27a'], ['FOX FRIES', 'power snack!', 2.5, '#ffe14d']]; for (const [t, s, x, c] of N) SG.text([t, s], T(x, 4.12, 73.84, 0, Math.PI, 0), 5.6, 1.2, { c: '#ffffff', c2: c, h: 128, fs: 76, sub: .42 });
+}
+const friesP = (b, M) => { const A = at(b, M); A(G.warp(G.box(.42, .42, .22), (x, y, z) => [x * (1 + (y + .21) * .9), y, z * (1 + (y + .21) * .6)]), T(0, .21, 0), '#e3262b', MT.paint); A(G.star(5, .1, .045, .03), T(0, .24, .15, -.1), '#ffc51f', MT.metal); const r = rng(9); for (let k = 0; k < 17; k++) A(G.box(.05, .42 + r() * .16, .05), T((r() - .5) * .42, .46 + r() * .08, (r() - .5) * .18, (r() - .5) * .3, r() * 2, (r() - .5) * .35), k % 3 ? '#ffd86a' : '#ffc23a', MT.paint); };
+const barberPoleM = mk(b => { b.add(G.capsule(.15, 1.1, 18, 5), T(), '#ffffff', MT.gloss); for (let k = 0; k < 3; k++) { const q = []; for (let j = 0; j <= 30; j++) { const u = j / 30, a = u * TAU * 1.5 + k * TAU / 3; q.push([Math.cos(a) * .15, -.55 + u * 1.1, Math.sin(a) * .15]); } b.add(G.tube(q, .035, 6), T(), k ? k > 1 ? '#2f6fe0' : '#e3262b' : '#e3262b', MT.gloss); } for (const s of [-1, 1]) { b.add(G.puck(.2, .12, .03, 18), T(0, s * .66, 0), '#ffc51f', MT.metal); b.add(SPHs, T(0, s * .78, 0, 0, 0, 0, .12), '#ffc51f', MT.metal); } });
 
 /* ---------- panna cage and skate park ---------- */
-const cageM = mk(b => {
-  const bars = (ax, az, bx, bz) => { const l = Math.hypot(bx - ax, bz - az), n = Math.round(l / .45), a = Math.atan2(bz - az, bx - ax);
-    for (let k = 0; k <= n; k++) cylAt(b, lerp(ax, bx, k / n), 1.6, lerp(az, bz, k / n), .025, 3.2, '#4a4f5a', 5, 4);
-    for (const y of [.1, 1.6, 3.15]) b.add(G.rbox(l, .1, .1, .03), T((ax + bx) / 2, y, (az + bz) / 2, 0, -a, 0), '#ff7a1a', 5); };
-  bars(21, 54, 27, 54); bars(31, 54, 37, 54); bars(21, 68, 37, 68); bars(21, 54, 21, 68); bars(37, 54, 37, 68);
-  for (const [x, z] of [[21, 54], [37, 54], [21, 68], [37, 68], [27, 54], [31, 54]]) cylAt(b, x, 1.8, z, .12, 3.6, '#ff7a1a', 5, 8);
-  b.add(G.rbox(4.2, .3, .3, .08), T(29, 3.45, 54), '#ff7a1a', 5);
-  // skate park: a quarter pipe, two kickers, a fun box with a rail
-  b.add(G.sheet((u, v) => { const a = u * Math.PI / 2; return [56 - Math.cos(a) * 2.6 + 0 * v, 2.6 - Math.sin(a + Math.PI / 2) * 2.6 + 0, 54 + v * 24]; }, 12, 6, .06), T(), '#d6d9e0', 5);
-  box(b, 56.4, 1.4, 66, .8, 2.8, 24, '#a3a6ae', 6); box(b, 55.6, 2.65, 66, .2, .12, 24, '#ff7a1a', 5);
-  const kicker = (x, z, ry) => { b.add(G.sheet((u, v) => [(v - .5) * 3, u * 1.1, -1.5 + u * 3], 4, 3, .05), T(x, 0, z, 0, ry, 0), '#d6d9e0', 5);
-    for (const s of [-1, 1]) b.add(G.sheet((u, v) => [s * 1.5, u * 1.1 * v, -1.5 + u * 3], 4, 3, .05), T(x, 0, z, 0, ry, 0), '#a3a6ae', 6); box(b, x, .55, z + Math.cos(ry) * 1.5, 3, 1.1, .1, '#a3a6ae', 6, ry); };
-  kicker(45, 58, 0); kicker(50, 74, Math.PI);
-  box(b, 46.5, .3, 66, 3.2, .6, 4, '#8f949e', 6); box(b, 46.5, .62, 66, 3.3, .06, 4.1, '#ffcc1f', 5); for (const z of [64.5, 67.5]) cylAt(b, 42.8, .35, z, .05, .7, '#c9ccd2', 5, 6); box(b, 42.8, .72, 66, .08, .08, 4, '#c9ccd2', 5);
-  // graffiti wall
-  box(b, 38, 1.5, 81.6, 36, 3, .4, '#e8e4da', 7);
-});
+const GRAFCV = cvs(1024, 128, g => { const r = rng(12), C = ['#ff5fa8', '#7fd3f7', '#c8f03c', '#ffcc1f', '#ff7a1a', '#7a4fd0']; g.fillStyle = '#d9dbe2'; g.fillRect(0, 0, 1024, 128); for (let i = 0; i < 70; i++) { g.fillStyle = C[i % 6]; g.globalAlpha = .55; g.beginPath(); g.arc(r() * 1024, r() * 128, 8 + r() * 34, 0, TAU); g.fill(); } g.globalAlpha = .8; for (let i = 0; i < 26; i++) { g.strokeStyle = C[(i * 5) % 6]; g.lineWidth = 3 + r() * 6; g.beginPath(); let x = r() * 1024, y = r() * 128; g.moveTo(x, y); for (let k = 0; k < 5; k++) g.quadraticCurveTo(x += r() * 60 - 10, r() * 128, x += r() * 50, y = r() * 128); g.stroke(); } g.globalAlpha = 1; });
+function graffiti() { const c = cvs(1024, 128, g => { g.drawImage(GRAFCV, 0, 0); const C = ['#ff5fa8', '#7fd3f7', '#c8f03c', '#ffcc1f', '#ff7a1a', '#7a4fd0']; g.font = `800 100px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; ['HOVE', '★', 'SKATE', '★', 'GOAL!'].forEach((t, i) => { const x = 110 + i * 200; g.lineWidth = 22; g.strokeStyle = '#1d1f2a'; g.strokeText(t, x + 4, 72); g.lineWidth = 10; g.strokeStyle = '#ffffff'; g.strokeText(t, x, 66); const q = g.createLinearGradient(0, 20, 0, 110); q.addColorStop(0, C[(i * 2 + 1) % 6]); q.addColorStop(1, C[(i * 2 + 4) % 6]); g.fillStyle = q; g.fillText(t, x, 66); }); }); return c; }
+function buildCage(D, SG) {
+  const O = '#ff7a1a', bars = (ax, az, bx, bz) => { const l = Math.hypot(bx - ax, bz - az), n = Math.round(l / 2), dx = (bx - ax) / l, dz = (bz - az) / l; for (let k = 0; k <= n; k++) { const x = lerp(ax, bx, k / n), z = lerp(az, bz, k / n), b = D.b(x, z); tubeAt(b, [x, 0, z], [x, 3.3, z], .06, O); b.add(SPHt, T(x, 3.34, z, 0, 0, 0, .09), O, MT.gloss); } for (let k = 0; k < n; k++) { const m = 5, x0 = lerp(ax, bx, k / n), z0 = lerp(az, bz, k / n), b = D.b(x0, z0); for (let j = 1; j < m; j++) b.add(G.box(.02, 3.2, .02), T(x0 + dx * l / n * j / m, 1.65, z0 + dz * l / n * j / m), '#5b657e', MT.metal); for (const y of [.12, .9, 1.7, 2.5, 3.25]) { const q = y === .9 || y === 1.7 || y === 2.5 ? .018 : .045; tubeAt(b, [x0, y, z0], [x0 + dx * l / n, y, z0 + dz * l / n], q, q < .03 ? '#5b657e' : O, q < .03 ? MT.metal : MT.gloss, 5); } } };
+  bars(21, 54, 27, 54); bars(31, 54, 37, 54); bars(21, 68, 37, 68); bars(21, 54, 21, 68); bars(37, 54, 37, 68); { const b = D.b(29, 54); box(b, 29, 3.5, 54, 4.6, .8, .2, '#1d1f2a', MT.gloss); for (const s of [-1, 1]) for (let k = 0; k < 6; k++) b.add(SPHt, T(29 + s * 2.2, 3.2 + k * .12, 53.86, 0, 0, 0, .04), '#ffe9a8', MT.glow); } for (const [x, z] of [[21, 54], [37, 54], [21, 68], [37, 68]]) { const b = D.b(x, z), a = Math.atan2(29 - x, 61 - z); tubeAt(b, [x, 3.3, z], [x, 5.4, z], .07, '#5b657e', MT.metal); b.add(G.rbox(.8, .4, .16, .05, 2), T(x, 5.4, z, .5, a, 0), '#3a4156', MT.metal); b.add(G.box(.66, .28, .03), X(T(x, 5.4, z, .5, a, 0), T(0, 0, .09)), '#fff6d8', MT.lamp); SHOPLAMP.push([x + Math.sin(a) * 2, 4.4, z + Math.cos(a) * 2]); }
+  SG.text(['PANNA CAGE'], T(29, 3.5, 53.88, 0, Math.PI, 0), 3.9, .66, { c: '#ffb04a', h: 96, fs: 74 });
+  // skate park: quarter pipe, kickers, a fun box with a rail, a bowl edge, bags and boards
+  const L = '#d9dde6', D2 = '#aab0be', N = '#ffcc1f'; for (let k = 0; k < 6; k++) { const z = 54 + k * 4, b = D.b(55, z); b.add(G.sheet((u, v) => { const a = u * Math.PI / 2; return [53.2 + Math.sin(a) * 2.6, 2.6 - Math.cos(a) * 2.6, z + v * 4]; }, 14, 2, .06), T(), L, MT.gloss); box(b, 56.3, 1.3, z + 2, .95, 2.6, 4, D2, MT.conc); tubeAt(b, [55.85, 2.65, z], [55.85, 2.65, z + 4], .06, N); for (let j = 0; j < 4; j++) cylAt(b, 56.7, 3.1, z + j, .025, 1, '#8d95a6', MT.metal, 5); tubeAt(b, [56.7, 3.6, z], [56.7, 3.6, z + 4], .035, '#8d95a6', MT.metal, 6); }
+  const kicker = (x, z, ry) => { const b = D.b(x, z), M = T(x, 0, z, 0, ry, 0); b.add(G.sheet((u, v) => [(v - .5) * 3, u * u * .35 + u * .75, -1.5 + u * 3], 8, 3, .05), M, L, MT.gloss); for (const s of [-1, 1]) b.add(G.sheet((u, v) => [s * 1.5, (u * u * .35 + u * .75) * v, -1.5 + u * 3], 8, 2, .05), M, D2, MT.conc); b.add(G.box(3, 1.1, .06), X(M, T(0, .55, 1.5)), D2, MT.conc); b.add(G.box(3, .06, .08), X(M, T(0, 1.1, 1.48)), N, MT.gloss); for (let k = 0; k < 3; k++) b.add(G.star(5, .22, .1, .02), X(M, T(-.8 + k * .8, .5, 1.54)), ['#ff5fa8', '#7fd3f7', '#c8f03c'][k], MT.paint); }; kicker(45, 58, 0); kicker(50, 74, Math.PI);
+  { const b = D.b(46.5, 66); b.add(G.warp(G.rbox(3.2, .6, 4, .06, 2), (x, y, z) => [x, y, z * (y > 0 ? .7 : 1.35)]), T(46.5, .3, 66), D2, MT.conc); box(b, 46.5, .62, 66, 3.24, .05, 2.8, L, MT.gloss); for (const x of [44.9, 48.1]) tubeAt(b, [x, .64, 64.6], [x, .64, 67.4], .05, N); PIPE(b, [[42.8, 0, 63.9], [42.8, .74, 64.1], [42.8, .74, 67.9], [42.8, 0, 68.1]], .05, '#d8dde6', MT.metal, 8); for (const [x, z, c, a] of [[41, 71, '#e3262b', .4], [41.4, 72, '#4f9fe0', 1.6]]) { b.add(G.rbox(.24, .04, .82, .02, 2), T(x, .16, z, 0, a, 0), c, MT.gloss); for (const s of [-1, 1]) for (const e of [-1, 1]) b.add(G.puck(.05, .05, .015, 9), X(T(x, .1, z, 0, a, 0), T(s * .1, 0, e * .27, 0, 0, Math.PI / 2)), '#ffffff', MT.gloss); } }
+  { for (let k = 0; k < 6; k++) { const x = 23 + k * 6, b = D.b(x, 81.6); box(b, x, 1.45, 81.6, 6, 2.9, .4, '#c9ccd6', MT.conc); box(b, x, 2.95, 81.6, 6.05, .16, .56, '#8d95a6', MT.conc); } SG.add(graffiti(), T(38, 1.5, 81.38, 0, Math.PI, 0), 34, 2.7, MT.flat); const b = D.b(48, 51.6); for (const s of [-1, 1]) tubeAt(b, [48 + s * 2.1, 0, 51.7], [48 + s * 2.1, 3.9, 51.7], .08, '#1d1f2a', MT.metal); box(b, 48, 3.4, 51.7, 4.4, 1, .16, '#1d1f2a', MT.gloss); SG.text(['SKATE PARK'], T(48, 3.4, 51.6, 0, Math.PI, 0), 4.1, .84, { c: '#c8f03c', h: 112, fs: 84 }); ST.bench(D.b(41.2, 77), T(41, 0, 77.4, 0, Math.PI / 2, 0)); }
+}
 box_(21, 27, 53.9, 54.1, 3.4); box_(31, 37, 53.9, 54.1, 3.4); box_(21, 37, 67.9, 68.1, 3.4); box_(20.9, 21.1, 54, 68, 3.4); box_(36.9, 37.1, 54, 68, 3.4);
-box_(55.8, 56.9, 54, 78, 2.7); box_(20, 56, 81.4, 81.8, 3); box_(44.9, 48.1, 64, 68, .6);
-const GRAF = [];
+box_(55.4, 56.9, 54, 78, 2.7); box_(20, 56, 81.4, 81.8, 3); box_(44.9, 48.1, 64.4, 67.6, .6);
 
 /* ---------- the row of houses on South Road ---------- */
-const housesM = mk(b => {
-  HOUSES.forEach((h, i) => { const x = h.x, W = HCOL[i], hgt = 5.4 + (i % 3) * .7, roof = ['#7a3a2a', '#3a3d45', '#8a4a32'][i % 3];
-    box(b, x, hgt / 2, 100, 8, hgt, 8, W, 7); box(b, x, hgt + .1, 100, 8.3, .2, 8.3, '#ffffff', 6);
-    b.add(G.cyl(5.9, .05, 3, 4), T(x, hgt + 1.6, 100, 0, Math.PI / 4, 0, .99, 1, .99), roof, 6);
-    if (i % 2) for (let k = 0; k < 4; k++) box(b, x, 1 + k * 1.2, 95.97, 8, .04, .04, mulHex(W, .88), 6);
-    box(b, x - 1.8, 1.15, 95.94, 1.2, 2.3, .12, '#ffffff', 6); box(b, x - 1.8, 1.1, 95.88, 1, 2.1, .08, ['#2f80e0', '#e3262b', '#3fa34d', '#1d1f2a', '#ffcc1f'][i % 5], 6); sphAt(b, x - 1.45, 1.1, 95.82, .06, '#f2c84b', 5);
-    for (const [wx, wy] of [[1.5, 1.6], [-1.8, 4], [1.5, 4]]) { box(b, x + wx, wy, 95.95, 1.6, 1.3, .1, '#ffffff', 6); box(b, x + wx, wy, 95.9, 1.4, 1.1, .06, '#a8dcff', 5); box(b, x + wx, wy - .75, 95.85, 1.8, .1, .3, '#ffffff', 6);
-      if (wy < 2) for (let k = 0; k < 4; k++) sphAt(b, x + wx - .6 + k * .4, wy - .62, 95.75, .13, ['#ff5fa8', '#ffcc1f', '#e3262b', '#ffffff'][(k + i) % 4], 6); }
-    // garden: low hedge with a gap, a mailbox, a bin or a bike
-    for (const s of [-1, 1]) b.add(G.rbox(3, .6, .5, .2), T(x + s * 2.5, .3, 93.8), '#3f8e3a', 1);
-    cylAt(b, x - 3.6, .5, 94.2, .05, 1, '#2a2d35', 5, 6); box(b, x - 3.6, 1.1, 94.2, .35, .3, .45, ['#e3262b', '#2f80e0', '#ffcc1f'][i % 3], 6);
-    if (i % 3 === 0) { b.add(G.cyl(.3, .28, .9, 12), T(x + 3.3, .45, 95.6), '#3a6e4a', 6); } else if (i % 3 === 1) { for (const z of [-.45, .45]) b.add(G.torus(.3, .04, 0, TAU, 14, 4), T(x + 3.2, .35, 95.6 + z, 0, Math.PI / 2, 0), '#1d1f2a', 6); box(b, x + 3.2, .6, 95.6, .05, .05, .9, '#e3262b', 5); }
-    else { sphAt(b, x + 3.2, .5, 95.5, .5, '#3f9a3c', 6); }
-  });
-});
-function mulHex(h, k) { const n = parseInt(h.slice(1), 16), r = (n >> 16) * k, g = (n >> 8 & 255) * k, bb = (n & 255) * k; return '#' + [r, g, bb].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join(''); }
+function buildHouses(D, SG) {
+  HOUSES.forEach((h, i) => { const x = h.x, b = D.b(x, 100), C = HCOL[i], P = ['#2f6fe0', '#e3262b', '#3fa34d', '#7a4fd0', '#ffcc1f'][i % 5]; house(b, T(x, 0, 100, 0, Math.PI, 0), { w: 8, h: 5.6 + (i % 3) * .8, d: 8, c: C, roof: ['#c9502f', '#5b657e', '#8a4632'][i % 3], door: P, sh: i % 2 ? ['#3fa34d', '#4f9fe0', '#e3262b'][i % 3] : null, ivy: i % 4 === 1 ? 1 : i % 4 === 3 ? -1 : 0, awn: i % 5 === 2 ? P : null });
+    for (const s of [-1, 1]) hedgeB(b, x + s * 2.5, 93.8, 3.1, .72, .55); cylAt(b, x - 3.7, .5, 94.4, .045, 1, '#5b657e', MT.metal, 6); b.add(G.rbox(.36, .32, .46, .1, 2), T(x - 3.7, 1.12, 94.4), P, MT.gloss); SG.text([String(h.n)], T(x, 2.72, 95.72, 0, Math.PI, 0), .56, .42, { bg: '#ffffff', c: '#2a3550', h: 72, fs: 54, border: '#2a3550', r: 12 });
+    const k = i % 5; if (k === 0) { b.add(G.puck(.34, .95, .08, 14), T(x + 3.3, .48, 95.2), '#3a7a4e', MT.gloss); b.add(G.puck(.37, .1, .04, 14), T(x + 3.3, .98, 95.2), '#2c5e3c', MT.gloss); } else if (k === 1) ST.bike(b, T(x + 2.6, 0, 95.5, 0, .05, 0), P); else if (k === 2) gnome(b, T(x + 2.8, 0, 94.9, 0, Math.PI, 0)); else if (k === 3) { ST.planter(b, T(x + 2.4, 0, 95.2), '#c9683c', i); ST.planter(b, T(x + 3.3, 0, 95.3, 0, 0, 0, .8), P, i + 1); } else { b.add(G.lathe([[0, .3], [.5, .34], [.6, .46], [.56, .46], [.46, .38], [0, .36]], 18), T(x + 2.8, .5, 95), '#d9dcea', MT.stone); b.add(G.lathe([[.24, 0], [.1, .14], [.1, .6], [.2, .84], [0, .84]], 12), T(x + 2.8, 0, 95), '#d9dcea', MT.stone); }
+    for (let j = 0; j < 7; j++) sphAt(b, x - 2.9 + j * .32, .12, 95.5, .1, ['#ff5f8f', '#ffd21f', '#ffffff', '#b46bff'][(j + i) & 3], MT.soft); });
+}
 for (const h of HOUSES) { box_(h.x - 4, h.x + 4, 96, 104, 7); for (const s of [-1, 1]) box_(h.x + s * 2.5 - 1.5, h.x + s * 2.5 + 1.5, 93.55, 94.05, .6); circ_(h.x - 3.6, 94.2, .25, 1.3); }
 
 /* ---------- street furniture: lamps, traffic lights, bins, bunting ---------- */
-const LIGHTS = []; for (const x of LANES) for (const z of [PR_Z, SR_Z]) LIGHTS.push([x + 4.4, z - 4.4 * (z === PR_Z ? 1 : 1)]);
-const streetM = mk(b => {
-  for (let x = -66; x <= 66; x += 22) for (const z of [PR_Z - 5.4, PR_Z + 5.4, SR_Z - 5.4]) { cylAt(b, x, 2, z, .08, 4, '#3a3d45', 5, 8); b.add(G.rbox(.9, .08, .08, .03), T(x, 4, z + (z > SR_Z - 6 && z < SR_Z ? .35 : z > PR_Z ? -.35 : .35), 0, Math.PI / 2, 0), '#3a3d45', 5); sphAt(b, x, 3.95, z + (z > PR_Z && z < PR_Z + 6 ? -.75 : .75), .26, '#fff4c4', 4); }
-  for (const x of LANES) for (const z of [20, 30, 62, 74]) { const sx = x + 4.6; cylAt(b, sx, 2, z, .08, 4, '#3a3d45', 5, 8); sphAt(b, sx, 4.1, z, .3, '#fff4c4', 4); }
-  for (const [x, z] of LIGHTS) { cylAt(b, x, 1.6, z, .08, 3.2, '#2a2d35', 5, 8); box(b, x, 3.4, z, .42, 1.2, .36, '#1d1f2a', 6); }
-  // bins, a post box, a fire hydrant, bike racks
-  for (const [x, z] of [[-26, 52], [10, 52], [19, 52], [-36, 50.5], [58, 50.5], [-26, 82], [19, 82], [-8, 41]]) { b.add(G.cyl(.32, .28, .9, 12), T(x, .45, z), '#3fa34d', 6); b.add(G.cyl(.34, .34, .08, 12), T(x, .92, z), '#2c6e36', 6); }
-  b.add(G.rbox(.6, 1.2, .5, .1), T(9.4, .6, 56), '#e3262b', 6); sphAt(b, 9.4, 1.25, 56, .3, '#e3262b', 6, .3, .25); box(b, 9.4, 1, 55.74, .36, .06, .02, '#1d1f2a', 6);
-  b.add(G.cyl(.14, .18, .7, 10), T(-35, .35, 41.6), '#e3262b', 6); sphAt(b, -35, .75, 41.6, .15, '#e3262b', 6); for (const s of [-1, 1]) cylAt(b, -35 + s * .18, .5, 41.6, .06, .14, '#c9ccd2', 5, 6);
-  for (let k = 0; k < 4; k++) b.add(G.torus(.38, .04, 0, Math.PI, 12, 4), T(19.6 + k * .9, .4, 41.4, 0, Math.PI / 2, 0), '#c9ccd2', 5);
-  // street name signs
-  for (const [x, z] of [[-25.4, 41.4], [18.6, 41.4], [66.6, 41.4]]) { cylAt(b, x, 1.4, z, .05, 2.8, '#5a5e68', 5, 6); }
-});
+const LIGHTS = []; for (const x of LANES) for (const z of [PR_Z, SR_Z]) LIGHTS.push([x + 4.4, z - 4.4]);
+function buildStreet(D, SG) {
+  for (let x = -66; x <= 66; x += 22) for (const z of [PR_Z - 5.4, PR_Z + 5.4, SR_Z - 5.4]) lampAt(D, x, z); for (const x of LANES) for (const z of [20, 30, 62, 74]) lampAt(D, x + 4.6, z);
+  for (const [x, z] of LIGHTS) { const b = D.b(x, z); tubeAt(b, [x, 0, z], [x, 2.9, z], .07, '#3a4156', MT.metal); b.add(G.rbox(.42, 1.24, .34, .1, 2), T(x, 3.4, z), '#1d2030', MT.gloss); for (let k = 0; k < 3; k++) for (const s of [-1, 1]) b.add(G.sheet((u, v) => { const a = Math.PI * u; return [Math.cos(a) * .15, Math.sin(a) * .15, v * .13]; }, 8, 1, .015), T(x, 3.78 - k * .38, z + s * .17, 0, s < 0 ? Math.PI : 0, 0), '#1d2030', MT.gloss); }
+  for (const [x, z] of [[-26, 52], [10, 52], [19, 52], [-36, 50.5], [58, 50.5], [-26, 82], [19, 82], [-8, 41]]) { const b = D.b(x, z); b.add(G.lathe([[.3, 0], [.34, .1], [.36, .85], [.4, .88], [.4, .96], [.3, 1.02], [.12, 1.1], [0, 1.1]], 16), T(x, 0, z), '#3a7a4e', MT.gloss); b.add(G.box(.3, .12, .02), T(x, .8, z - .355), '#1d2030', MT.matte); b.add(G.torus(.12, .025, 0, TAU, 14, 5), T(x, .5, z - .36), '#ffffff', MT.paint); }
+  ST.postbox(D.b(9.4, 56), T(9.4, 0, 56, 0, -Math.PI / 2, 0, 1.1)); { const b = D.b(-35, 41.6); b.add(G.lathe([[.22, 0], [.22, .06], [.14, .1], [.14, .56], [.19, .6], [.17, .7], [.07, .78], [0, .8]], 14), T(-35, 0, 41.6), '#e3262b', MT.gloss); for (const s of [-1, 1]) b.add(G.puck(.075, .12, .02, 10), T(-35 + s * .17, .46, 41.6, 0, 0, Math.PI / 2), '#d8dde6', MT.metal); }
+  { const b = D.b(20.5, 41.4); for (let k = 0; k < 4; k++) b.add(G.torus(.38, .035, 0, Math.PI, 14, 6), T(19.6 + k * .9, .36, 41.4, 0, Math.PI / 2, 0), '#c9d2e2', MT.metal); ST.bike(b, T(20.05, 0, 41.4, 0, Math.PI / 2, 0), '#4f9fe0'); ST.bike(b, T(21.85, 0, 41.4, 0, Math.PI / 2, 0), '#ffcc1f'); }
+  for (const [x, z, t] of [[-25.4, 41.4, 'SCHOOL LANE'], [18.6, 41.4, 'GOAL STREET'], [66.6, 41.4, 'FOX LANE']]) { const b = D.b(x, z); tubeAt(b, [x, 0, z], [x, 3, z], .05, '#5b657e', MT.metal); b.add(SPHt, T(x, 3.05, z, 0, 0, 0, .08), '#ffc51f', MT.metal); box(b, x, 2.7, z - .06, 2, .5, .05, '#ffffff', MT.gloss); SG.text([t], T(x, 2.7, z - .1, 0, Math.PI, 0), 1.9, .4, { bg: '#22408f', c: '#ffffff', h: 72, fs: 50, r: 6 }); }
+  // the round flower bed in front of the stadium, the billboard of your club
+  { const b = D.b(15, -7); b.add(G.lathe([[1.5, 0], [1.5, .3], [1.62, .34], [1.62, .5], [1.34, .5], [1.3, .4], [0, .46]], 30), T(15, 0, -7), '#c9c2b4', MT.stone); b.add(G.disc(26), T(15, .45, -7, 0, 0, 0, 1.32), '#6a4a30', MT.sand); const r = rng(2); for (let k = 0; k < 46; k++) { const a = k * 2.4, R = .52 + .75 * Math.sqrt(k / 46); D.put(PL.tulip(), [15 + Math.cos(a) * R, .42, -7 + Math.sin(a) * R, r() * 6, .7, undefined, r() * 6, 2, ...[[1, .2, .32], [1, .72, .12], [1, 1, 1], [.62, .3, 1]][k % 4]], { far: 70, small: 1 }); } }
+  { const b = D.b(44, 37); for (const s of [-1, 1]) { tubeAt(b, [44 + s * 3.5, 0, 37], [44 + s * 3.5, 4.4, 37], .16, '#5b657e', MT.metal); box(b, 44 + s * 3.5, .2, 37, .9, .4, .9, '#a9a49a', MT.conc); } box(b, 44, 6.3, 37, 9.7, 4.3, .34, '#22283c', MT.gloss); for (let k = -1; k <= 1; k++) { PIPE(b, [[44 + k * 3, 8.45, 36.9], [44 + k * 3, 8.8, 36.5], [44 + k * 3, 8.7, 36.1]], .04, '#5b657e', MT.metal, 6); b.add(G.rbox(.7, .1, .24, .03, 1), T(44 + k * 3, 8.66, 36.05, .5), '#fff6d8', MT.lamp); } }
+  // bunting over the main street
+  for (let x = -55; x <= 33; x += 22) PP.bunting(D.b(x + 5, 0, 'soft'), [x, 4, -5.8], [x + 11, 4, 5.8], .7, CF);
+  PP.bunting(D.b(-8, 60, 'soft'), [-24, 5.2, 73.9], [-9, 6, 62], 1.1, CF); PP.bunting(D.b(-2, 60, 'soft'), [7, 5.2, 73.9], [-7, 6, 62], 1.1, CF);
+}
 for (let x = -66; x <= 66; x += 22) for (const z of [PR_Z - 5.4, PR_Z + 5.4, SR_Z - 5.4]) circ_(x, z, .25, 4.5);
 for (const x of LANES) for (const z of [20, 30, 62, 74]) circ_(x + 4.6, z, .25, 4.5);
 for (const [x, z] of LIGHTS) circ_(x, z, .25, 4);
 for (const [x, z] of [[-26, 52], [10, 52], [19, 52], [-36, 50.5], [58, 50.5], [-26, 82], [19, 82], [-8, 41]]) circ_(x, z, .38, 1);
 circ_(9.4, 56, .4, 1.5); circ_(-35, 41.6, .25, .9);
-const lampM = mk(b => sphAt(b, 0, 0, 0, .12, '#ffffff', 4));
-// bunting across the main road and the market square, in the colours of your club
-const buntA = new Build(), buntB = new Build();
-{ const flagT = (bld, p, d) => { const a = Math.atan2(d[2], d[0]); bld.add(G.cyl(.32, .02, .5, 3), X(T(p[0], p[1] - .3, p[2], 0, -a, 0), T(0, 0, 0, Math.PI, 0, 0, 1, 1, .2)), '#ffffff', 4); };
-  const line = (a, b2, n) => { const d = [b2[0] - a[0], 0, b2[2] - a[2]]; for (let k = 1; k < n; k++) { const u = k / n, p = [lerp(a[0], b2[0], u), lerp(a[1], b2[1], u) - Math.sin(u * Math.PI) * .7, lerp(a[2], b2[2], u)]; flagT(k % 2 ? buntA : buntB, p, d); } };
-  for (let x = -55; x <= 55; x += 22) line([x, 4.1, -5.8], [x + 11, 4.1, 5.8], 14);
-  line([-24, 4.5, 52], [8, 4.5, 80], 30); line([8, 4.5, 52], [-24, 4.5, 80], 30); }
-const buntAM = buntA.mesh(), buntBM = buntB.mesh();
-// a flower bed in front of the stadium; from London Lightning on there is a golden statue of you on it
-const bedM = mk(b => { b.add(G.cyl(1.4, 1.5, .5, 20), T(15, .25, -7), '#bdb6a6', 8); b.add(G.cyl(1.25, 1.25, .1, 20), T(15, .5, -7), '#6a4426', 6); for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; sphAt(b, 15 + Math.cos(a) * .9, .65, -7 + Math.sin(a) * .9, .16, ['#ff5fa8', '#ffcc1f', '#e3262b', '#ffffff'][k % 4], 6); } });
-const pedestalM = mk(b => { box(b, 15, 1.1, -7, 1.4, 1.2, 1.4, '#f4f4f4', 6); box(b, 15, 1.75, -7, 1.6, .1, 1.6, '#f2b51b', 5); });
-circ_(15, -7, 1.5, .5);
-const billboardM = mk(b => { for (const s of [-1, 1]) cylAt(b, 44 + s * 3.5, 2.5, 37, .18, 5, '#5a5e68', 5); box(b, 44, 6.2, 37, 9.4, 4, .3, '#1d1f2a', 6); });
+const lampM = mk(b => b.add(G.puck(.13, .06, .02, 14), T(0, 0, 0, Math.PI / 2), '#ffffff', MT.glow));
+const pedestalM = mk(b => { box(b, 15, 1.05, -7, 1.3, 1.2, 1.3, '#f4f4f4', MT.stone); box(b, 15, 1.7, -7, 1.56, .12, 1.56, '#ffc51f', MT.metal); });
+circ_(15, -7, 1.6, .5);
 circ_(40.5, 37, .3, 6); circ_(47.5, 37, .3, 6);
-
-/* ---------- signs ---------- */
-const HSIGNS = [];
-function hoodSigns() {
-  const S_ = (tex, x, y, z, w, h, ry = 0) => HSIGNS.push({ tex, M: T(x, y, z, 0, ry, 0, w, h, 1) });
-  S_(textTex(['HOVE PRIMARY', 'school'], { bg: '#2f80e0', c: '#ffffff', c2: '#ffe14d', w: 512, h: 160 }), -60, 6.2, 71.9, 7, 2.1, Math.PI);
-  S_(textTex(['HAIR HERO', 'new look!'], { bg: '#2a3550', c: '#ffffff', c2: '#7fd3f7', w: 512, h: 160 }), -19.5, 4.15, 73.85, 6.4, 2, Math.PI);
-  S_(textTex(['PAINT POT', 'paint your home'], { bg: '#7a4fd0', c: '#ffffff', c2: '#ffe27a', w: 512, h: 160 }), -8.5, 4.15, 73.85, 6.4, 2, Math.PI);
-  S_(textTex(['FOX FRIES', 'power snack!'], { bg: '#e3262b', c: '#ffffff', c2: '#ffcc1f', w: 512, h: 160 }), 2.5, 4.15, 73.85, 6.4, 2, Math.PI);
-  { const t = textTex(['MISSIONS'], { bg: '#e3262b', c: '#ffffff', w: 512, h: 112, fs: 80 }); S_(t, -8, 2.68, 53.68, 3.2, .7, Math.PI); S_(t, -8, 1.65, 54.09, 3.2, .7, 0); }
-  S_(textTex(['PANNA CAGE'], { bg: '#ff7a1a', c: '#ffffff', w: 512, h: 112, fs: 70 }), 29, 3.45, 53.82, 3.8, .82, Math.PI);
-  S_(textTex(['NUMBER RUN'], { bg: '#2f80e0', c: '#ffffff', w: 512, h: 112, fs: 70 }), 3, 2.7, 54.48, 3.8, .45, Math.PI);
-  S_(textTex(['BUS · HOVE'], { bg: '#ffcc1f', c: '#1d1f2a', w: 256, h: 112, fs: 60 }), -1, 3.1, 51.08, .9, .4, Math.PI);
-  S_(textTex(['SCHOOL LANE'], { bg: '#2a3550', c: '#ffffff', w: 512, h: 112, fs: 64 }), -25.4, 2.65, 41.3, 1.8, .4, Math.PI);
-  S_(textTex(['GOAL STREET'], { bg: '#2a3550', c: '#ffffff', w: 512, h: 112, fs: 64 }), 18.6, 2.65, 41.3, 1.8, .4, Math.PI);
-  S_(textTex(['FOX LANE'], { bg: '#2a3550', c: '#ffffff', w: 512, h: 112, fs: 64 }), 66.6, 2.65, 41.3, 1.8, .4, Math.PI);
-  S_(textTex(['SKATE PARK'], { bg: '#1d1f2a', c: '#c8f03c', w: 512, h: 112, fs: 70 }), 48, 3.4, 51.6, 3.4, .75, Math.PI);
-  // graffiti on the wall (colourful, made up)
-  const gc = document.createElement('canvas'); gc.width = 1024; gc.height = 128; const g = gc.getContext('2d');
-  const blobs = ['#ff5fa8', '#7fd3f7', '#c8f03c', '#ffcc1f', '#ff7a1a', '#7a4fd0']; for (let i = 0; i < 40; i++) { g.fillStyle = blobs[i % 6]; g.globalAlpha = .55; g.beginPath(); g.arc(Math.random() * 1024, Math.random() * 128, 10 + Math.random() * 30, 0, TAU); g.fill(); }
-  g.globalAlpha = 1; g.font = "800 92px 'Baloo 2', 'Arial Black', sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 10; g.strokeStyle = '#1d1f2a';
-  ['HOVE', '★', 'SKATE', '★', 'GOAL!'].forEach((t, i) => { const x = 110 + i * 200; g.strokeText(t, x, 66); g.fillStyle = blobs[(i * 2 + 1) % 6]; g.fillText(t, x, 66); });
-  S_(E.texture(gc), 38, 1.6, 81.38, 34, 2.6, Math.PI);
-  for (const h of HOUSES) S_(textTex([String(h.n)], { bg: '#ffffff', c: '#2a3550', w: 128, h: 96, fs: 70, border: '#2a3550', r: 12 }), h.x - 1.8, 2.6, 95.88, .5, .38, Math.PI);
-}
+function buildShopSigns(SG) { for (const [t, s, x, c, w] of [['DREAM SHOP', 'homes · rides · pets', -16, '#ffd76a', 6.6], ['PIGGY BANK', 'save your coins', 6, '#ffe9f2', 5.4], ['WAFFLE WORLD', 'yummy!', 24, '#ffd21f', 6.2]]) SG.text([t, s], T(x, 4.12, 11.84, 0, Math.PI, 0), w, 1.2, { c: '#ffffff', c2: c, h: 128, fs: 76, sub: .42 }); }
 
 /* ---------- cars and the bus: they drive around the blocks and stop for you ---------- */
-const carM = mk(b => { box(b, 0, .55, 0, 1.7, .6, 3.6, '#ffffff', 5, 0, .2); box(b, 0, 1.08, -.2, 1.5, .55, 1.9, '#ffffff', 5, 0, .2);
-  box(b, 0, 1.08, .78, 1.38, .42, .06, '#1d2b4a', 5); box(b, 0, 1.08, -1.17, 1.38, .4, .06, '#1d2b4a', 5); for (const s of [-1, 1]) box(b, s * .76, 1.08, -.2, .04, .4, 1.6, '#1d2b4a', 5);
-  for (const x of [-.82, .82]) for (const z of [-1.15, 1.15]) wheel(b, x, .36, z, .36, .24); for (const s of [-.55, .55]) { sphAt(b, s, .62, 1.8, .13, '#fff6c4', 4, .13, .06); sphAt(b, s, .62, -1.8, .12, '#e3262b', 4, .12, .06); }
-  box(b, 0, .4, 1.82, 1.6, .18, .12, '#c9ccd2', 5); box(b, 0, .4, -1.82, 1.6, .18, .12, '#c9ccd2', 5); });
-const busM = mk(b => { box(b, 0, 1.75, 0, 2.5, 2.9, 9, '#ffffff', 6, 0, .3); box(b, 0, .7, 0, 2.54, .5, 9.04, '#ffcc1f', 6, 0, .1); box(b, 0, 3.12, 0, 2.3, .14, 8.6, '#ffcc1f', 6);
-  for (let k = -3; k <= 3; k++) for (const s of [-1, 1]) box(b, s * 1.26, 2.1, k * 1.2, .06, 1.1, 1, '#1d2b4a', 5); box(b, 0, 2.1, 4.51, 2.2, 1.4, .06, '#1d2b4a', 5);
-  for (const x of [-1.15, 1.15]) for (const z of [-3, 3.2]) wheel(b, x, .48, z, .48, .3); for (const s of [-.8, .8]) sphAt(b, s, .9, 4.52, .16, '#fff6c4', 4, .16, .06); box(b, 0, 2.95, 4.52, 1.6, .3, .04, '#1d1f2a', 4); });
-const CARCOL = [[1.6, .35, .3], [.35, .7, 1.6], [1.5, 1.4, .45], [.45, 1.3, .6], [1.5, 1.5, 1.5], [1.3, .55, 1.4]];
+const carM = c => once('car' + c, b => { const K = '#22242c', gls = '#26344f'; b.add(G.warp(G.rbox(1.72, .62, 3.6, .22, 4), (x, y, z) => [x * (1 - .06 * Math.pow(Math.abs(z) / 1.8, 4)), y + (y > 0 ? -.05 * Math.pow(Math.abs(z) / 1.8, 3) : 0), z]), T(0, .62, 0), c, MT.gloss); b.add(G.warp(G.rbox(1.5, .62, 2.05, .2, 4), (x, y, z) => { const t = (y + .31) / .62; return [x * (1 - .14 * t), y, z * (1 - .2 * t) - .04 * t]; }), T(0, 1.14, -.2), c, MT.gloss);
+  b.add(G.sheet((u, v) => [(u - .5) * (1.3 - v * .14), .95 + v * .42, .83 - v * .2], 4, 3, .02), T(), gls, MT.ice); b.add(G.sheet((u, v) => [(u - .5) * (1.28 - v * .14), .97 + v * .38, -1.24 + v * .2], 4, 3, .02), T(), gls, MT.ice); for (const s of [-1, 1]) { for (const [z0, z1] of [[-.98, -.24], [-.14, .62]]) b.add(G.sheet((u, v) => { const z = lerp(z0, z1, u); return [s * (.755 - v * .085), .96 + v * .38, z * (1 - v * .14) - v * .03]; }, 4, 3, .02), T(), gls, MT.ice); b.add(G.box(.02, .03, .2), T(s * .865, .82, -.12), '#d8dde6', MT.metal); b.add(G.rbox(.1, .12, .16, .04, 2), T(s * .92, 1.0, .62), c, MT.gloss); b.add(G.torus(.42, .05, .1, Math.PI - .1, 16, 6), T(s * .82, .36, 1.14, 0, Math.PI / 2, 0), K, MT.matte); b.add(G.torus(.42, .05, .1, Math.PI - .1, 16, 6), T(s * .82, .36, -1.14, 0, Math.PI / 2, 0), K, MT.matte);
+    b.add(G.puck(.16, .08, .03, 18), T(s * .56, .7, 1.75, Math.PI / 2), '#d8dde6', MT.metal); b.add(G.puck(.125, .05, .02, 18), T(s * .56, .7, 1.79, Math.PI / 2), '#fff6d0', MT.glow); b.add(G.rbox(.26, .12, .05, .02, 1), T(s * .58, .72, -1.78), '#ff3b3b', MT.glow); } for (const x of [-.8, .8]) for (const z of [-1.14, 1.14]) tyre(b, x, .35, z, .35, .24);
+  for (const z of [1.8, -1.8]) { b.add(G.rbox(1.62, .16, .16, .06, 2), T(0, .42, z), '#d8dde6', MT.metal); b.add(G.box(.42, .13, .02), T(0, .5, z + Math.sign(z) * .09), '#ffffff', MT.paint); } b.add(G.rbox(.62, .13, .05, .02, 1), T(0, .62, 1.79), K, MT.gloss); for (const s of [-.3, .3]) b.add(G.box(.05, .03, 1.5), T(s * 1.6, 1.48, -.24), '#d8dde6', MT.metal); });
+const busM = once('bus', b => { const Y = '#ffcc1f', gls = '#26344f'; b.add(G.rbox(2.5, 2.8, 9, .3, 4), T(0, 1.8, 0), '#ffffff', MT.gloss); b.add(G.rbox(2.54, .62, 9.04, .12, 2), T(0, .82, 0), Y, MT.gloss); b.add(G.rbox(2.2, .16, 8.2, .06, 2), T(0, 3.24, 0), Y, MT.gloss); b.add(G.rbox(1.5, .3, 2.2, .1, 2), T(0, 3.36, -1.6), '#e8ebf2', MT.gloss); for (const s of [-1, 1]) { for (let k = -3; k <= 3; k++) if (!(s > 0 && (k === 2 || k === -1))) b.add(G.rbox(.06, 1.08, 1.06, .02, 1), T(s * 1.24, 2.2, k * 1.18), gls, MT.ice); if (s > 0) for (const z of [2.36, -1.18]) { b.add(G.rbox(.06, 2.2, 1.0, .02, 1), T(1.25, 1.66, z), gls, MT.ice); b.add(G.box(.08, 2.2, .05), T(1.27, 1.66, z), '#ffffff', MT.gloss); } b.add(G.box(.02, .1, 8.6), T(s * 1.265, 1.42, 0), '#e3262b', MT.gloss); PIPE(b, [[s * 1.1, 2.9, 4.45], [s * 1.35, 2.95, 4.75], [s * 1.38, 2.7, 4.8]], .03, '#22242c', MT.matte, 6); b.add(G.rbox(.08, .42, .24, .03, 1), T(s * 1.38, 2.5, 4.8), '#22242c', MT.gloss); b.add(G.puck(.19, .08, .03, 18), T(s * .88, .92, 4.52, Math.PI / 2), '#fff6d0', MT.glow); b.add(G.rbox(.18, .4, .05, .02, 1), T(s * 1.02, 1.1, -4.52), '#ff3b3b', MT.glow); }
+  b.add(G.sheet((u, v) => [(u - .5) * 2.2, 1.45 + v * 1.25, 4.5 + Math.sin(u * Math.PI) * .05], 8, 3, .03), T(), gls, MT.ice); b.add(G.rbox(2, 1, .06, .03, 1), T(0, 2.3, -4.5), gls, MT.ice); b.add(G.rbox(1.8, .36, .08, .03, 1), T(0, 2.94, 4.52), '#1d1f2a', MT.gloss); for (const x of [-1.12, 1.12]) for (const z of [-2.9, 3.1]) tyre(b, x, .48, z, .48, .3); b.add(G.rbox(2.3, .2, .2, .06, 2), T(0, .52, 4.5), '#3a4156', MT.gloss); });
+const CARCOL = ['#e3262b', '#2f80e0', '#ffc51f', '#3fae5a', '#f4f4f0', '#ff7fae'];
 const ROUTES = [[[-30, PR_Z], [14, PR_Z], [14, SR_Z], [-30, SR_Z]], [[14, PR_Z], [62, PR_Z], [62, SR_Z], [14, SR_Z]].reverse(), [[-30, PR_Z], [62, PR_Z], [62, SR_Z], [-30, SR_Z]]];
 function routeLen(R) { let L = 0; for (let i = 0; i < R.length; i++) { const a = R[i], c = R[(i + 1) % R.length]; L += Math.hypot(c[0] - a[0], c[1] - a[1]); } return L; }
 function routeAt(R, s) { const L = routeLen(R); s = ((s % L) + L) % L; for (let i = 0; i < R.length; i++) { const a = R[i], c = R[(i + 1) % R.length], l = Math.hypot(c[0] - a[0], c[1] - a[1]); if (s <= l) { const u = s / l, dx = (c[0] - a[0]) / l, dz = (c[1] - a[1]) / l; return { x: a[0] + dx * s - dz * 1.8, z: a[1] + dz * s + dx * 1.8, dx, dz }; } s -= l; } return { x: R[0][0], z: R[0][1], dx: 1, dz: 0 }; }
@@ -323,7 +252,7 @@ function questHit(t, k = 1) { questInit(); const q = S.q.list.find(x => x.t === 
   if (q.got >= q.n) { const r = questReward(); S.q.done++; S.q.last = t; S.q.list = S.q.list.filter(x => x !== q); if (t === 'dog') DOG.lost = false; questInit();
     setTimeout(() => { SND.win(); flash(); banner(`${QDEF[t].em} Mission complete!`, `${QDEF[t].title} · +${r.c} coins · +${r.st} ⭐`, 3000); gain(r.c, r.st, mePos()); stick('quest'); if (S.q.done >= 10) stick('quest10');
       save(); missionCard(); }, 700); }
-  else { hint(`${QDEF[t].em} ${QDEF[t].title}: ${q.got} / ${q.n}`, 2.5); missionCard(); } }
+  else { hint(`${QDEF[t].em} ${QDEF[t].title} · ${q.got} / ${q.n}`, 2.5); missionCard(); } }
 function dogLose() { const p = pick(DOG_SPOTS); DOG.x = p[0]; DOG.z = p[1]; DOG.lost = true; DOG.follow = false; }
 function openBoard() { if (busy()) return; questInit();
   const r = questReward();
@@ -358,7 +287,7 @@ function runTick(dt) { const R = RUN; R.t -= dt; R.cd -= dt; $('#mgPil').hidden 
 
 // panna duel in the cage
 const CAGEBALL = { p: [29, BR, 61], home: [29, BR, 61], v: [0, 0, 0], rx: 0, rz: 0, hold: 0, lastKick: -99 }; BALLS.push(CAGEBALL);
-GOALS.push({ x: 36.2, z: 61, dir: 1, w: 1.5, h: 1.15, name: 'cageE', hood: 1 }, { x: 21.8, z: 61, dir: -1, w: 1.5, h: 1.15, name: 'cageW', hood: 1 });
+GOALS.push(goalKit({ x: 36.2, z: 61, dir: 1, w: 1.5, h: 1.15, name: 'cageE', hood: 1 }), goalKit({ x: 21.8, z: 61, dir: -1, w: 1.5, h: 1.15, name: 'cageW', hood: 1 }));
 function pannaStart() { if (S.ride) S.ride = null; PANNA = { me: 0, pete: 0, t: 50, pause: 1.5 }; CAGEBALL.p = [29, BR, 61]; CAGEBALL.v = [0, 0, 0]; CAGEBALL.inNet = null; PLY.x = 25; PLY.z = 61; PLY.yaw = Math.PI / 2; camYaw = Math.PI / 2; NPC.pete.x = 33.5; NPC.pete.z = 61;
   SND.whistle(); banner('⚽ Panna duel!', 'Score 3 goals in Pete\'s goal before he scores 3 in yours', 3000); say('Pete: Bring it on! 😎', [NPC.pete.x, 2.6, NPC.pete.z], 2); }
 function hoodGoal(g, b) { if (b !== CAGEBALL) { setTimeout(() => { b.inNet = null; b.p = b.home.slice(); b.v = [0, 0, 0]; }, 1500); return; }
@@ -381,7 +310,7 @@ function pannaTick(dt) { const P = PANNA, pe = NPC.pete, b = CAGEBALL; P.t -= dt
     else { SND.ooh(); banner(P.me === P.pete ? '🤝 A draw!' : '😮 Pete wins this time', 'Try again!', 2600); say('Pete: Good game! Again?', [pe.x, 2.6, pe.z], 2); } } }
 
 // waffle delivery
-function deliverStart() { if (DELIV) { hint(`📦 Bring the box to number ${DELIV.n} on South Road!`, 3); return; } const h = pick(HOUSES); DELIV = { n: h.n, x: h.x - 1.8, k: R_(2, 5), p: R_(2, 4) }; HELD = { m: 'box', t: 1e9 }; SND.good();
+function deliverStart() { if (DELIV) { hint(`📦 Bring the box to number ${DELIV.n} on South Road!`, 3); return; } const h = pick(HOUSES); DELIV = { n: h.n, x: h.x, k: R_(2, 5), p: R_(2, 4) }; HELD = { m: 'box', t: 1e9 }; SND.good();
   say('Baker: Thank you! Number ' + h.n + ', please! 🧇', [HSPOT.deliver[0], 2.6, HSPOT.deliver[2]], 3); hint(`📦 Bring the waffles to number ${h.n} — the houses on South Road (even numbers)`, 5); }
 function deliverDone() { const D = DELIV, Q = Qm(`They ordered ${D.k} waffles. One waffle costs ${D.p} coins. How many coins do they pay?`, D.k * D.p, `${D.k} × ${D.p} = ${D.k * D.p}`);
   vraagQ(`<h3>📦 Delivery for number ${D.n}</h3><p>Ding dong! Help count the money.</p>`, Q, ok => { closeCard('#vraagK'); DELIV = null; HELD = null; const c = (ok ? 6 : 3) * club().mult; SND.buy(); banner('📦 Delivered!', ok ? `+${c} coins (with a tip!)` : `+${c} coins`, 2400); gain(c, ok ? 1 : 0, mePos()); questHit('deliver'); stick('deliver'); }); }
@@ -473,7 +402,7 @@ function hoodTick(dt) {
     if (jump) { PLY.vh = 12.5; PLY.air = true; PLY.flip = 1; SKATE.cd = 1.2; SND.boing(); say(pick(['RADICAL! 🛹', 'Backflip!', 'Air time!', 'Woohoo!']), 'me', 1.2); questHit('skate'); stick('skate'); } }
   // the fountain: jump in and you get soaked
   if (Math.hypot(PLY.x + 8, PLY.z - 62) < 3 && PLY.h < .8 && PLY.vh < 0 && PLY.air) { PLY.wet = 3; SND.splash(); burst([PLY.x, .6, PLY.z], 20, [.6, 1, 1.5]); say(pick(['SPLASH! 💦', 'Fountain bath!', 'Oops, wet socks!']), 'me', 1.6); }
-  if (PLY.power > 0) { PLY.power -= dt; if (PLY.mv > .3 && Math.random() < dt * 14) confetti.push({ p: [PLY.x, .3, PLY.z], v: [(Math.random() - .5) * 2, 2 + Math.random() * 2, (Math.random() - .5) * 2], t: .8, c: [1.6, .6 + Math.random() * .5, .2], r: 0 }); }
+  if (PLY.power > 0) { PLY.power -= dt; if (PLY.mv > .3 && Math.random() < dt * 24) PT.add({ p: [PLY.x + rr(-.2, .2), .15, PLY.z + rr(-.2, .2)], v: [rr(-.6, .6), rr(1.2, 2.6), rr(-.6, .6)], k: 5, c: [1, rr(.35, .7), .1], s0: .3, s1: .05, life: .5 }); }
   // Biscuit the dog
   DOG.hop = Math.max(0, DOG.hop - dt * 1.5);
   if (DOG.lost && !DOG.follow) { DOG.ph += dt * 3; DOG.waitT = (DOG.waitT || 0) - dt; if (DOG.waitT <= 0 && Math.hypot(PLY.x - DOG.x, PLY.z - DOG.z) < 2.2) { DOG.follow = true; SND.bark(); DOG.hop = 1; say('Woof woof! 🐶 (Biscuit wants to go home)', [DOG.x, 1.6, DOG.z], 2.4); hint('🐶 Bring Biscuit to Mrs. Jansen, house number 8 on South Road', 4); } }
@@ -491,51 +420,49 @@ function hoodTick(dt) {
 /* ---------- drawing ---------- */
 // only draw people and cars that are near and in front of the camera
 function vis(x, z, R = 50) { const dx = x - camE[0], dz = z - camE[2]; if (dx * dx + dz * dz > R * R) return false; const fx = camA[0] - camE[0], fz = camA[2] - camE[2]; return dx * fx + dz * fz > -6 * Math.hypot(fx, fz); }
+const carLight = (c, M) => { if (!ENV.nite) return; const p = M4.pt(M, [0, .8, c.bus ? 4.8 : 2]), d = [Math.sin(c.yaw), -.22, Math.cos(c.yaw)]; E.light([p[0], p[1], p[2]], 13, [1.5 * ENV.nite, 1.35 * ENV.nite, 1 * ENV.nite], V.norm(d), .72); };
 function drawHood() {
-  E.draw(hoodGroundM, T(), { noShadow: true }); E.draw(schoolM, T(), OL); E.draw(marketM, T(), OL); E.draw(shopsM, T(), OL); E.draw(cageM, T(), OL); E.draw(housesM, T(), OL); E.draw(streetM, T(), OL); E.draw(bedM, T(), OL);
-  if (signsReady) for (const s of HSIGNS) E.draw(QUADM, s.M, { tex: s.tex, noShadow: true });
   // the school clock shows the real time (a little clock lesson!)
-  { const d = new Date(), hr = (d.getHours() % 12 + d.getMinutes() / 60) / 12 * TAU, mn = d.getMinutes() / 60 * TAU; E.draw(clockHandM, T(-60, 9.2, 71.82, 0, 0, -hr, 1.2, .62, 1), OL); E.draw(clockHandM, T(-60, 9.2, 71.8, 0, 0, -mn, .8, .95, 1), OL); }
+  if (vis(-60, 74, 90)) { const d = new Date(), hr = (d.getHours() % 12 + d.getMinutes() / 60) / 12 * TAU, mn = d.getMinutes() / 60 * TAU; E.draw(clockHandM, T(-60, 9.6, 74.18, 0, 0, hr, 1.3, .66, 1), NOOL); E.draw(clockHandM, T(-60, 9.6, 74.12, 0, 0, mn, .85, 1.02, 1), NOOL); }
   // swings, see-saw
-  for (const [i, x] of [[0, -42.5], [1, -39.5]]) { const on = SWING && SWING.i === i, a = on ? Math.sin(SWING.t * 2.4) * Math.min(1, SWING.t * .4) * .9 : Math.sin(time * 1.3 + i) * .06; E.draw(swingSeatM, T(x, 3, 57, -a, 0, 0), OL); }
-  { const a = SWING && SWING.i === 2 ? Math.sin(SWING.t * 3) * .3 : Math.sin(time * .8) * .25; E.draw(seesawM, T(-39, .55, 66, 0, 0, a), OL);
-    if (!(SWING && SWING.i === 2)) {} else drawKid({ huid: 3, haar: 'vlechten', hk: 0, g: 1, kit: 'npc_yel' }, { M: T(-39 - 1.8 * Math.cos(a), .45 - Math.sin(a) * 1.8, 66, 0, Math.PI / 2, 0, 1.05), t: time, anim: 'zit', name: '', num: '' }); }
-  E.draw(barberPoleM, T(-14.9, 2.4, 73.7, 0, time * 2, 0), OL);
-  // cage goals
-  E.draw(miniGoalM, T(36.2, 0, 61, 0, 0, 0, .95), OL); E.draw(miniGoalM, T(21.8, 0, 61, 0, Math.PI, 0, .95), OL);
-  // fountain water
-  for (let k = 0; k < 14; k++) { const u = (time * .9 + k / 14) % 1, a = k / 14 * TAU + time * .3, r = .4 + u * 1.9; E.draw(SPH_STEAM, T(-8 + Math.cos(a) * r, 3 + Math.sin(u * Math.PI) * 1.1 - u * 2.3, 62 + Math.sin(a) * r, 0, 0, 0, .12 + u * .06), { tint: [.6, .85, 1.5], alpha: .75, noShadow: true }); }
+  if (vis(-41, 60, 70)) { for (const [i, x] of [[0, -42.5], [1, -39.5]]) { const on = SWING && SWING.i === i, a = on ? Math.sin(SWING.t * 2.4) * Math.min(1, SWING.t * .4) * .9 : Math.sin(time * 1.3 + i) * .06; E.draw(swingSeatM, T(x, 3, 57, -a, 0, 0), OL); }
+    const a = SWING && SWING.i === 2 ? Math.sin(SWING.t * 3) * .3 : Math.sin(time * .8) * .25; E.draw(seesawM, T(-39, .58, 66, 0, 0, a), OL);
+    if (SWING && SWING.i === 2) drawKid({ huid: 3, haar: 'vlechten', hk: 0, g: 1, kit: 'npc_yel' }, { M: T(-39 - 1.8 * Math.cos(a), .45 - Math.sin(a) * 1.8, 66, 0, Math.PI / 2, 0, 1.05), t: time, anim: 'zit', name: '', num: '' }); }
+  if (vis(-14, 73, 60)) E.draw(barberPoleM, T(-14.05, 2.3, 73.7, 0, time * 2, 0), OL);
   // traffic lights: green for the cars, red when you are close to the crossing
-  for (const [x, z] of LIGHTS) { const near = Math.hypot(PLY.x - x, PLY.z - z) < 7, c = near ? 0 : Math.floor(time / 4) % 3 === 2 ? 1 : 2;
-    [[1.6, .3, .3], [1.6, 1.3, .3], [.3, 1.6, .5]].forEach((col, i) => E.draw(lampM, T(x, 3.8 - i * .38, z - .2, 0, 0, 0, 1.1), { tint: i === c ? col : [.25, .25, .28], noShadow: true })); }
-  // bunting in the club colours (from Scheldt City on there is much more of it)
-  const cc = clubRGB(); E.draw(buntAM, T(), { tint: cc, noShadow: true }); E.draw(buntBM, T(), { tint: S.club >= 3 ? [1.6, 1.4, .4] : [1.5, 1.5, 1.5], noShadow: true });
+  for (const [x, z] of LIGHTS) { if (!vis(x, z, 70)) continue; const near = Math.hypot(PLY.x - x, PLY.z - z) < 7, c = near ? 0 : Math.floor(time / 4) % 3 === 2 ? 1 : 2; [[1.7, .16, .12], [1.7, 1.0, .1], [.12, 1.6, .4]].forEach((col, i) => { if (i === c) for (const s of [-1, 1]) E.draw(lampM, T(x, 3.78 - i * .38, z + s * .185), { tint: col, noSh: true }); }); }
   // cars and the bus
-  for (const c of CARS) { if (!vis(c.x, c.z, 110)) continue; E.draw(c.bus ? busM : carM, T(c.x, 0, c.z, 0, c.yaw, 0), c.bus ? OL : { ...OL, tint: CARCOL[c.col] });
-    if (c.bus && signsReady) E.draw(QUADM, X(T(c.x, 0, c.z, 0, c.yaw, 0), T(0, 2.95, 4.55, 0, 0, 0, 1.5, .28, 1)), { tex: rtex('busSign', () => textTex(['HOVE · STADIUM'], { bg: '#1d1f2a', c: '#ffcc1f', w: 512, h: 96, fs: 60 })), noShadow: true }); }
+  for (const c of CARS) { if (!vis(c.x, c.z, 110)) continue; const M = T(c.x, Math.abs(Math.sin(time * 9 + c.s)) * .012 * Math.min(1, c.v), c.z, c.v > 1 ? 0 : 0, c.yaw, 0); E.draw(c.bus ? busM : carM(CARCOL[c.col]), M, OL); if (vis(c.x, c.z, 45)) carLight(c, M);
+    if (c.bus) E.draw(QUADM, X(M, T(0, 2.94, 4.575, 0, 0, 0, 1.66, .3, 1)), { tex: rtex('busSign', () => textTex(['HOVE · STADIUM'], { bg: '#1d1f2a', c: '#ffcc1f', w: 512, h: 96, fs: 60 })), noSh: true }); }
   // people
-  for (const w of WALKERS) { if (!vis(w.x, w.z, 55)) continue; drawKid(w.look, { M: T(w.x, 0, w.z, 0, w.yaw, 0, w.sc), t: time + w.s, anim: w.wave > 0 && w.wave < 2.5 ? 'zwaai' : w.wave > 0 ? 'sta' : 'loop', ph: w.ph, name: '', num: '' }); }
+  for (const w of WALKERS) { if (!vis(w.x, w.z, 55)) continue; drawKid(w.look, { M: T(w.x, 0, w.z, 0, w.yaw, 0, w.sc), t: time + w.s, anim: w.wave > 0 && w.wave < 2.5 ? 'zwaai' : w.wave > 0 ? 'sta' : 'loop', ph: w.ph, name: '', num: '', brolly: wx() === WEATHERS.rain ? w.col : null }); }
   for (const f of FANSX) { if (!(f.on || f.happy > 0) || !vis(f.x, f.z, 55)) continue; const look = { ...f.look, kit: CLUBS[S.club].kit };
     drawKid(look, { M: T(f.x, 0, f.z, 0, Math.atan2(PLY.x - f.x, PLY.z - f.z), 0, 1), t: time + f.i, anim: f.happy > 0 ? 'juich' : Math.hypot(PLY.x - f.x, PLY.z - f.z) < 9 ? 'zwaai' : 'sta', name: '', num: '' }); }
   if (vis(HSPOT.school[0], HSPOT.school[2], 60)) drawKid({ huid: 1, haar: 'lang', hk: 3, g: 1, acc: 'bril', kit: 'npc_teach' }, { M: T(HSPOT.school[0], 0, HSPOT.school[2], 0, Math.atan2(PLY.x - HSPOT.school[0], PLY.z - HSPOT.school[2]), 0, 1.34), t: time + 2, anim: Math.hypot(PLY.x - HSPOT.school[0], PLY.z - HSPOT.school[2]) < 7 ? 'zwaai' : 'sta', name: 'LOTTE', num: '' });
   { const pe = NPC.pete; if (vis(pe.x, pe.z, 60)) { drawKid({ huid: 3, haar: 'pet', hk: 0, kit: 'npc_pete' }, { M: T(pe.x, 0, pe.z, 0, pe.yaw, 0, 1.12), t: time, anim: pe.kick > 0 ? 'kick' : pe.anim, ph: pe.ph, k: pe.kick > 0 ? 1 - pe.kick * 2 : 0, name: 'PETE', num: 10 });
       if (!PANNA) E.draw(ballM, T(pe.x + Math.sin(pe.yaw) * .4, .35 + Math.abs(Math.sin(time * 4.5)) * .9, pe.z + Math.cos(pe.yaw) * .4, time * 5, 0, 0, BR), OL); } }
-  if (vis(HSPOT.jansen[0], 95.4, 60)) drawKid({ huid: 0, haar: 'knot', hk: 4, g: 1, acc: 'bril', kit: 'npc_gran' }, { M: T(HSPOT.jansen[0], 0, 95.4, 0, Math.atan2(PLY.x - HSPOT.jansen[0], PLY.z - 95.4), 0, 1.28), t: time + 5, anim: DOG.lost ? 'think' : 'zwaai', name: '', num: '' });
-  if (vis(DOG.x, DOG.z, 60)) { const hop = DOG.hop > 0 ? Math.abs(Math.sin(DOG.hop * 12)) * .4 : Math.abs(Math.sin(DOG.ph)) * .06, M = T(DOG.x, hop, DOG.z, 0, DOG.yaw, 0, 1.15); E.draw(petM.dog, M, { ...OL, tint: [1.45, 1.35, 1.2] }); E.draw(tailM, X(M, T(0, .45, -.32, -.8, 0, Math.sin(time * 18) * .6)), { ...OL, tint: [1.45, 1.35, 1.2] }); }
+  if (vis(HSPOT.jansen[0], 95.4, 60)) drawKid({ huid: 0, haar: 'knot', hk: 4, g: 1, acc: 'bril', kit: 'npc_gran' }, { M: T(HSPOT.jansen[0] + 1, 0, 95.2, 0, Math.atan2(PLY.x - HSPOT.jansen[0], PLY.z - 95.4), 0, 1.28), t: time + 5, anim: DOG.lost ? 'think' : 'zwaai', name: '', num: '' });
+  if (vis(DOG.x, DOG.z, 60)) { const hop = DOG.hop > 0 ? Math.abs(Math.sin(DOG.hop * 12)) * .4 : Math.abs(Math.sin(DOG.ph)) * .06, M = T(DOG.x, hop, DOG.z, 0, DOG.yaw, 0, 1.15), o = { ...OL, tint: [1.4, 1.35, 1.25] }; E.draw(petM.dog, M, o); E.draw(tailM, X(M, T(0, .45, -.34, -.8, 0, Math.sin(time * 18) * .6)), o); }
   // lost golden balls
-  for (let i = 0; i < LOST.length; i++) { if (S.lost && S.lost.includes(i)) continue; const [x, z] = LOST[i]; if (!vis(x, z, 60)) continue; E.draw(ballM, T(x, .35 + Math.sin(time * 2 + i) * .12, z, 0, time * 1.2 + i, 0, .3), { ...OL, tint: [1.7, 1.3, .3] });
-    E.draw(ringM, T(x, .03, z, 0, time, 0, .6 + Math.sin(time * 3 + i) * .06), { tint: [1.6, 1.4, .3], noShadow: true }); }
+  for (let i = 0; i < LOST.length; i++) { if (S.lost && S.lost.includes(i)) continue; const [x, z] = LOST[i]; if (!vis(x, z, 60)) continue; E.draw(goldBallM, T(x, .4 + Math.sin(time * 2 + i) * .12, z, 0, time * 1.2 + i, 0, .3), OL); E.draw(ringM, T(x, .06, z, 0, time, 0, .6 + Math.sin(time * 3 + i) * .06), GLOWY); if (Math.random() < .05) PT.add({ p: [x + rr(-.4, .4), .3 + Math.random() * .6, z + rr(-.4, .4)], k: 2, c: [1, .85, .3], s0: .22, s1: 0, life: .6 }); }
   // number run rings
-  if (RUN) for (const r of RUN.rings) { if (r.got) continue; const nx = r.n === RUN.seq[RUN.k]; E.draw(ringM, T(r.x, 1.4, r.z, Math.PI / 2, time * .5, 0, 1.4 + (nx ? Math.sin(time * 6) * .08 : 0)), { tint: nx ? [1.6, 1.4, .3] : [.5, .8, 1.6], noShadow: true }); }
-  // things that grow with your club: billboard (Royal Diamonds), golden statue (London Lightning)
-  if (S.club >= 2) { E.draw(billboardM, T(), OL); if (signsReady) { const k = 'bb' + S.club + S.name + S.num; E.draw(QUADM, T(44, 6.2, 37.17, 0, 0, 0, 9, 3.6, 1), { tex: rtex(k, () => textTex([`⭐ ${S.name} #${S.num} ⭐`, `the star of ${club().name}!`], { bg: club().col, c: club().col === '#ffcc1f' || club().col === '#f2b51b' ? '#13203d' : '#ffffff', c2: '#ffe14d', w: 1024, h: 384, fs: 150 })), noShadow: true });
-      E.draw(QUADM, T(44, 6.2, 36.83, 0, Math.PI, 0, 9, 3.6, 1), { tex: rtex(k, () => null), noShadow: true }); } }
-  if (S.club >= 4) { E.draw(pedestalM, T(), OL); drawKid(myLook(), { M: T(15, 1.8, -7, 0, Math.PI, 0, 1.5), t: 0, anim: 'juich', name: S.name, num: S.num, opt: { ...OL, tint: [1.7, 1.3, .45] } }); }
+  if (RUN) for (const r of RUN.rings) { if (r.got) continue; const nx = r.n === RUN.seq[RUN.k]; E.draw(ringM, T(r.x, 1.4, r.z, Math.PI / 2, time * .5, 0, 1.4 + (nx ? Math.sin(time * 6) * .08 : 0)), { tint: nx ? [1, .8, .15] : [.3, .55, 1], noSh: true }); }
+  // things that grow with your club: the billboard with your name, a golden statue (London Lightning)
+  if (vis(44, 37, 90)) { const k = 'bb' + S.club + S.name + S.num, t = rtex(k, () => { const C = club(), dk = C.col === '#ffcc1f' || C.col === '#f2b51b'; return textTex(S.club >= 2 ? [`⭐ ${S.name} #${S.num} ⭐`, `the star of ${C.name}!`] : ['HOVE SPORT', 'come and play!'], { bg: C.col, c: dk ? '#13203d' : '#ffffff', c2: dk ? '#13203d' : '#ffe14d', w: 1024, h: 400, fs: 150, r: 10 }); }); E.draw(QUADM, T(44, 6.3, 37.19, 0, 0, 0, 9.2, 3.8, 1), { tex: t, noSh: true }); E.draw(QUADM, T(44, 6.3, 36.81, 0, Math.PI, 0, 9.2, 3.8, 1), { tex: t, noSh: true }); }
+  if (S.club >= 4 && vis(15, -7, 80)) { E.draw(pedestalM, T(), NOOL); drawKid(myLook(), { M: T(15, 1.76, -7, 0, Math.PI, 0, 1.5), t: 0, anim: 'juich', name: S.name, num: S.num, gold: 1 }); }
   // photographers at the stadium entrance from Atlético Sol on
-  if (S.club >= 3) for (let k = 0; k < 3; k++) { const x = -7 + k * 1.6, z = -5.4; if (!vis(x, z, 50)) continue; drawKid({ huid: k + 1, haar: 'kort', hk: k, kit: 'npc_blue' }, { M: T(x, 0, z, 0, Math.atan2(PLY.x - x, PLY.z - z), 0, 1.3), t: time + k, anim: 'sta', name: '', num: '' });
-    if (Math.hypot(PLY.x - x, PLY.z - z) < 9 && (time * 2 + k * .7) % 2 < .12) E.draw(SPH_STEAM, T(x, 2.1, z, 0, 0, 0, .35), { tint: [2, 2, 2], noShadow: true }); }
+  if (S.club >= 3) for (let k = 0; k < 3; k++) { const x = -8.9 + k * 1.6, z = -5.4; if (!vis(x, z, 50)) continue; drawKid({ huid: k + 1, haar: 'kort', hk: k, kit: 'npc_blue' }, { M: T(x, 0, z, 0, Math.atan2(PLY.x - x, PLY.z - z), 0, 1.3), t: time + k, anim: 'foto', name: '', num: '' });
+    if (Math.hypot(PLY.x - x, PLY.z - z) < 9 && Math.random() < .012) { const p = [x + Math.sin(Math.atan2(PLY.x - x, PLY.z - z)) * .5, 1.75, z + Math.cos(Math.atan2(PLY.x - x, PLY.z - z)) * .5]; PT.add({ p, k: 5, c: [1, 1, 1], s0: 1.6, s1: .4, life: .14, a: 1 }); E.light(p, 8, [2, 2, 2.2]); } }
 }
-const boxHeldM = mk(b => { box(b, 0, 0, 0, .55, .22, .4, '#ff9fc4', 6); box(b, 0, .12, 0, .57, .03, .1, '#ffffff', 6); box(b, 0, .12, 0, .1, .03, .42, '#ffffff', 6); });
-const friesHeldM = mk(b => { b.add(G.cyl(.06, .12, .28, 10), T(0, 0, 0), '#e3262b', 6); for (let j = 0; j < 6; j++) box(b, Math.sin(j * 2) * .05, .17, Math.cos(j * 2) * .04, .03, .2, .03, '#ffd21f', 6, j); });
-const flowersHeldM = mk(b => { b.add(G.cyl(.03, .08, .3, 8), T(0, 0, 0), '#3a6ea5', 6); for (let k = 0; k < 5; k++) { const a = k * 1.25; cylAt(b, Math.cos(a) * .05, .2, Math.sin(a) * .05, .01, .25, '#3f9a3c', 6, 4); sphAt(b, Math.cos(a) * .08, .34, Math.sin(a) * .08, .06, ['#ff5fa8', '#ffcc1f', '#e3262b', '#ffffff', '#7a4fd0'][k], 6); } });
-LOWBOX = false;
+// water, chimney smoke, steam of the fries: little particles
+function hoodFx(dt) {
+  if (vis(-8, 62, 70)) for (let k = 0; k < 3; k++) if (Math.random() < dt * 46) { const a = Math.random() * TAU; PT.add({ p: [-8 + Math.cos(a) * .2, 3.0, 62 + Math.sin(a) * .2], v: [Math.cos(a) * rr(1.1, 2), rr(2.2, 3.2), Math.sin(a) * rr(1.1, 2)], k: 1, c: [.82, .95, 1], a: .85, s0: .075, s1: .04, life: 1.15, gr: 8.5, gy: .5 }); }
+  if (vis(-8, 62, 70) && Math.random() < dt * 14) { const a = Math.random() * TAU, R = 1.35; PT.add({ p: [-8 + Math.cos(a) * R, 2.3, 62 + Math.sin(a) * R], v: [Math.cos(a) * .9, .3, Math.sin(a) * .9], k: 1, c: [.82, .95, 1], a: .8, s0: .07, s1: .05, life: .75, gr: 8 }); }
+  for (const [x, y, z, c] of CHIM) if (vis(x, z, 90) && Math.random() < dt * 2.6) PT.add({ p: [x, y, z], v: [rr(.1, .5), rr(.7, 1.1), rr(-.2, .1)], k: 0, c, a: .4, s0: .16, s1: .9, life: 3.6, dr: .2, fl: .2 });
+}
+const CHIM = [[21.3, 13.3, 15.7, [1, .97, .92]], [-12.8, 13.6, 17, [.95, .95, .97]], [4.6, 13.2, 79, [1, .97, .9]], ...HOUSES.filter((h, i) => i % 3 === 0).map((h, i) => [h.x - 1.7, 11, 101.2, [.93, .93, .96]])];
+const NOOL = {}, GLOWY = { tint: [1, .8, .15], noSh: true };
+const goldBallM = mk(b => { b.add(G.sphere(20, 14), T(), '#ffc51f', MT.metal); for (let k = 0; k < 12; k++) { const y = 1 - 2 * (k + .5) / 12, r = Math.sqrt(1 - y * y), a = k * 2.4, v = [Math.cos(a) * r, y, Math.sin(a) * r]; b.add(G.lathe([[0, .06], [.24, .03], [.26, 0]], 5), X(T(v[0] * .96, v[1] * .96, v[2] * .96), basisY(v)), '#b9790f', MT.metal); } });
+const boxHeldM = mk(b => { b.add(G.rbox(.55, .24, .42, .03, 2), T(), '#ff9fc4', MT.paint); b.add(G.box(.57, .26, .09), T(), '#ffffff', MT.gloss); b.add(G.box(.09, .26, .44), T(), '#ffffff', MT.gloss); for (const s of [-1, 1]) b.add(G.torus(.07, .022, 0, TAU, 12, 5), T(s * .07, .16, 0, 0, 0, s * .5), '#ffffff', MT.gloss); });
+const friesHeldM = mk(b => friesP(b, T(0, -.1, 0, 0, 0, 0, .72)));
+const flowersHeldM = mk(b => { b.add(G.lathe([[.02, -.16], [.06, 0], [.15, .16], [.13, .16], [0, .02]], 12), T(), '#fff3dc', MT.cloth); for (let k = 0; k < 9; k++) { const a = k * 2.4, r = .04 * Math.sqrt(k); b.add(G.cyl(.008, .008, .3, 4), T(Math.cos(a) * r, .14, Math.sin(a) * r), '#4a9e3a', MT.leaf); b.add(SPHt, T(Math.cos(a) * r * 1.5, .3 - r * .3, Math.sin(a) * r * 1.5, 0, 0, 0, .062, .05, .062), ['#ff5f8f', '#ffcc1f', '#e3262b', '#ffffff', '#b46bff'][k % 5], MT.soft); } });

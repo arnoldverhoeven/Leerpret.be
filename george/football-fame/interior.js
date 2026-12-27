@@ -9,84 +9,25 @@ const ROOMS = {
   home: { name: 'My home', o: [680, 0, 500], w: 11, d: 8, door: null }
 };
 const HOMEROOM = { flat: [11, 8, '#dff1ff', '#8fc3ef'], house: [13, 9, '#fff0d0', '#d9a85a'], villa: [15, 10, '#ffffff', '#7fd3f7'], castle: [17, 11, '#d8d2c2', '#e3262b'] };
-const RH = 7; // wall height (high enough that you never see over them)
-const RQ = G.quad(1, 1);
-const flatQ = (b, x, z, w, d, col, aux = 6, y = .012) => b.add(RQ, T(x, y, z, -Math.PI / 2, 0, 0, w, d, 1), col, aux);
 let ROOM = null; // the room George is in: { id, o, w, d, solids, opts, mesh, ... }
 
-/* ---------- shared pieces ---------- */
-function shell(b, w, d, wall, panel, floorA, floorB, wood) {
-  for (const x of [-w / 3, w / 3]) { box(b, x, 3.1, -d / 2 + .08, .2, .35, .12, '#2a2d35', 6); sphAt(b, x, 3.35, -d / 2 + .25, .2, '#fff1b8', 4); }
-  if (wood) for (let k = 0; k < Math.ceil(d / .55); k++) { const z = -d / 2 + .275 + k * .55; flatQ(b, 0, z, w, .53, k % 3 === 0 ? floorA : k % 3 === 1 ? floorB : floorA, 6); b.add(RQ, T(0, .013, z + .27, -Math.PI / 2, 0, 0, w, .03, 1), '#6a4426', 6); }
-  else for (let i = 0; i < w; i++) for (let j = 0; j < d; j++) flatQ(b, -w / 2 + .5 + i, -d / 2 + .5 + j, 1, 1, (i + j) % 2 ? floorA : floorB, 6);
-  box(b, 0, RH / 2, -d / 2 - .15, w + .6, RH, .3, wall, 6); for (const s of [-1, 1]) box(b, s * (w / 2 + .15), RH / 2, 0, .3, RH, d + .3, wall, 6);
-  box(b, 0, .6, -d / 2 + .03, w, 1.2, .06, panel, 6); box(b, 0, 1.24, -d / 2 + .06, w, .08, .08, '#ffffff', 6); box(b, 0, .08, -d / 2 + .06, w, .16, .06, '#ffffff', 6);
-  for (const s of [-1, 1]) { box(b, s * (w / 2 - .03), .6, 0, .06, 1.2, d, panel, 6); box(b, s * (w / 2 - .06), 1.24, 0, .08, .08, d, '#ffffff', 6); box(b, s * (w / 2 - .06), .08, 0, .06, .16, d, '#ffffff', 6); }
-  // a low front edge with a door gap and a doormat (the camera looks in from the front)
-  for (const s of [-1, 1]) { box(b, s * (w / 4 + .6), .25, d / 2 + .15, w / 2 - 1.2, .5, .3, wall, 6); box(b, s * 1.3, 1.3, d / 2 + .15, .3, 2.6, .3, '#ffffff', 6); }
-  box(b, 0, .025, d / 2 - .45, 2, .05, .9, '#7a4a2a', 6); box(b, 0, .055, d / 2 - .45, 1.4, .02, .55, '#e3262b', 6);
-}
-function windowOn(b, x, y, z, w = 2, h = 1.6, curtain = '#e3262b') {
-  box(b, x, y, z + .05, w + .3, h + .3, .12, '#ffffff', 6); box(b, x, y, z + .1, w, h, .06, '#aee0ff', 4);
-  box(b, x, y, z + .14, .06, h, .04, '#ffffff', 6); box(b, x, y, z + .14, w, .06, .04, '#ffffff', 6);
-  for (const s of [-1, 1]) b.add(G.sheet((u, v) => [u * .55 * s, -v * (h + .4), Math.sin(u * 9) * .05], 8, 3, .03), T(x + s * (w / 2 + .05), y + h / 2 + .25, z + .25), curtain, 6);
-  box(b, x, y + h / 2 + .3, z + .25, w + 1.4, .06, .06, '#8a5a3a', 5);
-}
-function plantAt(b, x, z, s = 1) { b.add(G.cyl(.3 * s, .24 * s, .55 * s, 14), T(x, .28 * s, z), '#c4683a', 6); for (let k = 0; k < 6; k++) { const a = k * 1.05; b.add(G.sphere(10, 6), T(x + Math.cos(a) * .2 * s, (.75 + (k % 2) * .25) * s, z + Math.sin(a) * .2 * s, 0, 0, 0, .25 * s, .38 * s, .25 * s), '#3f9a3c', 6); } }
-function rugAt(b, x, z, w, d, c1, c2) { box(b, x, .03, z, w, .03, d, c1, 6, 0, .02); box(b, x, .045, z, w - .4, .02, d - .4, c2, 6, 0, .02); box(b, x, .06, z, w - .9, .02, d - .9, c1, 6, 0, .02); }
-const posterM = mk(b => box(b, 0, 0, 0, 1, 1, .04, '#ffffff', 6));
-const RTEX = {}; const rtex = (k, f) => RTEX[k] || (RTEX[k] = f());
+const XTICK_ = []; const RTEX = {}; const rtex = (k, f) => RTEX[k] || (RTEX[k] = f());
 
 /* ---------- the Dream Shop ---------- */
-const shopRoomM = mk(b => {
-  const w = 16, d = 11; shell(b, w, d, '#ffe9b8', '#ff9a3c', '#fff1d6', '#ffd9a8');
-  // counter with a till
-  box(b, -4.5, .55, -3.6, 5, 1.1, 1.1, '#ff7a1a', 6, 0, .1); box(b, -4.5, 1.14, -3.6, 5.2, .08, 1.3, '#ffffff', 5);
-  box(b, -6, 1.35, -3.6, .7, .35, .6, '#2a2d35', 6); box(b, -6, 1.7, -3.75, .6, .35, .06, '#3fe08a', 4);
-  for (let i = 0; i < 5; i++) box(b, -4.6 + i * .4, 1.25, -3.3, .25, .12, .25, ['#e3262b', '#2f80e0', '#ffcc1f', '#3fa34d', '#7a4fd0'][i], 6);
-  // shelves full of football things on the left wall
-  for (const z of [-1, 2.4]) { box(b, -7.6, 1.5, z, .6, 3, 2.8, '#c9884a', 6); for (let r = 0; r < 4; r++) { box(b, -7.35, .35 + r * .75, z, .5, .06, 2.7, '#ffffff', 6);
-    for (let i = 0; i < 5; i++) { const c = ['#e3262b', '#ffffff', '#2f80e0', '#ffcc1f', '#3fa34d'][(i + r) % 5]; if ((i + r) % 3 === 0) sphAt(b, -7.3, .55 + r * .75, z - 1.1 + i * .55, .17, c, 5); else box(b, -7.3, .58 + r * .75, z - 1.1 + i * .55, .32, .42, .4, c, 6); } } }
-  // pedestals for the little house models, the ride turntable and the pet baskets
-  for (const x of [.8, 3.2, 5.6]) { b.add(G.cyl(.62, .7, .9, 20), T(x, .45, -4), '#ffffff', 5); b.add(G.cyl(.66, .66, .06, 20), T(x, .92, -4), '#ff7a1a', 5); }
-  b.add(G.cyl(2, 2.05, .25, 32), T(4.4, .12, 1.6), '#2a3550', 5);
-  for (const [x, z] of [[-5, 2], [-3.2, 3]]) { b.add(G.torus(.55, .16, 0, TAU, 20, 8), T(x, .25, z, Math.PI / 2), '#c9884a', 6); b.add(G.cyl(.55, .55, .12, 18), T(x, .14, z), '#ffd0e0', 6); }
-  rugAt(b, -1, .5, 5, 3.4, '#ff7a1a', '#ffe0b0');
-  windowOn(b, 3.2, 3.2, -5.5, 2.4, 1.5, '#ff7a1a'); windowOn(b, -1.6, 3.2, -5.5, 2.4, 1.5, '#ff7a1a');
-  plantAt(b, 7.2, -4.7); plantAt(b, -7.2, 4.6, .9);
-});
 function shopRoom() {
-  return { solids: [[-7.1, -1.9, -4.3, -3], [-8, -7.2, -2.5, 3.9], { x: .8, z: -4, r: .75 }, { x: 3.2, z: -4, r: .75 }, { x: 5.6, z: -4, r: .75 }, { x: 4.4, z: 1.6, r: 2.1 }, { x: -5, z: 2, r: .7 }, { x: -3.2, z: 3, r: .7 }, { x: 7.2, z: -4.7, r: .5 }],
+  return { solids: [[-7.1, -1.3, -4.3, -3], [6.95, 8, -2.9, .7], { x: 6.9, z: 4.3, r: .42 }, { x: -6.2, z: 3.9, r: .5 }, { x: -7.2, z: -4.7, r: .4 }, [-8, -7.2, -2.5, 3.9], { x: .8, z: -4, r: .75 }, { x: 3.2, z: -4, r: .75 }, { x: 5.6, z: -4, r: .75 }, { x: 4.4, z: 1.6, r: 2.1 }, { x: -5, z: 2, r: .7 }, { x: -3.2, z: 3, r: .7 }, { x: 7.2, z: -4.7, r: .5 }],
     opts: [{ p: [-4.5, -2.5], label: '🛒 Shop with Sunny', go: () => { npcSay('Welcome to the Dream Shop! What will it be?'); openShop('home'); } },
       { p: [-1.6, -2.6], label: '🔔 Ring the bell', r: 1.6, go: () => { SND.ring(); ROOM.bell = 1; npcSay(pick(['Ding ding! Yes, I\'m here! 😄', 'Did someone order a race car?', 'Ding! That bell is older than my grandma!'])); } },
       { p: [3.2, -2.7], label: '🏠 Look at the homes', go: () => openShop('home') },
       { p: [4.4, -.6], label: '🚲 Look at the rides', r: 2.4, go: () => openShop('ride') },
+      { p: [6, 4.5], label: '🫧 Bubble gum · 1 coin', r: 1.3, go: gumball },
       { p: [-4.1, .9], label: '🐶 Pet the puppy', go: () => { ROOM.pet = 1.5; SND.bark(); say(pick(['Aww, he licked my nose! 🐶', 'Good boy!', 'Can I take him home?']), 'me', 2); setTimeout(() => SND.meow(), 600); } }],
     npc: { p: [-4.5, -4.6], look: { huid: 3, haar: 'krullen', hk: 0, kit: 'npc_shop' }, name: 'SUNNY' } };
 }
 
 /* ---------- the Piggy Bank ---------- */
-const bankRoomM = mk(b => {
-  const w = 14, d = 10; shell(b, w, d, '#ffe3ef', '#e85a9b', '#f6f6f6', '#dcdfe6');
-  box(b, -2.5, .6, -3, 7, 1.2, .9, '#e85a9b', 6, 0, .08); box(b, -2.5, 1.24, -3, 7.2, .08, 1.1, '#ffffff', 5);
-  for (let i = 0; i < 4; i++) box(b, -5.5 + i * 2, 1.65, -3.2, 1.8, .7, .04, '#d6f2ff', 5);
-  for (let i = 0; i <= 4; i++) box(b, -6.4 + i * 2, 1.65, -3.2, .08, .8, .08, '#f2b51b', 5);
-  // the vault door frame (the door itself turns)
-  b.add(G.torus(1.75, .2, 0, TAU, 40, 10), T(4, 2.1, -4.92), '#9aa3ad', 5); b.add(G.cyl(1.6, 1.6, .05, 40), T(4, 2.1, -4.97, Math.PI / 2, 0, 0), '#1d1f2a', 4);
-  for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; sphAt(b, 4 + Math.cos(a) * .9, 2.1 + Math.sin(a) * .9, -5.0, .32, '#f2b51b', 5); }
-  sphAt(b, 4, 2.1, -5.05, .8, '#f2b51b', 5, .8, .8, .4);
-  // the giant piggy statue on a pedestal
-  b.add(G.cyl(1.2, 1.3, .6, 28), T(-4.3, .3, 1.2), '#ffffff', 5);
-  sphAt(b, -4.3, 1.75, 1.2, 1.1, '#ff9fc4', 5, .95, .9); sphAt(b, -4.3, 1.7, 2.18, .38, '#ff8ab6', 5, .34, .24);
-  for (const s of [-1, 1]) { sphAt(b, -4.3 + s * .13, 1.7, 2.4, .07, '#c2507f', 5); sphAt(b, -4.3 + s * .42, 2.1, 2.0, .12, '#1d1512', 5); b.add(G.cyl(.24, .02, .45, 8), T(-4.3 + s * .55, 2.65, 1.6, -.3, 0, s * .4), '#ff8ab6', 5);
-    for (const z of [.7, 1.7]) b.add(G.cyl(.18, .2, .55, 10), T(-4.3 + s * .55, .85, z), '#ff9fc4', 5); }
-  box(b, -4.3, 2.68, 1.1, .7, .06, .14, '#c2507f', 5);
-  windowOn(b, -3, 3.3, -5, 2.2, 1.5, '#e85a9b'); plantAt(b, 6.3, 4.2); plantAt(b, -6.3, -4.2, .9);
-  for (const x of [1.5, 4]) { box(b, x, .45, 3.4, 2, .1, .6, '#8a5a2b', 6); for (const s of [-.8, .8]) box(b, x + s, .22, 3.4, .1, .44, .5, '#2a2d35', 6); }
- 
-});
 function bankRoom() {
-  return { solids: [[-6.1, 1.1, -3.5, -2.5], { x: -4.3, z: 1.2, r: 1.35 }, [.4, 5.1, 3.05, 3.75], { x: 6.3, z: 4.2, r: .5 }],
+  return { solids: [[-6.1, 1.1, -3.5, -2.5], { x: -4.3, z: 1.2, r: 1.5 }, [.4, 5.1, 3.05, 3.75], { x: 6.2, z: 4.1, r: .5 }, { x: 6.4, z: -3.9, r: .4 }],
     opts: [{ p: [-2.5, -1.9], label: '🐷 Talk to Mr. Penny', go: () => { npcSay(pick(['Saving is smart! Your coins grow after every match.', 'Welcome! Put coins in the piggy and they grow by 10%.'])); openBank(); } },
       { p: [4, -3.6], label: '🔓 Open the vault', r: 2, go: vaultTap },
       { p: [-4.3, 2.9], label: '🪙 Feed the piggy · 10 coins', r: 2, go: feedPiggy }],
@@ -98,23 +39,9 @@ function feedPiggy() { if (S.coins < 10) { SND.bad(); say('I need 10 coins in my
   say(`Oink! Saved: ${S.saved} coins. After a match: +${Math.floor(S.saved * .1)}!`, [ROOM.o[0] - 4.3, 3.4, ROOM.o[2] + 1.2], 2.8); ROOM.coinFly = 1; }
 
 /* ---------- Waffle World ---------- */
-const waffleRoomM = mk(b => {
-  const w = 13, d = 9; shell(b, w, d, '#fff3dc', '#8a5a2b', '#c9884a', '#b9783c', true);
-  box(b, -1.5, .55, -2.8, 7, 1.1, 1, '#8a5a2b', 6, 0, .08); box(b, -1.5, 1.14, -2.8, 7.2, .08, 1.2, '#fff8ec', 5);
-  box(b, -3, 1.45, -2.8, 2.6, .55, .8, '#d6f2ff', 5); for (let i = 0; i < 4; i++) { box(b, -3.9 + i * .6, 1.3, -2.8, .45, .1, .35, '#e0a24a', 6, .2); sphAt(b, -3.9 + i * .6, 1.4, -2.8, .1, ['#fff8f0', '#5a2d14', '#e3262b', '#fff8f0'][i], 6, .05); }
-  box(b, -1.5, .5, -4.1, 7, 1, .7, '#d9d9df', 5); for (const x of [-2.6, -.4]) { box(b, x, 1.15, -4.1, .9, .3, .6, '#2a2d35', 5); box(b, x, 1.38, -4.25, .9, .1, .5, '#4a4d55', 5); }
-  for (const x of [1.4, 2.2]) { b.add(G.cyl(.14, .14, .5, 12), T(x, 1.4, -4.1), '#ffffff', 5); }
-  // tables with chequered cloths, plates and milkshakes
-  for (const [x, z] of [[3.8, -1.6], [4.2, 2], [-.4, 2], [-4.4, 1.6]]) { b.add(G.cyl(.08, .1, 1, 8), T(x, .5, z), '#2a2d35', 5); b.add(G.cyl(.75, .75, .06, 20), T(x, 1.02, z), '#ffffff', 6);
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) flatQ(b, x - .45 + i * .3, z - .45 + j * .3, .3, .3, '#e3262b', 6, 1.06);
-    b.add(G.cyl(.22, .22, .02, 14), T(x - .2, 1.08, z), '#ffffff', 6); box(b, x - .2, 1.12, z, .3, .06, .22, '#e0a24a', 6, .4);
-    b.add(G.cyl(.08, .06, .3, 10), T(x + .3, 1.22, z - .1), '#ffc4e0', 6); b.add(G.cyl(.012, .012, .3, 4), T(x + .33, 1.42, z - .1, 0, 0, .2), '#e3262b', 5);
-    for (const s of [-1, 1]) { b.add(G.cyl(.25, .25, .08, 14), T(x + s * 1.05, .62, z), '#e3262b', 6); b.add(G.cyl(.04, .04, .6, 6), T(x + s * 1.05, .3, z), '#2a2d35', 5); } }
-  windowOn(b, 3.6, 3.2, -4.5, 2.4, 1.5, '#e3262b'); plantAt(b, 5.8, -3.8); plantAt(b, -5.8, 3.6, .9);
-});
 function waffleRoom() {
-  return { solids: [[-5.1, 2.1, -3.35, -2.25], [-5.1, 2.1, -4.5, -3.7], ...[[3.8, -1.6], [4.2, 2], [-.4, 2], [-4.4, 1.6]].map(([x, z]) => ({ x, z, r: .85 })), { x: 5.8, z: -3.8, r: .5 }],
-    opts: [{ p: [-1.5, -1.6], label: '🧇 Order from Chef Luc', go: waffleMenu },
+  return { solids: [[-5.1, 2.1, -3.35, -2.25], [-5.1, 2.1, -4.5, -3.7], ...[[3.8, -1.6], [4.2, 2], [-.4, 2], [-4.4, 1.6]].map(([x, z]) => ({ x, z, r: .85 })), { x: 5.8, z: -3.8, r: .5 }, [5.3, 6.5, -.5, .9], { x: -5.9, z: -.2, r: .45 }, { x: -5.85, z: 3.6, r: .35 }],
+    opts: [{ p: [4.7, .3], label: '🎵 Play the jukebox', r: 1.3, go: jukebox }, { p: [-1.5, -1.6], label: '🧇 Order from Chef Luc', go: waffleMenu },
       ...[[3.8, -1.6], [4.2, 2], [-.4, 2], [-4.4, 1.6]].map(([x, z]) => ({ p: [x, z + 1.15], label: '🪑 Sit down', r: 1.3, go: () => sitAt([x, z + .95], Math.PI, 3, pick(['Yum yum! 🧇', 'Best seat in the house!', 'Mmm, smells like vanilla!'])) }))],
     npc: { p: [-1.5, -3.5], look: { huid: 1, haar: 'kort', hk: 1, kit: 'npc_chef' }, name: 'CHEF', hat: 'chef' } };
 }
@@ -131,61 +58,13 @@ function buyTreat(price, what) {
 }
 
 /* ---------- George's home ---------- */
-const HOMEROOM_M = {};
-function homeRoomMesh(tier) {
-  if (HOMEROOM_M[tier]) return HOMEROOM_M[tier];
-  const [w, d, wall, panel] = HOMEROOM[tier], L = -w / 2, B = -d / 2, R = w / 2;
-  return HOMEROOM_M[tier] = mk(b => {
-    shell(b, w, d, wall, panel, '#d9a05a', '#c98f4c', true);
-    if (tier === 'castle') for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) box(b, L + 1 + i * 3 + (j % 2) * 1.5, 1.6 + j * 1.1, B + .02, 2.9, 1, .04, '#cfc8b5', 8);
-    // bed with a football duvet
-    box(b, L + 1.3, .3, B + 1.75, 2.2, .45, 3.2, '#8a5a3a', 6, 0, .1); box(b, L + 1.3, .62, B + 1.75, 2, .25, 3, '#ffffff', 6, 0, .1);
-    box(b, L + 1.3, .8, B + 2.2, 2.1, .14, 2.1, '#e3262b', 6, 0, .06); for (let i = 0; i < 3; i++) box(b, L + .6 + i * .7, .88, B + 2.2, .3, .02, 2.1, '#ffffff', 6);
-    box(b, L + 1.3, .86, B + .6, 1.6, .26, .6, '#ffffff', 6, 0, .12); box(b, L + 1.3, 1.1, B + .1, 2.2, 1.2, .16, '#8a5a3a', 6, 0, .06);
-    sphAt(b, L + .7, .95, B + .75, .22, '#ffffff', 5); sphAt(b, L + .7, .95, B + .75, .1, '#1d1f2a', 5, .1, .23, .1);
-    // wardrobe
-    box(b, L + .5, 1.3, B + 4.3, .9, 2.6, 1.7, '#c9884a', 6, 0, .05); box(b, L + .96, 1.3, B + 4.3, .04, 2.4, .04, '#6a4426', 6);
-    for (const s of [-1, 1]) sphAt(b, L + 1, 1.3, B + 4.3 + s * .15, .05, '#f2c84b', 5);
-    // desk for homework, with books, a lamp and a globe
-    box(b, L + 4.2, .75, B + .55, 1.9, .08, .9, '#c9884a', 6); for (const s of [-1, 1]) box(b, L + 4.2 + s * .85, .37, B + .55, .08, .75, .8, '#8a5a3a', 6);
-    box(b, L + 4.2, .42, B + 1.35, .55, .08, .55, '#2f80e0', 6); box(b, L + 4.2, .75, B + 1.6, .55, .6, .08, '#2f80e0', 6);
-    for (let i = 0; i < 4; i++) box(b, L + 3.5 + i * .14, .95, B + .3, .12, .35 + (i % 2) * .08, .5, ['#e3262b', '#3fa34d', '#ffcc1f', '#7a4fd0'][i], 6);
-    sphAt(b, L + 4.9, 1.05, B + .45, .22, '#2f80e0', 5); sphAt(b, L + 4.97, 1.1, B + .5, .1, '#3fa34d', 6);
-    windowOn(b, L + 4.2, 3, B, 2, 1.4, panel);
-    // TV corner and couch
-    box(b, R - 3, .3, B + .45, 2.4, .6, .7, '#2a2d35', 6, 0, .05); box(b, R - 3, 1.45, B + .25, 2.1, 1.25, .1, '#1d1f2a', 6);
-    box(b, R - 3, 1.45, B + .21, .3, .9, .08, '#2a2d35', 6);
-    box(b, R - 3, .4, B + 3.3, 2.7, .55, 1, '#2f80e0', 6, 0, .15); box(b, R - 3, .85, B + 3.75, 2.7, .9, .3, '#2f80e0', 6, 0, .12);
-    for (const s of [-1, 1]) box(b, R - 3 + s * 1.3, .65, B + 3.3, .3, .7, 1, '#2f80e0', 6, 0, .12);
-    for (const s of [-.6, .6]) box(b, R - 3 + s, .75, B + 3.15, .9, .2, .7, '#7fd3f7', 6, 0, .08);
-    rugAt(b, R - 3, B + 2.1, 3.2, 2, '#e3262b', '#ffffff');
-    // fridge
-    box(b, R - .6, 1.05, B + .55, 1, 2.1, .9, '#f2f2f2', 5, 0, .1); box(b, R - .6, 1.4, B + 1.01, .96, .02, .02, '#c9ccd2', 5);
-    for (const y of [.9, 1.7]) box(b, R - .25, y, B + 1.02, .05, .4, .05, '#c9ccd2', 5);
-    // trophy shelf on the right wall
-    for (let r = 0; r < 3; r++) box(b, R - .25, 1.2 + r * .7, B + 3.2, .5, .06, 2.4, '#8a5a3a', 6);
-    // mini goal against the right wall at the front
-    for (const s of [-1, 1]) b.add(G.cyl(.05, .05, .9, 8), T(R - .3, .45, d / 2 - 2.2 + s * .9), '#ffffff', 5);
-    b.add(G.cyl(.05, .05, 1.8, 8), T(R - .3, .9, d / 2 - 2.2, Math.PI / 2, 0, 0), '#ffffff', 5);
-    for (let k = -3; k <= 3; k++) b.add(G.cyl(.01, .01, 1.0, 3), T(R - .15, .45, d / 2 - 2.2 + k * .28, 0, 0, .3), netCol, 4);
-    plantAt(b, L + .55, d / 2 - .9, .8);
-    if (tier !== 'flat') { // fireplace
-      box(b, L + .35, .9, d / 2 - 2.6, .6, 1.8, 1.9, '#b5523f', 7); box(b, L + .66, .55, d / 2 - 2.6, .05, .8, 1.1, '#1d1f2a', 4); box(b, L + .5, 1.85, d / 2 - 2.6, .9, .12, 2.1, '#ffffff', 6);
-      for (const s of [-.4, .4]) b.add(G.cyl(.08, .08, .7, 8), T(L + .62, .2, d / 2 - 2.6 + s * .3, 0, s, Math.PI / 2), '#6a4426', 6); }
-    if (tier === 'villa' || tier === 'castle') { // aquarium and an arcade machine
-      box(b, .4, .5, B + .55, 2, 1, .8, '#2a2d35', 6); box(b, .4, 1.55, B + .55, 2, 1.1, .7, '#7fd3f7', 4); for (let i = 0; i < 5; i++) b.add(G.cone ? G.cone : G.cyl(.05, .01, .35, 6), T(-.4 + i * .4, 1.15, B + .6), '#3fa34d', 6);
-      box(b, L + .6, 1, B + 6.3, .9, 2, .9, '#7a4fd0', 6, 0, .08); box(b, L + 1.06, 1.45, B + 6.3, .04, .6, .7, '#1d1f2a', 4); box(b, L + 1.1, .95, B + 6.3, .3, .1, .7, '#e3262b', 6); }
-    if (tier === 'castle') { // a suit of armour in your club colours and a chandelier
-      box(b, R - .7, .1, d / 2 - 4.2, .8, .2, .8, '#9aa3ad', 5); sphAt(b, R - .7, 1.0, d / 2 - 4.2, .35, '#c9ccd2', 5, .35, .55); sphAt(b, R - .7, 1.75, d / 2 - 4.2, .28, '#c9ccd2', 5); box(b, R - .7, 1.75, d / 2 - 3.95, .3, .06, .05, '#1d1f2a', 6);
-      b.add(G.torus(1, .06, 0, TAU, 24, 6), T(0, 4.2, 0, Math.PI / 2), '#f2b51b', 5); for (let k = 0; k < 8; k++) sphAt(b, Math.cos(k * .785), 4.35, Math.sin(k * .785), .1, '#fff6d0', 4); }
-  });
-}
 function homeRoom() {
   const tier = S.home, [w, d] = HOMEROOM[tier], L = -w / 2, B = -d / 2, R = w / 2;
   const solids = [[L, L + 2.45, B, B + 3.4], [L, L + 1, B + 3.4, B + 5.2], [L + 3.2, L + 5.2, B, B + 1.05], [R - 4.2, R - 1.8, B, B + .85], [R - 4.4, R - 1.6, B + 2.75, B + 3.85], [R - 1.15, R, B, B + 1.05], [R - .55, R, B + 1.9, B + 4.5], { x: L + .55, z: d / 2 - .9, r: .45 }];
   if (tier !== 'flat') solids.push([L, L + .7, d / 2 - 3.6, d / 2 - 1.6]);
   if (tier === 'villa' || tier === 'castle') solids.push([-.65, 1.45, B, B + .95], [L, L + 1.1, B + 5.8, B + 6.8]);
-  if (tier === 'castle') solids.push({ x: R - .7, z: d / 2 - 4.2, r: .5 });
+  if (tier === 'castle') solids.push({ x: R - .7, z: d / 2 - 4.2, r: .5 }, [-1.25, 1.25, B + 2.7, B + 4.6]);
+  const TF = HTAB[tier], PN = HPIANO[tier]; if (TF) solids.push([TF[0] - .95, TF[0] + .95, TF[1] - .56, TF[1] + .56]); if (PN) solids.push({ x: PN[0] - .15, z: PN[1] + .35, r: 1.05 });
   const opts = [
     { p: [L + 2.9, B + 1.8], label: '😴 Take a nap', go: () => napTime([L + 1.3, B + 1.9]) },
     { p: [L + 1.7, B + 4.3], label: '👕 My wardrobe', go: openKast },
@@ -194,6 +73,9 @@ function homeRoom() {
     { p: [R - .6, B + 1.75], label: '🍌 Snack from the fridge', r: 1.4, go: fridgeSnack },
     { p: [R - 1.4, B + 3.2], label: '🏆 My trophies', r: 1.4, go: () => say(S.wins ? `${S.wins} ${S.wins === 1 ? 'trophy' : 'trophies'}! One for every win! 🏆` : 'No trophies yet… let\'s win a match!', 'me', 2.6) }];
   if (tier === 'villa' || tier === 'castle') opts.push({ p: [L + 1.8, B + 6.3], label: '🕹️ Play the arcade', r: 1.4, go: arcade }, { p: [.4, B + 1.7], label: '🐠 Feed the fish', r: 1.4, go: () => { ROOM.fish = 3; SND.blub(); say('Dinner time, fishies! 🐠', 'me', 2); } });
+  if (TF) opts.push({ p: [TF[0], TF[1] + 1.15], label: '⚽ Table football', r: 1.5, go: kicker });
+  if (PN) opts.push({ p: [PN[0] + .5, PN[1] - 1.6], label: '🎹 Play the piano', r: 1.4, go: piano });
+  if (tier === 'castle') opts.push({ p: [0, B + 5.2], label: '👑 Sit on the throne', r: 1.5, go: throne });
   if (tier !== 'flat') opts.push({ p: [L + 1.5, d / 2 - 2.6], label: '🔥 Warm my hands', r: 1.3, go: () => { ROOM.fire = 3; say('Ahh, nice and warm… 🔥', 'me', 2); } });
   return { solids, opts, ball: { p: [R - 2.4, BR, d / 2 - 2.2], v: [0, 0, 0], rx: 0, rz: 0, hold: 0, home: [R - 2.4, BR, d / 2 - 2.2] }, goal: { x: R - .3, z: d / 2 - 2.2 } };
 }
@@ -210,7 +92,6 @@ function arcade() { const Q = Math.random() < .5 ? patternQ(lvl()) : mathQ(lvl()
 function npcSay(t) { if (ROOM && ROOM.npc) say(t, add(ROOM.o, [ROOM.npc.p[0], 2.9, ROOM.npc.p[1]]), 2.8); }
 
 /* ---------- going in and out ---------- */
-const ROOM_MESH = { shop: () => shopRoomM, bank: () => bankRoomM, waffle: () => waffleRoomM, home: () => homeRoomMesh(S.home) };
 const ROOM_DEF = { shop: shopRoom, bank: bankRoom, waffle: waffleRoom, home: homeRoom };
 function enterRoom(id) {
   const R = ROOMS[id], def = ROOM_DEF[id]();
@@ -234,8 +115,8 @@ function roomCollide(nx, nz) {
   return [o[0] + x, o[2] + z];
 }
 function roomTick(dt) {
-  const R = ROOM; R.t += dt; ['bell', 'pet', 'piggy', 'flip', 'coinFly', 'fish', 'fire', 'tv'].forEach(k => { if (R[k] > 0) R[k] = Math.max(0, R[k] - dt); });
-  if (PLY.sit > 0 && (PLY.sit -= dt) <= 0) PLY.frozen = false;
+  const R = ROOM; R.t += dt; ['bell', 'pet', 'piggy', 'flip', 'coinFly', 'fish', 'fire', 'tv', 'juke', 'crown'].forEach(k => { if (R[k] > 0) R[k] = Math.max(0, R[k] - dt); });
+  if (PLY.sit > 0 && (PLY.sit -= dt) <= 0) { PLY.frozen = false; PLY.hs = 0; }
   if (PLY.nap > 0 && (PLY.nap -= dt) <= 0) { PLY.frozen = false; say('Good morning! ☀️ Ready for football!', 'me', 2); }
   if (PLY.z - R.o[2] > R.d / 2 - .05 && !PLY.frozen) exitRoom();
   if (R && R.ball) roomBall(dt);
@@ -252,7 +133,7 @@ function roomBall(dt) {
   // the ball in world space for kicking and dribbling
   const lx = PLY.x - o[0], lz = PLY.z - o[2], d = Math.hypot(b.p[0] - lx, b.p[2] - lz);
   if (d < .75 && b.p[1] < .6) { const fw = fwdY(PLY.yaw), sp = Math.hypot(PLY.vel[0], PLY.vel[1]); if (sp > .5) { b.v[0] = fw[0] * sp * 1.25; b.v[2] = fw[2] * sp * 1.25; b.v[1] = .5; } }
-  const g = ROOM.goal; if (g && b.p[0] > g.x - .5 && Math.abs(b.p[2] - g.z) < .85 && b.p[1] < .9 && !ROOM.scored) { ROOM.scored = 1; SND.cheer(); burst(add(o, [g.x, 1, g.z]), 24); banner('Living-room GOAL! ⚽', 'Careful with the TV! 😅');
+  const g = ROOM.goal; if (g && b.p[0] > g.x - .5 && Math.abs(b.p[2] - g.z) < .85 && b.p[1] < .9 && !ROOM.scored) { ROOM.scored = 1; ROOMNET.hit(b.p[1], b.p[2] - g.z, .55); SND.net(); SND.cheer(); burst(add(o, [g.x, 1, g.z]), 24); banner('Living-room GOAL! ⚽', 'Careful with the TV! 😅');
     setTimeout(() => { if (ROOM) { ROOM.scored = 0; b.p = b.home.slice(); b.v = [0, 0, 0]; } }, 1800); }
 }
 // the room ball is stored in room coordinates; these wrap it for kickBall()
@@ -264,63 +145,74 @@ KITS.push({ id: 'npc_shop', hide: 1, name: 'Sunny', shirt: '#ff7a1a', sleeve: '#
 KITS.push({ id: 'npc_bank', hide: 1, name: 'Penny', shirt: '#1f3363', sleeve: '#1f3363', shorts: '#1f3363', socks: '#1d1f2a', boots: '#1d1f2a', text: '#f2b51b', trim: '#f2b51b' });
 KITS.push({ id: 'npc_chef', hide: 1, name: 'Chef', shirt: '#ffffff', sleeve: '#ffffff', shorts: '#2a2d35', socks: '#2a2d35', boots: '#1d1f2a', text: '#e3262b', trim: '#e3262b' });
 KITS.push({ id: 'npc_ice', hide: 1, name: 'Ice', shirt: '#ffc4e0', sleeve: '#ffffff', shorts: '#2a3550', socks: '#ffffff', boots: '#1d1f2a', text: '#e3262b', trim: '#ff5fa8' });
-const waffleM = mk(b => { box(b, 0, 0, 0, .34, .06, .26, '#e0a24a', 6); for (let i = 0; i < 3; i++) box(b, -.11 + i * .11, .035, 0, .05, .02, .24, '#c4842e', 6); sphAt(b, 0, .06, 0, .07, '#fff8f0', 6, .04); });
-const bananaM = mk(b => b.add(G.torus(.14, .035, 0, Math.PI * .9, 12, 6), T(0, 0, 0, 0, 0, -.3), '#ffd21f', 6));
-const goldPileM = mk(b => { for (let i = 0; i < 26; i++) { const a = i * 2.4, r = Math.sqrt(i / 26) * 1.2; b.add(G.cyl(.18, .18, .06, 12), T(Math.cos(a) * r, .05 + (1.2 - r) * .5, Math.sin(a) * r * .6, Math.sin(i) * .4, 0, Math.cos(i) * .4), '#f2b51b', 5); } });
-const vaultDoorM = mk(b => { b.add(G.cyl(1.55, 1.55, .35, 40), T(1.55, 0, 0, Math.PI / 2, 0, 0), '#c9ccd2', 5); b.add(G.torus(1.2, .06, 0, TAU, 32, 6), T(1.55, 0, .2), '#9aa3ad', 5);
-  for (let k = 0; k < 3; k++) b.add(G.cyl(.06, .06, 1.6, 8), T(1.55, 0, .32, 0, 0, k * Math.PI / 3), '#5a5e68', 5); sphAt(b, 1.55, 0, .32, .2, '#f2b51b', 5); });
+const waffleM = mk(b => waffleR(b, 0, -.03, 0, 0, .8, 1));
+const bananaM = mk(b => { b.add(G.torus(.14, .036, 0, Math.PI * .9, 14, 8), T(0, 0, 0, 0, 0, -.3), '#ffd21f', MT.soft); b.add(SPHt, T(.135, .045, 0, 0, 0, 0, .022), '#6a4a22', MT.matte); });
+const goldPileM = mk(b => { for (let i = 0; i < 90; i++) { const a = i * 2.4, r = Math.sqrt(i / 90) * 1.35; b.add(G.puck(.15, .05, .012, 14), T(Math.cos(a) * r, .06 + (1.35 - r) * .55 + (i % 3) * .02, Math.sin(a) * r * .55, Math.sin(i) * .5, 0, Math.cos(i) * .5), i % 7 ? '#ffc51f' : '#ffe08a', MT.metal); } cupR(b, -.3, .62, .1, 1.1); for (const [x, z, c] of [[.4, .3, '#e3262b'], [-.7, .35, '#2f80e0'], [.15, .5, '#3fe08a']]) b.add(G.lathe([[0, 0], [.09, .07], [.06, .1], [0, .1]], 6), T(x, .42, z, .4, 0, .3), c, MT.candy); });
+const vaultDoorM = mk(b => { const M = (g, m, c, mt = MT.metal) => b.add(g, X(T(1.55, 0, 0), m), c, mt); M(G.puck(1.56, .34, .06, 56), T(0, 0, 0, Math.PI / 2), '#aab3c2'); M(G.torus(1.42, .05, 0, TAU, 56, 7), T(0, 0, .18), '#ffc51f'); M(G.puck(1.12, .08, .03, 44), T(0, 0, .19, Math.PI / 2), '#cfd6e2'); M(G.torus(.8, .035, 0, TAU, 44, 6), T(0, 0, .24), '#8d95a6'); for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; M(G.puck(.075, .08, .02, 6), T(Math.cos(a) * 1.27, Math.sin(a) * 1.27, .2, Math.PI / 2), '#ffc51f'); } for (let k = 0; k < 8; k++) M(G.box(.03, .14, .02), X(T(0, 0, .24, 0, 0, k / 8 * TAU), T(0, .95, 0)), '#5a5e70'); });
+const vaultWheelM = mk(b => { b.add(G.torus(.5, .06, 0, TAU, 32, 8), T(), '#dfe5ee', MT.metal); for (let k = 0; k < 5; k++) { b.add(G.capsule(.04, .52, 8, 3), X(T(0, 0, 0, 0, 0, k / 5 * TAU), T(0, .28, 0)), '#dfe5ee', MT.metal); b.add(SPHs, X(T(0, 0, 0, 0, 0, k / 5 * TAU), T(0, .62, 0, 0, 0, 0, .085)), '#e3262b', MT.gloss); } b.add(G.puck(.17, .14, .04, 20), T(0, 0, .02, Math.PI / 2), '#ffc51f', MT.metal); });
+const roomGoalM = goalFrame(.9, .92, .14, .34, .036), ROOMNET = new Net(.9, .92, .14, .34, .1), gumM = mk(b => b.add(SPH, T(), '#ff7ab8', MT.candy));
+const fire = (p, s = 1) => { for (let k = 0; k < 2; k++) if (Math.random() < .75) PT.add({ p: [p[0] + rr(-.2, .2) * s, p[1], p[2] + rr(-.24, .24) * s], v: [rr(-.1, .1), rr(.7, 1.5) * s, rr(-.1, .1)], k: 5, c: Math.random() < .5 ? [1, .42, .08] : [1, .75, .2], s0: .34 * s, s1: .04, a: .85, life: rr(.35, .7) }); if (Math.random() < .08) PT.add({ p: [p[0], p[1] + .4, p[2]], v: [rr(-.3, .3), rr(1, 2), rr(-.3, .3)], k: 5, c: [1, .7, .2], s0: .04, s1: .02, life: 1, fl: 1.5 }); };
 function drawRoom() {
-  const R = ROOM, o = R.o, O = T(o[0], 0, o[2]);
-  E.draw(ROOM_MESH[R.id](), O, OL); E.draw(ROOM_BASE, O, { noShadow: true });
-  const L = (x, y, z) => T(o[0] + x, y, o[2] + z);
-  if (R.npc) { const n = R.npc, M = T(o[0] + n.p[0], 0, o[2] + n.p[1], 0, Math.atan2(PLY.x - o[0] - n.p[0], PLY.z - o[2] - n.p[1]) * .6, 0, 1.4), near = Math.hypot(PLY.x - o[0] - n.p[0], PLY.z - o[2] - n.p[1]) < 4;
+  const R = ROOM, o = R.o, L = (x, y, z, ...a) => T(o[0] + x, y, o[2] + z, ...a), sign = (k, f, M) => E.draw(QUADM, M, { tex: rtex(k, f), noSh: true });
+  roomLights();
+  if (R.npc) { const n = R.npc, M = L(n.p[0], 0, n.p[1], 0, Math.atan2(PLY.x - o[0] - n.p[0], PLY.z - o[2] - n.p[1]) * .6, 0, 1.4), near = Math.hypot(PLY.x - o[0] - n.p[0], PLY.z - o[2] - n.p[1]) < 4;
     const root = drawKid(n.look, { M, t: time + 1, anim: R.bell > 0 || R.flip > 0 ? 'juich' : near ? 'zwaai' : 'sta', name: n.name, num: '' });
     if (n.hat === 'chef') E.draw(chefHatM, X(root, T(0, 1.58, 0, -.08)), OL); }
   if (R.id === 'shop') {
-    HOMES.forEach((h, i) => { if (i === 0) return; const x = [.8, 3.2, 5.6][i - 1]; E.draw(homeM[h.id], X(L(x, .95, -4), X(T(0, 0, 0, 0, time * .4 + i, 0, .07), T(-HX, 0, -HZ - 3))), OL);
-      E.draw(QUADM, L(x, 2.35 + Math.sin(time * 2 + i) * .05, -3.4), { tex: rtex('pt' + h.id, () => textTex([h.name, `${h.price} coins${h.pay && !S.unlocked ? ' 🔒' : ''}`], { bg: '#ffffff', c: '#13203d', c2: '#e3262b', w: 512, h: 192, fs: 54 })), noShadow: true, ...{} });
-    });
-    const TT = L(4.4, .26, 1.6), a = time * .5; E.draw(rideM.bike, X(TT, T(Math.cos(a) * .9, 0, Math.sin(a) * .9, 0, -a, 0)), OL); E.draw(rideM.scooter, X(TT, T(-Math.cos(a) * .9, 0, -Math.sin(a) * .9, 0, -a + Math.PI, 0)), OL);
-    const ph = R.pet > 0 ? Math.abs(Math.sin(time * 14)) * .35 : Math.abs(Math.sin(time * 3)) * .03;
-    E.draw(petM.dog, L(-5, .2 + ph, 2, 0, .3, 0, 1.1), OL); E.draw(tailM, X(L(-5, .2 + ph, 2, 0, .3, 0, 1.1), T(0, .45, -.32, -.8, 0, Math.sin(time * 18) * .6)), OL); E.draw(petM.cat, L(-3.2, .2, 3, 0, .6 + Math.sin(time) * .2, 0, 1.1), OL);
-    E.draw(QUADM, L(-4.2, 2.4, -5.48), { tex: rtex('sale', () => textTex(['BIG SALE!', 'homes · rides · pets'], { bg: '#e3262b', c: '#ffffff', c2: '#ffe08a', w: 512, h: 192 })), noShadow: true });
-    E.draw(BELL, L(-1.6, 1.18 + (R.bell > 0 ? Math.abs(Math.sin(time * 30)) * .05 : 0), -3.3, 0, 0, R.bell > 0 ? Math.sin(time * 40) * .3 : 0), OL);
+    HOMES.forEach((h, i) => { if (i === 0) return; const x = [.8, 3.2, 5.6][i - 1]; E.draw(homeMini(h.id), X(L(x, .95, -4), X(T(0, 0, 0, 0, time * .4 + i, 0, h.id === 'castle' ? .052 : .062), T(-HX, 0, -HZ - 3))), NOOL);
+      sign('pt' + h.id + (h.pay && !S.unlocked ? 1 : 0), () => textTex([h.name, `${h.price} coins${h.pay && !S.unlocked ? ' 🔒' : ''}`], { bg: '#ffffff', c: '#13203d', c2: '#e3262b', w: 512, h: 192, fs: 62, r: 30 }), L(x, .48, -3.28, -.16, 0, 0, 1.2, .45, 1)); });
+    const TT = L(4.4, .24, 1.6), a = time * .5; E.draw(rideM.bike, X(TT, T(Math.cos(a) * .95, 0, Math.sin(a) * .95, 0, -a, 0)), OL); E.draw(rideM.scooter, X(TT, T(-Math.cos(a) * .95, 0, -Math.sin(a) * .95, 0, -a + Math.PI, 0)), OL);
+    const ph = R.pet > 0 ? Math.abs(Math.sin(time * 14)) * .35 : Math.abs(Math.sin(time * 3)) * .03, DM = L(-5, .16 + ph, 2, 0, .3, 0, 1.1);
+    E.draw(petM.dog, DM, OL); E.draw(tailM, X(DM, T(0, .45, -.32, -.8, 0, Math.sin(time * 18) * .6)), OL); E.draw(petM.cat, L(-3.2, .16, 3, 0, .6 + Math.sin(time) * .2, 0, 1.1), OL); if (R.pet > 0 && Math.random() < .2) PT.add({ p: [o[0] - 5 + rr(-.3, .3), 1.1, o[2] + 2], v: [0, .9, 0], k: 6, c: [1, .3, .45], s0: .2, life: 1 });
+    sign('sale', () => textTex(['BIG SALE!', 'homes · rides · pets'], { bg: '#e3262b', c: '#ffffff', c2: '#ffe08a', w: 640, h: 216, fs: 92, r: 30 }), L(-4.5, 2.95, -5.46, 0, 0, 0, 2.7, .92, 1));
+    E.draw(BELL, L(-1.6, 1.17 + (R.bell > 0 ? Math.abs(Math.sin(time * 30)) * .05 : 0), -3.35, 0, 0, R.bell > 0 ? Math.sin(time * 40) * .3 : 0, 1.15), OL);
   }
   if (R.id === 'bank') {
-    const open = R.vault ? 1 : 0; R.va = lerp(R.va || 0, open, .06);
-    if (R.va > .05) E.draw(goldPileM, L(4, .1, -3.9, 0, 0, 0, R.va), OL);
-    E.draw(vaultDoorM, X(L(4 - 1.55, 2.1, -4.75), T(0, 0, 0, 0, -R.va * 1.9, 0)), OL);
-    const wig = R.piggy > 0 ? Math.sin(time * 30) * .08 : 0; if (wig) E.draw(starM, L(-4.3 + Math.sin(time * 8), 3.2, 1.2, 0, time * 4, 0, .2), { tint: [1.6, 1.3, .3], noShadow: true });
-    if (R.coinFly > 0) { const u = 1 - R.coinFly; E.draw(coinM, L(lerp(PLY.x - o[0], -4.3, u), 1.6 + Math.sin(u * Math.PI) * 1.4 + u * 1.1, lerp(PLY.z - o[2], 1.1, u), 0, time * 10, 0, .6), OL); }
-    E.draw(QUADM, L(-6.94, 2.8, -.2, 0, Math.PI / 2, 0, 3.4, 1.7, 1), { tex: rtex('sv' + S.saved, () => textTex(['YOUR SAVINGS', `${S.saved} coins`, S.saved >= 10 ? `+${Math.floor(S.saved * .1)} after your next match` : 'put in 10 to start'], { bg: '#1f3363', c: '#f2b51b', c2: '#ffffff', w: 512, h: 256, fs: 56, sub: .7 })), noShadow: true });
-    E.draw(QUADM, L(-2.5, 2.7, -4.98), { tex: rtex('b10', () => textTex(['10% INTEREST', 'save 100 → get 10 more'], { bg: '#e85a9b', c: '#ffffff', c2: '#ffe9f2', w: 512, h: 192 })), noShadow: true, ...{} });
+    const open = R.vault ? 1 : 0; R.va = lerp(R.va || 0, open, .06); R.vw = (R.vw || 0) + (open - (R.vw || 0)) * .04;
+    if (R.va > .05) { E.draw(goldPileM, L(4, .05, -4.35, 0, 0, 0, .55 + .45 * R.va), OL); if (Math.random() < .3 * R.va) PT.add({ p: [o[0] + 4 + rr(-1, 1), rr(.3, 1.4), o[2] - 4 + rr(-.3, .5)], k: 2, c: [1, .9, .4], s0: .3, s1: 0, life: .7 }); }
+    const DM = X(L(4 - 1.55, 2.1, -4.72), T(0, 0, 0, 0, -R.va * 1.9, 0)); E.draw(vaultDoorM, DM, OL); E.draw(vaultWheelM, X(DM, T(1.55, 0, .34, 0, 0, R.vw * 7)), OL);
+    const wig = R.piggy > 0; if (wig && Math.random() < .5) PT.add({ p: [o[0] - 4.3 + rr(-1, 1), rr(2, 3.4), o[2] + 1.2 + rr(-1, 1)], v: [0, .7, 0], k: Math.random() < .5 ? 6 : 2, c: Math.random() < .5 ? [1, .45, .7] : [1, .85, .3], s0: .3, s1: 0, life: .9 });
+    if (R.coinFly > 0) { const u = 1 - R.coinFly; E.draw(coinM, L(lerp(PLY.x - o[0], -4.3, u), 1.6 + Math.sin(u * Math.PI) * 1.4 + u * 1.3, lerp(PLY.z - o[2], 1.15, u), 0, time * 10, 0, .6), OL); }
+    sign('sv' + S.saved, () => textTex(['YOUR SAVINGS', `${S.saved} coins`, S.saved >= 10 ? `+${Math.floor(S.saved * .1)} after your next match` : 'put in 10 to start'], { bg: '#1f3363', c: '#f2b51b', c2: '#ffffff', w: 640, h: 320, fs: 72, sub: .7, r: 26 }), L(-6.95, 2.45, .35, 0, Math.PI / 2, 0, 3.2, 1.6, 1));
+    sign('b10', () => textTex(['10% INTEREST', 'save 100 → get 10 more'], { bg: '#7a2a5a', c: '#ffcc1f', c2: '#ffffff', w: 640, h: 216, fs: 84, r: 30 }), L(-2.2, 2.95, -4.96, 0, 0, 0, 3, 1.0, 1));
   }
   if (R.id === 'waffle') {
-    for (const x of [-2.6, -.4]) for (let k = 0; k < 2; k++) { const u = (time * .6 + k * .5 + x) % 1; E.draw(SPH_STEAM, L(x + Math.sin(u * 6) * .1, 1.5 + u * 1.4, -4.1, 0, 0, 0, .12 + u * .25), { alpha: .5 * (1 - u), noShadow: true }); }
+    for (const x of [-2.6, -.4]) if (Math.random() < .3) PT.add({ p: [o[0] + x + rr(-.25, .25), 1.5, o[2] - 4.1], v: [rr(-.1, .1), rr(.5, .9), .05], k: 0, c: [1, 1, 1], a: .3, s0: .12, s1: .45, life: 1.8 });
     if (R.flip > 0) { const u = 1 - R.flip; E.draw(waffleM, L(-1.5, 1.6 + Math.sin(u * Math.PI) * 2.2, -3.1, u * TAU * 2, 0, 0, 1.6), OL); }
-    E.draw(QUADM, L(-1.5, 3, -4.48, 0, 0, 0, 4, 2, 1), { tex: rtex('menu', () => textTex(['MENU', 'Waffle · 3   Choco · 4', 'Milkshake · 2'], { bg: '#2a2d35', c: '#ffcc1f', c2: '#ffffff', w: 512, h: 256, fs: 70, sub: .6 })), noShadow: true });
+    sign('menu', () => textTex(['MENU', 'Waffle · 3   Choco · 4', 'Milkshake · 2'], { bg: '#23283a', c: '#ffcc1f', c2: '#ffffff', w: 640, h: 288, fs: 92, sub: .6, r: 26 }), L(-1.45, 2.72, -4.42, 0, 0, 0, 3.5, 1.58, 1));
+    if (R.juke > 0 && Math.random() < .25) PT.add({ p: [o[0] + 5.3, rr(1.2, 1.9), o[2] + .2 + rr(-.4, .4)], v: [-.6, .9, rr(-.4, .4)], k: Math.random() < .5 ? 2 : 6, c: pick(COLS), s0: .25, life: 1.2 });
   }
   if (R.id === 'home') {
-    const [w, d] = HOMEROOM[S.home], Lx = -w / 2, B = -d / 2, Rx = w / 2;
-    // TV picture, the club poster, the framed shirt and the trophies
-    const tvOn = R.tv > 0; E.draw(QUADM, L(Rx - 3, 1.45, B + .31, 0, 0, 0, 1.95, 1.1, 1), { tex: rtex(tvOn && (time % 1) < .5 ? 'tvG' : 'tv' + (S.matches > 0 ? 'm' : ''), () => tvOn && (time % 1) < .5 ? textTex(['GOAL!'], { bg: '#3fa34d', c: '#ffcc1f', w: 256, h: 160, fs: 90 }) : textTex(['⚽ FOOTBALL TV', 'live 24/7'], { bg: '#1f6f3a', c: '#ffffff', c2: '#ffcc1f', w: 256, h: 160, fs: 34 })), noShadow: true });
-    if (CLUBTEX) E.draw(QUADM, L(Lx + 4.2 + 2.3, 2.9, B + .04, 0, 0, 0, 2, .38, 1), { tex: CLUBTEX, noShadow: true });
-    E.draw(posterM, L(Rx - 3, 3.1, B + .03, 0, 0, 0, 1.5, 1.2, 1), { ...OL, tint: lin(club().col).map(v => v * 1.4 + .1) });
-    E.draw(BACK, X(L(Rx - 3, 2.65, B + .25), T(0, 0, 0, 0, Math.PI, 0, 2.8, 2.8, 1)), { tex: shirtTex(S.name, S.num, '#ffffff'), noShadow: true });
-    const n = Math.min(12, S.wins); for (let i = 0; i < n; i++) { const r = Math.floor(i / 4), k = i % 4; E.draw(TROPHY, L(Rx - .3, 1.24 + r * .7, B + 2.3 + k * .6, 0, time * .3 + i, 0, .55), OL); }
-    if (S.home !== 'flat') { const f = .8 + Math.sin(time * 13) * .12 + (R.fire > 0 ? .4 : 0); for (let k = 0; k < 3; k++) E.draw(FLAME, L(Lx + .6, .3, d / 2 - 2.6 + (k - 1) * .25, 0, time * 3 + k, 0, .35 * f * (1 - Math.abs(k - 1) * .3)), { noShadow: true }); }
-    if (S.home === 'villa' || S.home === 'castle') for (let k = 0; k < 4; k++) { const a = time * (.6 + k * .15) * (R.fish > 0 ? 3 : 1) + k * 1.6; E.draw(FISH, L(.4 + Math.sin(a) * .8, 1.3 + k * .18, B + .55 + Math.cos(a * 2) * .15, 0, Math.cos(a) > 0 ? 0 : Math.PI, 0, .9), OL); }
-    const b = R.ball; E.draw(ballM, X(L(b.p[0], b.p[1], b.p[2]), T(0, 0, 0, b.rx, 0, b.rz, BR)), OL);
+    const [w, d] = HOMEROOM[S.home], Lx = -w / 2, B = -d / 2, Rx = w / 2, tvOn = R.tv > 0;
+    sign(tvOn && (time % 1) < .5 ? 'tvG' : 'tv', () => tvOn && (time % 1) < .5 ? textTex(['GOAL!'], { bg: '#3fa34d', c: '#ffcc1f', w: 512, h: 288, fs: 170, r: 4 }) : textTex(['⚽ FOOTBALL TV', 'live 24/7'], { bg: '#1f6f3a', c: '#ffffff', c2: '#ffcc1f', w: 512, h: 288, fs: 62, r: 4 }), L(Rx - 3, 1.45, B + .296, 0, 0, 0, 2.04, 1.18, 1));
+    if (CLUBTEX) E.draw(QUADM, L(Rx - 3, 3.05 + .42, B + .06, 0, 0, 0, 1.3, .26, 1), { tex: CLUBTEX, noSh: true });
+    E.draw(QUADM, L(Rx - 3, 3.05, B + .025, 0, 0, 0, 1.46, 1.16, 1), { tint: lin(club().col).map(v => v * .8 + .1), noSh: true });
+    E.draw(BACK, X(L(Rx - 3, 2.36, B - .28), T(0, 0, 0, 0, Math.PI, 0, 2.3, 2.3, 1.6)), { tex: shirtTex(S.name, S.num, '#ffffff'), noSh: true, alpha: .9999 });
+    const n = Math.min(12, S.wins); for (let i = 0; i < n; i++) { const r = Math.floor(i / 4), k = i % 4; E.draw(TROPHY, L(Rx - .3, 1.24 + r * .7, B + 2.3 + k * .6, 0, time * .3 + i, 0, .8), OL); }
+    if (S.home !== 'flat') fire([o[0] + Lx + .52, .28, o[2] + d / 2 - 2.6], R.fire > 0 ? 1.25 : .9);
+    if (S.home === 'castle') for (const x of [Lx + 6.6, Rx - 6.6]) fire([o[0] + x, 2.6, o[2] + B + .32], .42);
+    if (S.home === 'villa' || S.home === 'castle') { for (let k = 0; k < 6; k++) { const a = time * (.5 + k * .11) * (R.fish > 0 ? 2.6 : 1) + k * 1.6, dx = Math.cos(a); E.draw(FISHES[k % 3], L(.4 + Math.sin(a) * .78, 1.25 + (k % 4) * .17 + Math.sin(time * 1.3 + k) * .03, B + .55 + Math.cos(a * 2 + k) * .16, 0, dx > 0 ? 0 : Math.PI, Math.sin(time * 5 + k) * .06, .9), { noSh: true }); } if (Math.random() < .12) PT.add({ p: [o[0] + rr(-.4, 1.2), 1.15, o[2] + B + .7], v: [0, .35, 0], k: 3, c: [.8, .95, 1], a: .8, s0: .035, s1: .05, life: 2.2 }); }
+    const g = R.goal, GM = L(g.x - .02, 0, g.z); E.draw(roomGoalM, GM, OL); ROOMNET.draw(GM); const b = R.ball; E.draw(ballM, X(L(b.p[0], b.p[1], b.p[2]), T(0, 0, 0, b.rx, 0, b.rz, BR)), OL);
   }
+  if (R.crown > 0 && MEHEAD) E.draw(crownM, X(MEHEAD, T(0, .78, -.03, -.08)), OL);
+  if (GUM.t > 0 && MEHEAD) { const u = 1 - GUM.t / GUM.n, s = .03 + .24 * Math.min(1, u * 1.15); E.draw(gumM, X(MEHEAD, T(0, .2, .36 + s, 0, 0, 0, s)), OL); }
 }
-const BELL = mk(b => { b.add(G.lathe([[0, 0], [.16, 0], [.16, .02], [.1, .1], [.04, .14], [0, .15]], 16), T(), '#f2b51b', 5); sphAt(b, 0, .17, 0, .03, '#f2b51b', 5); });
-const ROOM_BASE = mk(b => { b.add(G.quad(1, 1), T(0, -.02, 8, -Math.PI / 2, 0, 0, 90, 70, 1), '#63ad4b', 1); b.add(G.quad(1, 1), T(0, -.01, 9.5, -Math.PI / 2, 0, 0, 2.4, 9, 1), '#d8cfbd', 6); });
-const SPH_STEAM = mk(b => b.add(G.sphere(10, 6), T(), '#ffffff', 4));
-const TROPHY = mk(b => { b.add(G.lathe([[0, 0], [.22, 0], [.22, .06], [.08, .1], [.06, .3], [.2, .38], [.25, .6], [0, .55]], 16), T(), '#f2b51b', 5); for (const s of [-1, 1]) b.add(G.torus(.09, .025, 0, TAU, 10, 4), T(s * .25, .48, 0), '#f2b51b', 5); });
-const FLAME = mk(b => { b.add(G.sphere(10, 8), T(0, .4, 0, 0, 0, 0, .5, 1, .5), '#ff7a1a', 4); b.add(G.sphere(10, 8), T(0, .3, 0, 0, 0, 0, .3, .6, .3), '#ffd21f', 4); });
-const FISH = mk(b => { b.add(G.sphere(10, 6), T(0, 0, 0, 0, 0, 0, .14, .1, .05), '#ff7a1a', 5); b.add(G.cyl(.08, .01, .1, 6), T(-.17, 0, 0, 0, 0, Math.PI / 2), '#ff7a1a', 5); sphAt(b, .08, .03, .04, .02, '#1d1512', 5); });
+// a gum bubble that grows… and pops
+const GUM = { t: 0, n: 2.4 };
+function gumball() { if (S.coins < 1) { SND.bad(); say('I need 1 coin…', 'me', 2); return; } if (GUM.t > 0) return; S.coins--; save(); hud(); SND.coin(); GUM.t = GUM.n; setTimeout(() => SND.blub(), 500); }
+XTICK_.push(dt => { if (GUM.t > 0 && (GUM.t -= dt) <= 0) { SND.pop(); const p = MEHEAD ? [MEHEAD[12], MEHEAD[13] + .3, MEHEAD[14] + .3] : mePos(); for (let k = 0; k < 16; k++) PT.add({ p, v: [rr(-2, 2), rr(-.5, 2.4), rr(-2, 2)], k: 1, c: [1, .45, .7], s0: .05, life: .6, gr: 6 }); say(pick(['POP! 🫧', 'Oops… it\'s in my hair! 😅', 'World record bubble!']), 'me', 2); } });
+function kicker() { const Q = mathQ(lvl()); SND.tap(); let n = 0; const t = setInterval(() => { SND.tap(); if (++n > 5) clearInterval(t); }, 170);
+  vraagQ('<h3>⚽ Table football</h3><p>Answer fast and score!</p>', Q, ok => { closeCard('#vraagK'); if (ok) { SND.cheer(); gain(1, 0, mePos()); burst(mePos(), 24); PLY.dance = 2; say(pick(['Tock… GOAL! ⚽', 'Unbeatable at the table!', 'Did you see that spin?!']), 'me', 2); } }); }
+const TUNES = [[659, 587, 523, 587, 659, 659, 659], [523, 523, 784, 784, 880, 880, 784], [659, 659, 698, 784, 784, 698, 659, 587, 523]];
+function piano() { const N = TUNES[(ROOM.tune = ((ROOM.tune ?? -1) + 1) % TUNES.length)]; PLY.yaw = -.5; PLY.anim = 'sta'; N.forEach((f, k) => setTimeout(() => { if (!ROOM) return; tone(f, f, .5, 'triangle', .16); tone(f * 2, f * 2, .3, 'sine', .05); PT.add({ p: [PLY.x + rr(-.5, .5), 1.7, PLY.z + .6], v: [rr(-.4, .4), 1.1, 0], k: 2, c: pick(COLS), s0: .28, s1: 0, life: 1 }); }, k * 330)); setTimeout(() => say(pick(['Bravo! 🎹', 'I should join a band!', 'Encore! Encore!']), 'me', 2), N.length * 330 + 200); }
+function throne() { sitAt([0, -ROOM.d / 2 + 3.62], 0, 5, pick(['I am the king of football! 👑', 'Bring me… waffles! 👑', 'All hail King George!'])); ROOM.crown = 5; PLY.hs = .36; SND.win(); burst(add(mePos(), [0, 2.4, 0]), 30); }
+function jukebox() { SND.dance(); ROOM.juke = 6; PLY.danceK = (PLY.danceK + 1) % 4; PLY.dance = 5; for (let k = 1; k < 5; k++) setTimeout(() => { if (ROOM && ROOM.juke > 0) SND.dance(); }, k * 950); say(pick(['My favourite song! 🎵', 'Everybody dance! 🕺', 'Turn it up! 🔊']), 'me', 2); }
+const crownM = mk(b => { b.add(G.lathe([[.25, 0], [.27, .02], [.29, .16], [.27, .16], [.23, .02]], 26, 0, TAU, true), T(), '#ffc51f', MT.metal); for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; b.add(G.cyl(.075, .004, .2, 6), T(Math.cos(a) * .285, .24, Math.sin(a) * .285, 0, 0, 0, 1, 1, 1), '#ffc51f', MT.metal); b.add(SPHt, T(Math.cos(a) * .285, .36, Math.sin(a) * .285, 0, 0, 0, .035), k % 2 ? '#e3262b' : '#38b6ff', MT.candy); } });
+const BELL = mk(b => { b.add(G.lathe([[0, 0], [.17, 0], [.17, .025], [0, .03]], 20), T(), '#13203d', MT.gloss); b.add(G.lathe([[.15, .03], [.13, .1], [.07, .15], [0, .165]], 20), T(), '#ffc51f', MT.metal); b.add(SPHs, T(0, .185, 0, 0, 0, 0, .03), '#ffc51f', MT.metal); });
+const TROPHY = mk(b => { cupR(b, 0, .1, 0, 1); b.add(G.rbox(.3, .1, .3, .02, 1), T(0, .05, 0), '#5a3a24', MT.wood); b.add(G.star(5, .07, .03, .03), T(0, .53, .19), '#fff0a0', MT.gloss); });
+const FISHES = ['#ff7a1a', '#38b6ff', '#ffd21f'].map((c, k) => mk(b => { b.add(SPHm, T(0, 0, 0, 0, 0, 0, .13, .095, .05), c, MT.gloss, { top: shade(c, .2) }); b.add(G.sheet((u, v) => [-.11 - u * .11, (v - .5) * (.05 + u * .19), 0], 3, 3, .012), T(), shade(c, .2), MT.soft); b.add(G.sheet((u, v) => [-.03 + v * .1 - u * .05, .08 + u * .07, 0], 2, 3, .01), T(), shade(c, .2), MT.soft); if (k < 2) for (const x of [-.03, .05]) b.add(SPHs, T(x, 0, 0, 0, 0, 0, .014, .09, .054), WHT, MT.gloss); for (const s of [-1, 1]) { b.add(SPHt, T(.085, .025, s * .035, 0, 0, 0, .024), '#ffffff', MT.gloss); b.add(SPHt, T(.095, .025, s * .047, 0, 0, 0, .013), '#15101a', MT.gloss); } }));
 function roomCam(tall) {
   const o = ROOM.o, lx = PLY.x - o[0], lz = PLY.z - o[2], d = ROOM.d;
-  if (tall) return [[o[0] + lx * .85, 16.5, o[2] + d / 2 + 8.5], [o[0] + lx * .85, 0, o[2] + lz * .3 + 2.6]];
-  return [[o[0] + lx * .4, 8.6, o[2] + d / 2 + 3.2], [o[0] + lx * .5, 0, o[2] + lz * .3 - 1.4]];
+  if (tall) return [[o[0] + lx * .85, 13.2, o[2] + d / 2 + 6.4], [o[0] + lx * .85, 0, o[2] + lz * .3 + 1.7]];
+  return [[o[0] + lx * .5, 7.2, o[2] + d / 2 + 3.4 + lz * .2], [o[0] + lx * .57, .5, o[2] + lz * .36 - 1.6]];
 }

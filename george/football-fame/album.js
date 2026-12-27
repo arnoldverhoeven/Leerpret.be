@@ -17,6 +17,10 @@ const STICK = [
   ['autograph', '✍️', 'Superstar', 'Sign an autograph for a fan', 'm'], ['goldballs', '🟡', 'Treasure hunter', 'Find all 12 golden balls', 'm'], ['skate', '🛹', 'Skater', 'Jump off a skate ramp', 'm'],
   ['biscuit', '🐶', 'Dog rescuer', 'Bring Biscuit home', 'm'], ['swing', '🎠', 'Swing high', 'Swing in the playground', 'm'], ['fries', '🍟', 'Power shot', 'Eat Fox Fries', 'm'],
   ['paint', '🎨', 'Painter', 'Paint your home', 'm'], ['flowers', '💐', 'Sweetheart', 'Give someone flowers', 'm'], ['barber', '💇', 'New look', 'Visit Hair Hero', 'm'],
+  // new in the big update
+  ['keeper', '🧤', 'Super keeper', 'Save a shot as keeper', 'm'], ['pass', '🔁', 'Playmaker', 'Finish the passing training', 'm'], ['rain', '🌧️', 'Rain or shine', 'Play a match in the rain', 'm'], ['snow', '❄️', 'Snow match', 'Play a match in the snow', 'm'],
+  ['cans', '🥫', 'Strike!', 'Kick over all the cans in the park', 'm'], ['basket', '🏀', 'Slam dunk', 'Score at the school basket', 'm'], ['bell', '🔔', 'Victory bell', 'Ring the bell at the stadium', 'm'], ['hydrant', '🚰', 'Shower time', 'Open the hydrant', 'm'], ['gnome', '🧙', 'Sorry, gnome!', 'Hit the garden gnome', 'm'],
+  ['hats5', '🎩', 'Hat collector', 'Win 5 funny hats', 'm'], ['hats15', '👑', 'Hat king', 'Win 15 funny hats', 'm'],
   // clubs, homes, rides, pets
   ...CLUBS.map((c, i) => ['club' + i, '🏟️', c.name, i ? `Sign for ${c.name}` : 'Start at Hove Sport', 'c', c.col]),
   ...HOMES.slice(1).map(h => ['home_' + h.id, h.em, h.name, `Buy a ${h.name.toLowerCase()}`, 'c']),
@@ -34,12 +38,14 @@ function stick(id) {
 function albumPill() { $('#albumN').textContent = `${S.album.length}/${STICK.length}`; }
 let albumTab = 'm';
 function openAlbum() { if (typeof busy === 'function' && busy()) return; openCard('#album'); drawAlbum(); }
+// clubs, cities, homes, rides and pets have a real picture on their sticker
+const stickPic = s => { const [k, id] = s.id.split(/_(.*)/s); if (/^club\d$/.test(s.id)) return `<img alt="" src="${crestUrl(CLUBS[+s.id[4]])}">`; if (k === 'city') return `<img alt="" src="${crestUrl(OPP.flat().find(o => o.city === id))}">`; return ['home', 'ride', 'pet'].includes(k) ? `<img alt="" ${thingPic(k, id)}>` : s.em; };
 function drawAlbum() {
   document.querySelectorAll('#album .tab').forEach(t => t.classList.toggle('aan', t.dataset.t === albumTab));
   const L = STICK.filter(s => s.g === albumTab), got = L.filter(s => S.album.includes(s.id)).length;
   $('#albumIn').innerHTML = `<p style="text-align:center;font-weight:800">${got} of ${L.length} stickers</p><div class="balk2"><i style="width:${got / L.length * 100}%"></i></div>
     <div class="stickers">${L.map(s => { const has = S.album.includes(s.id);
-      return `<div class="sticker ${has ? 'ja' : ''}" ${s.col && has ? `style="--c:${s.col}"` : ''}><b>${has ? s.em : '❓'}</b><i>${esc(s.name)}</i><small>${esc(has && s.fact ? s.fact : s.how)}</small></div>`; }).join('')}</div>`;
+      return `<div class="sticker ${has ? 'ja' : ''}" ${s.col && has ? `style="--c:${s.col}"` : ''}><b>${has ? stickPic(s) : '❓'}</b><i>${esc(s.name)}</i><small>${esc(has && s.fact ? s.fact : s.how)}</small></div>`; }).join('')}</div>`;
 }
 document.querySelectorAll('#album .tab').forEach(t => t.onclick = () => { albumTab = t.dataset.t; drawAlbum(); });
 $('#albumDicht').onclick = () => closeCard('#album');
