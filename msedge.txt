@@ -1,0 +1,25 @@
+6 s: page is busy
+d3d11 ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11) parallel 1
+TITLE after 9087 ms q 2 s 1
+  program {"n":23186,"inst":0,"ssr":1,"lite":0,"at":950,"ms":2863,"done":3813}
+  program {"n":23199,"inst":1,"ssr":1,"lite":0,"at":3837,"ms":2871,"done":6708}
+  program {"n":94,"inst":0,"ssr":0,"lite":0,"at":6715,"ms":12,"done":6727}
+  program {"n":107,"inst":1,"ssr":0,"lite":0,"at":6730,"ms":17,"done":6747}
+  program {"n":987,"inst":0,"ssr":0,"lite":0,"at":6751,"ms":20,"done":6771}
+  program {"n":1400,"inst":0,"ssr":0,"lite":0,"at":6776,"ms":30,"done":6806}
+  program {"n":215,"inst":0,"ssr":0,"lite":0,"at":6811,"ms":0,"done":6814}
+  program {"n":544,"inst":0,"ssr":0,"lite":0,"at":6815,"ms":10,"done":6825}
+  program {"n":1169,"inst":0,"ssr":0,"lite":0,"at":6829,"ms":33,"done":6861}
+  program {"n":280,"inst":0,"ssr":0,"lite":0,"at":6870,"ms":6,"done":6876}
+  program {"n":557,"inst":0,"ssr":0,"lite":0,"at":6879,"ms":10,"done":6889}
+  program {"n":1573,"inst":0,"ssr":0,"lite":0,"at":6893,"ms":29,"done":6921}
+  slow calls []
+16 s: page is busy
+END 71586 ms q 0 s 0.5 programs 14
+  program {"n":1169,"inst":0,"ssr":0,"lite":0,"at":6829,"ms":33,"done":6861}
+  program {"n":280,"inst":0,"ssr":0,"lite":0,"at":6870,"ms":6,"done":6876}
+  program {"n":557,"inst":0,"ssr":0,"lite":0,"at":6879,"ms":10,"done":6889}
+  program {"n":1573,"inst":0,"ssr":0,"lite":0,"at":6893,"ms":29,"done":6921}
+  program {"n":23174,"inst":0,"ssr":0,"lite":0,"at":13021,"ms":2838,"done":15861}
+  program {"n":23187,"inst":1,"ssr":0,"lite":0,"at":15887,"ms":2944,"done":18831}
+  slow calls ["shader 2440: 300","shader 23174: 911"]
