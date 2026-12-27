@@ -7,7 +7,7 @@ const AU = (() => {
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12), rnd = (a, b) => a + Math.random() * (b - a);
   function setup(ctx) {
     AC = ctx; comp = AC.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .18; out = AC.createGain(); out.gain.value = 1.5; const lim = AC.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 2; lim.ratio.value = 18; lim.attack.value = .002; lim.release.value = .09; comp.connect(out); out.connect(lim); lim.connect(AC.destination);
-    mus = AC.createGain(); mus.gain.value = on.m ? .42 : 0; mus.connect(comp); sfx = AC.createGain(); sfx.gain.value = on.s ? 1.2 : 0; sfx.connect(comp); amb = AC.createGain(); amb.gain.value = on.s ? 1 : 0; amb.connect(comp);
+    mus = AC.createGain(); mus.gain.value = on.m ? .3 : 0; mus.connect(comp); sfx = AC.createGain(); sfx.gain.value = on.s ? 1.2 : 0; sfx.connect(comp); amb = AC.createGain(); amb.gain.value = on.s ? 1 : 0; amb.connect(comp);
     NB = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const d = NB.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1;
   }
   function unlock() { if (!AX) return; if (!AC) { try { setup(new AX({ latencyHint: 'interactive' })); } catch (e) { return; } } if (AC.state !== 'running') AC.resume().catch(() => {}); if (song && !timer) run(); }
@@ -64,7 +64,7 @@ const AU = (() => {
   for (const s of Object.values(SONGS)) for (const k of ['A', 'B']) s[k] = s[k].split(' ');
   const deg = (S, d, oct = 0) => { const n = S.sc.length, i = d - 8, o = Math.floor(i / n), k = ((i % n) + n) % n; return S.key + (S.up || 0) + S.sc[k] + 12 * (o + oct); };
   const chord = (S, c) => { const r = c - 7 > 0 ? c - 7 : c; return [r, r + 2, r + 4].map(d => { let m = deg(S, d + 7, 0); while (m > S.key + 14) m -= 12; while (m < S.key - 3) m += 12; return mtof(m); }); };
-  function play(id) { const S = SONGS[id]; if (!S) return stop(); if (song && song.id === id) return; song = { id, S: { ...S, up: 0 }, i: 0, t: 0, rate: 1, lay: 0, bar: 0 }; if (AC) { song.t = now() + .08; if (on.m) { mus.gain.cancelScheduledValues(now()); mus.gain.setValueAtTime(.0001, now()); mus.gain.linearRampToValueAtTime(.42 * duck, now() + .5); } run(); } }
+  function play(id) { const S = SONGS[id]; if (!S) return stop(); if (song && song.id === id) return; song = { id, S: { ...S, up: 0 }, i: 0, t: 0, rate: 1, lay: 0, bar: 0 }; if (AC) { song.t = now() + .08; if (on.m) { mus.gain.cancelScheduledValues(now()); mus.gain.setValueAtTime(.0001, now()); mus.gain.linearRampToValueAtTime(.3 * duck, now() + .5); } run(); } }
   function run() { if (timer || !AC || !song) return; song.t = Math.max(song.t, now() + .06); timer = setInterval(tick, 60); }
   function stop() { song = null; if (timer) { clearInterval(timer); timer = 0; } if (AC && on.m) { const t = now(); mus.gain.cancelScheduledValues(t); mus.gain.setValueAtTime(mus.gain.value, t); mus.gain.linearRampToValueAtTime(.0001, t + .25); } }
   function tick() { if (!song || !AC || AC.state !== 'running') return; if (song.t < now() - .3) song.t = now() + .05; while (song && song.t < now() + .22) { step(song, song.t); const S = song.S, d = 60 / (S.bpm * song.rate) / 4, sw = S.sw || 0; song.t += d * (song.i % 2 ? 1 - sw : 1 + sw); song.i++; } }
@@ -89,15 +89,15 @@ const AU = (() => {
     (t, v) => { for (let k = 0; k < 14; k++) { const q = 3.6 * (1 - Math.pow(1 - k / 14, .62)); osc('sine', 110, 50, t + q, .16, v * (.4 + k * .035), amb); } noise(t + .4, 3, v * .4, amb, { f0: 500, f1: 1700, q: .5, a: 2.4 }); choir(mtof(59), t + 3.5, .7, v * .5); claps(t + 3.5, v); }
   ];
   const chant = (v = 1, k) => { if (live()) CHANTS[k ?? Math.floor(Math.random() * CHANTS.length)](now() + .05, v * .55); };
-  function vol(m, s) { on.m = m; on.s = s; if (!AC) return; const t = now(); mus.gain.cancelScheduledValues(t); mus.gain.setTargetAtTime(m ? .42 * duck : 0, t, .05); sfx.gain.setTargetAtTime(s ? 1.2 : 0, t, .03); amb.gain.setTargetAtTime(s ? 1 : 0, t, .03); }
-  return { unlock, vol, crowd, chant, duck(v) { duck = v; if (AC && on.m) mus.gain.setTargetAtTime(.42 * v, now(), .1); }, music: id => id === null ? stop() : play(id), rate(r) { if (song) song.rate = r; }, layer(v) { if (song) song.lay = v; }, pause(p) { if (!AC) return; if (p) AC.suspend().catch(() => {}); else AC.resume().catch(() => {}); }, get id() { return song && song.id; }, SONGS, CHANTS, on,
+  function vol(m, s) { on.m = m; on.s = s; if (!AC) return; const t = now(); mus.gain.cancelScheduledValues(t); mus.gain.setTargetAtTime(m ? .3 * duck : 0, t, .05); sfx.gain.setTargetAtTime(s ? 1.2 : 0, t, .03); amb.gain.setTargetAtTime(s ? 1 : 0, t, .03); }
+  return { unlock, vol, crowd, chant, duck(v) { duck = v; if (AC && on.m) mus.gain.setTargetAtTime(.3 * v, now(), .1); }, music: id => id === null ? stop() : play(id), rate(r) { if (song) song.rate = r; }, layer(v) { if (song) song.lay = v; }, pause(p) { if (!AC) return; if (p) AC.suspend().catch(() => {}); else AC.resume().catch(() => {}); }, get id() { return song && song.id; }, SONGS, CHANTS, on,
     // little building blocks for the rest of the game (times in seconds from now)
-    o(type, f0, f1, d, v, t = 0, q) { if (live()) osc(type, f0, f1, now() + .001 + t, d, v, sfx, q); }, n(d, v, f0, f1, t = 0, q = {}) { if (live()) noise(now() + .001 + t, d, v, sfx, { f0, f1, ...q }); }, a(d, v, f0, f1, t = 0, q = {}) { if (live()) noise(now() + .001 + t, d, v, amb, { f0, f1, ...q }); }, I, mtof, get mus() { return mus; },
+    k: 1, o(type, f0, f1, d, v, t = 0, q) { if (live()) osc(type, f0, f1, now() + .001 + t, d, v * this.k, sfx, q); }, n(d, v, f0, f1, t = 0, q = {}) { if (live()) noise(now() + .001 + t, d, v * this.k, sfx, { f0, f1, ...q }); }, a(d, v, f0, f1, t = 0, q = {}) { if (live()) noise(now() + .001 + t, d, v * this.k, amb, { f0, f1, ...q }); }, I, mtof, get mus() { return mus; },
     async offline(sec, f) { const C = new OfflineAudioContext(2, 44100 * sec, 44100); setup(C); f({ step, SONGS, CHANTS, crowd }); return C.startRendering(); } };
 })();
 const tone = (f0, f1, dur, type = 'sine', vol = .15, delay = 0, vib = 0) => AU.o(type, f0, f1, dur, vol, delay, vib ? { vib: f0 * .06, vr: vib } : undefined), noise = (dur, vol = .2, f0 = 900, f1 = 1400, delay = 0, q = .7) => AU.n(dur, vol, f0, f1, delay, { q });
 const SND = {
-  kick(p = 1) { AU.o('sine', 210, 62, .13, .5 * p, 0, { ft: .6 }); AU.o('triangle', 330, 120, .06, .22 * p); AU.n(.05, .26 * p, 2600, 900); AU.n(.16, .07 * p, 500, 240, .01); },
+  kick(p = 1) { AU.o('sine', 200, 54, .2, .8 * p, 0, { ft: .5, s: .015 }); AU.o('triangle', 340, 110, .08, .4 * p); AU.n(.045, .7 * p, 2300, 800, 0, { q: .6 }); AU.n(.16, .4 * p, 480, 220, .008, { q: .6 }); },
   tap() { AU.o('sine', 260, 130, .08, .24); AU.n(.03, .1, 1900, 900); },
   net() { AU.n(.3, .2, 4200, 1500, 0, { q: .5 }); AU.n(.42, .1, 1500, 500, .06, { q: .4 }); for (let k = 0; k < 5; k++) AU.n(.03, .06, 5200, 3000, .04 + k * .05, { q: 3 }); },
   post() { for (const [f, v] of [[1180, .2], [1874, .12], [2790, .08], [3960, .04]]) AU.o('sine', f, f * .995, .9, v); AU.n(.04, .3, 2400, 1500); },
@@ -125,3 +125,6 @@ const SND = {
   crunch() { for (let k = 0; k < 4; k++) AU.n(.04, .24, 2400 + k * 500, 1600, k * .06, { q: 1.4 }); },
   spray() { AU.n(1.6, .24, 2600, 3400, 0, { q: .4, a: .06, s: .7 }); }, photo() { AU.n(.03, .3, 3200, 2600, 0, { q: 2 }); AU.n(.05, .24, 1900, 1500, .09, { q: 2 }); }, train() { for (const f of [392, 494, 587]) AU.o('square', f, 0, .3, .035, 0, { lp: 1500, s: .25 }); for (const f of [330, 440, 523]) AU.o('square', f, 0, .5, .035, .42, { lp: 1500, s: .4 }); }, horn() { for (const d of [0, .2, .4]) for (const f of [466, 587, 698]) AU.o('sawtooth', f, 0, .12, .07, d, { lp: 2000, s: d > .3 ? .6 : .06 }); }
 };
+/* every effect as loud as it should be */
+const LV = { kick: 4.63, tap: 6.48, net: 2.87, post: 0.99, cheer: 0.92, ooh: 1.75, whistle: 0.81, star: 0.92, coin: 1.84, good: 0.77, bad: 1.12, win: 0.99, jump: 5.24, boing: 1.03, bonk: 3.48, buy: 0.87, burp: 1.29, brr: 1.87, bark: 1.22, meow: 2.32, squawk: 1.87, ring: 1.01, bell: 0.73, splash: 2.72, pop: 5.33, coo: 0.75, quack: 1.44, flap: 1.29, jingle: 1.22, honk: 0.81, engine: 1.54, beep: 1.63, slide: 1.1, dance: 0.73, oink: 1.14, blub: 1.04, boom: 2.44, wrong: 1.06, step: 13.88, tin: 6.48, crash: 1.16, wood: 7.73, glass: 1.12, crunch: 1.2, spray: 0.57, photo: 2.16, train: 1.14, horn: 1.03 };
+for (const n in SND) { const f = SND[n], k = LV[n] || 1; SND[n] = (...a) => { AU.k = k; try { return f(...a); } finally { AU.k = 1; } }; }

@@ -194,13 +194,13 @@ function drawRoom() {
     if (S.home === 'villa' || S.home === 'castle') { for (let k = 0; k < 6; k++) { const a = time * (.5 + k * .11) * (R.fish > 0 ? 2.6 : 1) + k * 1.6, dx = Math.cos(a); E.draw(FISHES[k % 3], L(.4 + Math.sin(a) * .78, 1.25 + (k % 4) * .17 + Math.sin(time * 1.3 + k) * .03, B + .55 + Math.cos(a * 2 + k) * .16, 0, dx > 0 ? 0 : Math.PI, Math.sin(time * 5 + k) * .06, .9), { noSh: true }); } if (Math.random() < .12) PT.add({ p: [o[0] + rr(-.4, 1.2), 1.15, o[2] + B + .7], v: [0, .35, 0], k: 3, c: [.8, .95, 1], a: .8, s0: .035, s1: .05, life: 2.2 }); }
     const g = R.goal, GM = L(g.x - .02, 0, g.z); E.draw(roomGoalM, GM, OL); ROOMNET.draw(GM); const b = R.ball; E.draw(ballM, X(L(b.p[0], b.p[1], b.p[2]), T(0, 0, 0, b.rx, 0, b.rz, BR)), OL);
   }
-  if (R.crown > 0 && KIDHEAD) E.draw(crownM, X(KIDHEAD, T(0, .78, -.03, -.08)), OL);
-  if (GUM.t > 0 && KIDHEAD) { const u = 1 - GUM.t / GUM.n, s = .03 + .24 * Math.min(1, u * 1.15); E.draw(gumM, X(KIDHEAD, T(0, .2, .36 + s, 0, 0, 0, s)), OL); }
+  if (R.crown > 0 && MEHEAD) E.draw(crownM, X(MEHEAD, T(0, .78, -.03, -.08)), OL);
+  if (GUM.t > 0 && MEHEAD) { const u = 1 - GUM.t / GUM.n, s = .03 + .24 * Math.min(1, u * 1.15); E.draw(gumM, X(MEHEAD, T(0, .2, .36 + s, 0, 0, 0, s)), OL); }
 }
 // a gum bubble that grows… and pops
 const GUM = { t: 0, n: 2.4 };
 function gumball() { if (S.coins < 1) { SND.bad(); say('I need 1 coin…', 'me', 2); return; } if (GUM.t > 0) return; S.coins--; save(); hud(); SND.coin(); GUM.t = GUM.n; setTimeout(() => SND.blub(), 500); }
-XTICK_.push(dt => { if (GUM.t > 0 && (GUM.t -= dt) <= 0) { SND.pop(); const p = KIDHEAD ? [KIDHEAD[12], KIDHEAD[13] + .3, KIDHEAD[14] + .3] : mePos(); for (let k = 0; k < 16; k++) PT.add({ p, v: [rr(-2, 2), rr(-.5, 2.4), rr(-2, 2)], k: 1, c: [1, .45, .7], s0: .05, life: .6, gr: 6 }); say(pick(['POP! 🫧', 'Oops… it\'s in my hair! 😅', 'World record bubble!']), 'me', 2); } });
+XTICK_.push(dt => { if (GUM.t > 0 && (GUM.t -= dt) <= 0) { SND.pop(); const p = MEHEAD ? [MEHEAD[12], MEHEAD[13] + .3, MEHEAD[14] + .3] : mePos(); for (let k = 0; k < 16; k++) PT.add({ p, v: [rr(-2, 2), rr(-.5, 2.4), rr(-2, 2)], k: 1, c: [1, .45, .7], s0: .05, life: .6, gr: 6 }); say(pick(['POP! 🫧', 'Oops… it\'s in my hair! 😅', 'World record bubble!']), 'me', 2); } });
 function kicker() { const Q = mathQ(lvl()); SND.tap(); let n = 0; const t = setInterval(() => { SND.tap(); if (++n > 5) clearInterval(t); }, 170);
   vraagQ('<h3>⚽ Table football</h3><p>Answer fast and score!</p>', Q, ok => { closeCard('#vraagK'); if (ok) { SND.cheer(); gain(1, 0, mePos()); burst(mePos(), 24); PLY.dance = 2; say(pick(['Tock… GOAL! ⚽', 'Unbeatable at the table!', 'Did you see that spin?!']), 'me', 2); } }); }
 const TUNES = [[659, 587, 523, 587, 659, 659, 659], [523, 523, 784, 784, 880, 880, 784], [659, 659, 698, 784, 784, 698, 659, 587, 523]];

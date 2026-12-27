@@ -40,6 +40,7 @@ async function checkBuy() { if (!NP) return; try { const { purchases } = await N
 function openSlot(why) {
   $('#slotTitel').textContent = '🏆 Unlock the whole career!'; $('#slotMsg').textContent = ''; $('#slotCode').hidden = true;
   $('#slotTekst').innerHTML = `${why ? esc(why) + '<br>' : ''}Play for <b>Royal Diamonds, Atlético Sol, London Lightning</b> and the <b>World Stars</b>, live in a <b>villa with a pool slide</b> or a <b>football castle</b>, drive a <b>race car</b>, fly a <b>helicopter</b> and wear all the <b>fun kits</b>. One-time purchase, no ads.`;
+  $('#slotPic').innerHTML = ['home/villa', 'home/castle', 'ride/car', 'ride/heli', 'pet/parrot'].map(q => `<img alt="" ${thingPic(...q.split('/'))}>`).join('') + CLUBS.slice(2).map(c => `<img class="w" alt="" src="${crestUrl(c)}">`).join('');
   openCard('#slot');
 }
 function bought() { unlockAll(); closeCard('#slot'); SND.win(); banner('Everything unlocked! 🏆', 'All clubs, homes, rides and kits'); hud(); }
@@ -63,7 +64,7 @@ function pic(key, make) { if (!PICS[key] && !PICQ.some(q => q[0] === key)) PICQ.
 function setPic(im, key, make) { im.dataset.pic = key; if (PICS[key]) im.src = PICS[key]; else pic(key, make); }
 function picTick() { const t0 = performance.now(); while (PICQ.length && performance.now() - t0 < 12) { const [k, f] = PICQ.shift(); PICS[k] = f().toDataURL(); document.querySelectorAll('[data-pic]').forEach(m => { if (m.dataset.pic === k) { m.src = PICS[k]; m.classList.add('pop'); } }); } }
 const esc_ = s => String(s).replace(/[^A-Za-z0-9 _-]/g, '');
-const kidPic = (look, back, name, num, size) => [`${look.hat || ''}${look.huid}-${look.haar}-${look.hk}-${look.kit}-${look.g}-${look.acc}-${back ? 1 : 0}-${esc_(name)}-${num}-${size}`, () => E.icon(() => drawKid(look, { M: T(0, 0, 0, 0, back ? Math.PI + .3 : -.3, 0), t: 1, anim: 'sta', name, num }), { eye: [0, 1.1, 3.5], at: [0, look.hat ? 1.0 : .84, 0], fov: look.hat ? .68 : .58, near: .1, far: 50, focus: [0, .6, 0], size: 3 }, ENVI, size)];
+const kidPic = (look, back, name, num, size) => [`${look.hat || ''}${look.huid}-${look.haar}-${look.hk}-${look.kit}-${look.g}-${look.acc}-${back ? 1 : 0}-${esc_(name)}-${num}-${size}`, () => E.icon(() => drawKid(look, { M: T(0, 0, 0, 0, back ? Math.PI + .3 : -.3, 0), t: 1, anim: 'sta', name, num }), { eye: [0, 1.1, 3.5], at: [0, look.hat ? 1.08 : .84, 0], fov: look.hat ? .8 : .58, near: .1, far: 50, focus: [0, .6, 0], size: 3 }, ENVI, size)];
 // a hat on George's head
 const hatPic = (id, size = 180) => { const L = { ...myLook(), hat: id }; return pic(`hat_${id}_${L.huid}${L.haar}${L.hk}${L.g}${L.kit}${size}`, () => E.icon(() => drawKid(L, { M: T(0, 0, 0, 0, .32, 0), t: 1, anim: 'sta', mood: 'lach', name: '', num: '' }), { eye: [0, 1.62, 2.7], at: [0, 1.46, 0], fov: .62, near: .1, far: 50, focus: [0, .9, 0], size: 3 }, ENVI, size)); };
 const portrait = (look, back, name = S.name, num = S.num, size = 220) => pic(...kidPic(look, back, name, num, size));

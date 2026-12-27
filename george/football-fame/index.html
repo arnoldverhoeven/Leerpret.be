@@ -284,6 +284,10 @@ button.pil{pointer-events:auto;cursor:pointer}
 .sticker b img{width:52px;height:52px;object-fit:contain;display:block;margin:0 auto;mix-blend-mode:multiply}
 @media (max-width:460px){#kast .tabs{gap:5px}#kast .tab{font-size:14px;padding:8px 2px}}
 @media (max-height:540px){.duel img{width:60px;height:70px}.duel div{font-size:16px}.prijs img{width:76px;height:76px}}
+#slotPic{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 6px;background:radial-gradient(circle at 50% 40%,#fff,#d9efff 80%);border-radius:18px;padding:6px 4px;margin:6px 0}#slotPic img{width:76px;height:76px;object-fit:contain;mix-blend-mode:multiply}#slotPic img.w{width:34px;height:40px;mix-blend-mode:normal}
+@media (min-width:720px){#slot{width:min(660px,calc(100vw - 24px))}}
+@media (max-height:540px){#slotPic img{width:54px;height:54px}#slotPic img.w{width:26px;height:31px}#slotPic{padding:3px;margin:3px 0}#slotTekst{font-size:14px;line-height:1.25;margin:3px 0}#slotKoop{min-height:42px!important;font-size:19px!important}}
+@media (max-width:460px){#slotPic img{width:56px;height:56px}#slotPic img.w{width:30px;height:35px}}
 </style>
 </head>
 <body>
@@ -325,6 +329,7 @@ button.pil{pointer-events:auto;cursor:pointer}
 
 <div id="slot" class="kaart" hidden>
   <h3 id="slotTitel"></h3>
+  <div id="slotPic"></div>
   <p id="slotTekst"></p>
   <button class="knop groot" id="slotKoop" style="width:100%;font-size:24px">🏆 Unlock everything</button>
   <p id="slotMsg" class="fout" style="min-height:1.2em;margin:6px 0 0"></p>

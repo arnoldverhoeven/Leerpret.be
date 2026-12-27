@@ -153,7 +153,7 @@ function bouwGezichten() {
 bouwGezichten();
 const brollyM = c => once('brolly' + c, b => { tubeAt(b, [0, -.1, 0], [0, 1.25, 0], .016, '#d8dde6', MT.metal, 6); b.add(G.torus(.06, .016, Math.PI, TAU, 12, 5), T(-.06, -.1, 0), '#5a3a24', MT.gloss); for (let k = 0; k < 8; k++) b.add(G.sheet((u, v) => { const a = (k + v) / 8 * TAU, r = u * .78, dip = u > .9 ? Math.sin(v * Math.PI) * .05 : 0; return [Math.cos(a) * r, 1.24 - u * u * .3 + dip, Math.sin(a) * r]; }, 5, 4, .02), T(), k % 2 ? '#ffffff' : c, MT.cloth); b.add(SPHt, T(0, 1.29, 0, 0, 0, 0, .035), '#ffc51f', MT.metal); });
 const cameraM = mk(b => { b.add(G.rbox(.24, .17, .12, .03, 2), T(), '#22242c', MT.gloss); b.add(G.cyl(.065, .075, .13, 14), T(0, 0, .12, Math.PI / 2), '#3a3f4e', MT.metal); b.add(G.puck(.055, .02, .01, 14), T(0, 0, .19, Math.PI / 2), '#8fd4ff', MT.ice); b.add(G.rbox(.09, .06, .07, .02, 1), T(0, .11, 0), '#d8dde6', MT.metal); });
-let KIDHAND = null, KIDHAND2 = null, KIDHEAD = null;
+let KIDHAND = null, KIDHAND2 = null, KIDHEAD = null, MEHEAD = null;
 const KIDMESH = {};
 const lookKey = l => `${l.huid}-${l.haar}-${l.hk}-${l.kit}-${l.acc || 'none'}${l.nb && kitOf(l.kit).gl ? '-n' : ''}`;
 const kidMesh = (l, gold) => { const k = (gold ? 'g' : '') + lookKey(l); return KIDMESH[k] || (KIDMESH[k] = kidMeshes(l, gold)); };

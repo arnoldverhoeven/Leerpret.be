@@ -88,7 +88,7 @@ function drawMe() {
   if (PLY.nap > 0) { M = X(T(p[0], .78, p[2], 0, 0, 0, 1.15), T(0, 0, 0, -Math.PI / 2, 0, 0)); anim = 'sta'; }
   if (PLY.sit > 0 && !R) M = X(M, T(0, (ROOM ? .22 : 0) + (PLY.hs || 0) / 1.15, 0));
   const jam = (WX === 'rain' && PLY.mv < .1 && !MG && !ROOM && !R && anim === 'sta');
-  drawKid(MG && MG.kind === 'save' ? { ...myLook(), kit: 'gk' } : myLook(), { M, t: time, anim, ph: PLY.ph, hold: !!HELD, k: PLY.kick > 0 ? 1 - PLY.kick : PLY.k, name: S.name, num: S.num, mood: dizzy > 0 || PLY.freeze > 0 ? 'oh' : PLY.mood || null, dizzy: dizzy > 0, brolly: jam ? '#e3262b' : null });
+  drawKid(MG && MG.kind === 'save' ? { ...myLook(), kit: 'gk' } : myLook(), { M, t: time, anim, ph: PLY.ph, hold: !!HELD, k: PLY.kick > 0 ? 1 - PLY.kick : PLY.k, name: S.name, num: S.num, mood: dizzy > 0 || PLY.freeze > 0 ? 'oh' : PLY.mood || null, dizzy: dizzy > 0, brolly: jam ? '#e3262b' : null }); MEHEAD = KIDHEAD;
   if (HELD && KIDHAND) { const hm = { cone: iceConeM, waffle: waffleM, banana: bananaM, box: boxHeldM, fries: friesHeldM, flowers: flowersHeldM }[HELD.m]; const up = HELD.m === 'cone' || HELD.m === 'fries' || HELD.m === 'flowers'; E.draw(hm, X(KIDHAND, T(0, up ? .1 : .04, .05, HELD.m === 'waffle' ? 1.2 : up ? .85 : 0, 0, 0, 1.3)), OL); }
   if (PLY.nap > 0) for (let k = 0; k < 3; k++) { const u = (time * .5 + k / 3) % 1; E.draw(QUADM, T(p[0] + u * .6, 1.3 + u * 1.2, p[2] - .6, 0, 0, 0, .35 + u * .2, .35 + u * .2, 1), { tex: rtex('zzz', () => textTex(['Z'], { w: 128, h: 128, fs: 110, c: '#2f80e0' })), alpha: 1 - u, noSh: true }); }
   if (PLY.wet > 0 && Math.random() < .5) PT.add({ p: [p[0] + rr(-.3, .3), p[1] + rr(.5, 1.7), p[2] + rr(-.3, .3)], v: [0, -.5, 0], k: 1, c: [.7, .88, 1], s0: .035, life: .5, gr: 6, a: .9 });
@@ -191,10 +191,13 @@ function camera(dt) {
 // the title: George and his friends on the centre spot, the full stand behind them
 function titleCam() { const a = Math.sin(time * .16) * .3, tall = innerWidth < innerHeight, r = tall ? 9.6 : 9.2, z0 = PC[1] + 4; return [[Math.sin(a) * r, (tall ? 2.3 : 1.75) + Math.sin(time * .21) * .15, z0 + Math.cos(a) * r], [0, tall ? 1.5 : 1.12, z0], tall ? .92 : .6]; }
 const TPAL = [{ x: 2.05, z: -.1, l: { huid: 3, haar: 'krullen', hk: 0, kit: 'away' }, n: 'SAM', num: 7 }, { x: -3.75, z: -.7, l: { huid: 0, haar: 'paard', hk: 3, kit: 'hove', g: 1 }, n: 'LOTTE', num: 10 }, { x: 3.9, z: -.8, l: { huid: 1, haar: 'vlechten', hk: 1, kit: 'training', g: 1 }, n: 'NOOR', num: 4 }];
+// behind them: players of the other teams, each with the funny hat of their team
+const TRIV = [['gnome', -6.3, -3.1, 0, 3], ['duck', -3.8, -3.3, 2, 1], ['pretzel', -1.3, -3.6, 0, 4], ['lion', 1.4, -3.3, 1, 2], ['cactus', 4.05, -3.4, 2, 0], ['bee', 6.5, -3.1, 0, 2]].map(([h, x, z, huid, hk], k) => { const o = OPP.flat().find(q => q.hat === h); return { x, z, l: { huid, haar: k % 2 ? 'bob' : 'kort', hk, g: k % 2, kit: o.kit, hat: h } }; });
 function drawTitle() {
   const z0 = PC[1] + 4, c = time % 13, up = c > 9.4, th = time * 9 / TAU - .25, u = th - Math.floor(th), f = (n, x, z, yw = 0) => T(x, 0, z0 + z, 0, yw, 0, 1.15);
   if (up && c < 9.45) { ola(); burst([0, 2.2, z0], 26); }
   drawKid(myLook(), { M: f(0, 0, 0, Math.sin(time * .5) * .12), t: time, anim: up ? 'juich' : 'keepy', name: S.name, num: S.num, mood: 'lach' }); drawBall({ p: up ? [.8, BR + Math.abs(Math.sin((c - 9.4) * 3)) * 1.1 * Math.exp(-(c - 9.4) * .8), z0 + .3] : [.17, .42 + 4 * .5 * u * (1 - u), z0 + .5], rx: time * 5, rz: 0 });
+  for (const [k, q] of TRIV.entries()) drawKid(q.l, { M: f(k, q.x, q.z, -q.x * .07), t: time * .9 + k * 2.3, anim: up ? 'klap' : ['zwaai', 'sta', 'juich', 'klap', 'dans1', 'sta'][(k * 5 + Math.floor((time + k * 1.7) / 5)) % 6], name: '', num: '', mood: 'lach' });
   for (const [k, q] of TPAL.entries()) drawKid(q.l, { M: f(k + 1, q.x, q.z, -q.x * .09), t: time + k * 1.7, anim: up ? 'juich' : ['klap', 'zwaai', 'dans1'][(k + Math.floor(time / 6.5)) % 3], name: q.n, num: q.num, mood: 'lach' });
 }
 function drawAll(dt) {
