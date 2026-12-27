@@ -46,7 +46,7 @@ class Decor {
   b(x, z, layer = '') { const k = layer + '|' + this.key(x, z); let b = this.B.get(k); if (!b) this.B.set(k, b = new Build()); return b; }
   put(m, q, o = {}) { const c = o.cell || this.cell, k = (m.id || (m.id = ++Decor.n)) + '|' + Math.floor(q[0] / c) + ',' + Math.floor(q[2] / c) + '|' + (o.lod || 0); let g = this.In.get(k); if (!g) this.In.set(k, g = { m, l: [], o }); g.l.push(q); }
   add(m, o) { if (o) Object.assign(m, o); this.out.push(m); this.meshes.push(m); return m; }
-  done() { for (const [k, b] of this.B) { const m = b.mesh(), L = k.split('|')[0]; if (L === 'soft') m.noSh = 1; if (L === 'water') m.noSh = 1; if (L === 'glass') { m.noSh = 1; m.blend = 1; m.alpha = .35; } this.out.push(m); } for (const g of this.In.values()) this.out.push(E.inst(g.m, g.l, g.o.lod ? { ...g.o, lo: g.m.mkLow() } : g.o)); this.B.clear(); this.In.clear(); return this.out; }
+  done() { for (const [k, b] of this.B) { const m = b.mesh(), L = k.split('|')[0]; if (L === 'soft') m.noSh = 1; if (L === 'water') m.noSh = 1; if (L === 'glass') { m.noSh = 1; m.blend = 1; m.alpha = .35; } if (m.mx[1] - m.mn[1] < 15) m.cell = 1; this.out.push(m); } for (const g of this.In.values()) this.out.push(E.inst(g.m, g.l, g.o.lod ? { ...g.o, lo: g.m.mkLow() } : g.o)); this.B.clear(); this.In.clear(); return this.out; }
 }
 Decor.n = 0;
 

@@ -87,7 +87,7 @@ function karts() {
   KP.mouse = mk(b => { EL(b, 0, 0, 0, .1, .095, .12, '#b9c0d0'); EL(b, 0, -.02, .1, .05, .045, .07, '#dfe4ee'); EL(b, 0, -.005, .17, .02, .018, .018, '#ff7a9a', MT.gloss); for (const s of [-1, 1]) { EL(b, s * .085, .09, -.03, .065, .07, .022, '#b9c0d0'); EL(b, s * .085, .09, -.012, .042, .046, .016, '#ffb3c4'); EL(b, s * .042, .03, .095, .02, .026, .014, '#10121e', MT.gloss); EL(b, s * .046, .038, .106, .007, .007, .005, '#ffffff', MT.glow); for (const y of [-.01, -.03]) TUBE(b, [s * .03, y, .14], [s * .13, y * 1.6, .13], .003, .002, '#4a5060', MT.matte, 4); } });
 
   /* 5. A box of fries with mayonnaise */
-  K('fries', { name: 'Fry Flyer', em: '🍟', cost: 120, horn: 'crunch', wheel: ['plain', '#ffffff', '#e5392f'], seat: [0, .72, -.16], sw: [0, 1.12, .3], ex: [[.38, .5, -1.0], [-.38, .5, -1.0]], zF: .72, zB: -.66 }, b => {
+  K('fries', { ns: 1, name: 'Fry Flyer', em: '🍟', cost: 120, horn: 'crunch', wheel: ['plain', '#ffffff', '#e5392f'], seat: [0, .72, -.16], sw: [0, 1.12, .3], ex: [[.38, .5, -1.0], [-.38, .5, -1.0]], zF: .72, zB: -.66 }, b => {
     const R = '#e5282f'; axle(b, .72, .36); axle(b, -.66, .42);
     const box = G.sheet((u, v) => { const a = u * TAU, e = 2 / 5, c = Math.cos(a), s = Math.sin(a), x = Math.sign(c) * Math.pow(Math.abs(c), e), z = Math.sign(s) * Math.pow(Math.abs(s), e), k = .8 + v * .24; const top = z > 0 ? .92 - .16 * (1 - x * x) * z : 1.02 + .26 * (1 - x * x) * -z; return [x * .72 * k, .3 + v * (top - .3), z * .96 * k]; }, 56, 8, .045); b.add(box, T(), R, MT.gloss);
     b.add(G.rbox(1.18, .06, 1.56, .03), T(0, .33, 0), shade(R, -.25), MT.gloss); for (const s of [-1, 1]) for (let k = 0; k < 4; k++) { const z = -.54 + k * .36; BOX(b, .02, .44, .14, .008, s * (.695 + .0), .62, z, '#ffffff', MT.gloss, 0, 0, s * -.2); } badge(b, T(0, .6, .93, -.12), 'star', .2, '#ffd21f', '#ffffff');
@@ -98,7 +98,7 @@ function karts() {
   });
 
   /* 6. The royal toilet */
-  K('toilet', { name: 'Royal Flush', em: '🚽', cost: 160, horn: 'flush', wheel: ['gold', '#e5392f', '#ffd95a'], wr: .36, wrB: .44, seat: [0, .96, -.2], sw: [0, 1.34, .3], ex: [[.3, .5, -1.14], [-.3, .5, -1.14]] }, b => {
+  K('toilet', { ns: 1, name: 'Royal Flush', em: '🚽', cost: 160, horn: 'flush', wheel: ['gold', '#e5392f', '#ffd95a'], wr: .36, wrB: .44, seat: [0, .96, -.2], sw: [0, 1.34, .3], ex: [[.3, .5, -1.14], [-.3, .5, -1.14]] }, b => {
     const W = '#ffffff'; axle(b, .8, .36, .6, '#ffc51f'); axle(b, -.72, .44, .6, '#ffc51f');
     b.add(LOFT([[-.9, .3, .26, .56, 2.6], [-.5, .32, .26, .72, 2.5], [0, .36, .28, .8, 2.3], [.5, .34, .36, .84, 2.2], [.8, .16, .56, .82, 2]], 30), T(), W, MT.gloss); b.add(G.lathe([[.2, .1], [.36, .24], [.5, .5], [.56, .66], [.55, .72], [.5, .72], [.46, .62], [.3, .34], [0, .28]], 36), T(0, .28, .06, 0, 0, 0, 1, 1, 1.36), W, MT.gloss);
     b.add(G.torus(.45, .075, 0, TAU, 36, 10), T(0, 1.02, .04, Math.PI / 2, 0, 0, 1.02, 1.42, .7), '#7ec8f2', MT.gloss); b.add(G.disc(30), T(0, .92, .06, 0, 0, 0, .42, 1, .6), '#4fb8f0', MT.water);
@@ -118,7 +118,7 @@ function karts() {
   });
 
   /* 8. Bed */
-  K('bed', { name: 'Sleepy Sprinter', em: '🛏️', cost: 240, horn: 'alarm', wheel: ['wood', '#c98b4e', '#ffc51f'], seat: [0, .8, -.42], sw: [0, 1.2, .1], ex: [[.42, .5, -1.32], [-.42, .5, -1.32]], zF: .84, zB: -.82 }, b => {
+  K('bed', { ns: 1, name: 'Sleepy Sprinter', em: '🛏️', cost: 240, horn: 'alarm', wheel: ['wood', '#c98b4e', '#ffc51f'], seat: [0, .8, -.42], sw: [0, 1.2, .1], ex: [[.42, .5, -1.32], [-.42, .5, -1.32]], zF: .84, zB: -.82 }, b => {
     const W = '#a5683a'; axle(b, .84, .36); axle(b, -.82, .42); BOX(b, 1.24, .16, 2.3, .05, 0, .46, 0, W, MT.wood); BOX(b, 1.16, .26, 2.16, .11, 0, .64, .02, '#ffffff', MT.cloth);
     b.add(G.slab([[-.66, 0], [.66, 0], [.66, .66], [.5, .86], [.2, .94], [0, 1.06], [-.2, .94], [-.5, .86], [-.66, .66]], .12, .04, [0, .4]), T(0, .44, -1.16), W, MT.wood); b.add(G.heart(.15, .05), T(0, 1.18, -1.085), '#ff5a6a', MT.candy); for (const s of [-1, 1]) { b.add(G.lathe([[.07, 0], [.07, .7], [.05, .74], [.09, .82], [.06, .92], [0, .95]], 14), T(s * .66, .4, -1.16), W, MT.wood); b.add(G.lathe([[.065, 0], [.065, .34], [.05, .38], [.085, .45], [.055, .54], [0, .57]], 14), T(s * .64, .4, 1.14), W, MT.wood); } BOX(b, 1.24, .32, .1, .04, 0, .62, 1.14, W, MT.wood);
     b.add(G.warp(G.rbox(.92, .24, .44, .12, 4), (x, y, z) => [x, y * (1 + .25 * Math.cos(x * 3)), z]), T(0, .96, -.92, -.5), '#fff6fb', MT.cloth); const PC = ['#ff5a6a', '#ffd21f', '#38b6ff', '#4fdc8a', '#b46bff', '#ff8a1f']; const surf = (x, z) => { const u = clamp((z + .2) / 1.3, 0, 1); return .8 + .2 * Math.sin(u * 3.0) * (1 - x * x * .8) - (Math.abs(x) > .56 ? (Math.abs(x) - .56) * 2.6 : 0); };
@@ -127,7 +127,7 @@ function karts() {
   });
 
   /* 9. Rocket snail */
-  K('snail', { name: 'Rocket Snail', em: '🐌', cost: 280, horn: 'slurp', wheel: ['donut', '#ff7ab8', '#ffffff'], seat: [0, .74, .02], sw: [0, 1.14, .46], ex: [[.34, 1.28, -1.36], [-.34, 1.28, -1.36]] }, b => {
+  K('snail', { ns: 1, name: 'Rocket Snail', em: '🐌', cost: 280, horn: 'slurp', wheel: ['donut', '#ff7ab8', '#ffffff'], seat: [0, .74, .02], sw: [0, 1.14, .46], ex: [[.34, 1.28, -1.36], [-.34, 1.28, -1.36]] }, b => {
     const C = '#b8e04a', L = '#e9f7a8'; axle(b, .8, .36); axle(b, -.72, .42); b.add(LOFT([[-1.5, .04, .3, .4, 2], [-1.2, .28, .24, .48, 2.2], [-.6, .5, .22, .62, 2.4], [0, .56, .22, .72, 2.4], [.55, .5, .24, .82, 2.3], [.9, .4, .3, 1.02, 2.1], [1.12, .27, .5, 1.08, 2], [1.25, .08, .72, .92, 2]], 30), T(), C, MT.candy); b.add(LOFT([[-1.4, .1, .24, .32, 2.6], [-.6, .54, .2, .34, 3], [.4, .54, .2, .34, 3], [.9, .4, .24, .38, 3], [1.1, .14, .34, .46, 2]], 26), T(), L, MT.candy);
     for (const s of [-1, 1]) { PIPE(b, [[s * .13, .98, 1.02], [s * .2, 1.28, 1.08], [s * .24, 1.5, 1.06]], .045, C, MT.candy, 10); EL(b, s * .24, 1.58, 1.07, .12, .13, .12, '#ffffff', MT.gloss); EL(b, s * .245, 1.585, 1.155, .066, .075, .045, '#3a2a6a', MT.gloss); EL(b, s * .265, 1.62, 1.19, .02, .02, .01, '#ffffff', MT.glow); PIPE(b, [[s * .1, .78, 1.2], [s * .16, .7, 1.34], [s * .2, .7, 1.4]], .024, C, MT.candy, 8); } b.add(G.torus(.12, .02, Math.PI * 1.12, Math.PI * 1.88, 16, 6), T(0, .9, 1.2, -.3), '#4a6a10', MT.gloss); BLUSH(b, .2, .88, 1.14, .055);
     for (const s of [-1, 1]) { const q = []; for (let k = 0; k <= 44; k++) { const u = k / 44, a = u * TAU * 2.4 + .6, r = .6 * (1 - u * .9); q.push([s * (.05 + u * .22), 1.06 + Math.sin(a) * r, -.72 + Math.cos(a) * r]); } b.add(G.tube(q, u => .2 * (1 - u * .55), 10), T(), s > 0 ? '#ff8a3a' : '#ff8a3a', MT.gloss, null); const w = q.map(p => [p[0] + s * .17, p[1], p[2]]).filter((_, k) => k % 2 === 0); b.add(G.tube(w, u => .055 * (1 - u * .5), 8), T(), '#fff0c0', MT.gloss); } EL(b, 0, 1.06, -.72, .24, .62, .62, '#e86a20', MT.gloss);
@@ -143,7 +143,7 @@ function karts() {
   });
 
   /* 11. Grand piano */
-  K('piano', { name: 'Grand Racer', em: '🎹', cost: 360, horn: 'piano', wheel: ['gold', '#15182e', '#ffd95a'], wr: .34, wrB: .4, seat: [0, .86, -.24], sw: null, ex: [[.42, .6, -1.1], [-.42, .6, -1.1]] }, b => {
+  K('piano', { ns: 1, name: 'Grand Racer', em: '🎹', cost: 360, horn: 'piano', wheel: ['gold', '#15182e', '#ffd95a'], wr: .34, wrB: .4, seat: [0, .86, -.24], sw: null, ex: [[.42, .6, -1.1], [-.42, .6, -1.1]] }, b => {
     const K0 = '#1c1f38'; axle(b, .8, .34, .62, '#ffc51f'); axle(b, -.72, .4, .62, '#ffc51f'); const out = [[-.74, -1.0], [.74, -1.0], [.74, .2], [.7, .62], [.52, .98], [.2, 1.2], [-.2, 1.24], [-.5, 1.16], [-.68, .96], [-.74, .7]]; const sm = []; for (let k = 0; k < out.length; k++) { const a = out[k], c = out[(k + 1) % out.length]; sm.push(a, [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2]); } b.add(G.slab(sm, .46, .07), T(0, .66, 0, Math.PI / 2, 0, 0, 1, 1, -1), K0, MT.gloss); b.add(G.slab(sm.map(q => [q[0] * 1.015, q[1] * 1.012]), .06, .02), T(0, .78, 0, Math.PI / 2, 0, 0, 1, 1, -1), '#ffc51f', MT.metal);
     BOX(b, 1.3, .1, .42, .03, 0, .98, .34, K0, MT.gloss, -.1); for (let k = 0; k < 14; k++) BOX(b, .082, .05, .34, .012, -.585 + k * .09, 1.05, .33, '#fffdf4', MT.gloss, -.1); for (let k = 0; k < 13; k++) if (![2, 6, 9].includes(k)) BOX(b, .05, .06, .2, .012, -.54 + k * .09, 1.085, .4, '#15182a', MT.gloss, -.1); BOX(b, 1.36, .3, .07, .03, 0, 1.12, .56, K0, MT.gloss, .2); b.add(G.slab([[-.24, -.16], [.24, -.16], [.24, .16], [-.24, .16]], .015, .004), T(0, 1.34, .55, -.25), '#ffffff', MT.gloss); for (let k = 0; k < 4; k++) BOX(b, .4, .008, .01, .002, 0, 1.25 + k * .055, .545 - k * .014, '#5b657e', MT.matte, -.25);
     b.add(G.slab(sm.map(q => [q[0] * .98, q[1] * .5]), .05, .02), T(0, 1.5, -.92, -.42), K0, MT.gloss); TUBE(b, [.58, .92, -.72], [.6, 1.42, -.86], .018, .018, '#ffc51f', MT.metal, 8); for (const s of [-1, 1]) { TUBE(b, [s * .56, 1.1, .74], [s * .56, 1.34, .74], .02, .02, '#ffc51f', MT.metal, 8); b.add(G.puck(.07, .025, .01, 14), T(s * .56, 1.34, .74), '#ffc51f', MT.metal); TUBE(b, [s * .56, 1.35, .74], [s * .56, 1.53, .74], .03, .028, '#fff6e4', MT.candy, 10); EL(b, s * .56, 1.6, .74, .03, .06, .03, '#ffb01f', MT.glow); pipeEx(b, s * .42, .6, -1.12, '#ffc51f'); } BOX(b, .66, .14, .5, .06, 0, .84, -.3, '#c0202f', MT.cloth); badge(b, T(0, .68, 1.27, 0), '2', .17, '#1c1f38', '#ffd95a');
@@ -165,7 +165,7 @@ function drawKart(id, M, t, st = {}, who, o = {}) {
   if (k.sw) { P(STUUR.m, T(k.sw[0], k.sw[1], k.sw[2], -.62, 0, -(st.steer || 0) * 1.1)); }
   if (k.extra) k.extra(P, t, st);
   const S = X(B, T(k.seat[0], k.seat[1], k.seat[2])), s = { steer: st.steer || 0, boost: st.boost || 0, hit: st.hit || 0, air: st.air, cheer: st.cheer };
-  if (who) { if (who.look) drawKid(who.look, { M: X(S, T(0, -.4, 0)), t, anim: 'rijd', ...s, hat: who.hat, gog: !who.hat, scarf: true, wind: st.wind ?? 1.05, mood: st.mood, op }); else DR[who.id].draw(S, t, s); if (st.hit > 0) dizzyStars(X(S, T(0, -.4, 0)), t); }
+  if (who) { if (who.look) drawKid(who.look, { M: X(S, T(0, -.4, 0)), t, anim: 'rijd', ...s, hat: who.hat, gog: !who.hat, scarf: !k.ns, wind: st.wind ?? 1.05, mood: st.mood, op }); else DR[who.id].draw(S, t, s); if (st.hit > 0) dizzyStars(X(S, T(0, -.4, 0)), t); }
   return B;
 }
 const GW = {}, goldW = r => GW[r] || (GW[r] = WHEEL.gold('#e5392f', '#ffd95a', r));

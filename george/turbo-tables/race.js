@@ -13,7 +13,7 @@ const AIS = [['rexy', 'toilet'], ['bolt', 'bed'], ['blip', 'cheese'], ['moo', 'b
 class Race {
   /* o: { world: World, laps, cls: 0..2, humans: [{ look, hat, kart, gold, sums: {tables, div, facts}, name }], ai: n, mode: 'solo' | 'split' | 'net' | 'demo', ev(name, data) } */
   constructor(o) {
-    this.o = o; this.W = o.world; this.tr = o.world.tr; this.L = this.tr.L; this.laps = o.laps || 3; this.cls = SPEED[o.cls ?? 1]; this.t = 0; this.time = 0; this.go = false; this.ev = o.ev || (() => {}); this.R = []; this.fx = []; this.done = 0; this.slow = 1; this.G = this.W.gates.length; this.starT = this.W.stars.map(() => 0); this.disco = 0;
+    this.o = o; this.W = o.world; this.tr = o.world.tr; this.L = this.tr.L; this.laps = o.laps || 3; this.clsN = o.cls ?? 1; this.cls = SPEED[this.clsN]; this.t = 0; this.time = 0; this.go = false; this.ev = o.ev || (() => {}); this.R = []; this.fx = []; this.done = 0; this.slow = 1; this.G = this.W.gates.length; this.starT = this.W.stars.map(() => 0); this.disco = 0;
     const H = o.humans, order = o.aiList || AIS.slice().sort(() => Math.random() - .5), n = o.aiList ? o.aiList.length : o.ai ?? 5; const list = []; for (let i = 0; i < n; i++) list.push({ kind: 'ai', who: { id: order[i][0] }, kart: order[i][1], skill: 1 - i * .035 + Math.random() * .02, ox: (Math.random() - .5) * 1.4 });
     H.forEach((h, i) => { const r = { kind: h.net ? 'net' : 'me', pi: i, who: h.who || { look: h.look, hat: h.hat }, kart: h.kart, gold: h.gold, sums: h.sums, name: h.name, uid: h.uid }; const at = h.slot !== undefined ? h.slot : H.length > 1 ? i * 2 + 1 : Math.min(3, n); list.splice(at, 0, r); });
     list.forEach((r, i) => { this.R.push(Object.assign(r, { i, d: -5.5 - i * 3.3, x: (i % 2 ? 1 : -1) * 2.5, y: 0, v: 0, vx: 0, vy: 0, steer: 0, in: 0, boost: 0, bp: 0, hit: 0, slowT: 0, roll: 0, yaw: 0, lean: 0, pitch: 0, sq: 1, sqv: 0, bob: 0, combo: 0, streak: 0, best: 0, ok: 0, bad: 0, wrong: [], stars: 0, power: null, eff: {}, drift: 0, gi: 0, fin: 0, tl: [], tR: [], sz: 1, tx: 0, wob: Math.random() * 9, lane: 1, sumT: 0 })); });
@@ -21,7 +21,7 @@ class Race {
     this.demo = !this.me.length; this.cams = (this.demo ? this.R.slice(0, 1) : this.me).map((r, i) => ({ r, id: i + 1, s: r.d, x: r.x, y: 0, fov: 1.12, sh: 0, roll: 0, up: [0, 1, 0] })); this.rank();
   }
   // ---------- sums ----------
-  newSum(r) { r.sum = SUM.make(r.sums); r.sumT = this.time; r.ans = null; this.ev('sum', r); }
+  newSum(r) { r.sum = SUM.make(r.sums); r.lvl = SUM.st(r.sums.facts, r.sum.t, r.sum.n); r.sumT = this.time; r.ans = null; this.ev('sum', r); }
   gateD(gi) { return Math.floor(gi / this.G) * this.L + this.W.gates[gi % this.G].s; }
   gold(gi) { return gi % this.G === this.G - 1; }
   laneX(r, l, w) { return (l - 1) * w * .64; }
@@ -65,7 +65,7 @@ class Race {
   stepOne(r, dt, lead) {
     const tr = this.tr, a = tr.at(r.d), w = a.w - .95, e = r.eff, s = tr.wrap(r.d); for (const k in e) if (e[k] > 0) { e[k] -= dt; if (e[k] <= 0) { e[k] = 0; this.ev('effend', { r, k }); } }
     r.boost = Math.max(0, r.boost - dt); r.slowT = Math.max(0, r.slowT - dt); r.hit = Math.max(0, r.hit - dt); r.bf = damp(r.bf || 0, r.boost > 0 ? 1 : 0, 9, dt); r.sz = damp(r.sz, e.mega > 0 ? 1.95 : 1, 6, dt);
-    let vt = 0; if (this.go || r.fin) { let base = this.cls.v; if (r.kind === 'ai') { const gap = lead - r.d; base *= this.cls.ai * (.985 + r.skill * .015) * (1 + clamp(gap / 170, -.13, .17)) * (1 + Math.sin(this.t * .23 + r.wob) * .012); if (r.d < 40) base *= 1; } vt = base + (r.boost > 0 ? r.bp : 0) - (r.slowT > 0 ? base * .52 : 0); if (e.dance > 0) vt *= .5; if (e.chicken > 0) vt *= .66; if (e.snail > 0) vt *= .5; if (e.mega > 0) vt += 3; if (r.fin) vt = 17; vt -= a.sl * 5; }
+    let vt = 0; if (this.go || r.fin) { let base = this.cls.v; if (r.kind === 'ai') { const gap = lead - r.d; base *= this.cls.ai * (.985 + r.skill * .015) * (1 + clamp(gap / 150, -.15, .25)) * (1 + Math.sin(this.t * .23 + r.wob) * .012); } else if (r.kind === 'me' && this.clsN < 2 && r.lvl < 2 && this.go) { const g = this.gateD(r.gi) - r.d; base *= g > 6 && g < 95 ? (this.clsN ? .9 : .8) : .95; /* a sum you do not know yet: a little more time to think */ } vt = base + (r.boost > 0 ? r.bp : 0) - (r.slowT > 0 ? base * .52 : 0); if (e.dance > 0) vt *= .5; if (e.chicken > 0) vt *= .66; if (e.snail > 0) vt *= .5; if (e.mega > 0) vt += 3; if (r.fin) vt = 17; vt -= a.sl * 5; }
     r.v += (vt - r.v) * (1 - Math.exp(-(vt > r.v ? (r.boost > 0 ? 4.2 : 1.55) : 2.1) * dt));
     // steering
     let st = r.in; if (r.kind === 'ai' || r.fin || this.auto) st = this.aiSteer(r, a, w, dt); if (e.dance > 0) st = Math.sin(this.t * 6) * .5; r.steer = damp(r.steer, st, 11, dt); const vl = r.steer * (7.5 + r.v * .16) * (r.y > .3 ? .75 : 1); r.vx = damp(r.vx, vl, r.y > .3 ? 4 : 8, dt); r.x += (r.vx - a.k * r.v * r.v * .042) * dt;
@@ -128,7 +128,7 @@ class Race {
   // ---------- drawing ----------
   draw(t) {
     const W = this.W, c0 = this.cams[0]; W.camP = c0 && c0.eye; for (const r of this.R) { E.grp = r.i + 1; r.M = this.mat(r); const e = r.eff, st = { steer: r.steer, roll: r.roll, boost: r.boost > 0 ? 1 : 0, hit: r.hit, air: r.y > .5 && !r.fin, cheer: r.fin || e.dance > 0, sq: r.sq, lean: r.lean, bob: r.bob }; const who = e.chicken > 0 ? { id: 'kip' } : r.who; drawKart(r.kart, r.M, t + r.wob, st, who, { gold: r.gold }); if (e.rocket > 0) this.drawRocket(r, t); if (e.bubble > 0) { const p = this.pt(r, 2.0); E.draw(BUB(), T(p[0], p[1], p[2], t * .7, t * .5, 0, 2.05 + Math.sin(t * 5) * .06, 2.05 - Math.sin(t * 5) * .06, 2.05), { alpha: .3, noSh: true, z: -1 }); } if (e.cream > 0) E.draw(cream(1), X(r.M, T(0, 2.0, -.15, 0, t, 0, .42)), OLt);
-      if (r.name && r.kind !== 'ai' && this.hum.length > 1) for (const c of this.cams) if (c.r !== r && !c.r.fin && Math.abs(r.d - c.r.d) < 90) sprite(txt(r.name, { w: 512, h: 96, size: 62, st: '#14204a', rim: .24 }), this.pt(r, 2.9 * r.sz), .62, c, { only: c.id });
+      if (r.name && r.kind !== 'ai' && this.hum.length > 1) for (const c of this.cams) { if (c.r === r || c.r.fin && c.r.kind === 'me' || Math.abs(r.d - c.r.d) > 90) continue; const p = this.pt(r, 2.9 * r.sz), q = c.eye ? V.dist(p, c.eye) : 9; if (q < 7.5 || r.d < c.r.d - 1) continue; sprite(txt(r.name, { w: 512, h: 96, size: 62, st: '#14204a', rim: .24 }), p, clamp(q * .035, .42, 1.1), c, { only: c.id }); }
       const L = r.tl; if (L.length > 2) for (const q of [-.78, .78]) E.strip(L.map((z, i) => { const a = this.tr.at(z.d, z.x + q, z.y + .12); return [a.p, a.r, .16 * (i / L.length), [...z.c, .75 * i / L.length]]; })); }
     E.grp = 0; W.stars.forEach((q, i) => { if (this.starT[i] > this.t || (c0 && this.away(q.s) > 130)) return; const p = this.starP(q); E.draw(PP.star(), T(p[0], p[1] + Math.sin(t * 2.4 + i) * .1, p[2], 0, t * 3 + i * .5, 0, .85), { ol: .02, noSh: true, em: .15 }); });
     for (const f of this.fx) { if (f.k === 'star') { const p = this.tr.at(f.d, f.x, f.y).p; E.draw(PP.star(), T(p[0], p[1], p[2], 0, t * 3 + f.d, 0, .85), { ol: .02, noSh: true, em: .2 }); } if (f.k === 'pie') { const p = this.fxP(f); E.draw(PIE(), T(...p, t * 8, t * 5, 0), OLt); } }

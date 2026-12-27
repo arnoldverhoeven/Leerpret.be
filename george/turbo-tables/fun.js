@@ -37,6 +37,7 @@ Object.assign(Race.prototype, {
       if (r.boost > 0 && r.y < 3) { const c = r.combo >= 5 || r.eff.rocket > 0 ? rainbow(t * 1.7) : FLAME[clamp(r.combo - 1, 0, 4)]; E.light(this.pt(r, .75, 1.9 * r.sz), 7.5, V.mul(c, (.75 + .25 * Math.sin(t * 41 + r.i * 3)) * (.55 + D * 1.1))); } }
     if (this.disco > 0) for (let k = 0; k < 3; k++) { const a = t * 2.4 + k * TAU / 3; E.light(this.tr.at(this.discoBy.d + 11 + Math.sin(a) * 9, Math.cos(a) * 5, 3).p, 13, V.mul(rainbow(t * .3 + k / 3), 1.5)); }
     if (D > .4) for (const p of W.lamps) if (V.dist(p, q.eye) < 60) E.light(p, 12, V.mul([1.35, .92, .42], D));
+    if (W.night && this.go && Math.random() < .3) { const a = this.tr.at(q.r.d + rr(8, 46), pick([-1, 1]) * rr(6, 16), rr(.5, 3)); PT.add({ p: a.p, v: [rr(-.5, .5), rr(-.2, .3), rr(-.5, .5)], k: 5, c: W.id === 'snow' ? [.7, .95, 1] : W.id === 'candy' ? pick(CONF) : [.9, 1, .4], s0: .16, life: 2.4, fade: 2, fl: .8 }); }
     if (this.sur) for (const s of this.sur.L) if (s.li) E.light(s.li.p, s.li.r, s.li.c);
   },
   // ---------- black marks on the road (or grooves in the snow) ----------
