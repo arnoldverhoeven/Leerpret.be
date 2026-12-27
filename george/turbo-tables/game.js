@@ -24,22 +24,31 @@ const autoQ = () => S.qa ?? (coarse ? 1 : 2), wantQ = () => S.q === 'auto' ? aut
 const paint = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
 const wait = s => new Promise(r => setTimeout(r, s * 1000));
 let nextQ = null;
-async function toWorld(id, night = false) { if (W && W.id === id && W.asked === !!night && nextQ === null) return; if (W) { W.free(); W = null; } if (nextQ !== null) { E.setQ(nextQ); nextQ = null; } PT.clear(); await paint(); W = new World(id, night); W.asked = !!night; W.build(); if (id === 'hub') HUB.init(W); }
+async function toWorld(id, night = false) { if (W && W.id === id && W.asked === !!night && nextQ === null) return; if (W) { W.free(); W = null; } E.id = id; if (nextQ !== null) { E.setQ(nextQ); nextQ = null; } else E.plan(id); PT.clear(); await paint(); W = new World(id, night); W.asked = !!night; W.build(); for (const m of E.stat) if (m.mt) E.know(m); if (id === 'hub') HUB.init(W); }
 // the wheel that turns while something is being built; there is always a trick to read
 let laadN = 0;
-async function cover(title) { const L = $('#laad'); laadN++; $('#laadW').textContent = title; $('#laadT').textContent = '💡 ' + TRN(pick(TIPS)); if (L.classList.contains('dicht')) { L.classList.remove('dicht'); await wait(.5); } }
-function uncover() { $('#laad').classList.add('dicht'); }
-// too slow? a slightly smaller picture. Still too slow? next time a simpler one
-const PF = { n: 0, s: 0, cap: 1, bad: 0, good: 0, hold: 0, stuck: 0, skip: 1.2, top: 0 };
-function lowerQ() { if (S.q !== 'auto' || E.q < 1) return; S.qa = E.q - 1; E.setQ(S.qa); nextQ = null; save(); }
+async function cover(title) { const L = $('#laad'); laadN++; pfRate(); $('#laadW').textContent = title; $('#laadT').textContent = '💡 ' + TRN(pick(TIPS)); if (L.classList.contains('dicht')) { L.classList.remove('dicht'); await wait(.5); } }
+function uncover() { $('#laad').classList.add('dicht'); PF.skip = 2.5; PF.on = 0; PF.base = PF.rate > .0285 && PF.rate < .045 ? 30 : 60; }
+// Too slow? Then a slightly smaller picture, and after that a simpler one. Fast again? Back up step by step; when that turns
+// out to be too much, the next try waits twice as long. Some phones never go faster than 30 (to save the battery): that is fine,
+// and measured behind the loading wheel, when there is nothing to draw.
+const PF = { n: 0, s: 0, skip: 1.2, bad: 0, ok: 0, wait: 6, stuck: 0, top: 0, base: 60, up: null, t: 0, rate: 1, on: 0 };
+function pfRate() { if (PF.on) return; PF.on = 1; PF.rate = 1; let l = [], f = t => { if (!PF.on) return; l.push(t); if (l.length > 3) PF.rate = Math.min(PF.rate, (l[3] - l.shift()) / 3000); requestAnimationFrame(f); }; requestAnimationFrame(f); }
+const pfFloor = () => E.q > 0 ? clamp(1.1 / Math.min(window.devicePixelRatio || 1, 2), .55, .9) : .42;
+function lowerQ(n = 1) { if (S.q !== 'auto' || E.q < 1) return false; S.qa = Math.max(0, E.q - n); E.setQ(S.qa); nextQ = null; save(); return true; }
+function pfDown(f) {
+  PF.ok = PF.top = 0; if (PF.up) { if (PF.t - PF.up.t < 12) { E.scale = PF.up.s; PF.wait = Math.min(240, PF.wait * 2); PF.up = null; PF.skip = .6; return; } PF.up = null; }
+  const s0 = E.scale, lo = pfFloor(), k = f / PF.base; if (f < 9) { lowerQ(2); E.scale = pfFloor(); } else { if (s0 > lo + .02) E.scale = Math.max(lo, s0 * clamp(Math.sqrt(k), .6, .92)); if (f * (s0 / E.scale) ** 2 < PF.base * .66 || s0 <= lo + .02) lowerQ(); } PF.skip = .6;
+}
 function perf(raw) {
-  if (MODE === 'laad' || paused) { PF.n = PF.s = PF.stuck = 0; PF.skip = 1.2; return; } if (PF.skip > 0) { PF.skip -= Math.min(raw, .3); return; }
-  if (raw > .25) { PF.n = PF.s = 0; if (++PF.stuck >= 4) { PF.stuck = 0; PF.skip = 1; E.scale = Math.max(.42, E.scale - .3); PF.cap = E.scale; lowerQ(); } return; } PF.stuck = 0;
-  PF.n++; PF.s += raw; if (PF.s < 1.1) return; const f = PF.n / PF.s; PF.n = PF.s = 0; if (PF.hold > 0) { PF.hold--; return; }
-  if (f < 41) { PF.good = PF.top = 0; if (++PF.bad >= 2) { PF.bad = 0; PF.hold = 1; if (f < 17) { E.scale = Math.max(.5, E.scale - .3); PF.cap = E.scale; lowerQ(); } else if (E.scale > .56) { E.scale = Math.max(.55, E.scale - (f < 26 ? .2 : .1)); PF.cap = E.scale; } else if (f < 34) { PF.cap = .9; lowerQ(); } } }
-  else { PF.bad = 0; if (f > 56 && E.scale < Math.min(1, PF.cap) - .01) { if (++PF.good > 5) { PF.good = 0; E.scale = Math.min(PF.cap, E.scale + .05); } }
-    // it was only slow for a moment? then try the nicer picture once more, in the next world
-    else if (f > 56 && S.q === 'auto' && S.qa !== undefined && S.qa < (coarse ? 1 : 2) && !S.qaUp && ++PF.top > 45) { S.qaUp = 1; S.qa++; nextQ = S.qa; PF.cap = 1; save(); } }
+  if (MODE === 'laad' || paused) { PF.n = PF.s = PF.stuck = 0; PF.skip = Math.max(PF.skip, 1.2); return; } if (PF.skip > 0) { PF.skip -= Math.min(raw, .3); return; }
+  PF.t += raw; if (raw > .25) { PF.n = PF.s = 0; if (++PF.stuck >= 5) { PF.stuck = 0; pfDown(2); } return; } PF.stuck = 0;
+  PF.n++; PF.s += raw; if (PF.s < 1.1) return; const f = PF.n / PF.s; PF.n = PF.s = 0; if (PF.base < 60 && f > 40) PF.base = 60;
+  if (f < PF.base * .7) { PF.ok = PF.top = 0; if (++PF.bad >= 2) { PF.bad = 0; pfDown(f); } return; } PF.bad = 0;
+  if (f < PF.base * .92) { PF.ok = PF.top = 0; return; }
+  if (E.scale < .99) { if ((PF.ok += 1.1) > PF.wait) { PF.ok = 0; PF.up = { s: E.scale, t: PF.t }; E.scale = Math.min(1, E.scale + .12); PF.skip = .4; } }
+  // everything goes well for a long time? Then the nicer picture gets another chance in the next world
+  else if (S.q === 'auto' && S.qa !== undefined && S.qa < (coarse ? 1 : 2) && (S.qaUp || 0) < 2 && ++PF.top > 40) { PF.top = 0; S.qaUp = (S.qaUp || 0) + 1; S.qa++; nextQ = S.qa; save(); }
 }
 const farOK = (a, e) => { const p = a.p; if (!p || !a.far || a.far > 1e8) return true; return V.dist(p, e) < a.far + (a.r || 0); };
 function tickWorld(dt, who) { W.t += dt; const e = W.camP; for (const a of W.act) if (a.tick) { if (e && a.far && a.far < 1e8 && a.p && V.dist(a.p, e) > a.far + (a.r || 0) + 40) continue; let n = null, b = 1e9; if (a.p) for (const q of who) { const d = V.dist(a.p, q); if (d < b) { b = d; n = q; } } a.tick(dt, W.t, n ? { d: b, p: n } : null); } }
@@ -78,7 +87,7 @@ const addStars = (n, at) => { S.stars += n; save(); for (const e of document.que
 const T0 = { t: 0 };
 function toTitle() { MODE = 'title'; closeAll(); paused = false; $('#titel').hidden = false; $('#hoek').hidden = false; $('#dorp').hidden = true; $('#hud').hidden = true; $('#bel').hidden = true; $('#kijk').hidden = true; SND.enginesOff(); SND.crowd(0); SND.music('hub'); SND.rate(1); SND.layer(0); T0.t = 0; }
 const nightNow = () => { const h = new Date().getHours(); return DEBUG && /night=1/.test(location.search) || h >= 19 || h < 7; };
-async function home(where = 'title') { await cover('Racing village'); closeAll(); RC.stop(); MODE = 'laad'; await toWorld('hub', nightNow()); if (where === 'village') enterVillage(); else toTitle(); stepScene(.016); uncover(); }
+async function home(where = 'title') { await cover('Racing village'); closeAll(); RC.stop(); MODE = 'laad'; await toWorld('hub', nightNow()); await E.settle(); if (where === 'village') enterVillage(); else toTitle(); stepScene(.016); await E.drawn(); uncover(); }
 function titleView(t) { const a = Math.sin(t * .13) * .34, P = innerWidth < innerHeight; const d = P ? 11 : 8.2, e = [Math.sin(a) * d, 2.5 + Math.sin(t * .21) * .35, -21.5 - Math.cos(a) * d]; return { eye: e, at: [0, P ? 2.5 : 2.05, -19], up: [0, 1, 0], fov: P ? 1.0 : .98, near: .2, far: 560, focus: [0, 0, -10], size: 30 }; }
 const parked = () => T(0, W.H(0, -21) + .06, -21, 0, Math.PI, 0, 1.15);
 function sceneHub(dt) {
@@ -126,7 +135,9 @@ const divChip = (o, on) => { const b = el('button', 'chip' + (o.div ? ' aan' : '
 const tchip = (t, on, f, lock) => { const b = el('button', 'chip tekst' + (on ? ' aan' : '') + (lock ? ' dicht' : ''), t); b.setAttribute('aria-pressed', !!on); click(b, f, lock ? 'no' : 'tap'); return b; };
 function openSetup(o) { SU = { mode: o.mode || 'solo', world: o.world || S.world, net: o.net || null, gp: o.gp ?? (S.mode === 'gp' && !o.world), cup: o.cup || S.cup }; if (SU.mode !== 'solo' || SU.net) SU.gp = false; if (!WORLDS[SU.world] || SU.world === 'hub') SU.world = 'waffle'; if (!CUPS[SU.cup]) SU.cup = 'waffle'; closeAll(); $('#titel').hidden = true; $('#hoek').hidden = true; $('#uit').hidden = true; drawSetup(true); $('#setup').hidden = false; SND.fx('open'); }
 function closeSetup() { $('#setup').hidden = true; const n = SU && SU.net; SU = null; if (n) { openLobby(); return; } if (MODE === 'title') { $('#titel').hidden = false; $('#hoek').hidden = false; } else if (MODE === 'podium') $('#uit').hidden = false; }
-function drawSetup(jump) {
+// the shader of the world you are looking at gets ready while you choose the tables
+let preT = 0; const preW = id => { clearTimeout(preT); if (E.par && WORLDS[id]) preT = setTimeout(() => E.pair(nextQ ?? E.q, id), 500); };
+function drawSetup(jump) { preW(SU.gp ? CUPS[SU.cup].list[0] : SU.world);
   const p = $('#setup'), sc = jump ? null : ($('#werelden') || {}).scrollLeft; p.innerHTML = ''; const duo = SU.mode === 'duo', gp = SU.gp; const k = el('div', 'kop'), x = el('button', 'x', '✕'); x.setAttribute('aria-label', 'Close'); click(x, closeSetup, 'close');
   if (duo || SU.net) k.append(el('h2', '', duo ? '🤝 Two players, one screen' : '🌐 Choose the race')); else { const m = el('div', 'stand2'); m.append(tchip('🏁 One race', !gp, () => { SU.gp = false; S.mode = 'race'; save(); drawSetup(true); }), tchip('🏆 Grand Prix', gp, () => { SU.gp = true; S.mode = 'gp'; save(); drawSetup(true); })); k.append(m); }
   const r = el('div', 'rij'); r.style.flexWrap = 'nowrap'; r.append(el('span', 'sterP sterN', `⭐ ${S.stars}`), x); k.append(r); p.append(k);
@@ -136,7 +147,7 @@ function drawSetup(jump) {
   const ex = d => { if (gp) return d; if (nightOK(SU.world)) { const ok = bestCup(SU.world) > 0 || duo || SU.net; d.append(tchip('🌙 Night', ok && S.night, () => { if (!ok) { melding('🌙 Win a cup in this world to race here at night!', 3); return; } S.night = !S.night; save(); drawSetup(); }, !ok)); } if (!duo && !SU.net && GHOST.get(SU.world, S.cls)) d.append(tchip('👻 My ghost', S.ghost, () => { S.ghost = !S.ghost; save(); drawSetup(); })); return d; };
   if (duo) { const d = el('div', 'spelers'); [[S, 1, '#38b6ff'], [S.p2, 2, '#ff5fa8']].forEach(([o, n, c]) => { const b = el('div', 'sp', `<h3><span>Player ${n}</span><small>${coarse ? '' : n === 1 ? `⌨️ ${keyName('KeyA')} ${keyName('KeyD')} · ${keyName('KeyW')} · ${keyName('KeyS')}` : '⌨️ ← → · ↑ · ↓'}</small></h3>`); b.style.setProperty('--c', c); const kids = KIDS.map(q => q.id), kn = Object.keys(KARTS).filter(q => S.karts.includes(q)); b.append(wissel(kids, o.kid, q => KIDS.find(z => z.id === q).name, q => { o.kid = q; }), wissel(kn, S.karts.includes(o.kart) ? o.kart : (o.kart = 'duck'), q => KARTS[q].em + ' ' + TRN(KARTS[q].name), q => { o.kart = q; })); const cr = chipRow(o, () => drawSetup()); cr.append(divChip(o, () => drawSetup())); b.append(cr); d.append(b); }); p.append(d); }
   else { const g = el('div', 'kol'), day = dayTable(), a = el('div', '', `<h3>${S.tables.includes(day) ? `✨ Today ×${day} gives double stars!` : 'Which tables?'}</h3>`), b = el('div', '', '<h3>How fast?</h3>'); const cr = chipRow(S, () => drawSetup()); cr.append(divChip(S, () => drawSetup())); a.append(cr); if (!SU.net || SU.net.host) b.append(ex(clsRow())); g.append(a, b); p.append(g); }
-  const s = el('div', 'slot'), l = el('div', 'rij'); if (duo) l.append(ex(clsRow())); else { const q = el('button', 'k kl', '🪨 My tables'); click(q, () => { $('#setup').hidden = true; openTables(true); }); const h = el('button', 'k kl', '🔧 Garage'); click(h, async () => { const m = SU; $('#setup').hidden = true; if (!W || W.id !== 'hub') { await cover('Garage'); RC.stop(); MODE = 'laad'; await toWorld('hub', nightNow()); MODE = 'title'; stepScene(.016); uncover(); } GAR.open('kart', () => { SU = m; drawSetup(true); $('#setup').hidden = false; }); }); l.append(q, h); }
+  const s = el('div', 'slot'), l = el('div', 'rij'); if (duo) l.append(ex(clsRow())); else { const q = el('button', 'k kl', '🪨 My tables'); click(q, () => { $('#setup').hidden = true; openTables(true); }); const h = el('button', 'k kl', '🔧 Garage'); click(h, async () => { const m = SU; $('#setup').hidden = true; if (!W || W.id !== 'hub') { await cover('Garage'); RC.stop(); MODE = 'laad'; await toWorld('hub', nightNow()); await E.settle(); MODE = 'title'; stepScene(.016); await E.drawn(); uncover(); } GAR.open('kart', () => { SU = m; drawSetup(true); $('#setup').hidden = false; }); }); l.append(q, h); }
   s.append(l); const lock = gp ? !cupOpen(SU.cup) : !worldOpen(SU.world), rj = el('div', 'rij'); if (lock) { const u = el('button', 'k ja', '🔓 Unlock'); click(u, () => openSlot()); rj.append(u); } const go = el('button', 'k go', lock ? '👀 Look for 30 seconds' : SU.net ? '✔ This one!' : '🏁 Start!'); go.id = 'bGo'; click(go, () => goRace(lock), 'portal'); if (lock && SU.net) go.disabled = true; if (lock) go.style.fontSize = '19px'; rj.append(go); s.append(rj); p.append(s);
   const on = w.querySelector('.aan'); if (sc !== null && sc !== undefined) w.scrollLeft = sc; if (on && jump) requestAnimationFrame(() => { w.scrollLeft = on.offsetLeft - w.clientWidth / 2 + on.clientWidth / 2; });
 }
@@ -203,7 +214,7 @@ const RC = {
   async start(cfg) {
     for (const f of document.querySelectorAll('.foto.los')) f.remove(); this.cfg = cfg; await cover(WORLDS[cfg.world].name); MODE = 'laad'; closeAll(); this.clear(); $('#titel').hidden = $('#hoek').hidden = $('#dorp').hidden = true; $('#bel').hidden = true; SND.music(null); SND.enginesOff(); const t0 = performance.now(); await toWorld(cfg.world, cfg.night); while (makeLow(12)) { if (performance.now() - t0 > 6000) break; }
     const n = cfg.players.filter(p => !p.net).length; this.R = new Race({ world: W, laps: cfg.preview ? 9 : cfg.laps, cls: cfg.cls, humans: cfg.players, ai: cfg.ai, aiList: cfg.aiList, ev: (k, d) => raceEv(k, d) }); const solo = cfg.mode === 'solo' && !cfg.preview; this.R.dayT = dayTable(); if (!cfg.preview) this.R.hideDuck(); this.R.ghostOn = solo; const gh = solo && S.ghost ? GHOST.get(cfg.world, cfg.cls) : null; if (gh) this.R.ghost = { ...gh, look: lookOf(gh.kid, gh.shirt), hat: hatOf(gh.hat) }; this.slow = 0; this.snap = null; this.foto = null; E.fx.flash = 0; E.fx.sat = W.night ? 1.12 : 1.06; W.camP = this.R.cams[0].eye; for (const h of W.haz) h.cd = 0; this.map = miniMap(W.tr); for (let k = 0; k < 20; k++) this.R.step(1 / 60);
-    this.ph = 'intro'; this.t = 0; this.done = 0; this.res = null; this.ups = 0; this.cn = -1; HIT.hop = [0, 0]; HIT.use = [0, 0]; const I = $('#intro'); I.innerHTML = `<b>${WORLDS[cfg.world].name}</b><span>${cfg.preview ? '👀 A quick look around' : `🏁 ${cfg.laps} laps`}</span> ${cfg.gp ? `<span>${CUPS[cfg.gp.id].em} ${cfg.gp.i + 1}/${cfg.gp.list.length}</span> ` : ''}${W.night ? '<span>🌙</span> ' : ''}${this.R.ghost ? '<span>👻</span> ' : ''}<span>${cfg.players[0].sums ? cfg.players[0].sums.tables.map(t => '×' + t).join(' ') : ''}</span>`; MODE = 'race'; stepScene(.016);
+    this.ph = 'intro'; this.t = 0; this.done = 0; this.res = null; this.ups = 0; this.cn = -1; HIT.hop = [0, 0]; HIT.use = [0, 0]; const I = $('#intro'); I.innerHTML = `<b>${WORLDS[cfg.world].name}</b><span>${cfg.preview ? '👀 A quick look around' : `🏁 ${cfg.laps} laps`}</span> ${cfg.gp ? `<span>${CUPS[cfg.gp.id].em} ${cfg.gp.i + 1}/${cfg.gp.list.length}</span> ` : ''}${W.night ? '<span>🌙</span> ' : ''}${this.R.ghost ? '<span>👻</span> ' : ''}<span>${cfg.players[0].sums ? cfg.players[0].sums.tables.map(t => '×' + t).join(' ') : ''}</span>`; await E.settle(); MODE = 'race'; stepScene(.016); await E.drawn();
     const mn = Math.max(0, 900 - (performance.now() - t0)); await wait(mn / 1000); I.hidden = false; $('#sla').hidden = !!cfg.net; uncover(); SND.music(WORLDS[cfg.world].mus); SND.rate(1); SND.up(0); SND.layer(0); this.t = 0; if (cfg.net) sendReady();
   },
   clear() { for (const h of this.H) h.stop(); this.H = []; $('#hud').innerHTML = ''; $('#hud').hidden = true; $('#tel').textContent = ''; $('#tel').className = ''; $('#intro').hidden = true; $('#sla').hidden = true; $('#kijk').hidden = true; CTL = [{ x: 0, on: 0 }, { x: 0, on: 0 }]; },
@@ -388,12 +399,12 @@ function receive(p) {
 /* ================================================================ the clock ================================================================ */
 function stepScene(dt) { if (MODE === 'title' || MODE === 'hub') sceneHub(dt); else if ((MODE === 'race' || MODE === 'podium') && RC.R) { if (!paused) RC.step(dt); if (RC.R) RC.draw(); } }
 function mainLoop(ts) {
-  requestAnimationFrame(mainLoop); const raw = (ts - lastT) / 1000; lastT = ts; if (saveT > 0) { saveT -= raw; if (saveT <= 0) reallySave(); } if (MODE === 'laad' || document.hidden || !W) { PF.skip = 1.2; return; } perf(raw); const dt = clamp(raw, .001, .05); clock += dt; E.resize(); makeLow(2); stepScene(dt); if (DEBUG) $('#melding').hidden = false, $('#melding').textContent = `${Math.round(1 / Math.max(.001, raw))} fps · q${E.q} · ${E.scale.toFixed(2)} · ${Math.round(E.cntT / 1000)}k · ${E.cntD}`;
+  requestAnimationFrame(mainLoop); const raw = (ts - lastT) / 1000; lastT = ts; if (saveT > 0) { saveT -= raw; if (saveT <= 0) reallySave(); } if (MODE === 'laad' || document.hidden || !W) { PF.skip = 1.2; return; } if (E.want !== E.cur && (MODE !== 'race' || RC.ph === 'intro' || E.cur && E.want.kind < E.cur.kind) && E.best()) { PF.skip = 2.5; } perf(raw); const dt = clamp(raw, .001, .05); clock += dt; E.resize(); makeLow(2); stepScene(dt); if (DEBUG) $('#melding').hidden = false, $('#melding').textContent = `${Math.round(1 / Math.max(.001, raw))} fps · q${E.q} · ${E.scale.toFixed(2)} · ${Math.round(E.cntT / 1000)}k · ${E.cntD}`;
 }
 async function boot() {
-  icons(); SND.vol(S.music, S.sound); const cv = $('#c'); $('#laadT').textContent = '💡 ' + TRN(pick(TIPS)); await paint(); E.q = wantQ(); if (!E.init(cv)) { $('#laadT').textContent = 'This device cannot show the 3D picture. Please update your browser.'; return; }
-  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); reallySave(); setTimeout(() => location.reload(), 400); }); E.setQ(wantQ()); E.scale = 1; E.resize(); try { await Promise.race([document.fonts.load('800 40px "Baloo 2"'), wait(2.5)]); } catch (e) {}
+  icons(); SND.vol(S.music, S.sound); const cv = $('#c'); $('#laadT').textContent = '💡 ' + TRN(pick(TIPS)); pfRate(); await paint(); E.q = wantQ(); if (!E.init(cv)) { $('#laadT').textContent = 'This device cannot show the 3D picture. Please update your browser.'; return; }
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); reallySave(); setTimeout(() => location.reload(), 400); }); E.id = 'hub'; E.setQ(wantQ()); E.scale = 1; E.resize(); try { await Promise.race([document.fonts.load('800 40px "Baloo 2"'), wait(2.5)]); } catch (e) {}
   await paint(); faces(); await paint(); hats(); drivers(); await paint(); karts(); await paint(); for (const id of ORDER) { const q = THUMB[id] || (THUMB[id] = { im: new Image() }); q.im.src = `img/w-${id}.jpg`; }
-  await toWorld('hub', nightNow()); if (/[?&]race=(\w+)/.test(location.search) && WORLDS[RegExp.$1]) { S.world = RegExp.$1; } toTitle(); lastT = performance.now(); requestAnimationFrame(mainLoop); stepScene(.016); await wait(.2); uncover();
+  while (!E.small()) await wait(.02); await toWorld('hub', nightNow()); await E.settle(); if (/[?&]race=(\w+)/.test(location.search) && WORLDS[RegExp.$1]) { S.world = RegExp.$1; } toTitle(); lastT = performance.now(); requestAnimationFrame(mainLoop); stepScene(.016); await E.drawn(); await wait(.1); uncover(); await wait(4); if (E.par) E.any = E.any || E.pair(0);
 }
 boot();
