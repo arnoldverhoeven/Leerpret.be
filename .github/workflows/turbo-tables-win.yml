@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kanaal: [chrome, msedge]
+        include: [{ kanaal: chrome, wat: run }, { kanaal: bench, wat: bench }]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -20,12 +20,12 @@ jobs:
           node-version: 24
       - run: npm i --no-save --no-package-lock playwright-core@1.56.1
         working-directory: wintest
-      - run: node run.mjs
+      - run: node ${{ matrix.wat }}.mjs
         working-directory: wintest
         timeout-minutes: 15
         env:
           NAAM: ${{ matrix.kanaal }}
-          KANAAL: ${{ matrix.kanaal }}
+          KANAAL: chrome
       - name: Uitslag op een tak zetten
         if: always()
         shell: bash
