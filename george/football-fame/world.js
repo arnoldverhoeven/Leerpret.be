@@ -280,7 +280,7 @@ function buildClub(D, SG) {
     for (let k = 0; k < 9; k++) b.add(G.sheet((u, v) => [f + .1 + u * 2.3, 3.55 - u * .7 - u * u * .12, -31.6 + (k + v) * 1.244], 4, 1, .03), T(), k % 2 ? '#ffffff' : R, MT.cloth); for (const z of [-31.4, -20.6]) cylAt(b, f + 2.3, 1.4, z, .05, 2.8, wh, MT.gloss, 8);
     for (const [x, z, c] of [[-50.3, -29.8, R], [-50.2, -17.3, '#2a3550'], [-50.6, -14.9, R]]) ST.cafe(b, T(x, 0, z, 0, x * 3, 0), c); ST.barrel(b, T(-52.2, 0, -19.2)); ST.barrel(b, T(-52.3, 0, -18.2, 0, 1)); for (const s of [0, 1]) { cylAt(b, -48.4, 3.2, -31.5 - s * 1.6, .05, 6.4, '#e8ecf4', MT.metal, 8); b.add(SPHt, T(-48.4, 6.45, -31.5 - s * 1.6, 0, 0, 0, .1), '#ffc51f', MT.metal); b.add(G.sheet((p, q) => [p * 2.2, q * 1.35, 0], 10, 3, .02), T(-48.4, 4.95, -31.5 - s * 1.6, 0, -.5, 0), s ? '#ffffff' : R, MT.cloth, { s: .6 }); }
     ballBag(b, T(-52.2, 0, -23)); box(b, -52.55, .5, -20.6, .9, 1, .7, '#6a4a30', MT.plank); for (let k = 0; k < 3; k++) b.add(G.lathe([[.07, 0], [.07, .2], [.03, .28], [0, .3]], 8), T(-52.75 + k * .2, 1, -20.6), '#5cc8ee', MT.gloss);
-    SG.text(['HOVE SPORT', 'CLUBHOUSE'], T(f + .12, 3.32, -26, 0, Math.PI / 2, 0), 4.6, 1.05, { bg: '#ffffff', c: R, c2: '#1d1f2a', h: 144, fs: 74, sub: .5, border: R }); }
+    box(b, f + 2.24, 3.3, -26, .12, 1.15, 5, '#ffffff', MT.gloss); for (const e of [-1, 1]) cylAt(b, f + 2.2, 3.1, -26 + e * 2.2, .04, 1.1, '#8d95a6', MT.metal, 6); SG.text(['HOVE SPORT', 'CLUBHOUSE'], T(f + 2.32, 3.3, -26, 0, Math.PI / 2, 0), 4.8, 1.05, { bg: '#ffffff', c: R, c2: '#1d1f2a', h: 144, fs: 74, sub: .5, border: R }); }
   // dug-outs with a round glass roof
   for (const s of [-1, 1]) { const x = s * 10, b = D.b(x, -10.5), gl = D.b(x, -10.5, 'glass'); box(b, x, .06, -10.55, 6.2, .1, 1.3, '#8d95a6', MT.conc); for (const e of [-1, -.34, .34, 1]) PIPE(b, [[x + e * 3, .05, -9.95], [x + e * 3, 1.4, -9.95], [x + e * 3, 1.95, -10.25], [x + e * 3, 2.1, -10.9]], .045, '#e8ecf4', MT.metal, 7); gl.add(G.sheet((u, v) => { const P = [[1.4, -9.95], [1.95, -10.25], [2.1, -10.9]], q = u * 2, i = Math.min(1, Math.floor(q)), f = q - i; return [x + (v - .5) * 6, lerp(P[i][0], P[i + 1][0], f), lerp(P[i][1], P[i + 1][1], f)]; }, 6, 1, .02), T(), '#bfe4ff', MT.ice); gl.add(G.box(6, 1.3, .02), T(x, .75, -9.93), '#bfe4ff', MT.ice);
     for (let k = 0; k < 5; k++) { const q = x - 2.2 + k * 1.1; b.add(G.rbox(.62, .1, .55, .04, 1), T(q, .4, -10.4), s < 0 ? '#e3262b' : '#2f80e0', MT.gloss); b.add(G.rbox(.62, .75, .1, .04, 1), T(q, .78, -10.12, .12), s < 0 ? '#e3262b' : '#2f80e0', MT.gloss); } ballBag(b, T(x - s * 3.6, 0, -10.8)); b.add(G.rbox(.5, .28, .32, .05, 1), T(x + s * 3.5, .16, -10.9), '#ffffff', MT.paint); b.add(G.box(.2, .06, .02), T(x + s * 3.5, .18, -11.07), '#e3262b', MT.paint); b.add(G.box(.06, .2, .02), T(x + s * 3.5, .18, -11.07), '#e3262b', MT.paint); }
@@ -435,7 +435,7 @@ const petM = {
 const tailM = mk(b => { b.add(G.tube([[0, 0, 0], [0, .1, .02], [0, .2, .06], [0, .3, .13]], u => .045 - u * .02, 8), T(), '#d99a5a', MT.soft); EL(b, 0, .3, .13, .035, .05, .035, '#f6dcb8'); });
 // the match ball: white with dark patches and coloured streaks, slightly shiny
 const ballM = mk(b => { b.add(G.sphere(30, 20), T(), '#fbfbf8', MT.gloss); const ico = [[0, 1, 0], [0, -1, 0]]; for (let k = 0; k < 5; k++) { const a = k / 5 * TAU; ico.push([Math.sin(a) * .8944, .4472, Math.cos(a) * .8944], [Math.sin(a + .628) * .8944, -.4472, Math.cos(a + .628) * .8944]); }
-  for (const n of ico) { const v = V.norm(n), M = basisY(v); b.add(G.lathe([[0, .1], [.2, .078], [.33, .035], [.34, .02]], 5), X(T(v[0] * .912, v[1] * .912, v[2] * .912), M), '#20222c', MT.gloss); for (let k = 0; k < 5; k++) b.add(G.box(.014, .03, .3), X(X(T(v[0] * .985, v[1] * .985, v[2] * .985), M), X(T(0, 0, 0, 0, (k + .5) / 5 * TAU, 0), T(0, -.085, .44, .46))), '#c9ccd6', MT.matte); } });
+  for (const n of ico) { const v = V.norm(n), M = basisY(v); b.add(G.lathe([[.34, .02], [.33, .035], [.2, .078], [0, .1]], 5), X(T(v[0] * .912, v[1] * .912, v[2] * .912), M), '#20222c', MT.gloss); for (let k = 0; k < 5; k++) b.add(G.box(.014, .03, .3), X(X(T(v[0] * .985, v[1] * .985, v[2] * .985), M), X(T(0, 0, 0, 0, (k + .5) / 5 * TAU, 0), T(0, -.085, .44, .46))), '#c9ccd6', MT.matte); } });
 const pigeonM = mk(b => { EL(b, 0, .18, 0, .11, .105, .18, '#8f97a6', MT.soft, -.15); EL(b, 0, .3, .13, .066, .07, .07, '#6d7a8f'); EL(b, 0, .235, .1, .07, .05, .06, '#5fa88a', MT.gloss); CONE(b, [0, .295, .19], [0, .285, .25], .018, '#e8b04a', MT.gloss, 6); for (const s of [-1, 1]) { EL(b, s * .038, .32, .17, .014, .014, .01, '#e3262b', MT.gloss); EL(b, s * .09, .19, -.03, .035, .07, .15, '#a9b1c0', MT.soft); tubeAt(b, [s * .04, .1, .03], [s * .045, .01, .05], .01, '#e85a5a', MT.matte, 4); } b.add(G.rbox(.1, .02, .16, .01, 1), T(0, .16, -.22, -.2), '#5b657e', MT.soft); });
 const wingM = mk(b => b.add(G.sheet((u, v) => [u * .34, Math.sin(u * 2) * .04, (v - .5) * .17 * (1 - u * .6) - u * .05], 6, 3, .012), T(), '#a9b1c0', MT.soft));
 const duckM = mk(b => { EL(b, 0, .14, 0, .19, .14, .3, '#e9e6dc', MT.soft); EL(b, 0, .17, -.26, .09, .07, .1, '#4a4038', MT.soft, .5); EL(b, 0, .2, .2, .1, .1, .1, '#8a5a3a'); EL(b, 0, .38, .22, .105, .1, .11, '#1f7a4a', MT.gloss); b.add(G.torus(.085, .016, 0, TAU, 14, 5), T(0, .285, .21, Math.PI / 2), '#ffffff', MT.soft); b.add(G.rbox(.085, .03, .13, .014, 2), T(0, .355, .35), '#ffb02e', MT.gloss); for (const s of [-1, 1]) { EL(b, s * .062, .41, .295, .017, .02, .012, '#101018', MT.gloss); EL(b, s * .155, .17, -.04, .05, .09, .2, '#b9b2a2', MT.soft); } });
@@ -466,6 +466,7 @@ const truckM = mk(b => { // front is +z, the serving hatch is on the right side 
   box(b, 0, 1.75, -.75, 2.3, 2.4, 3.5, '#ffffff', 6, 0, .25);                              // box body
   for (let k = 0; k < 9; k++) box(b, 0, .95, -2.4 + k * .41, 2.34, .28, .41, k % 2 ? '#ff9fc4' : '#ffffff', 6, 0, .02); // candy stripe
   box(b, 0, 2.98, -.75, 2.4, .12, 3.6, '#ff9fc4', 6, 0, .05);
+  for (const s of [-1, 1]) { box(b, s * 1.17, 3.3, -.6, .08, .66, 2.62, '#ff5fa8', MT.gloss, 0, .03); for (let k = 0; k < 7; k++) b.add(SPHt, T(s * 1.2, 3.67, -1.7 + k * .37, 0, 0, 0, .05), '#fff2c4', MT.glow); }
   // cab: pink bonnet, open windscreen frame and a roof so you can see the driver
   box(b, 0, 1.05, 1.95, 2.2, 1.0, 1.6, '#ff9fc4', 6, 0, .25); box(b, 0, 1.0, 2.75, 2.1, .7, .2, '#ffffff', 6, 0, .08);
   for (let i = -3; i <= 3; i++) box(b, i * .22, 1.0, 2.86, .08, .45, .04, '#c9ccd2', 5);       // grille
@@ -496,20 +497,32 @@ const chefHatM = mk(b => { b.add(G.cyl(.3, .3, .3, 16), T(0, .15, 0), '#ffffff',
 const paperHatM = mk(b => { b.add(G.rbox(.62, .2, .34, .05), T(0, .1, 0), '#ffffff', 6); box(b, 0, .1, .18, .62, .08, .02, '#ff5fa8', 6); });
 const bubbleTex = {};
 // Hovey the fox, the club mascot (a person in a big fox suit — just like real club mascots)
+const FOXO = '#f47a1e', FOXC = '#fff2de', FOXD = '#3b2519', foxR = y => { const P = [[.6, .5], [.7, .585], [.82, .635], [1, .655], [1.25, .605], [1.42, .5], [1.6, .3]]; for (let k = 1; k < P.length; k++) if (y <= P[k][0]) return lerp(P[k - 1][1], P[k][1], clamp((y - P[k - 1][0]) / (P[k][0] - P[k - 1][0]), 0, 1)); return .3; };
 const foxM = mk(b => {
-  sphAt(b, 0, 1.1, 0, .62, '#ff7a1a', MT.soft, .7, .55); sphAt(b, 0, 1, .32, .4, '#fff4e0', MT.soft, .5, .3);
-  sphAt(b, 0, 2.05, 0, .55, '#ff7a1a', MT.soft); sphAt(b, 0, 1.9, .45, .3, '#fff4e0', MT.soft, .26, .32); sphAt(b, 0, 1.96, .78, .09, '#1d1512', 5);
-  for (const s of [-1, 1]) { b.add(G.cyl(.26, .02, .55, 10), T(s * .32, 2.55, -.02, 0, 0, s * .35), '#ff7a1a', MT.soft); b.add(G.cyl(.14, .01, .32, 10), T(s * .3, 2.53, .07, 0, 0, s * .35), '#3a2a20', 6);
-    sphAt(b, s * .2, 2.12, .46, .1, '#ffffff', 5, .12, .06); sphAt(b, s * .2, 2.12, .51, .055, '#1d1512', 5); sphAt(b, s * .2, .2, .12, .2, '#3a2a20', 6, .2, .32); }
-  b.add(G.torus(.12, .02, Math.PI * 1.15, Math.PI * 1.85, 10, 4), T(0, 1.86, .73, .2), '#1d1512', 5);
-  // a Hove Sport shirt on the fox
-  b.add(G.lathe([[0, .55], [.6, .6], [.66, 1.0], [.58, 1.45], [0, 1.5]], 22), T(0, 0, 0, 0, 0, 0, 1, 1, .85), '#ffffff', 6);
-  for (const s of [-1, 1]) sphAt(b, s * .62, 1.38, 0, .2, '#e3262b', 6);
-  b.add(G.lathe([[0, .2], [.55, .2], [.6, .55], [0, .6]], 22), T(0, 0, 0, 0, 0, 0, 1, 1, .85), '#e3262b', 6);
-  for (const s of [-1, 1]) b.add(G.capsule(.14, .3), T(s * .22, .1, 0), '#ff7a1a', MT.soft);
+  const A = (g, m, c, mt = MT.soft, o) => b.add(g, m, c, mt, o), Y = T(0, 0, 0, 0, 0, 0, 1, 1, .86), R = '#e3262b', W = '#ffffff';
+  for (const s of [-1, 1]) { A(G.capsule(.155, .24, 16, 5), T(s * .25, .34, 0), FOXO); A(SPH, T(s * .26, .13, .1, 0, s * .14, 0, .2, .15, .31), FOXD); for (let k = -1; k <= 1; k++) A(SPHs, T(s * .26 + k * .105 + s * .03, .1, .35, 0, 0, 0, .062, .06, .07), FOXD); }
+  A(G.lathe([[0, .34], [.4, .36], [.55, .45], [.605, .6], [.6, .74], [0, .76]], 34), Y, R, MT.cloth); A(G.lathe([[.42, .345], [.56, .43], [.575, .46], [.45, .39]], 34), Y, W, MT.cloth);
+  A(G.lathe([[0, .64], [.56, .66], [.62, .74], [.648, .88], [.655, 1.0], [.605, 1.25], [.5, 1.42], [.3, 1.55], [0, 1.57]], 36), Y, W, MT.cloth, { ao: .14 }); A(G.lathe([[.6, .665], [.626, .68], [.652, .775], [.63, .79]], 36), Y, R, MT.cloth);
+  for (const s of [-1, 1]) A(G.sheet((u, v) => { const y = .8 + u * .62, r = foxR(y) + .008, a = Math.PI / 2 * s + (v - .5) * .17; return [Math.sin(a) * r, y, Math.cos(a) * r * .86]; }, 9, 2, .01), T(), R, MT.cloth);
+  // a striped scarf
+  for (let k = 0; k < 14; k++) A(G.torus(.36, .115, k / 14 * TAU, (k + 1.02) / 14 * TAU, 5, 12), T(0, 1.53, .01, Math.PI / 2 + .1, 0, 0, 1, .95, .8), k % 2 ? W : R, MT.cloth);
+  // head: orange with a cream mask, tufts on the cheeks
+  A(G.sphere(40, 28), T(0, 2.1, 0, 0, 0, 0, .61, .56, .55), FOXO, MT.soft, { top: '#ff9238' }); A(SPHx, T(0, 1.925, .1, 0, 0, 0, .52, .385, .478), FOXC); for (const s of [-1, 1]) A(SPH, T(s * .25, 2.03, .3, 0, s * .4, 0, .24, .25, .245), FOXC);
+  for (const s of [-1, 1]) for (let k = 0; k < 4; k++) A(G.warp(G.cyl(.135, .004, .34, 10, 3), (x, y, z) => [x, y, z * .6]), T(s * (.5 - k * .055), 2.02 - k * .125, .06 + k * .05, 0, 0, -s * (1.75 + k * .24)), k < 1 ? FOXO : FOXC);
+  A(SPH, T(0, 1.95, .5, 0, 0, 0, .235, .175, .29), FOXC); A(SPHs, T(0, 2.045, .765, 0, 0, 0, .1, .078, .07), '#1b1210', MT.gloss); A(SPHt, T(-.03, 2.085, .81, 0, 0, 0, .026, .016, .015), W, MT.glow);
+  b.add(G.sheet((u, v) => { const a = Math.PI * (1 + u), q = v * .17; return [Math.cos(a) * q * 1.1, Math.sin(a) * q, -q * q * 1.2 * Math.abs(Math.cos(a))]; }, 20, 5, 0, true), T(0, 1.875, .715, .3), '#6e101c', MT.matte); A(SPHs, T(0, 1.77, .7, .3, 0, 0, .085, .05, .02), '#ff6a7a'); A(G.torus(.17, .013, Math.PI, TAU, 22, 6), T(0, 1.875, .72, .3, 0, 0, 1.1, 1, 1), FOXD, MT.gloss);
+  for (const s of [-1, 1]) {
+    A(SPHs, T(s * .205, 2.225, .452, -.12, s * .36, 0, .128, .168, .07), W, MT.gloss); A(SPHs, T(s * .19, 2.215, .5, -.12, s * .3, 0, .082, .115, .045), '#6b3a14', MT.gloss); A(SPHs, T(s * .185, 2.215, .525, -.12, s * .3, 0, .054, .08, .032), '#140d0a', MT.gloss); A(SPHt, T(s * .185 + .03, 2.26, .555, 0, 0, 0, .027, .033, .014), W, MT.glow); A(SPHt, T(s * .185 - .02, 2.17, .556, 0, 0, 0, .013, .014, .01), W, MT.glow);
+    A(G.capsule(.03, .15, 8, 3), T(s * .23, 2.435, .43, -.2, s * .4, Math.PI / 2 + s * .2), '#b04a10');
+    const E_ = T(s * .37, 2.63, -.05, -.08, 0, -s * .24), cone = (r0, r1, h) => G.warp(G.cyl(r0, r1, h, 16, 5), (x, y, z) => [x, y, z * .5 + (z > 0 ? -.03 : 0)]); A(cone(.245, .075, .4), E_, FOXO); A(cone(.077, .008, .2), X(E_, T(0, .3, 0)), FOXD); A(cone(.15, .02, .36), X(E_, T(0, -.01, .065)), FOXC);
+    for (let k = 0; k < 3; k++) A(SPHt, T(s * (.1 + k * .035), 1.955 - (k % 2) * .035, .745 - k * .03, 0, 0, 0, .013), FOXD);
+  }
+  for (let k = 0; k < 4; k++) A(G.warp(G.cyl(.075, .004, .28, 8, 4), (x, y, z) => [x, y, z - (y + .14) ** 2 * 1.3]), T((k - 1.5) * .075, 2.7 - Math.abs(k - 1.5) * .02, .05, -.25, 0, -(k - 1.5) * .28), k % 2 ? '#ff9238' : FOXO);
 });
-const foxArmM = mk(b => { b.add(G.capsule(.13, .5), T(0, -.3, 0), '#ff7a1a', MT.soft); sphAt(b, 0, -.62, 0, .15, '#3a2a20', 6); });
-const foxTailM = mk(b => { b.add(G.sphere(16, 10), T(0, 0, -.5, .5, 0, 0, .3, .3, .7), '#ff7a1a', MT.soft); b.add(G.sphere(12, 8), T(0, .3, -1.05, .5, 0, 0, .2, .2, .25), '#fff4e0', MT.soft); });
+const FOXBACK = mk(b => b.add(uvPatch((u, v) => { const a = Math.PI + (u - .5) * 1.5, y = .82 + v * .5, r = foxR(y) + .016; return [Math.sin(a) * r, y, Math.cos(a) * r * .86]; }, 16, 10), T(), '#ffffff', MT.cloth));
+const FOXFRONT = mk(b => b.add(uvPatch((u, v) => { const a = .1 + (u - .5) * 1.1, y = .82 + v * .44, r = foxR(y) + .016; return [Math.sin(a) * r, y, Math.cos(a) * r * .86]; }, 14, 9), T(), '#ffffff', MT.cloth));
+const foxArmM = mk(b => { b.add(G.capsule(.165, .13, 14, 5), T(0, -.09, 0), '#e3262b', MT.cloth); b.add(G.torus(.15, .025, 0, TAU, 16, 6), T(0, -.22, 0, Math.PI / 2), '#ffffff', MT.cloth); b.add(G.capsule(.115, .28, 14, 5), T(0, -.37, 0), FOXO, MT.soft); b.add(SPH, T(0, -.63, .01, 0, 0, 0, .155, .165, .13), FOXD, MT.soft); for (let k = -1; k <= 1; k++) b.add(G.capsule(.05, .07, 8, 3), T(k * .085, -.79, .02, 0, 0, k * .2), FOXD, MT.soft); b.add(G.capsule(.048, .07, 8, 3), T(.0, -.6, .14, .9), FOXD, MT.soft); });
+const foxTailM = mk(b => { const tail = (t0, t1, k) => G.warp(G.sphere(22, 26), (x, y, z) => { const t = t0 + (1 - z) / 2 * (t1 - t0), r = (.1 + .3 * Math.pow(Math.sin(Math.PI * Math.min(1, t * .86 + .03)), .8)) * k, n = Math.hypot(x, y) || 1, w = Math.sqrt(Math.max(0, 1 - z * z)), q = Math.min(1, w * 1.25); return [x / n * r * q, y / n * r * q + t * t * .85, -t * 1.25]; }); b.add(tail(0, .86, 1), T(), FOXO, MT.soft); b.add(tail(.62, 1.04, 1.045), T(), FOXC, MT.soft); });
 
 const PIGEONS = []; for (let i = 0; i < 9; i++) PIGEONS.push({ hx: 12 + rnd() * 8, hz: 8 + rnd() * 2.5, x: 0, z: 0, y: 0, fly: 0, ph: rnd() * 6, yaw: rnd() * 6 });
 for (const p of PIGEONS) { p.x = p.hx; p.z = p.hz; }

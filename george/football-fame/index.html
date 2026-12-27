@@ -48,6 +48,8 @@ h1,h2,h3,h4,p{margin:0}
 @keyframes pop{40%{transform:scale(1.18)}}
 @keyframes wiebel{50%{transform:translateX(-50%) scale(1.06)}}
 @keyframes schud{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.knoppen{display:flex;flex-direction:column;align-items:center;gap:14px}
+@media (orientation:landscape){.knoppen{flex-direction:row;justify-content:center;gap:18px}.knoppen .knop.groot{padding:16px 40px}.logo{font-size:clamp(48px,17vh,132px)}.logo span{display:inline-block;margin-left:.2em;transform:rotate(-3deg)}}
 /* top bar */
 #balk{position:fixed;z-index:8;top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
 .pil{display:flex;align-items:center;gap:8px;background:var(--navy);color:#fff;border-radius:99px;padding:5px 16px 5px 10px;min-height:44px;font-weight:700;font-size:19px;box-shadow:0 3px 0 var(--rood),0 8px 18px #0006;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -211,7 +213,7 @@ button.pil{pointer-events:auto;cursor:pointer}
 #titel .ondertitel,#titel .tip{width:fit-content;max-width:min(94vw,720px);margin-left:auto;margin-right:auto;background:rgba(8,26,52,.5);border-radius:99px;text-shadow:0 1px 2px #0009}
 #titel .ondertitel{padding:7px 16px 6px} #titel .tip{padding:5px 16px;color:#fff}
 @media (max-width:520px){#titel .tip{border-radius:18px;padding:7px 14px}}
-@media (orientation:landscape) and (max-height:540px){#titel{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))} #titel .logo{font-size:clamp(54px,16.5vh,84px)} #titel .ondertitel{margin-top:10px;font-size:17px;padding:5px 14px 4px} #titel .tip{margin-top:12px;font-size:14px}}
+@media (orientation:landscape) and (max-height:540px){#titel{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))} #titel .logo{font-size:clamp(46px,17vh,84px)} #titel .ondertitel{margin-top:8px;font-size:15px;padding:4px 14px 3px} #titel .tip{margin-top:12px;font-size:14px} #titel .knop{min-height:46px;padding:8px 18px;font-size:17px} #titel .knop.groot{font-size:24px;padding:11px 30px}}
 </style>
 </head>
 <body>
@@ -291,8 +293,7 @@ button.pil{pointer-events:auto;cursor:pointer}
     <p class="ondertitel">FROM HOVE SPORT TO THE WORLD CUP</p>
   </div>
   <div style="text-align:center">
-    <button class="knop groot" id="start">⚽ Let's play!</button>
-    <p style="margin-top:14px"><button class="knop" id="startSamen">🤝 Play with friends</button></p>
+    <div class="knoppen"><button class="knop groot" id="start">⚽ Let's play!</button><button class="knop" id="startSamen">🤝 Play with friends</button></div>
     <p class="tip">Score goals, solve maths on the pitch, earn coins and grow from Hove Sport to the World Cup!</p>
   </div>
 </div>
