@@ -353,13 +353,14 @@ const FR = (() => {
   const a = FRAG.indexOf(' if(k==1){'), z = FRAG.indexOf('#ifndef LITE\n float hx='), M = [], R = []; let road = null;
   for (const t of FRAG.slice(a, z).split(/\n else (?=if\(k==)/)) { const id = [...t.slice(0, t.indexOf('{')).matchAll(/k==(\d+)/g)].map(q => q[1]);
     if (id[0] !== '11') { M.push([id, t.trim()]); continue; } const b = t.indexOf('\n  if(s<'), e = t.indexOf('\n  ao*='), w = t.indexOf('\n  // puddles'); road = [t.trim().slice(0, b), t.slice(e, w), t.slice(w, t.lastIndexOf('}'))]; M.push([null, null]);
-    for (const c of t.slice(b, e).split(/\n  else (?=if\(s[<>]|\{)/)) { const q = c.trim(), i = q.indexOf('{'), n = i ? +q.slice(5, i - 1) : 19; R.push([i ? (q[4] === '>' ? 20 : Math.round(n - .5)) : 19, q.slice(i)]); } }
+    for (const c of t.slice(b, e).split(/\n  else ?(?=if\(s[<>]|\{)/)) { const q = c.trim(), i = q.indexOf('{'), n = i ? +q.slice(5, i - 1) : 19; R.push([i ? (q[4] === '>' ? 20 : Math.round(n - .5)) : 19, q.slice(i)]); } }
   return { head: FRAG.slice(0, a), M, R, road, tail: FRAG.slice(z) };
 })();
-const fragOf = (mats, cau) => {
-  const has = m => !mats || mats.has(m), roads = FR.R.filter(r => has('r' + r[0])), P = [];
-  for (const [id, t] of FR.M) if (id) { if (id.some(has)) P.push(t); } else if (roads.length) P.push('if(k==11){' + FR.road[0].slice(FR.road[0].indexOf('{') + 1) + '\n' + roads.map(([n, c], i) => (i ? 'else ' : '') + (i < roads.length - 1 ? `if(abs(s-${n}.)<.5)` : '') + c).join('\n') + FR.road[1] + (has('r0') || has('r6') ? FR.road[2] : '') + '}');
-  return (cau ? '#define CAU\n' : '') + FR.head + P.join('\n else ') + '\n' + FR.tail;
+const fragOf = (mats, cau, how = 'switch') => {
+  const has = m => !mats || mats.has(m), roads = FR.R.filter(r => has('r' + r[0])), P = [], cut = t => t.slice(t.indexOf('{'));
+  const pick = (v, L) => how === 'switch' ? `switch(${v}){\n` + L.map(([ids, c]) => ids.map(i => `case ${i}:`).join('') + c + '\nbreak;').join('\n') + '\n}' : L.map(([ids, c]) => `if(${ids.map(i => v + '==' + i).join('||')})` + c).join(how === 'flat' ? '\n' : '\nelse ');
+  for (const [id, t] of FR.M) if (id) { if (id.some(has)) P.push([id, cut(t)]); } else if (roads.length) P.push([['11'], '{' + cut(FR.road[0]).slice(1) + '\nint r=int(s+.5);' + pick('r', roads.map(([n, c]) => [[n], c])) + FR.road[1] + (has('r0') || has('r6') ? FR.road[2] : '') + '}']);
+  return (cau ? '#define CAU\n' : '') + FR.head + (P.length ? pick('k', P) : '') + '\n' + FR.tail;
 };
 
 const E = {
