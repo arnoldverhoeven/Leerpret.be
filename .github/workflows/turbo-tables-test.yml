@@ -17,13 +17,15 @@ concurrency:
 jobs:
   ios:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[test]')
-    runs-on: macos-26
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       max-parallel: 2
       matrix:
-        toestel: [iPhone, iPad]
+        include:
+          - { toestel: iPhone, mac: macos-15 }
+          - { toestel: iPad, mac: macos-26 }
     defaults:
       run:
         working-directory: turbo-tables-app
