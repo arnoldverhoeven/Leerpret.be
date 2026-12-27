@@ -44,7 +44,7 @@ const n2 = (() => { const h = (x, y) => { let n = Math.imul(x, 374761393) + Math
 const fbm = (x, y, o = 4) => { let a = 0, w = .5; for (let k = 0; k < o; k++) { a += w * n2(x, y); x = x * 2.03 + 7.1; y = y * 2.03 + 3.7; w *= .5; } return a; };
 
 /* ---------- materials ---------- */
-const MT = { matte: 0, gloss: 1, metal: 2, candy: 3, glow: 4, soft: 5, grass: 6, rock: 7, snow: 8, wood: 9, tile: 10, road: 11, ice: 12, cloth: 13, lava: 14, water: 15, leaf: 16, arrows: 17, check: 18, holo: 19, flag: 20, foam: 21, sand: 22, brick: 23, choc: 24, stone: 25, roof: 26, blade: 27, plank: 28, paint: 29, strata: 30, jelly: 31, crust: 32, pane: 33, flat: 34, pitch: 35, conc: 36, led: 37, street: 38, paving: 39, rubber: 40, hedge: 41, turf: 42, hair: 43, paper: 44, marble: 45 };
+const MT = { matte: 0, gloss: 1, metal: 2, candy: 3, glow: 4, soft: 5, grass: 6, rock: 7, snow: 8, wood: 9, tile: 10, road: 11, ice: 12, cloth: 13, lava: 14, water: 15, leaf: 16, arrows: 17, check: 18, holo: 19, flag: 20, foam: 21, sand: 22, brick: 23, choc: 24, stone: 25, roof: 26, blade: 27, plank: 28, paint: 29, strata: 30, jelly: 31, crust: 32, pane: 33, flat: 34, pitch: 35, conc: 36, led: 37, street: 38, paving: 39, rubber: 40, hedge: 41, turf: 42, hair: 43, paper: 44, marble: 45, lamp: 46 };
 for (const k in MT) MT[k] += 64;
 const OLDM = [0, 6, 22, 16, 34, 1, 29, 23, 36], matN = m => m >= 64 ? m - 64 : OLDM[m] ?? 0;
 
@@ -344,6 +344,7 @@ void main(){gX=dFdx(vP);gY=dFdy(vP);gW=vec4(dFdx(vU),dFdy(vU));vec3 vd=vP-uEye;f
  else if(k==43){float u=vU.x*7.,v=vU.y;u+=no(vec2(u*.9,v*1.6))*.8;float s1=no(vec2(u*2.6,v*1.3)),s2=no(vec2(u*8.3+5.,v*2.2)),f=smoothstep(14.,4.,D);c*=.7+.34*s1+mix(.16,.34*s2,f);float hl=exp(-pow((v-.72+.22*(s1-.5))*4.,2.))+.5*exp(-pow((v-1.55+.2*(s2-.5))*4.6,2.));c+=c*hl*(.18+.8*mix(.5,s2,f))*.75;H=s1+.6*s2;bk=.018*f;gl=.12;pw=18.;rim=.5;wrap=.4;}
  else if(k==44){float t=vM.w;vec2 s=side(n0);if(t<.5){float q=abs(fract(s.x*1.15)-.5);c*=mix(.94,1.03,smoothstep(.245,.255,q));c*=1.-.1*smoothstep(.02,.008,abs(q-.25));}else if(t<1.5){vec2 g=s*2.3;g.x+=mod(floor(g.y),2.)*.5;float r=length(fract(g)-.5);c=mix(c,min(c*1.24+.03,vec3(1.)),smoothstep(.17,.145,r));}else{vec2 g=s*vec2(1.35,1.05);vec2 f=fract(g)-.5;float e=abs(f.x)+abs(f.y);c*=1.-.07*smoothstep(.02,.008,abs(e-.5));float a=atan(f.y,f.x+1e-4);c*=1.+.06*smoothstep(.0,.02,.11+.045*cos(a*5.-1.57)-length(f));}c*=.965+.06*no(s*2.1);H=no(s*23.);bk=.012*near;gl=.03;rim=.12;}
  else if(k==45){vec2 s=side(n0);float v=abs(no(s*.62+no(s*1.7)*1.5)-.5),v2=abs(no(s*1.5+no(s*3.1)*.9+7.)-.5);c*=1.-.2*smoothstep(.06,.0,v)-.1*smoothstep(.05,.0,v2);c*=.95+.08*no(s*3.7);gl=.75;pw=95.;env=.18;rim=.25;rf=.36*smoothstep(.8,.97,n0.y);}
+ else if(k==46){gl=.9;pw=80.;env=.25*(1.-uNi);c*=mix(.92,1.15,uNi);em=max(em,uNi);bl=.9;}
  if(uSnow>0.&&k!=33&&k!=37&&k!=34){float up=n0.y+(no(vP.xz*1.7+vP.y)-.5)*.5,s0=k==35||k==38||k==40?.42+.4*smoothstep(.45,.7,no(vP.xz*.5)):k==39?.6:k==15?.3:1.;float sw=smoothstep(.42,.72,up)*uSnow*s0;c=mix(c,vec3(.86,.92,1.),sw);gl=mix(gl,.08,sw);env*=1.-sw;rf*=1.-sw;tl*=1.-sw;}
 #ifndef LITE
  float hx=dFdx(H),hy=dFdy(H);if(bk>0.)n=bmp(n,hx,hy,bk);
@@ -393,7 +394,7 @@ const fragOf = (mats, cau, group = 6) => {
 };
 
 // what is used where: karts, people and hats (all), and what each world adds. Anything missing is added while playing (see know)
-const WMAT = { all: '1 2 3 4 5 9 12 13 15 16 21 25 29 34 43', town: '6 7 8 10 18 22 23 26 27 28 33 35 36 37 38 39 40 41 42', room: '6 10 17 22 23 26 28 31 33 36 37 39 41 42 44 45' };
+const WMAT = { all: '1 2 3 4 5 9 12 13 15 16 21 25 29 34 43 46', town: '6 7 8 10 18 22 23 26 27 28 33 35 36 37 38 39 40 41 42', room: '6 10 17 22 23 26 28 31 33 36 37 39 41 42 44 45' };
 const matsOf = {}; for (const w in WMAT) matsOf[w] = new Set((WMAT.all + ' ' + WMAT[w]).split(' '));
 
 const E = {

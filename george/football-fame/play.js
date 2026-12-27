@@ -334,14 +334,14 @@ function endMatch() {
   const coins = res === 'win' ? 25 * mult : res === 'draw' ? 10 * mult : 4 * mult, stars = (res === 'win' ? 4 : res === 'draw' ? 2 : 1) + M.us;
   S.matches++; stick('match1'); if (res === 'win') { S.wins++; stick('win1'); if (S.wins >= 5) stick('win5'); stick('city_' + M.opp.city); if (M.them === 0) stick('clean'); } if (M.us >= 3) stick('hattrick'); if (M.wt === 'snow') stick('snow'); if (M.wt === 'rain') stick('rain');
   let bank = ''; if (S.saved >= 10) { const it = Math.min(100 * mult, Math.floor(S.saved * .1)); S.saved += it; bank = `<p class="leer">🐷 Piggy Bank: +${it} coins interest (${percentText(S.saved - it, 10)})</p>`; }
-  if (res === 'win') { SND.cheer(); crowdJump = 4; PLY.dance = 3; fireworks = 8; ola(); AU.music('win'); bigScreen('WINNERS!', '#e3262b', 8); } else AU.music('town');
+  if (res === 'win') { SND.cheer(); crowdJump = 4; PLY.dance = 3; fireworks = 8; ola(); TOY.rain = 6; AU.music('win'); bigScreen('WINNERS!', '#e3262b', 8); } else AU.music('town');
   MATCH = null; scoreBoard(); PLY.x = -2; PLY.z = PC[1] + 6; PLY.yaw = 0; camYaw = Math.PI; cut();
   showResult(res === 'win' ? '🏆 You won!' : res === 'draw' ? '🤝 A draw!' : '😮 You lost… next time!', `<p style="text-align:center;font:800 30px/1.1 'Baloo 2',sans-serif;margin:8px 0">${esc(club().short)} ${M.us} – ${M.them} ${esc(M.opp.short)}</p>${bank}`, coins, stars, () => { AU.music('town'); setTimeout(() => { flash(); setWeather(homeWX()); setScene(1); }, 5200); });
 }
 const homeWX = () => S.wx && WEATHERS[S.wx] ? S.wx : clockWX();
 
 /* ---------- shared: entering and leaving a game, the result card ---------- */
-function enterMG(ctl) { melding.hidden = true; hintT = 0; mgHide(); MODE = 'mg'; controls(ctl || 'none'); if (ctl === 'dribble') MODE = 'walk'; $('#missie').hidden = true; landB.hidden = true; $('#mgPil').hidden = !(MG && (MG.kind === 'dribble' || MG.kind === 'sprint')); PLY.dance = 0; document.body.classList.toggle('spel', MODE === 'mg'); }
+function enterMG(ctl) { dizzy = 0; melding.hidden = true; hintT = 0; mgHide(); MODE = 'mg'; controls(ctl || 'none'); if (ctl === 'dribble') MODE = 'walk'; $('#missie').hidden = true; landB.hidden = true; $('#mgPil').hidden = !(MG && (MG.kind === 'dribble' || MG.kind === 'sprint')); PLY.dance = 0; document.body.classList.toggle('spel', MODE === 'mg'); }
 function exitMG() { MG = null; CAMX = null; mgHide(); $('#mgPil').hidden = true; MODE = 'walk'; controls('walk'); PLY.h = 0; PLY.anim = 'sta'; PLY.frozen = false; PLY.k = 0; PLY.diveR = 0; dizzy = 0; document.body.classList.remove('spel', 'rep');
   missionCard(); }
 // tapping the screen speeds up what you only have to watch

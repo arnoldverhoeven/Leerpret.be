@@ -158,6 +158,7 @@ const BALLS = [
 const activeBalls = () => ROOM ? (ROOM.ball ? [roomBallProxy] : []) : MG && MG.ball ? [MG.ball] : BALLS;
 function nearBall(r) { let best = null, bd = r; for (const b of activeBalls()) { if (b.hold > 0 || b.lock) continue; const d = Math.hypot(b.p[0] - PLY.x, b.p[2] - PLY.z); if (d < bd && b.p[1] < PLY.h + 1.4) { bd = d; best = b; } } return best; }
 function kickBall(b) {
+  if (lobKick(b)) return;
   let yaw = PLY.yaw;
   // a little help aiming at a goal you are facing
   for (const g of GOALS) { const gx = g.dir === 2 ? g.x : g.x, gz = g.dir === 2 ? g.z : g.z, dx = gx - b.p[0], dz = gz - b.p[2], d = Math.hypot(dx, dz);
@@ -283,7 +284,7 @@ function useOpts() {
   L.push({ p: SPOT.mascot, label: '🦊 High five Hovey', go: foxFive, r: 2.6 });
   if (S.home === 'villa' || S.home === 'castle') L.push({ p: [HX + 7, 0, HZ + 1.8], label: '🛝 Slide into the pool!', go: startSlide, r: 2.6 });
   L.push({ p: add(HOMEDOOR[S.home], [0, 0, -1.1]), label: `🚪 Go into my ${HOMES.find(h => h.id === S.home).name.toLowerCase()}`, go: () => enterRoom('home'), r: 2 });
-  hoodOpts(L);
+  hoodOpts(L); toyOpts(L);
   return L;
 }
 function coachTalk() { if (S.matches === 0 && !S.introDone) { S.introDone = 1; save(); say('Welcome to Hove Sport, George! Ready for your first match? ⚽', SPOT.coach.map((v, i) => i === 1 ? 2.8 : v), 3); setTimeout(startMatch, 2200); return; } startMatch(); }

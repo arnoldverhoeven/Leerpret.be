@@ -17,6 +17,9 @@ const STICK = [
   ['autograph', '✍️', 'Superstar', 'Sign an autograph for a fan', 'm'], ['goldballs', '🟡', 'Treasure hunter', 'Find all 12 golden balls', 'm'], ['skate', '🛹', 'Skater', 'Jump off a skate ramp', 'm'],
   ['biscuit', '🐶', 'Dog rescuer', 'Bring Biscuit home', 'm'], ['swing', '🎠', 'Swing high', 'Swing in the playground', 'm'], ['fries', '🍟', 'Power shot', 'Eat Fox Fries', 'm'],
   ['paint', '🎨', 'Painter', 'Paint your home', 'm'], ['flowers', '💐', 'Sweetheart', 'Give someone flowers', 'm'], ['barber', '💇', 'New look', 'Visit Hair Hero', 'm'],
+  // new in the big update
+  ['keeper', '🧤', 'Super keeper', 'Save a shot as keeper', 'm'], ['pass', '🔁', 'Playmaker', 'Finish the passing training', 'm'], ['rain', '🌧️', 'Rain or shine', 'Play a match in the rain', 'm'], ['snow', '❄️', 'Snow match', 'Play a match in the snow', 'm'],
+  ['cans', '🥫', 'Strike!', 'Kick over all the cans in the park', 'm'], ['basket', '🏀', 'Slam dunk', 'Score at the school basket', 'm'], ['bell', '🔔', 'Victory bell', 'Ring the bell at the stadium', 'm'], ['hydrant', '🚰', 'Shower time', 'Open the hydrant', 'm'], ['gnome', '🧙', 'Sorry, gnome!', 'Hit the garden gnome', 'm'],
   // clubs, homes, rides, pets
   ...CLUBS.map((c, i) => ['club' + i, '🏟️', c.name, i ? `Sign for ${c.name}` : 'Start at Hove Sport', 'c', c.col]),
   ...HOMES.slice(1).map(h => ['home_' + h.id, h.em, h.name, `Buy a ${h.name.toLowerCase()}`, 'c']),

@@ -26,7 +26,7 @@ const LIVE = { t: 0, tex: null, on: 0 };
 function liveShot(dt) {
   const gl = E.gl, T_ = E.T; if (!E.post || !T_ || E.q < 1) { LIVE.on = 0; return; } LIVE.t -= dt; if (LIVE.t > 0) return; LIVE.t = .09;
   if (!LIVE.tex) { LIVE.tex = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, LIVE.tex); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 384, 216); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); LIVE.f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, LIVE.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, LIVE.tex, 0); }
-  const a = T_.w / T_.h, k = 16 / 9, w = a > k ? T_.h * k : T_.w, h = a > k ? T_.h : T_.w / k, x = (T_.w - w) / 2, y = (T_.h - h) / 2; gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T_.cf); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, LIVE.f); gl.blitFramebuffer(x | 0, y | 0, (x + w) | 0, (y + h) | 0, 0, 0, 384, 216, gl.COLOR_BUFFER_BIT, gl.LINEAR); gl.bindFramebuffer(gl.FRAMEBUFFER, null); LIVE.on = 1;
+  const a = T_.w / T_.h, k = 16 / 9, w = a > k ? T_.h * k : T_.w, h = a > k ? T_.h : T_.w / k, x = (T_.w - w) / 2, y = (T_.h - h) / 2; gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T_.cf); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, LIVE.f); gl.blitFramebuffer(x | 0, y | 0, (x + w) | 0, (y + h) | 0, 0, 0, 384, 216, gl.COLOR_BUFFER_BIT, gl.LINEAR); gl.bindFramebuffer(gl.FRAMEBUFFER, LIVE.f); gl.colorMask(false, false, false, true); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.colorMask(true, true, true, true); gl.bindFramebuffer(gl.FRAMEBUFFER, null); LIVE.on = 1;
 }
 const QUADF = mk(b => b.add({ ...QUAD, t: [0, 0, 1, 0, 1, 1, 0, 1], ok: 0 }, T(), '#ffffff', MT.flat));
 
@@ -72,7 +72,7 @@ function drawPet() { const hop = PET.hop > 0 ? Math.abs(Math.sin(PET.hop * 12)) 
 const G_SPRINK = mk(b => { b.add(G.cyl(.12, .12, .5, 12), T(0, .25, 0), '#2a2d35', MT.gloss); b.add(G.puck(.18, .12, .03, 14), T(0, .52, 0), '#3fe08a', MT.gloss); });
 const G_POLE = mk(b => { for (let k = 0; k < 6; k++) b.add(G.cyl(.06, .06, .32, 10), T(0, -.04 + k * .32, 0), k % 2 ? '#ffffff' : '#e3262b', MT.gloss); b.add(SPHt, T(0, 1.8, 0, 0, 0, 0, .1), '#ffc51f', MT.metal); });
 const snowBallM = mk(b => { b.add(G.sphere(28, 18), T(), '#ff7a1a', MT.gloss); for (let k = 0; k < 12; k++) { const y = 1 - 2 * (k + .5) / 12, r = Math.sqrt(1 - y * y), a = k * 2.4, v = [Math.cos(a) * r, y, Math.sin(a) * r]; b.add(G.lathe([[.27, 0], [.25, .03], [0, .06]], 5), X(T(v[0] * .955, v[1] * .955, v[2] * .955), basisY(v)), '#20222c', MT.gloss); } });
-function drawBall(b) { const g = b.r || BR; E.draw(wx().snow ? snowBallM : ballM, X(T(...b.p), T(0, 0, 0, b.rx, 0, b.rz, g)), OL); if (b.v && Math.hypot(b.v[0], b.v[2]) > 11) b.tr = [...(b.tr || []).slice(-9), b.p.slice()]; else if (b.tr) b.tr = b.tr.length > 1 ? b.tr.slice(1) : null; if (b.tr && b.tr.length > 1) { const n = b.tr.length; E.strip(b.tr.map((p, k) => { const q = b.tr[Math.min(n - 1, k + 1)], o = b.tr[Math.max(0, k - 1)], d = V.norm(V.sub(q, o)), e = V.norm(V.sub(camE, p)), s = V.norm(V.cross(d, e)); return [p, s, g * .8 * k / n, [1, 1, 1, .34 * k / n]]; })); } }
+function drawBall(b) { const g = b.r || BR; E.draw(b.basket ? basketM : wx().snow ? snowBallM : ballM, X(T(...b.p), T(0, 0, 0, b.rx, 0, b.rz, g)), OL); if (b.v && Math.hypot(b.v[0], b.v[2]) > 11) b.tr = [...(b.tr || []).slice(-9), b.p.slice()]; else if (b.tr) b.tr = b.tr.length > 1 ? b.tr.slice(1) : null; if (b.tr && b.tr.length > 1) { const n = b.tr.length; E.strip(b.tr.map((p, k) => { const q = b.tr[Math.min(n - 1, k + 1)], o = b.tr[Math.max(0, k - 1)], d = V.norm(V.sub(q, o)), e = V.norm(V.sub(camE, p)), s = V.norm(V.cross(d, e)); return [p, s, g * .8 * k / n, [1, 1, 1, .34 * k / n]]; })); } }
 
 function drawMe() {
   const R = RIDES.find(r => r.id === S.ride);
@@ -88,7 +88,7 @@ function drawMe() {
   if (PLY.nap > 0) { M = X(T(p[0], .78, p[2], 0, 0, 0, 1.15), T(0, 0, 0, -Math.PI / 2, 0, 0)); anim = 'sta'; }
   if (PLY.sit > 0 && !R) M = X(M, T(0, (ROOM ? .22 : 0) + (PLY.hs || 0) / 1.15, 0));
   const jam = (WX === 'rain' && PLY.mv < .1 && !MG && !ROOM && !R && anim === 'sta');
-  drawKid(myLook(), { M, t: time, anim, ph: PLY.ph, hold: !!HELD, k: PLY.kick > 0 ? 1 - PLY.kick : PLY.k, name: S.name, num: S.num, mood: dizzy > 0 || PLY.freeze > 0 ? 'oh' : PLY.mood || null, dizzy: dizzy > 0, brolly: jam ? '#e3262b' : null });
+  drawKid(MG && MG.kind === 'save' ? { ...myLook(), kit: 'gk' } : myLook(), { M, t: time, anim, ph: PLY.ph, hold: !!HELD, k: PLY.kick > 0 ? 1 - PLY.kick : PLY.k, name: S.name, num: S.num, mood: dizzy > 0 || PLY.freeze > 0 ? 'oh' : PLY.mood || null, dizzy: dizzy > 0, brolly: jam ? '#e3262b' : null });
   if (HELD && KIDHAND) { const hm = { cone: iceConeM, waffle: waffleM, banana: bananaM, box: boxHeldM, fries: friesHeldM, flowers: flowersHeldM }[HELD.m]; const up = HELD.m === 'cone' || HELD.m === 'fries' || HELD.m === 'flowers'; E.draw(hm, X(KIDHAND, T(0, up ? .1 : .04, .05, HELD.m === 'waffle' ? 1.2 : up ? .85 : 0, 0, 0, 1.3)), OL); }
   if (PLY.nap > 0) for (let k = 0; k < 3; k++) { const u = (time * .5 + k / 3) % 1; E.draw(QUADM, T(p[0] + u * .6, 1.3 + u * 1.2, p[2] - .6, 0, 0, 0, .35 + u * .2, .35 + u * .2, 1), { tex: rtex('zzz', () => textTex(['Z'], { w: 128, h: 128, fs: 110, c: '#2f80e0' })), alpha: 1 - u, noSh: true }); }
   if (PLY.wet > 0 && Math.random() < .5) PT.add({ p: [p[0] + rr(-.3, .3), p[1] + rr(.5, 1.7), p[2] + rr(-.3, .3)], v: [0, -.5, 0], k: 1, c: [.7, .88, 1], s0: .035, life: .5, gr: 6, a: .9 });
@@ -171,7 +171,7 @@ function step(dt) {
     if (MG) mgTick(dt);
     townTick(dt); matchClock(dt);
   }
-  for (const g of GOALS) g.net.tick(dt); PT.step(dt); extrasTick(dt);
+  for (const g of GOALS) g.net.tick(dt); PT.step(dt); extrasTick(dt); soundTick(dt);
 }
 function camera(dt) {
   let eye, at_, titF, k = 5;
@@ -230,7 +230,7 @@ requestAnimationFrame(mainFrame);
 $('#start').addEventListener('click', () => {
   if (!READY) return; AU.unlock();
   $('#titel').hidden = true; $('#balk').hidden = false; MODE = 'walk'; FOX.p = SPOT.mascot.slice(); FOX.copy = FOX.party = 0; PLY.x = SPOT.spawn[0]; PLY.z = SPOT.spawn[2]; PLY.yaw = Math.PI; camYaw = Math.PI; camE = [0, 6, 16];
-  controls('walk'); hud(); missionCard(); albumCheck(); startMusic();
+  controls('walk'); hud(); missionCard(); albumCheck();
   { const d = new Date(), day = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; if (S.introDone && S.lastDay !== day) { S.lastDay = day; save(); setTimeout(() => { SND.win(); banner('🎁 Daily gift!', `Coach Bart gives you ${5 * club().mult} coins`); gain(5 * club().mult, 0, mePos()); }, 2500); } else if (!S.lastDay) S.lastDay = day; }
   if (!S.introDone) setTimeout(() => { say(`Hi! I'm ${S.name[0] + S.name.slice(1).toLowerCase()}! Let's go to Hove Sport! ⚽`, 'me', 3.5); hint('Touch anywhere to walk · walk into the ball to dribble · KICK to shoot', 6); }, 900);
   else setTimeout(() => say('Back on the pitch! ⚽', 'me', 2), 700);
