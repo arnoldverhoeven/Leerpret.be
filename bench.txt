@@ -1,0 +1,39 @@
+GPU ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11) cores 4
+warm up                link 345 ms  size 40
+g99 hub ssr            link 964 ms  size 14423
+g99 waffle ssr         link 885 ms  size 14439
+g99 spook ssr          link 841 ms  size 14283
+g99 toy ssr            link 218 ms  size 9194
+g99 space ssr          link 660 ms  size 12651
+g99 candy ssr          link 529 ms  size 12626
+g99 hub lite           link 490 ms  size 14423
+g99 all lite           link 998 ms  size 22899
+g6 hub ssr             link 970 ms  size 14496
+g6 waffle ssr          link 957 ms  size 14512
+g6 spook ssr           link 897 ms  size 14356
+g6 toy ssr             link 228 ms  size 9231
+g6 space ssr           link 749 ms  size 12724
+g6 candy ssr           link 757 ms  size 12682
+g6 hub lite            link 652 ms  size 14496
+g6 all lite            link 1190 ms  size 23010
+g4 hub ssr             link 973 ms  size 14532
+g4 waffle ssr          link 962 ms  size 14550
+g4 spook ssr           link 873 ms  size 14375
+g4 toy ssr             link 224 ms  size 9248
+g4 space ssr           link 706 ms  size 12743
+g4 candy ssr           link 561 ms  size 12699
+g4 hub lite            link 541 ms  size 14532
+g4 all lite            link 1071 ms  size 23046
+g8 hub ssr             link 882 ms  size 14477
+g8 waffle ssr          link 895 ms  size 14495
+g8 spook ssr           link 849 ms  size 14339
+g8 toy ssr             link 220 ms  size 9231
+g8 space ssr           link 664 ms  size 12707
+g8 candy ssr           link 601 ms  size 12663
+g8 hub lite            link 522 ms  size 14477
+g8 all lite            link 1024 ms  size 22972
+par bath               link 554 ms  size 10920
+par toy                link 822 ms  size 9231
+par waffle             link 1149 ms  size 14512
+par hub                link 1174 ms  size 14496
+4 at once 1174
