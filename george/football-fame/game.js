@@ -6,7 +6,8 @@
 const KEY = 'footballfame-v1';
 let S = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } })() || {};
 S = Object.assign({ coins: 30, stars: 0, club: 0, clubs: [0], name: 'GEORGE', num: 8, huid: 0, haar: 'kuif', hk: 2, kit: 'hove', kits: ['hove', 'away', 'training'],
-  home: 'flat', homes: ['flat'], music: true, sound: true, wx: 'auto', rides: [], ride: null, pets: [], pet: null, saved: 0, unlocked: false, matches: 0, wins: 0, goals: 0, trained: {}, introDone: 0, offerSeen: -1, best: {} }, S);
+  home: 'flat', homes: ['flat'], music: true, sound: true, wx: 'auto', rides: [], ride: null, pets: [], pet: null, saved: 0, unlocked: false, matches: 0, wins: 0, goals: 0, trained: {}, introDone: 0, offerSeen: -1, best: {}, hats: null, hat: null }, S);
+if (!S.hats) S.hats = HATS.filter(h => (S.album || []).includes('city_' + OPP[h.lv].find(o => o.hat === h.id).city)).map(h => h.id); // teams that were beaten before the hats came
 let saveT = 0; const save = () => { saveT = .5; };
 const reallySave = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 addEventListener('lp-save', () => reallySave()); // another language was chosen: save, the page starts again
@@ -16,7 +17,7 @@ const open_ = it => !it || !it.pay || S.unlocked;
 const club = () => CLUBS[S.club];
 const lvl = () => Math.min(5, S.club);
 let trial = null; // { kit, t } trying on a kit from the wardrobe
-const myLook = () => ({ huid: S.huid, haar: S.haar, hk: S.hk, g: S.g || 0, acc: S.acc || 'none', kit: trial ? trial.kit : S.kit });
+const myLook = () => ({ huid: S.huid, haar: S.haar, hk: S.hk, g: S.g || 0, acc: S.acc || 'none', kit: trial && trial.kit ? trial.kit : S.kit, hat: trial && trial.hat ? trial.hat : S.hat || null });
 
 /* ---------- state ---------- */
 const PLY = { lean: 0, diveR: 0, mood: null, x: SPOT.spawn[0], z: SPOT.spawn[2], h: 0, vh: 0, yaw: Math.PI, vel: [0, 0], air: false, mv: 0, ph: 0, frozen: false, anim: 'sta', kick: 0, dance: 0, danceK: 1, flip: 0, inPool: false, slide: -1, freeze: 0, spd: 1, sugar: 0, k: 0, sit: 0, nap: 0, wet: 0 };

@@ -28,10 +28,12 @@ const FORM = [[-28.4, 0], [-17, -7.5], [-17, 7.5], [-6, 0], [6, -8.5], [7, 8]];
 const MATES = [{ n: 'MAX', num: 1, l: { huid: 0, haar: 'kort', hk: 3 } }, { n: 'SAM', num: 4, l: { huid: 3, haar: 'krullen', hk: 0 } }, { n: 'NOOR', num: 5, l: { huid: 1, haar: 'vlechten', hk: 1, g: 1 } }, { n: 'ELIAS', num: 6, l: { huid: 2, haar: 'stekels', hk: 0 } }, null, { n: 'LOTTE', num: 11, l: { huid: 0, haar: 'paard', hk: 3, g: 1 } }];
 const RIVALS = [[1, 'kort', 1, 0], [2, 'kort', 0, 0], [0, 'stekels', 4, 0], [3, 'krullen', 0, 0], [1, 'bob', 2, 1], [0, 'lang', 3, 1]];
 const OP = { us: [], them: [], all: [], ball: { p: [0, BR, PC[1]], v: [0, 0, 0], rx: 0, rz: 0, hold: 0, lock: true }, own: null, fly: null, t: 0, want: 0, dog: null, pt: 0, press: null };
+const hatFor = kit => { const o = MATCH && MATCH.opp.kit === kit ? MATCH.opp : OPP.flat().find(q => q.kit === kit); return o ? o.hat : null; };
 function makeTeams(opp) {
+  const hat = hatFor(opp);
   const kit = myLook().kit, mk_ = (side, i, look, name, num) => ({ side, i, look, name, num, hx: FORM[i][0] * side, hz: FORM[i][1] * side, x: FORM[i][0] * side, z: PC[1] + FORM[i][1] * side, yaw: side * Math.PI / 2, vx: 0, vz: 0, ph: i, anim: 'sta', k: 0 });
   OP.us = FORM.map((f, i) => i === 4 ? { ...mk_(1, i, null, '', 0), me: 1 } : mk_(1, i, { ...MATES[i].l, kit: i ? kit : 'gk' }, MATES[i].n, MATES[i].num === S.num ? 12 : MATES[i].num));
-  OP.them = FORM.map((f, i) => mk_(-1, i, { huid: RIVALS[i][0], haar: RIVALS[i][1], hk: RIVALS[i][2], g: RIVALS[i][3], kit: i ? opp : 'gk2' }, '', [1, 3, 5, 8, 9, 10][i])); OP.all = OP.us.concat(OP.them);
+  OP.them = FORM.map((f, i) => mk_(-1, i, { huid: RIVALS[i][0], haar: RIVALS[i][1], hk: RIVALS[i][2], g: RIVALS[i][3], hat, kit: i ? opp : 'gk2' }, '', [1, 3, 5, 8, 9, 10][i])); OP.all = OP.us.concat(OP.them);
 }
 const GEORGE_ = () => OP.us[4];
 function drawTeam(L, skip) { for (const q of L) { if (skip && skip(q)) continue; const M = T(q.x, q.y || 0, q.z, 0, q.yaw, 0, q.i ? 1.15 : 1.22); drawKid(q.me ? myLook() : q.look, { M, t: time + q.i * 1.7 + (q.side > 0 ? 0 : 4), anim: q.anim, ph: q.ph, k: q.k, name: q.me ? S.name : q.name, num: q.me ? S.num : q.num, mood: q.mood || null }); } }
@@ -94,7 +96,7 @@ function stageTick(dt, look, party, them) { if (!MATCH) return; for (const q of 
 function startShot(o) {
   const V_ = VAR[o.variant], spot = V_.spot.slice(), dir = V.norm([GC[0] - spot[0], 0, GC[2] - spot[2]]);
   MG = { kind: 'shot', ...o, i: 0, made: 0, phase: 'ask', t: 0, spot, dir, keeperKit: MATCH ? 'gk2' : 'gk', opp: o.opp || oppKit(), ball: { p: spot.slice(), v: [0, 0, 0], rx: 0, rz: 0, hold: 0, lock: true, home: spot.slice() } };
-  MG.wall = o.variant === 'freekick' ? [-1, 0, 1].map(k => { const c = add(spot, mul(dir, 5.5)), sd = [-dir[2], 0, dir[0]]; return add(c, mul(sd, k * .72)); }) : [];
+  MG.hat = hatFor(MG.opp); MG.wall = o.variant === 'freekick' ? [-1, 0, 1].map(k => { const c = add(spot, mul(dir, 5.5)), sd = [-dir[2], 0, dir[0]]; return add(c, mul(sd, k * .72)); }) : [];
   if (MATCH) setStage(o.variant, spot); enterMG(); nextShot(); cut();
 }
 function nextShot() {
@@ -167,7 +169,7 @@ function startSave(o) {
   if (MATCH) setStage('save', MG.spot); enterMG(); nextSave(); cut();
 }
 function nextSave() {
-  const m = MG; m.phase = 'ask'; m.t = 0; m.rep = 0; m.ball.p = m.spot.slice(); m.ball.tr = null; m.sh = { x: m.spot[0] + 2.2, z: m.spot[2] + .5, ph: 0, anim: 'sta', k: 0, look: { huid: R_(0, 3), haar: pick(['kort', 'stekels', 'krullen', 'paard', 'bob']), hk: R_(0, 4), kit: m.opp } }; PLY.x = -HL + .55; PLY.z = PC[1]; PLY.h = 0; PLY.yaw = Math.PI / 2; PLY.anim = 'klaar'; PLY.diveR = 0;
+  const m = MG; m.phase = 'ask'; m.t = 0; m.rep = 0; m.ball.p = m.spot.slice(); m.ball.tr = null; m.sh = { x: m.spot[0] + 2.2, z: m.spot[2] + .5, ph: 0, anim: 'sta', k: 0, look: { huid: R_(0, 3), haar: pick(['kort', 'stekels', 'krullen', 'paard', 'bob']), hk: R_(0, 4), kit: m.opp, hat: hatFor(m.opp) } }; PLY.x = -HL + .55; PLY.z = PC[1]; PLY.h = 0; PLY.yaw = Math.PI / 2; PLY.anim = 'klaar'; PLY.diveR = 0;
   m.Q = mathQ(lvl()); m.labels = m.Q.o.map((s, i) => numTex(s, '#13203d', LBG[i])); mgAsk('🧤 Keeper' + (m.ctx === 'match' ? ' · save it!' : ''), m.ctx === 'match' ? `${MATCH.min}'` : `Shot ${m.i + 1} of ${m.shots} · 🧤 ${m.made}`, m.Q, (i, ok) => { m.pick = i; m.ok = ok; m.aim = m.Q.o.indexOf(m.Q.a); m.phase = 'run'; m.t = 0; setTimeout(mgHide, ok ? 300 : 1900); });
 }
 function saveAt(m, t) { const b = m.ball, dur = .62, u = clamp(t / dur, 0, 1), to = tgtWest(m.aim), s = m.pick - 1, ku = ease(clamp((t - .08) / .44, 0, 1)), cu = m.ok ? .9 : 1; if (t < 0) b.p = m.spot.slice(); else { b.p = mix3(m.spot, to, Math.min(u, cu)); b.p[1] += Math.sin(Math.min(u, cu) * Math.PI) * .9; }
@@ -254,7 +256,7 @@ function dribbleGoal(g, b) {
 
 /* ---------- sprint race: every right answer is a turbo boost ---------- */
 function startSprint() {
-  MG = { kind: 'sprint', t: -3.2, me: -18, rival: -18, boost: 0, trip: 0, kit: oppKit(), cnt: 3, done: false, ph: 0, rph: 0 };
+  MG = { kind: 'sprint', t: -3.2, me: -18, rival: -18, boost: 0, trip: 0, kit: oppKit(), cnt: 3, done: false, ph: 0, rph: 0 }; MG.hat = hatFor(MG.kit);
   enterMG(); PLY.x = -18; PLY.z = -12.4; PLY.yaw = Math.PI / 2; PLY.h = 0; mgHide();
   banner('Sprint race! 🏃', 'Right answers give you a turbo boost!', 2400);
 }
@@ -294,7 +296,7 @@ function defTick(dt) {
     if (m.shot) { const s = Math.min(1, (m.t - 1.1) / .5); b.p = mix3(m.from, [-HL - .3 - Math.max(0, m.t - 1.6) * 2.4, 1.1, PC[1] - m.gkd * 1.8], s); b.p[0] = Math.max(b.p[0], -HL - 1.5); if (m.t > 1.7) b.p[1] = Math.max(BR, 1.1 - (m.t - 1.7) ** 2 * 9); m.gk.roll = m.gkd * ease(s) * 1.1; m.gk.z = PC[1] + m.gkd * ease(s);
       if (s >= 1 && !m.scored) { m.scored = 1; goalFx([-HL - .3, 1.1, PC[1] - m.gkd * 1.8], 0, GOALS[1]); banner('Goal for them 😮', `${MATCH.opp.name} score`); } }
     if (m.t > 3.2) { MG = null; PLY.yaw = Math.PI / 2; m.onDone(false); return; } }
-  if (MG === m) stageTick(dt, b.p, m.hit ? mePos() : null, m.scored); const tall = isTall(); CAMX = m.scored ? [[-HL + 6, 2.2, PC[1] + 6], [-HL, 1, PC[1]], tall ? .95 : .7, 3] : [[-14 + (tall ? 2 : 0), tall ? 6.5 : 3.6, PC[1] + (tall ? 11 : 8)], [-19.4, .9, PC[1]], .9];
+  if (MG === m) stageTick(dt, b.p, m.hit ? mePos() : null, m.scored); const tall = isTall(); const mid = (Math.max(m.hit ? PLY.x : m.att[0], PLY.x) + PLY.x) / 2; CAMX = m.scored ? [[-HL + 6, 2.2, PC[1] + 6], [-HL, 1, PC[1]], tall ? .95 : .7, 3] : [[mid + 2.4, tall ? 6.5 : 3.2, PC[1] + (tall ? 11 : 7.4)], [mid - 1.2, .9, PC[1]], .9, m.hit ? 2.2 : 4];
 }
 
 /* ---------- a whole match ---------- */
@@ -303,8 +305,8 @@ function startMatch() {
   if (S.ride) S.ride = null; HELD = null;
   const opp = pick(OPP[lvl()]), wt = S.matches === 0 ? 'day' : pick(WXODDS); MATCH = { opp, wt, us: 0, them: 0, min: 0, k: 0, ev: shuffleA(['att', 'pass', 'def']).concat(['half'], shuffleA(['att', 'save', pick(['att', 'pass'])])), mins: [9, 21, 34, 45, 57, 71, 84] };
   paused = true; PLY.frozen = true; const W = WEATHERS[wt];
-  vraag(`<h3>📣 Match day!</h3><p style="font:800 24px/1.2 'Baloo 2',sans-serif;margin:10px 0">${esc(club().name)} <span style="color:#e3262b">vs</span> ${esc(opp.name)}</p>
-    <p>${opp.flag} Today you play against a team from <b>${esc(opp.city)}</b>.</p><p>${W.em} <b>${W.name}</b></p><p class="leer">💡 ${esc(opp.fact)}</p>`, [['⚽ Kick off!', () => { paused = false; PLY.frozen = false; kickOff(); }], ['Not now', () => { paused = false; PLY.frozen = false; MATCH = null; }]]);
+  vraag(`<h3>📣 Match day!</h3><div class="duel"><div><img alt="" src="${crestUrl(club())}"><b>${esc(club().name)}</b></div><i>vs</i><div><img alt="" src="${crestUrl(opp)}"><b>${esc(opp.name)}</b></div></div>
+    <p>${opp.flag} Today you play against a team from <b>${esc(opp.city)}</b>.</p><p>${W.em} <b>${W.name}</b>${S.hats.includes(opp.hat) ? '' : ` · 🎁 ${esc(hatOf(opp.hat).name)}`}</p><p class="leer">💡 ${esc(opp.fact)}</p>`, [['⚽ Kick off!', () => { paused = false; PLY.frozen = false; kickOff(); }], ['Not now', () => { paused = false; PLY.frozen = false; MATCH = null; }]]);
 }
 function kickOff() { flash(); setWeather(MATCH.wt); setScene(1); AU.music('match'); startWalkOut(() => { scoreBoard(); nextEvent(); }); }
 function scoreBoard() { const M = MATCH; $('#score').hidden = !M; if (!M) return; $('#scA').textContent = club().short; $('#scB').textContent = M.opp.short; $('#scN').textContent = `${M.us} – ${M.them}`; $('#scM').textContent = M.min + "'"; SCORETEX = null; }
@@ -334,9 +336,10 @@ function endMatch() {
   const coins = res === 'win' ? 25 * mult : res === 'draw' ? 10 * mult : 4 * mult, stars = (res === 'win' ? 4 : res === 'draw' ? 2 : 1) + M.us;
   S.matches++; stick('match1'); if (res === 'win') { S.wins++; stick('win1'); if (S.wins >= 5) stick('win5'); stick('city_' + M.opp.city); if (M.them === 0) stick('clean'); } if (M.us >= 3) stick('hattrick'); if (M.wt === 'snow') stick('snow'); if (M.wt === 'rain') stick('rain');
   let bank = ''; if (S.saved >= 10) { const it = Math.min(100 * mult, Math.floor(S.saved * .1)); S.saved += it; bank = `<p class="leer">🐷 Piggy Bank: +${it} coins interest (${percentText(S.saved - it, 10)})</p>`; }
+  let hatH = ''; if (res === 'win' && !S.hats.includes(M.opp.hat)) { const h = hatOf(M.opp.hat); S.hats.push(h.id); hatH = `<div class="prijs"><img alt="" ${hatPic(h.id)}><div><b>🎁 New hat!</b><span>${esc(h.name)}</span><small>Put it on in your wardrobe 👕</small></div></div>`; if (S.hats.length >= 5) stick('hats5'); if (S.hats.length >= 15) stick('hats15'); }
   if (res === 'win') { SND.cheer(); crowdJump = 4; PLY.dance = 3; fireworks = 8; ola(); TOY.rain = 6; AU.music('win'); bigScreen('WINNERS!', '#e3262b', 8); } else AU.music('town');
   MATCH = null; scoreBoard(); PLY.x = -2; PLY.z = PC[1] + 6; PLY.yaw = 0; camYaw = Math.PI; cut();
-  showResult(res === 'win' ? '🏆 You won!' : res === 'draw' ? '🤝 A draw!' : '😮 You lost… next time!', `<p style="text-align:center;font:800 30px/1.1 'Baloo 2',sans-serif;margin:8px 0">${esc(club().short)} ${M.us} – ${M.them} ${esc(M.opp.short)}</p>${bank}`, coins, stars, () => { AU.music('town'); setTimeout(() => { flash(); setWeather(homeWX()); setScene(1); }, 5200); });
+  showResult(res === 'win' ? '🏆 You won!' : res === 'draw' ? '🤝 A draw!' : '😮 You lost… next time!', `<p style="text-align:center;font:800 30px/1.1 'Baloo 2',sans-serif;margin:8px 0">${esc(club().short)} ${M.us} – ${M.them} ${esc(M.opp.short)}</p>${hatH}${bank}`, coins, stars, () => { AU.music('town'); setTimeout(() => { flash(); setWeather(homeWX()); setScene(1); }, 5200); });
 }
 const homeWX = () => S.wx && WEATHERS[S.wx] ? S.wx : clockWX();
 
@@ -362,9 +365,9 @@ function drawMG() {
   if (m.kind === 'idle' || m.kind === 'intro') { drawTeam(OP.all); if (m.kind === 'idle') { drawBall(OP.ball); if (OP.own && OP.own.me) E.draw(ringM, T(OP.own.x, .06, OP.own.z, 0, 0, 0, 1.0), { tint: [1.5, 1.2, .2], noSh: true, em: .6 }); } const d = OP.dog; if (d) { const M = T(d.x, Math.abs(Math.sin(d.ph * 1.5)) * .16, d.z, 0, d.yaw, 0, 1.35); E.draw(petM.dog, M, OL); E.draw(tailM, X(M, T(0, .45, -.34, -.8, 0, Math.sin(time * 18) * .6)), OL); } return; }
   if (MATCH && m.kind !== 'pass') drawTeam(OP.all, q => !q.i || q.off || q.me);
   if (m.kind === 'shot') {
-    const k = m.keeper; keeperAt(HL - .6, k.z, k.h, -Math.PI / 2, k.roll, { look: { huid: 3, haar: 'kort', hk: 0, kit: m.keeperKit }, anim: m.phase === 'fly' || m.phase === 'replay' || (m.phase === 'after' && m.t < .9) ? 'vlieg' : m.phase === 'after' ? m.ok ? 'think' : 'juich' : 'klaar', k: k.fly });
+    const k = m.keeper; keeperAt(HL - .6, k.z, k.h, -Math.PI / 2, k.roll, { look: { huid: 3, haar: 'kort', hk: 0, kit: m.keeperKit, hat: MATCH ? MATCH.opp.hat : null }, anim: m.phase === 'fly' || m.phase === 'replay' || (m.phase === 'after' && m.t < .9) ? 'vlieg' : m.phase === 'after' ? m.ok ? 'think' : 'juich' : 'klaar', k: k.fly });
     if (wait_) m.labels.forEach((tx, i) => plate_(add(tgtPos(i), [-.12, 0, 0]), tx, TCOL[i], i, -Math.PI / 2));
-    for (const w of m.wall) drawKid({ huid: 1, haar: 'kort', hk: 1, kit: m.opp }, { M: T(w[0], w.jump || 0, w[2], 0, Math.atan2(-m.dir[0], -m.dir[2]), 0, 1.15), t: time + w[2], anim: w.jump > .1 ? 'juich' : 'sta', name: '', num: 2 });
+    for (const w of m.wall) drawKid({ huid: 1, haar: 'kort', hk: 1, kit: m.opp, hat: m.hat }, { M: T(w[0], w.jump || 0, w[2], 0, Math.atan2(-m.dir[0], -m.dir[2]), 0, 1.15), t: time + w[2], anim: w.jump > .1 ? 'juich' : 'sta', name: '', num: 2 });
   }
   if (m.kind === 'save') { const q = m.sh; drawKid(q.look, { M: T(q.x, 0, q.z, 0, -Math.PI / 2, 0, 1.15), t: time, anim: m.phase === 'after' && m.t > .8 ? m.ok ? 'think' : 'juich' : q.anim, ph: q.ph, k: q.k, name: '', num: 9 }); if (wait_) m.labels.forEach((tx, i) => plate_(add(tgtWest(i), [.12, 0, 0]), tx, TCOL[i], i, Math.PI / 2)); }
   if (m.kind === 'pass') { const k = OP.them[0]; drawTeam(OP.all, q => q.off || q.me || q === k); keeperAt(HL - .7, PC[1] + (k.dv || 0) * .9, Math.abs(k.dv || 0) * .3, -Math.PI / 2, (k.dv || 0) * 1.2, { look: k.look, anim: k.dv ? 'vlieg' : 'klaar', k: Math.abs(k.dv || 0) }); if (m.phase === 'ask') m.U.forEach((q, i) => plate_([q.x, 2.75 + Math.sin(time * 3 + i) * .06, q.z], m.labels[i], TCOL[i], i, Math.atan2(camE[0] - q.x, camE[2] - q.z), 1.15)); }
@@ -374,11 +377,11 @@ function drawMG() {
       const yaw = Math.atan2(camE[0] - c.p[0], camE[2] - c.p[2]);
       E.draw(QUADM, T(c.p[0], 1.6 + y + Math.sin(time * 3 + c.p[0]) * .08, c.p[2], 0, yaw, 0, 1.25, .62, 1), { tex: numTex(String(c.n), '#13203d', '#ffffff'), noSh: true, ...(c.got ? { alpha: Math.min(.99, c.pop) } : {}) }); }
   }
-  if (m.kind === 'sprint') { drawKid({ huid: 2, haar: 'stekels', hk: 0, kit: m.kit }, { M: T(m.rival, 0, -13.4, 0, Math.PI / 2, 0, 1.15), t: time, anim: m.t < 0 ? 'sta' : m.done ? (m.win ? 'think' : 'juich') : 'loop', ph: m.rph, name: 'RIVAL', num: 9 });
+  if (m.kind === 'sprint') { drawKid({ huid: 2, haar: 'stekels', hk: 0, kit: m.kit, hat: m.hat }, { M: T(m.rival, 0, -13.4, 0, Math.PI / 2, 0, 1.15), t: time, anim: m.t < 0 ? 'sta' : m.done ? (m.win ? 'think' : 'juich') : 'loop', ph: m.rph, name: 'RIVAL', num: 9 });
     E.draw(QUADM, T(18, 2.6, -12.9, 0, -Math.PI / 2, 0, 2.4, .6, 1), { tex: numTex('FINISH', '#ffffff', '#e3262b'), noSh: true });
     for (const z of [-11.8, -14]) E.draw(G_POLE, T(18, .2, z, 0, 0, 0, 1, 1.5, 1), OL); }
   if (m.kind === 'def') {
-    drawKid({ huid: 1, haar: 'stekels', hk: 1, kit: m.kit }, { M: T(m.att[0], 0, m.att[2], 0, m.phase === 'dodge' ? -Math.PI / 2 + Math.sin(m.t * 3) * .5 : -Math.PI / 2, 0, 1.15), t: time, anim: m.fall ? 'val' : 'loop', ph: m.ph || 0, name: '', num: 9 });
+    drawKid({ huid: 1, haar: 'stekels', hk: 1, kit: m.kit, hat: MATCH && MATCH.opp.hat }, { M: T(m.att[0], m.fall ? Math.sin(clamp((m.t - .45) / .3, 0, 1) * Math.PI) * .35 - ease(clamp((m.t - .45) / .32, 0, 1)) * .5 : 0, m.att[2], 0, m.phase === 'dodge' ? -Math.PI / 2 + Math.sin(m.t * 3) * .5 : -Math.PI / 2, 0, 1.15), t: time, anim: m.fall ? 'val' : 'loop', ph: m.ph || 0, name: '', num: 9 });
     keeperAt(-HL + .7, m.gk.z, Math.abs(m.gk.roll) * .25, Math.PI / 2, m.gk.roll, { look: { huid: 0, haar: 'kort', hk: 3, kit: 'gk' }, anim: m.gk.roll ? 'vlieg' : 'klaar', k: 1, name: 'MAX' });
     if (m.fall && m.t < 2.4) for (let k = 0; k < 3; k++) { const a = time * 5 + k * 2; E.draw(starM, T(m.att[0] + Math.cos(a) * .5, 2, m.att[2] + Math.sin(a) * .5, 0, a, 0, .14), OLs); }
   }

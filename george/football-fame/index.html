@@ -279,6 +279,11 @@ button.pil{pointer-events:auto;cursor:pointer}
 .rij2 .knop{flex:1 1 0;width:auto;min-width:0}#vraagIn .rij2 .knop,#kastIn .rij2 .knop{white-space:normal}
 @media (min-width:720px){#carriere{width:min(760px,calc(100vw - 24px))}.ladder{display:grid;grid-template-columns:1fr 1fr}}
 @media (max-width:460px){.keuze{gap:5px}.keuze button{min-width:39px;padding:4px 7px;font-size:15px}}
+.duel{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0}.duel div{flex:1;text-align:center;font:800 19px/1.1 "Baloo 2",sans-serif}.duel img{display:block;width:84px;height:98px;margin:0 auto 4px;object-fit:contain}.duel i{font:800 26px/1 "Baloo 2",sans-serif;color:var(--rood)}
+.prijs{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#fff2c0,#ffffff);border-radius:18px;padding:6px 12px;margin:8px 0;box-shadow:0 0 0 2px var(--goud)}.prijs img{width:104px;height:104px;object-fit:contain;mix-blend-mode:multiply;flex:none}.prijs b{display:block;font:800 21px/1.1 "Baloo 2",sans-serif;color:var(--rood)}.prijs span{display:block;font-weight:800;font-size:18px}.prijs small{color:#4a5578;font-weight:600}
+.sticker b img{width:52px;height:52px;object-fit:contain;display:block;margin:0 auto;mix-blend-mode:multiply}
+@media (max-width:460px){#kast .tabs{gap:5px}#kast .tab{font-size:14px;padding:8px 2px}}
+@media (max-height:540px){.duel img{width:60px;height:70px}.duel div{font-size:16px}.prijs img{width:76px;height:76px}}
 </style>
 </head>
 <body>
@@ -332,7 +337,7 @@ button.pil{pointer-events:auto;cursor:pointer}
   <div class="kop2"><h3>👕 Wardrobe</h3><span class="pil" id="kastMunt">💰 0</span></div>
   <div class="half"><div class="lnk"><div id="voorbeeld"><img id="vbVoor" alt="George from the front"><img id="vbAchter" alt="George from the back"></div>
   <div class="naamRij"><input id="naamIn" maxlength="10" autocomplete="off" spellcheck="false" aria-label="Name on your shirt"><div class="nummer"><button id="numMin" aria-label="Lower number">−</button><b id="numN">8</b><button id="numPlus" aria-label="Higher number">+</button></div></div></div>
-  <div class="rts">  <div class="tabs"><button class="tab aan" data-t="kit">👕 Kits</button><button class="tab" data-t="hair">💇 Hair</button><button class="tab" data-t="skin">🙂 Me</button></div>
+  <div class="rts">  <div class="tabs"><button class="tab aan" data-t="kit">👕 Kits</button><button class="tab" data-t="hair">💇 Hair</button><button class="tab" data-t="hat">🎩 Hats</button><button class="tab" data-t="skin">🙂 Me</button></div>
   <div id="kastIn"></div></div></div>
   <div class="onderRij"><button class="knop licht" data-lp-lang></button><button class="knop licht" id="kastDicht">✔ Done</button></div>
 </div>
@@ -385,6 +390,7 @@ button.pil{pointer-events:auto;cursor:pointer}
 <script src="kid.js"></script>
 <script src="world.js"></script>
 <script src="learn.js"></script>
+<script src="hats.js"></script>
 <script src="rooms.js"></script>
 <script src="interior.js"></script>
 <script src="game.js"></script>

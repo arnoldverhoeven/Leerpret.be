@@ -47,7 +47,7 @@ function shirtTex(name, num, col) {
 /* ---------- club crests: a shield in the colours of the club with its own picture ---------- */
 const CRESTC = { hove: ['#e3262b', '#ffffff'], scheldt: ['#2f80e0', '#ffffff'], royal: ['#5b2a9e', '#ffcc1f'], sol: ['#ffcc1f', '#e3262b'], london: ['#16224a', '#7fd3f7'], stars: ['#f2b51b', '#ffffff'] };
 function drawCrest(g, c, x, y, s) { // c: { id, col, short }, a shield s wide and 1.16 s high with its corner on x, y
-  const [A, B] = CRESTC[c.id] || [c.col || '#8b93a6', '#ffffff'], D = '#13203d', id = c.id; g.save(); g.translate(x, y); g.scale(s / 100, s / 100);
+  const [A, B] = CRESTC[c.id] || [c.col || '#8b93a6', c.c2 && c.c2 !== c.col ? c.c2 : '#ffffff'], D = '#13203d', id = c.id; g.save(); g.translate(x, y); g.scale(s / 100, s / 100);
   const sh = i => { g.beginPath(); g.moveTo(6 + i, 8 + i); g.quadraticCurveTo(28, 3 + i, 50, 8 + i); g.quadraticCurveTo(72, 3 + i, 94 - i, 8 + i); g.lineTo(94 - i, 58); g.quadraticCurveTo(91 - i, 94 - i * .8, 50, 113 - i * 1.25); g.quadraticCurveTo(9 + i, 94 - i * .8, 6 + i, 58); g.closePath(); };
   sh(0); g.fillStyle = D; g.fill(); sh(4); g.fillStyle = B; g.fill(); sh(9.5); g.fillStyle = A; g.fill(); g.save(); sh(9.5); g.clip();
   if (id === 'hove') { g.fillStyle = '#ffffff'; for (let i = 0; i < 3; i++) g.fillRect(14 + i * 29, 0, 14.5, 120); }
@@ -61,11 +61,12 @@ function drawCrest(g, c, x, y, s) { // c: { id, col, short }, a shield s wide an
   else if (id === 'sol') { for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.beginPath(); g.moveTo(50 + Math.cos(a - .16) * 20, 47 + Math.sin(a - .16) * 20); g.lineTo(50 + Math.cos(a) * 33, 47 + Math.sin(a) * 33); g.lineTo(50 + Math.cos(a + .16) * 20, 47 + Math.sin(a + .16) * 20); g.fillStyle = '#ff7a1a'; g.fill(); line(1.6); } g.beginPath(); g.arc(50, 47, 19, 0, 7); g.fillStyle = '#ffe14d'; g.fill(); line(3.5); g.fillStyle = D; for (const s of [-1, 1]) { g.beginPath(); g.arc(50 + s * 7, 44, 2.6, 0, 7); g.fill(); } g.beginPath(); g.arc(50, 48, 8, .3, Math.PI - .3); line(2.6); }
   else if (id === 'london') { g.beginPath(); [[60, 16], [28, 62], [47, 62], [39, 98], [74, 48], [54, 48]].forEach(p => g.lineTo(...p)); g.closePath(); g.fillStyle = '#ffe14d'; g.fill(); line(4); }
   else if (id === 'stars') { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(32, 30); g.lineTo(68, 30); g.quadraticCurveTo(68, 58, 53, 63); g.lineTo(53, 74); g.lineTo(64, 80); g.lineTo(64, 85); g.lineTo(36, 85); g.lineTo(36, 80); g.lineTo(47, 74); g.lineTo(47, 63); g.quadraticCurveTo(32, 58, 32, 30); g.fill(); line(3.5); for (const s of [-1, 1]) { g.beginPath(); g.arc(50 + s * 20, 40, 9, 0, 7); line(4); } star(50, 45, 10, '#f2b51b'); star(24, 22, 6, '#ffcc1f'); star(76, 22, 6, '#fff'); star(50, 18, 7, '#ffcc1f'); }
+  else if (c.em) { g.beginPath(); g.arc(50, 55, 30, 0, 7); g.fillStyle = '#ffffff'; g.fill(); line(3); g.fillStyle = '#000'; g.font = '40px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(c.em, 50, 58); }
   else { g.fillStyle = '#fff'; g.font = `800 ${(c.short || '?').length > 2 ? 34 : 50}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 6; g.strokeStyle = D; g.lineJoin = 'round'; g.strokeText((c.short || '?').slice(0, 3), 50, 56); g.fillText((c.short || '?').slice(0, 3), 50, 56); star(50, 24, 8, '#ffcc1f'); star(50, 92, 6, '#ffffff'); }
   g.restore();
 }
 const CRESTU = {}; // as a picture for the cards
-function crestUrl(c) { const k = c.id + c.col + (c.short || ''); if (CRESTU[k]) return CRESTU[k]; return CRESTU[k] = cvs(120, 140, g => drawCrest(g, c, 0, 0, 120)).toDataURL(); }
+function crestUrl(c) { const k = c.id + c.col + (c.em || c.short || ''); if (CRESTU[k]) return CRESTU[k]; return CRESTU[k] = cvs(120, 140, g => drawCrest(g, c, 0, 0, 120)).toDataURL(); }
 // front: a small number, the crest of the club and the name of the sponsor
 function crestTex(num, col, spon, cl) { const k = 'f' + num + col + spon + (cl ?? ''); if (TEX[k]) return TEX[k];
   return TEX[k] = E.texture(cvs(320, 192, g => { g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 64px ${FONT}`; g.fillText(String(num), 92, 46); if (cl != null && typeof CLUBS !== 'undefined') drawCrest(g, CLUBS[cl], 190, 8, 66); else { const x = 222, y = 14; g.beginPath(); g.moveTo(x - 30, y); g.lineTo(x + 30, y); g.lineTo(x + 30, y + 34); g.quadraticCurveTo(x + 28, y + 56, x, y + 68); g.quadraticCurveTo(x - 28, y + 56, x - 30, y + 34); g.closePath(); g.fill(); g.fillStyle = col === '#ffffff' ? '#13203d' : '#ffffff'; g.font = `800 38px ${FONT}`; g.fillText('★', x, y + 32); } if (spon) { g.fillStyle = col; let fs = 44; g.font = `800 ${fs}px ${FONT}`; while (g.measureText(spon).width > 290) { fs -= 2; g.font = `800 ${fs}px ${FONT}`; } g.fillText(spon, 160, 138); } })); }
@@ -90,7 +91,7 @@ function kidParts(l, gold) {
   const H = l.haar || 'kuif';
   if (H !== 'krullen') hr(SPHx, at(0, .062, -.062, 0, 0, 0, .437, .425, .43));
   // rows of locks over the back of the head, like shingles: the lowest row makes the hairline in the neck
-  const locks = (rows, k = 1) => rows.forEach(([el, n, sp, w, hh], r) => { for (let i = 0; i < n; i++) { const a = Math.PI + (i - (n - 1) / 2) * sp, ce = Math.cos(el), nx = Math.sin(a) * ce, ny = Math.sin(el), nz = Math.cos(a) * ce; hr(LOCK, X(at(nx * .425 * k, .055 + ny * .41 * k, -.055 + nz * .42 * k), X(T(0, 0, 0, 0, a, 0), T(0, 0, 0, -el * .82 + .1, 0, ((i * 7 + r * 3) % 5 - 2) * .06, w, hh, .05))), shade(hair, ((i * 5 + r * 3) % 4 - 1.5) * .035)); } });
+  const locks = (rows, k0 = 1) => rows.forEach(([el, n, sp, w, hh], r) => { const k = l.nb && el > 0 ? k0 * .94 : k0; for (let i = 0; i < n; i++) { const a = Math.PI + (i - (n - 1) / 2) * sp, ce = Math.cos(el), nx = Math.sin(a) * ce, ny = Math.sin(el), nz = Math.cos(a) * ce; hr(LOCK, X(at(nx * .425 * k, .055 + ny * .41 * k, -.055 + nz * .42 * k), X(T(0, 0, 0, 0, a, 0), T(0, 0, 0, -el * .82 + .1, 0, ((i * 7 + r * 3) % 5 - 2) * .06, w, hh, .05))), shade(hair, ((i * 5 + r * 3) % 4 - 1.5) * .035)); } });
   if (H === 'kuif' || H === 'kort') locks([[.62, 4, .62, .15, .16], [.2, 7, .45, .13, .15], [-.22, 8, .4, .115, .14]]); else if (H === 'bob') locks([[-.3, 9, .36, .125, .17]], 1.04); else if (H === 'lang') locks([[.35, 5, .5, .15, .2], [-.15, 7, .42, .135, .22]], 1.05);
   if (H === 'kort') for (const s of [-1, 1]) hr(SPHs, at(s * .385, -.02, .04, 0, 0, 0, .05, .11, .07));
   if (H === 'stekels') { locks([[-.22, 9, .37, .1, .13]]); for (let i = 0; i < 34; i++) { const y = 1 - i / 34 * 1.05, r = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.39996, x = Math.cos(a) * r, z = Math.sin(a) * r; if (z > .72 && y < .55) continue; const n = V.norm([x * .9, y + .25, z * .8 - .12]); hr(G.warp(G.cyl(.1, .004, .3, 9, 4), (px, py, pz) => [px, py, pz * .62 - Math.pow(py + .15, 2) * .3]), X(at(x * .37, .075 + y * .37, -.06 + z * .36), X(basisY(n), T(0, .1, 0, 0, i, 0, .92 + (i * 5 % 3) * .12)))); } }
@@ -107,7 +108,7 @@ function kidParts(l, gold) {
   if (A === 'band' || A === 'beide') h.add(G.torus(.445, .035, 0, TAU, 28, 6), at(0, .2, -.03, Math.PI / 2 - .42, 0, 0, 1, 1, .98), K.trim === '#ffffff' ? K.sleeve : K.trim, MT.cloth);
   if (A === 'bril' || A === 'beide') { for (const s of [-1, 1]) { h.add(G.torus(.078, .014, 0, TAU, 18, 5), at(s * .15, .02, .39, 0, s * .3, 0), '#1d1f2a', MT.gloss); h.add(G.rbox(.02, .02, .3, .01), at(s * .33, .03, .24, 0, 0, 0), '#1d1f2a', MT.gloss); } h.add(G.rbox(.07, .018, .02, .008), at(0, .04, .41), '#1d1f2a', MT.gloss); }
   if (H === 'pet') { h.add(G.lathe([[.44, -.02], [.462, 0], [.462, .035], [.452, .13], [.4, .255], [.29, .35], [.15, .4], [0, .415]], 32), at(0, .11, -.05, -.1), K.sleeve, MT.cloth); for (let k = 0; k < 6; k++) h.add(G.tube(Array.from({ length: 9 }, (_, i) => { const t = i / 8 * 1.5, q = k / 6 * TAU; return [Math.cos(q) * .457 * Math.cos(t), .03 + .388 * Math.sin(t), Math.sin(q) * .457 * Math.cos(t)]; }), .008, 5), at(0, .11, -.05, -.1), mulc(K.sleeve, .7), MT.cloth); h.add(G.sheet((u, v) => { const a = (u - .5) * .46, y = .07 + v * .12, r = .474 - y * y * .55; return [Math.sin(a) * r, y, Math.cos(a) * r]; }, 8, 4, .012), at(0, .11, -.05, -.1), '#ffffff', MT.cloth); h.add(G.star(5, .046, .02, .014), at(0, .275, .425, -.2), mulc(K.sleeve, .85), MT.cloth); locks([[-.3, 7, .4, .11, .12]]); h.add(G.sheet((u, v) => { const a = (u - .5) * 2.3, r = .4 + v * .27; return [Math.sin(a) * r * .86, -.05 * v - .18 * Math.sin(a) * Math.sin(a) * (.4 + v * .4), Math.cos(a) * r]; }, 14, 5, .035), at(0, .24, -.02), mulc(K.sleeve, .75), MT.cloth); h.add(SPHs, at(0, .49, -.05, 0, 0, 0, .045), '#ffffff', MT.cloth); }
-  if (K.gl) { h.add(G.torus(.445, .03, 0, TAU, 28, 6), at(0, .24, -.03, Math.PI / 2 - .36, 0, 0, 1, 1, .98), '#1d1f2a', MT.cloth); }
+  if (K.gl && !l.nb) { h.add(G.torus(.445, .03, 0, TAU, 28, 6), at(0, .24, -.03, Math.PI / 2 - .36, 0, 0, 1, 1, .98), '#1d1f2a', MT.cloth); }
   // torso: shirt with collar and hem, then shorts
   const b = new GB(), Y1 = T(0, 0, 0, 0, 0, 0, 1, 1, .82), Y2 = T(0, 0, 0, 0, 0, 0, 1, 1, .83);
   b.add(G.lathe([[0, -.06], [.2, -.05], [.25, .02], [.255, .12], [.235, .28], [.2, .42], [.12, .49], [0, .5]], 26), Y1, K.shirt, CL, { ao: .18 });
@@ -154,12 +155,13 @@ const brollyM = c => once('brolly' + c, b => { tubeAt(b, [0, -.1, 0], [0, 1.25, 
 const cameraM = mk(b => { b.add(G.rbox(.24, .17, .12, .03, 2), T(), '#22242c', MT.gloss); b.add(G.cyl(.065, .075, .13, 14), T(0, 0, .12, Math.PI / 2), '#3a3f4e', MT.metal); b.add(G.puck(.055, .02, .01, 14), T(0, 0, .19, Math.PI / 2), '#8fd4ff', MT.ice); b.add(G.rbox(.09, .06, .07, .02, 1), T(0, .11, 0), '#d8dde6', MT.metal); });
 let KIDHAND = null, KIDHAND2 = null, KIDHEAD = null;
 const KIDMESH = {};
-const lookKey = l => `${l.huid}-${l.haar}-${l.hk}-${l.kit}-${l.acc || 'none'}`;
+const lookKey = l => `${l.huid}-${l.haar}-${l.hk}-${l.kit}-${l.acc || 'none'}${l.nb && kitOf(l.kit).gl ? '-n' : ''}`;
 const kidMesh = (l, gold) => { const k = (gold ? 'g' : '') + lookKey(l); return KIDMESH[k] || (KIDMESH[k] = kidMeshes(l, gold)); };
 
 /* anim: sta | loop | sprint | kick | juich | zwaai | val | dans1..dans4 | zit | keepy | duim | foto | klap | vlieg | fluit | klaar
    o: { M (feet at origin, facing +Z), t, anim, ph, k (0..1 for kick), name, num, mood, gold, brolly } */
 function drawKid(look, o) {
+  if (look.hat && !look.nb) look = { ...look, haar: HATHAIR[look.haar] || look.haar, nb: 1 };
   const m = kidMesh(look, o.gold), t = o.t || 0, an = o.anim || 'sta', K = kitOf(look.kit), op = o.opt || OL;
   let y = 0, lean = 0, aL = [0, .14], aR = [0, -.14], lL = 0, lR = 0, sL = 0, sR = 0, hx = Math.sin(t * 1.3) * .03, hy = Math.sin(t * .7) * .12, hz = 0, sq = 1 + Math.sin(t * 2.6) * .012, roll = 0, spin = 0, mood = o.mood || 'blij';
   if (an === 'loop' || an === 'sprint') { const f = an === 'sprint' ? 1.25 : 1, s = Math.sin(o.ph || t * 11); lL = s * .95 * f; lR = -s * .95 * f; aL = [-s * .9 * f, .2]; aR = [s * .9 * f, -.2]; y += Math.abs(Math.cos(o.ph || t * 11)) * .09 * f; lean = .17 * f; roll = Math.sin(o.ph || t * 11) * .035; hy = 0; hx = -.1; }
@@ -187,7 +189,7 @@ function drawKid(look, o) {
   P(m.romp, T(0, .38, 0)); const AL = T(-.255, .75, 0, -aL[0], 0, -aL[1]), AR = T(.255, .75, 0, -aR[0], 0, -aR[1]); P(m.armL, AL); P(m.arm, AR); KIDHAND = X(root, X(AR, T(0, -.42, .03))); KIDHAND2 = X(root, X(AL, T(0, -.42, .03)));
   // prints: number + name on the back, small number, crest and sponsor on the front
   if (o.name != null && !o.gold && !(o.far)) { const pr = (mm, tx) => E.draw(mm, X(root, T(0, .38, 0)), { tex: tx, noSh: true, alpha: .9999 }); if (o.name !== '' || o.num !== '') pr(BACK, shirtTex(String(o.name).toUpperCase(), o.num ?? 8, K.text)); if (!K.pat && !K.hide) pr(FRONT, crestTex(o.num ?? 8, K.text, 'LEERPRET', K.crest ?? K.club ?? (K.id === 'hove' || K.id === 'away' || K.id === 'training' ? 0 : undefined))); else if (!K.hide) pr(FRONT, crestTex(o.num ?? 8, K.text, '', K.club)); }
-  const hd = T(0, .83, .01, hx, hy, hz); P(m.hoofd, hd); KIDHEAD = X(root, hd);
+  const hd = T(0, .83, .01, hx, hy, hz); P(m.hoofd, hd); if (look.hat && !o.gold) P(hatM(look.hat), hd); KIDHEAD = X(root, hd);
   if (!o.gold) { const knip = ((t + (look.hk || 0) * .7) % 3.7) < .12 ? .12 : 1, face = (mm, q) => E.draw(mm, X(root, q), { noSh: true }); if (o.dizzy) face(GEZ.draai, X(hd, T(0, .375, 0))); else { face(GEZ.oog, X(hd, T(0, .375, 0, 0, 0, 0, 1, knip * (mood === 'lach' ? .82 : 1), 1))); if (look.g) face(GEZ.wimp, X(hd, T(0, .375, 0, 0, 0, 0, 1, knip, 1))); } face(GEZ[mood] || GEZ.blij, hd); }
   if (o.brolly) E.draw(brollyM(o.brolly), X(KIDHAND, T(0, .05, .02, Math.PI / 2 + .1, 0, 0)), OL); if (an === 'foto') E.draw(cameraM, X(root, T(0, 1.17, .5, 0, 0, 0, 1.1)), OL);
   return root;

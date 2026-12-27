@@ -102,7 +102,7 @@ const OLs = { ...OL, noSh: true }, onPitch = (x, z) => Math.abs(x) < HL + 3 && M
 function drawFriends() {
   if (!NETS) return;
   for (const id in friends) { const f = friends[id], c = f.cur; if (!c || f.mode !== 'walk') continue; if (dist(c.pos, camE) > 160) continue;
-    const look = { huid: f.huid, haar: f.haar, hk: f.hk, g: f.g, acc: f.acc, kit: f.kit }, R = RIDES.find(r => r.id === c.ride);
+    const look = { huid: f.huid, haar: f.haar, hk: f.hk, g: f.g, acc: f.acc, kit: f.kit, hat: f.hat }, R = RIDES.find(r => r.id === c.ride);
     let M = T(...c.pos, 0, c.yaw, 0, 1.15);
     if (R) { E.draw(rideM[R.id], M, OL); if (R.fly) E.draw(rotorM, X(M, T(0, 2.34, .2, 0, time * 25, 0)), OL); const seat = { bike: [.95, -.3], scooter: [.95, -.35], kart: [.35, -.35], car: [.5, -.3], heli: [.75, .1] }[R.id]; M = X(M, T(0, seat[0] - .45, seat[1])); }
     drawKid(look, { M, t: time + id.length, anim: R ? 'zit' : f.emo && f.emo.e === '👋' ? 'zwaai' : c.anim, ph: f.ph, name: '', num: f.num }); }
@@ -165,7 +165,7 @@ const camWant = { k: 5 };
 function step(dt) {
   time += dt; bonkCD -= dt; goalCD -= dt; shake = Math.max(0, shake - dt); BIGTXT.t -= dt;
   if (trial && !paused) { trial.t -= dt; $('#kijk').hidden = false; $('#kijkN').textContent = `0:${String(Math.max(0, Math.ceil(trial.t))).padStart(2, '0')}`;
-    if (trial.t <= 0) { const K = kitOf(trial.kit); trial = null; $('#kijk').hidden = true; say('Aww, back to my own kit!', 'me', 2); hint(`👕 Like the ${K.name} kit? Get it in the wardrobe!`, 3.5); if (NETS) NETS.kamer.track(); } } else if (!trial) $('#kijk').hidden = true;
+    if (trial.t <= 0) { const K = trial.kit ? kitOf(trial.kit) : null, H = trial.hat ? hatOf(trial.hat) : null; trial = null; $('#kijk').hidden = true; say(K ? 'Aww, back to my own kit!' : 'Aww, I want that hat!', 'me', 2); hint(K ? `👕 Like the ${K.name} kit? Get it in the wardrobe!` : `🎩 Beat ${H.team} to win this hat!`, 3.5); if (NETS) NETS.kamer.track(); } } else if (!trial) $('#kijk').hidden = true;
   if (!paused) {
     if (MODE === 'walk') walk(dt);
     if (MG) mgTick(dt);

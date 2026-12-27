@@ -63,7 +63,9 @@ function pic(key, make) { if (!PICS[key] && !PICQ.some(q => q[0] === key)) PICQ.
 function setPic(im, key, make) { im.dataset.pic = key; if (PICS[key]) im.src = PICS[key]; else pic(key, make); }
 function picTick() { const t0 = performance.now(); while (PICQ.length && performance.now() - t0 < 12) { const [k, f] = PICQ.shift(); PICS[k] = f().toDataURL(); document.querySelectorAll('[data-pic]').forEach(m => { if (m.dataset.pic === k) { m.src = PICS[k]; m.classList.add('pop'); } }); } }
 const esc_ = s => String(s).replace(/[^A-Za-z0-9 _-]/g, '');
-const kidPic = (look, back, name, num, size) => [`${look.huid}-${look.haar}-${look.hk}-${look.kit}-${look.g}-${look.acc}-${back ? 1 : 0}-${esc_(name)}-${num}-${size}`, () => E.icon(() => drawKid(look, { M: T(0, 0, 0, 0, back ? Math.PI + .3 : -.3, 0), t: 1, anim: 'sta', name, num }), { eye: [0, 1.1, 3.5], at: [0, .84, 0], fov: .58, near: .1, far: 50, focus: [0, .6, 0], size: 3 }, ENVI, size)];
+const kidPic = (look, back, name, num, size) => [`${look.hat || ''}${look.huid}-${look.haar}-${look.hk}-${look.kit}-${look.g}-${look.acc}-${back ? 1 : 0}-${esc_(name)}-${num}-${size}`, () => E.icon(() => drawKid(look, { M: T(0, 0, 0, 0, back ? Math.PI + .3 : -.3, 0), t: 1, anim: 'sta', name, num }), { eye: [0, 1.1, 3.5], at: [0, look.hat ? 1.0 : .84, 0], fov: look.hat ? .68 : .58, near: .1, far: 50, focus: [0, .6, 0], size: 3 }, ENVI, size)];
+// a hat on George's head
+const hatPic = (id, size = 180) => { const L = { ...myLook(), hat: id }; return pic(`hat_${id}_${L.huid}${L.haar}${L.hk}${L.g}${L.kit}${size}`, () => E.icon(() => drawKid(L, { M: T(0, 0, 0, 0, .32, 0), t: 1, anim: 'sta', mood: 'lach', name: '', num: '' }), { eye: [0, 1.62, 2.7], at: [0, 1.46, 0], fov: .62, near: .1, far: 50, focus: [0, .9, 0], size: 3 }, ENVI, size)); };
 const portrait = (look, back, name = S.name, num = S.num, size = 220) => pic(...kidPic(look, back, name, num, size));
 // homes, rides and pets of the Dream Shop
 const ENVH = { ...ENVI, sun: [-.42, .78, -.5] }, SEEN = { flat: [4.3, 25], house: [3.3, 24], villa: [3.1, 25], castle: [5.9, 37], bike: [.62, 4.3], scooter: [.68, 4.1], kart: [.42, 4.2], car: [.45, 6.2], heli: [1.25, 9.4], dog: [.44, 2.1], cat: [.44, 1.9], parrot: [.28, 1.6] };
@@ -81,14 +83,14 @@ $('#naamIn').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.
 $('#numMin').onclick = () => { S.num = S.num <= 1 ? 99 : S.num - 1; save(); drawKast(); };
 $('#numPlus').onclick = () => { S.num = S.num >= 99 ? 1 : S.num + 1; save(); drawKast(); };
 document.querySelectorAll('#kast .tab').forEach(t => t.onclick = () => { kastTab = t.dataset.t; drawKast(); });
-$('#kastDicht').onclick = () => { const v = cleanName($('#naamIn').value).trim(); if (v) S.name = v; save(); closeCard('#kast'); hud(); if (trial) hint(`👀 Trying on the ${kitOf(trial.kit).name} kit for ${Math.ceil(trial.t)} seconds!`, 3); if (NETS) NETS.kamer.track(); };
+$('#kastDicht').onclick = () => { const v = cleanName($('#naamIn').value).trim(); if (v) S.name = v; save(); closeCard('#kast'); hud(); if (trial) hint(trial.kit ? `👀 Trying on the ${kitOf(trial.kit).name} kit for ${Math.ceil(trial.t)} seconds!` : `👀 Trying on the ${hatOf(trial.hat).name} for ${Math.ceil(trial.t)} seconds!`, 3); if (NETS) NETS.kamer.track(); };
 function drawKast() {
   const look = myLook(); setPic($('#vbVoor'), ...kidPic(look, false, S.name, S.num, 260)); setPic($('#vbAchter'), ...kidPic(look, true, S.name, S.num, 260));
   $('#numN').textContent = S.num; $('#kastMunt').textContent = `💰 ${S.coins}`;
   document.querySelectorAll('#kast .tab').forEach(t => t.classList.toggle('aan', t.dataset.t === kastTab));
   const box_ = $('#kastIn');
   if (kastTab === 'kit') {
-    box_.innerHTML = `<div class="grid">${KITS.filter(K => !K.hide).map(K => { const own = kitOpen(K), wear = (trial ? trial.kit : S.kit) === K.id, locked = K.pay && !S.unlocked, clubK = K.club != null ? CLUBS[K.club] : null;
+    box_.innerHTML = `<div class="grid">${KITS.filter(K => !K.hide).map(K => { const own = kitOpen(K), wear = (trial && trial.kit ? trial.kit : S.kit) === K.id, locked = K.pay && !S.unlocked, clubK = K.club != null ? CLUBS[K.club] : null;
       const status = wear ? '✔ Wearing' : own ? 'Wear' : clubK ? `Join ${clubK.name}` : locked ? '🔒 Unlock' : `${K.cost} 💰`;
       return `<div class="ding ${wear ? 'op' : ''} ${!own && (locked || clubK) ? 'slot' : ''}" data-id="${K.id}">${!own && (locked || clubK) ? '<span class="lock">🔒</span>' : ''}<img alt="" ${portrait({ ...look, kit: K.id }, true, S.name, S.num, 150)}><b>${esc(K.name)}</b>
         <button class="kn" data-a="main">${status}</button>${!own && !wear ? '<button class="kn b" data-a="try">👀 Try on</button>' : ''}</div>`; }).join('')}</div>`;
@@ -99,6 +101,12 @@ function drawKast() {
         if (S.coins < K.cost) { SND.bad(); hint(`You need ${K.cost - S.coins} more coins`, 3); return; }
         S.coins -= K.cost; S.kits.push(K.id); S.kit = K.id; trial = null; SND.buy(); save(); hud(); drawKast(); };
       const tb = d.querySelector('[data-a="try"]'); if (tb) tb.onclick = () => { trial = { kit: K.id, t: 30 }; SND.good(); drawKast(); }; });
+  } else if (kastTab === 'hat') {
+    const now = trial && trial.hat ? trial.hat : S.hat;
+    box_.innerHTML = `<p class="leer">🎩 Win a match and you get the hat of the other team! ${S.hats.length} / ${HATS.length}</p><div class="grid"><div class="ding ${now ? '' : 'op'}" data-ht=""><img alt="" ${hatPic(null, 150)}><b>No hat</b><button class="kn" data-a="main">${now ? 'Wear' : '✔ Wearing'}</button></div>${[...HATS].sort((a, b) => S.hats.includes(b.id) - S.hats.includes(a.id)).map(h => { const own = S.hats.includes(h.id), wear = now === h.id;
+      return `<div class="ding ${wear ? 'op' : ''} ${own ? '' : 'slot'}" data-ht="${h.id}">${own ? '' : '<span class="lock">🔒</span>'}<img alt="" ${hatPic(h.id, 150)}><b>${esc(h.name)}</b>${own ? `<button class="kn" data-a="main">${wear ? '✔ Wearing' : 'Wear'}</button>` : `<small>Beat ${esc(h.team)}</small>${wear ? '' : '<button class="kn b" data-a="try">👀 Try on</button>'}`}</div>`; }).join('')}</div>`;
+    box_.querySelectorAll('.ding').forEach(d => { const id = d.dataset.ht || null, mb = d.querySelector('[data-a="main"]'), tb = d.querySelector('[data-a="try"]');
+      if (mb) mb.onclick = () => { S.hat = id; if (trial && trial.hat) trial = null; save(); SND.good(); drawKast(); }; if (tb) tb.onclick = () => { trial = { hat: id, t: 30 }; SND.good(); drawKast(); }; });
   } else if (kastTab === 'hair') {
     box_.innerHTML = `<div class="grid">${HAIRS.map(h => `<div class="ding ${S.haar === h ? 'op' : ''}" data-h="${h}"><img alt="" ${portrait({ ...look, haar: h }, false, S.name, S.num, 150)}><b>${HAIRNAME[h]}</b></div>`).join('')}</div>
       <p><b>Hair colour</b></p><div class="kleur">${HAARKLEUR.map((c, i) => `<button aria-label="hair colour ${i + 1}" data-c="${i}" class="${S.hk === i ? 'aan' : ''}" style="background:${c}"></button>`).join('')}</div>`;
@@ -219,7 +227,7 @@ async function takeName() { if (busyNet) return; busyNet = true; spErr = '';
 function doJoin() { const c = ($('#sIn') || {}).value || ''; if (!/^[A-Z]{4}$/.test(c)) { spErr = 'A code has 4 letters.'; drawSamen(); return; } startRoom(c); }
 function leaveRoom() { if (NETS) { try { NETS.kamer.weg(); } catch {} NETS = null; } friends = {}; $('#emo').hidden = true; samenPill(); }
 // friends see your kit, number, hair and ride — never the name you typed on your shirt
-const myInfo = () => ({ name: ME.naam, kit: myLook().kit, num: S.num, huid: S.huid, haar: S.haar, hk: S.hk, g: S.g || 0, acc: S.acc || 'none', t: NETS ? NETS.t0 : 0 });
+const myInfo = () => ({ name: ME.naam, kit: myLook().kit, num: S.num, huid: S.huid, haar: S.haar, hk: S.hk, g: S.g || 0, acc: S.acc || 'none', hat: myLook().hat, t: NETS ? NETS.t0 : 0 });
 async function startRoom(code) {
   leaveRoom(); spView = 'wait'; spErr = ''; drawSamen();
   try { await NET.load(); } catch { spErr = 'No internet connection right now.'; spView = 'menu'; drawSamen(); return; }
@@ -233,7 +241,7 @@ async function startRoom(code) {
 }
 function members(st) {
   const L = Object.entries(st).map(([id, a]) => { const x = a && a[0] || {}; return { id, name: typeof x.name === 'string' ? x.name.slice(0, 40) : '?', kit: KITS.some(k => k.id === x.kit) ? x.kit : 'hove', num: Number.isInteger(x.num) && x.num > 0 && x.num < 100 ? x.num : 7,
-    huid: Number.isInteger(x.huid) && HUID[x.huid] ? x.huid : 0, haar: HAIRS.includes(x.haar) ? x.haar : 'kort', hk: Number.isInteger(x.hk) && HAARKLEUR[x.hk] ? x.hk : 0, g: x.g ? 1 : 0, acc: ACCS.includes(x.acc) ? x.acc : 'none', t: +x.t || 0 }; }).sort((a, b) => a.t - b.t);
+    huid: Number.isInteger(x.huid) && HUID[x.huid] ? x.huid : 0, haar: HAIRS.includes(x.haar) ? x.haar : 'kort', hk: Number.isInteger(x.hk) && HAARKLEUR[x.hk] ? x.hk : 0, g: x.g ? 1 : 0, acc: ACCS.includes(x.acc) ? x.acc : 'none', hat: HATS.some(h => h.id === x.hat) ? x.hat : null, t: +x.t || 0 }; }).sort((a, b) => a.t - b.t);
   if (L.length > 4 && L.findIndex(x => x.id === ME.id) >= 4) { leaveRoom(); spErr = 'That game is full (4 players).'; spView = 'code'; drawSamen(); return; }
   const nw = {};
   for (const p of L.slice(0, 4)) { if (p.id === ME.id) continue; const old = friends[p.id]; nw[p.id] = Object.assign(old || { mode: 'none', cur: null, emo: null, ph: 0 }, p); if (!old && MODE !== 'title') hint(`🤝 ${p.name} joined the game!`, 3); }
