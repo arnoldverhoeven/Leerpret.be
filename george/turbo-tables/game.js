@@ -8,7 +8,7 @@ const TRN = t => window.TR ? window.TR(t) : t, esc = s => String(s).replace(/[&<
 const KEY = 'turbotables-v1';
 let S = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } })() || {};
 S = Object.assign({ stars: 0, kid: 'george', shirt: null, hat: 'geen', kart: 'soapbox', karts: ['soapbox', 'sneaker', 'duck'], hatsOwn: ['geen', 'helm'], world: 'waffle', tables: [2, 5, 10], div: false, cls: 0, facts: {}, cups: {}, best: {}, bolts: [], gold: false, unlocked: false, q: 'auto', music: true, sound: true, races: 0, wins: 0, tips: {}, badges: {}, stat: {}, gp: {}, mode: 'race', cup: 'waffle', night: false, ghost: true, say: false, p2: { kid: 'amal', kart: 'duck', hat: 'prop', tables: [2, 5, 10], div: false } }, S);
-if (!KIDS.some(k => k.id === S.kid)) S.kid = 'george';
+if (!KIDS.some(k => k.id === S.kid)) S.kid = 'george'; if (S.pv !== 2) { delete S.qa; delete S.qaUp; S.pv = 2; } // the picture became lighter: everybody gets another try
 const reallySave = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }; let saveT = 0; const save = () => { saveT = .4; };
 addEventListener('lp-save', reallySave); addEventListener('pagehide', reallySave);
 const IN_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -21,7 +21,7 @@ const DEBUG = /[?&]debug=1/.test(location.search);
 let W = null, MODE = 'laad', clock = 0, lastT = 0, paused = false;
 const coarse = matchMedia('(pointer:coarse)').matches, small = Math.min(screen.width, screen.height) < 560, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const autoQ = () => S.qa ?? (coarse ? 1 : 2), wantQ = () => S.q === 'auto' ? autoQ() : S.q;
-const paint = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
+const paint = () => Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30)))), new Promise(r => setTimeout(r, 250))]); // (a tab in the background never paints)
 const wait = s => new Promise(r => setTimeout(r, s * 1000));
 let nextQ = null;
 async function toWorld(id, night = false) { if (W && W.id === id && W.asked === !!night && nextQ === null) return; if (W) { W.free(); W = null; } E.id = id; if (nextQ !== null) { E.setQ(nextQ); nextQ = null; } else E.plan(id); PT.clear(); await paint(); W = new World(id, night); W.asked = !!night; W.build(); for (const m of E.stat) if (m.mt) E.know(m); if (id === 'hub') HUB.init(W); }
@@ -250,7 +250,7 @@ const RC = {
   relay(rc) { rc.forEach((b, i) => { const h = this.H[i]; if (!h) return; const s = h.el.style; [s.left, s.top, s.width, s.height] = [b[0], 1 - b[1] - b[3], b[2], b[3]].map(v => v * 100 + '%'); }); },
   // ---------- the three best on their steps ----------
   podium() {
-    const R = this.R; this.ph = 'podium'; this.t = 0; MODE = 'podium'; $('#hud').hidden = true; $('#hud').innerHTML = ''; for (const h of this.H) h.stop(); this.H = []; SND.enginesOff(); SND.music('win'); SND.rate(1); SND.up(0); SND.layer(.4); R.sur = null; for (let k = 0; k < 600 && R.R.some(r => !r.fin && r.kind === 'ai'); k++) R.step(1 / 20); PT.clear(); this.top = this.gpRank() || R.rank().slice(0, 3); const s = 11; this.M = X(W.tr.mat(s, 0, .02), T(0, 0, 0, 0, Math.PI, 0)); if (W.id === 'space') this.M = X(W.tr.mat(s, 0, .02), T(0, 0, 0, 0, Math.PI, 0)); showResult();
+    const R = this.R; this.ph = 'podium'; this.t = 0; MODE = 'podium'; $('#hud').hidden = true; $('#hud').innerHTML = ''; for (const h of this.H) h.stop(); this.H = []; SND.enginesOff(); SND.music('win'); SND.rate(1); SND.up(0); SND.layer(.4); R.sur = null; for (let k = 0; k < 600 && R.R.some(r => !r.fin && r.kind === 'ai'); k++) R.step(1 / 20); PT.clear(); this.top = this.gpRank() || R.rank().slice(0, 3); const s = 11; this.M = X(W.tr.mat(s, 0, .02), T(0, 0, 0, 0, Math.PI, 0)); if (W.id === 'space') this.M = X(W.tr.mat(s, 0, .02), T(0, 0, 0, 0, Math.PI, 0)); showResult(); { const g = this.cfg.gp; if (g && g.i < g.list.length - 1) preW(g.list[g.i + 1].replace('*', '')); }
   },
   // points of the grand prix; the podium after the last race is for the whole cup
   gpRank() { const c = this.cfg, g = c.gp; if (!g || c.preview) return null; const R = this.R, key = r => r.kind === 'me' ? 'me' : r.who.id; R.rank().forEach((r, i) => { g.pts[key(r)] = (g.pts[key(r)] || 0) + (PTS[i] || 1); }); g.tab = R.R.slice().sort((a, b) => g.pts[key(b)] - g.pts[key(a)] || (a.kind === 'me' ? -1 : 1)).map(r => ({ r, n: g.pts[key(r)] })); g.last = g.i >= g.list.length - 1; return g.last ? g.tab.slice(0, 3).map(q => q.r) : null; },
@@ -405,6 +405,6 @@ async function boot() {
   icons(); SND.vol(S.music, S.sound); const cv = $('#c'); $('#laadT').textContent = '💡 ' + TRN(pick(TIPS)); pfRate(); await paint(); E.q = wantQ(); if (!E.init(cv)) { $('#laadT').textContent = 'This device cannot show the 3D picture. Please update your browser.'; return; }
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); reallySave(); setTimeout(() => location.reload(), 400); }); E.id = 'hub'; E.setQ(wantQ()); E.scale = 1; E.resize(); try { await Promise.race([document.fonts.load('800 40px "Baloo 2"'), wait(2.5)]); } catch (e) {}
   await paint(); faces(); await paint(); hats(); drivers(); await paint(); karts(); await paint(); for (const id of ORDER) { const q = THUMB[id] || (THUMB[id] = { im: new Image() }); q.im.src = `img/w-${id}.jpg`; }
-  while (!E.small()) await wait(.02); await toWorld('hub', nightNow()); await E.settle(); if (/[?&]race=(\w+)/.test(location.search) && WORLDS[RegExp.$1]) { S.world = RegExp.$1; } toTitle(); lastT = performance.now(); requestAnimationFrame(mainLoop); stepScene(.016); await E.drawn(); await wait(.1); uncover(); await wait(4); if (E.par) E.any = E.any || E.pair(0);
+  while (!E.small()) await wait(.02); await toWorld('hub', nightNow()); await E.settle(); if (/[?&]race=(\w+)/.test(location.search) && WORLDS[RegExp.$1]) { S.world = RegExp.$1; } toTitle(); lastT = performance.now(); requestAnimationFrame(mainLoop); stepScene(.016); await E.drawn(); await wait(.1); uncover(); await wait(6); if (E.par && E.took > 1.5) E.any = E.any || E.pair(0); // a slow computer: a light version for every world, just in case
 }
 boot();
