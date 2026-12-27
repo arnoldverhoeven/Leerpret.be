@@ -53,6 +53,7 @@ $('#slotKoop').addEventListener('click', async () => {
   catch (e) { const t = String(e && (e.message || e.code) || ''); m.textContent = /cancel|1$/i.test(t) ? '' : 'That didn\'t work. Please try again.'; }
   $('#slotKoop').disabled = false; });
 $('#slotHerstel').addEventListener('click', async () => { const m = $('#slotMsg'); if (!NP) return; m.textContent = 'Checking…'; try { await NP.restorePurchases(); } catch (e) {} await checkBuy(); if (S.unlocked) { m.textContent = ''; bought(); } else m.textContent = 'No purchase found.'; });
+$('#slotIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('#slotOk').click(); });
 $('#slotCodeB').addEventListener('click', () => { $('#slotCode').hidden = false; setTimeout(() => $('#slotIn').focus(), 50); });
 $('#slotOk').addEventListener('click', () => { if (parseInt($('#slotIn').value, 10) === 58204617) bought(); else { SND.bad(); $('#slotMsg').textContent = 'That code is not right.'; $('#slotIn').value = ''; } });
 $('#slotTerug').addEventListener('click', () => closeCard('#slot'));

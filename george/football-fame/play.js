@@ -37,7 +37,9 @@ function makeTeams(opp) {
   OP.them = FORM.map((f, i) => mk_(-1, i, { huid: RIVALS[i][0], haar: RIVALS[i][1], hk: RIVALS[i][2], g: RIVALS[i][3], hat, kit: i ? opp : 'gk2' }, '', [1, 3, 5, 8, 9, 10][i])); OP.all = OP.us.concat(OP.them);
 }
 const GEORGE_ = () => OP.us[4];
-function drawTeam(L, skip) { for (const q of L) { if (skip && skip(q)) continue; const M = T(q.x, q.y || 0, q.z, 0, q.yaw, 0, q.i ? 1.15 : 1.22); drawKid(q.me ? myLook() : q.look, { M, t: time + q.i * 1.7 + (q.side > 0 ? 0 : 4), anim: q.anim, ph: q.ph, k: q.k, name: q.me ? S.name : q.name, num: q.me ? S.num : q.num, mood: q.mood || null }); } }
+// a big head right in front of the camera would hide the goal: leave that player out for a moment
+const inWay = q => MG && !q.me && /shot|save|def|pass/.test(MG.kind) && MG.phase !== 'replay' && Math.hypot(q.x - camE[0], q.z - camE[2]) < 4.6;
+function drawTeam(L, skip) { for (const q of L) { if (skip && skip(q) || inWay(q)) continue; const M = T(q.x, q.y || 0, q.z, 0, q.yaw, 0, q.i ? 1.15 : 1.22); drawKid(q.me ? myLook() : q.look, { M, t: time + q.i * 1.7 + (q.side > 0 ? 0 : 4), anim: q.anim, ph: q.ph, k: q.k, name: q.me ? S.name : q.name, num: q.me ? S.num : q.num, mood: q.mood || null }); } }
 // walk somewhere; gives true when you are there
 function goTo(q, tx, tz, sp, dt, face) { const dx = tx - q.x, dz = tz - q.z, d = Math.hypot(dx, dz), m = Math.min(1, d / .9), k = 1 - Math.exp(-dt * 7); q.vx = lerp(q.vx, d > .05 ? dx / d * sp * m : 0, k); q.vz = lerp(q.vz, d > .05 ? dz / d * sp * m : 0, k); q.x += q.vx * dt; q.z += q.vz * dt; const v = Math.hypot(q.vx, q.vz); q.ph += v * dt * 2.4; q.anim = v > .5 ? v > 5.6 ? 'sprint' : 'loop' : 'sta';
   const w = v > .5 ? Math.atan2(q.vx, q.vz) : face != null ? face : q.yaw; q.yaw += angDiff(w, q.yaw) * (1 - Math.exp(-dt * 9)); return d < .35; }
@@ -338,9 +340,9 @@ function endMatch() {
   S.matches++; stick('match1'); if (res === 'win') { S.wins++; stick('win1'); if (S.wins >= 5) stick('win5'); stick('city_' + M.opp.city); if (M.them === 0) stick('clean'); } if (M.us >= 3) stick('hattrick'); if (M.wt === 'snow') stick('snow'); if (M.wt === 'rain') stick('rain');
   let bank = ''; if (S.saved >= 10) { const it = Math.min(100 * mult, Math.floor(S.saved * .1)); S.saved += it; bank = `<p class="leer">🐷 Piggy Bank: +${it} coins interest (${percentText(S.saved - it, 10)})</p>`; }
   let hatH = ''; if (res === 'win' && !S.hats.includes(M.opp.hat)) { const h = hatOf(M.opp.hat); S.hats.push(h.id); hatH = `<div class="prijs"><img alt="" ${hatPic(h.id)}><div><b>🎁 New hat!</b><span>${esc(h.name)}</span><small>Put it on in your wardrobe 👕</small></div></div>`; if (S.hats.length >= 5) stick('hats5'); if (S.hats.length >= 15) stick('hats15'); }
-  if (res === 'win') { SND.cheer(); crowdJump = 4; PLY.dance = 3; fireworks = 8; ola(); TOY.rain = 6; AU.music('win'); bigScreen('WINNERS!', '#e3262b', 8); } else AU.music('town');
+  if (res === 'win') { SND.cheer(); crowdJump = 4; PLY.cup = 9; fireworks = 8; ola(); TOY.rain = 6; AU.music('win'); bigScreen('WINNERS!', '#e3262b', 8); } else AU.music('town');
   MATCH = null; scoreBoard(); PLY.x = -2; PLY.z = PC[1] + 6; PLY.yaw = 0; camYaw = Math.PI; cut();
-  showResult(res === 'win' ? '🏆 You won!' : res === 'draw' ? '🤝 A draw!' : '😮 You lost… next time!', `<p style="text-align:center;font:800 30px/1.1 'Baloo 2',sans-serif;margin:8px 0">${esc(club().short)} ${M.us} – ${M.them} ${esc(M.opp.short)}</p>${hatH}${bank}`, coins, stars, () => { AU.music('town'); setTimeout(() => { flash(); setWeather(homeWX()); setScene(1); }, 5200); });
+  showResult(res === 'win' ? '🏆 You won!' : res === 'draw' ? '🤝 A draw!' : '😮 You lost… next time!', `<p style="text-align:center;font:800 30px/1.1 'Baloo 2',sans-serif;margin:8px 0"><span>${esc(club().short)}</span> <span>${M.us} – ${M.them}</span> <span>${esc(M.opp.short)}</span></p>${hatH}${bank}`, coins, stars, () => { AU.music('town'); setTimeout(() => { flash(); setWeather(homeWX()); setScene(1); }, 5200); });
 }
 const homeWX = () => S.wx && WEATHERS[S.wx] ? S.wx : clockWX();
 
@@ -350,14 +352,16 @@ function exitMG() { MG = null; CAMX = null; mgHide(); $('#mgPil').hidden = true;
   missionCard(); }
 // tapping the screen speeds up what you only have to watch
 $('#c').addEventListener('pointerdown', () => { if (MG && MG.skip) MG.skip(); });
-let afterOk = null;
+let afterOk = null, RES = null;
+// George on the pitch next to the result card: with the cup, happy, or thinking about the next match. Not when he stands on the running track
+function resView(anim) { if (MODE !== 'walk' || ROOM || S.ride || Math.abs(PLY.x) > HL - 4 || Math.abs(PLY.z - PC[1]) > HW - 3) return; RES = { anim, t: 0 }; PLY.yaw = 0; PLY.h = 0; document.body.classList.add('res'); cut(); }
 function showResult(title, html, coins, stars, ok) {
-  melding.hidden = true; hintT = 0; sayT = 0;
+  melding.hidden = true; hintT = 0; sayT = 0; resView(PLY.cup > 0 ? 'beker' : stars > 1 ? 'juich' : stars ? 'klap' : 'think');
   paused = true; PLY.frozen = true; const el = $('#uitslag'); afterOk = ok || null;
   $('#uitslagIn').innerHTML = `<h3 style="text-align:center">${title}</h3>${html}<div style="display:flex;justify-content:center;gap:14px;font:800 30px/1 'Baloo 2',sans-serif;margin-top:10px">${coins ? `<span>+${coins} 💰</span>` : ''}${stars ? `<span>+${stars} ⭐</span>` : ''}</div>`;
   el.hidden = false; if (coins || stars) setTimeout(() => gain(coins, stars, null), 300); save();
 }
-$('#uitslagOk').addEventListener('click', () => { $('#uitslag').hidden = true; paused = false; PLY.frozen = false; reallySave(); missionCard(); if (afterOk) { const f = afterOk; afterOk = null; f(); } checkOffer(); });
+$('#uitslagOk').addEventListener('click', () => { $('#uitslag').hidden = true; if (RES) { RES = null; FOX.p = SPOT.mascot.slice(); document.body.classList.remove('res'); cut(); } paused = false; PLY.frozen = false; reallySave(); missionCard(); if (afterOk) { const f = afterOk; afterOk = null; f(); } checkOffer(); });
 
 /* ---------- drawing the games ---------- */
 const plate_ = (p, tx, col, i, yaw, s = 1) => { const pulse = (1 + Math.sin(time * 4 + i) * .05) * s; E.draw(ringM, X(T(p[0], p[1], p[2], 0, yaw, 0), T(0, 0, -.05, Math.PI / 2, 0, 0, .74 * pulse)), { tint: col, noSh: true, em: .6, top: 1, alpha: .999 }); E.draw(QUADM, T(p[0], p[1], p[2], 0, yaw, 0, 1.3 * s, .65 * s, 1), { tex: tx, noSh: true, top: 1, alpha: .9999, z: -1 }); };

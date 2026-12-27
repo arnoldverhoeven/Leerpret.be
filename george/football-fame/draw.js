@@ -1,13 +1,13 @@
 'use strict';
 /* Drawing the world, the labels above things, the camera, the picture quality and the main loop. */
 
-let camF = .95, SCORETEX = null, CLUBTEX = null, signsReady = false, VIEW = null;
+let camF = .95, camW = 0, SCORETEX = null, CLUBTEX = null, signsReady = false, VIEW = null;
 const darkOn = c => c === '#ffcc1f' || c === '#f2b51b' || c === '#ffffff';
 function clubTex() { CLUBTEX = textTex([club().name.toUpperCase()], { bg: club().col, c: darkOn(club().col) ? '#13203d' : '#ffffff', w: 640, h: 128, fs: 88, r: 12 }); }
 function scoreTex() {
   if (SCORETEX) return SCORETEX;
   const M = MATCH;
-  return SCORETEX = M ? textTex([`${club().short} ${M.us} - ${M.them} ${M.opp.short}`, `${M.min}'`], { bg: '#10152b', c: '#ffcc1f', c2: '#ffffff', w: 768, h: 160, fs: 84, sub: .62, r: 4 })
+  return SCORETEX = M ? textTex([`${TR(club().short)} ${M.us} - ${M.them} ${TR(M.opp.short)}`, `${M.min}'`], { bg: '#10152b', c: '#ffcc1f', c2: '#ffffff', w: 768, h: 160, fs: 84, sub: .62, r: 4 })
     : textTex([`GOALS TODAY: ${S.goals}`, `${club().name}`], { bg: '#10152b', c: '#ffcc1f', c2: '#ffffff', w: 768, h: 160, fs: 76, sub: .62, r: 4 });
 }
 const clubRGB = () => RGB(club().col);
@@ -52,6 +52,7 @@ function drawWorld() {
   for (const [x, z] of SPRINK) { const up = sprinkOn > 0 ? Math.min(1, sprinkOn * 2, (9 - sprinkOn) * 3) : 0; if (up > .02) E.draw(G_SPRINK, T(x, -.3 + up * .45, z), OL); if (up > .5) for (let k = 0; k < 4; k++) { const a = time * 2.2 + k * TAU / 4 + rr(-.1, .1), q = rr(2.4, 5.4); PT.add({ p: [x, .4, z], v: [Math.cos(a) * q, rr(3, 4.6), Math.sin(a) * q], k: 1, c: [.8, .94, 1], a: .7, s0: .035, s1: .07, life: .95, gr: 9 }); } }
   // Hovey the fox
   if (MODE === 'title') { FOX.p[0] = -1.95; FOX.p[2] = PC[1] + 3.95; FOX.yaw = .14; FOX.copy = time % 13 < 5 ? 1 : 0; FOX.k = 0; FOX.party = time % 13 > 9.4 ? 1 : 0; }
+  if (RES && RES.anim !== 'think') { FOX.p[0] = PLY.x - (innerWidth < innerHeight ? 1.15 : 1.6); FOX.p[2] = PLY.z - 1.25; FOX.yaw = .3; FOX.copy = 0; FOX.party = RES.anim === 'beker' ? 1 : 0; }
   if (vis(FOX.p[0], FOX.p[2], 70)) { const party = FOX.party > 0 || crowdJump > 0, cop = FOX.copy > 0, b = party ? Math.abs(Math.sin(time * 8)) * .4 : Math.abs(Math.sin(time * 2.2)) * .06;
     const spin = cop && FOX.k === 2 ? time * 6 : 0, M = T(FOX.p[0], b, FOX.p[2], 0, FOX.yaw + spin + (cop ? 0 : Math.sin(time * 1.3) * .2), cop && FOX.k === 1 ? Math.sin(time * 3) * .3 : 0, MODE === 'title' ? .84 : .95);
     E.draw(foxM, M, OL); E.draw(FOXBACK, M, { tex: shirtTex('HOVEY', 1, '#a3141a'), noSh: true, alpha: .9999 }); E.draw(FOXFRONT, M, { tex: crestTex(1, '#c81f28', 'LEERPRET'), noSh: true, alpha: .9999 }); E.draw(foxTailM, X(M, T(0, .62, -.42, 0, Math.sin(time * 6) * .4, 0)), OL);
@@ -74,6 +75,7 @@ const G_POLE = mk(b => { for (let k = 0; k < 6; k++) b.add(G.cyl(.06, .06, .32, 
 const snowBallM = mk(b => { b.add(G.sphere(28, 18), T(), '#ff7a1a', MT.gloss); for (let k = 0; k < 12; k++) { const y = 1 - 2 * (k + .5) / 12, r = Math.sqrt(1 - y * y), a = k * 2.4, v = [Math.cos(a) * r, y, Math.sin(a) * r]; b.add(G.lathe([[.27, 0], [.25, .03], [0, .06]], 5), X(T(v[0] * .955, v[1] * .955, v[2] * .955), basisY(v)), '#20222c', MT.gloss); } });
 function drawBall(b) { const g = b.r || BR; E.draw(b.basket ? basketM : wx().snow ? snowBallM : ballM, X(T(...b.p), T(0, 0, 0, b.rx, 0, b.rz, g)), OL); if (b.v && Math.hypot(b.v[0], b.v[2]) > 11) b.tr = [...(b.tr || []).slice(-9), b.p.slice()]; else if (b.tr) b.tr = b.tr.length > 1 ? b.tr.slice(1) : null; if (b.tr && b.tr.length > 1) { const n = b.tr.length; E.strip(b.tr.map((p, k) => { const q = b.tr[Math.min(n - 1, k + 1)], o = b.tr[Math.max(0, k - 1)], d = V.norm(V.sub(q, o)), e = V.norm(V.sub(camE, p)), s = V.norm(V.cross(d, e)); return [p, s, g * .8 * k / n, [1, 1, 1, .34 * k / n]]; })); } }
 
+let cupM = null;
 function drawMe() {
   const R = RIDES.find(r => r.id === S.ride);
   let p = mePos(), yaw = PLY.yaw, anim = PLY.anim;
@@ -87,8 +89,10 @@ function drawMe() {
     const seat = { bike: [.95, -.3], scooter: [.95, -.35], kart: [.35, -.35], car: [.5, -.3], heli: [.75, .1] }[R.id]; M = X(RM, T(0, seat[0] - .45, seat[1], 0, 0, 0, 1)); anim = 'zit'; }
   if (PLY.nap > 0) { M = X(T(p[0], .78, p[2], 0, 0, 0, 1.15), T(0, 0, 0, -Math.PI / 2, 0, 0)); anim = 'sta'; }
   if (PLY.sit > 0 && !R) M = X(M, T(0, (ROOM ? .22 : 0) + (PLY.hs || 0) / 1.15, 0));
+  const cup = PLY.cup > 0 && !R && !MG && PLY.mv < .3 && PLY.kick <= 0; if (cup) anim = 'beker'; else if (RES) anim = RES.anim; // the match is won: up with the cup!
   const jam = (WX === 'rain' && PLY.mv < .1 && !MG && !ROOM && !R && anim === 'sta');
   drawKid(MG && MG.kind === 'save' ? { ...myLook(), kit: 'gk' } : myLook(), { M, t: time, anim, ph: PLY.ph, hold: !!HELD, k: PLY.kick > 0 ? 1 - PLY.kick : PLY.k, name: S.name, num: S.num, mood: dizzy > 0 || PLY.freeze > 0 ? 'oh' : PLY.mood || null, dizzy: dizzy > 0, brolly: jam ? '#e3262b' : null }); MEHEAD = KIDHEAD;
+  if (cup && KIDHAND) { cupM = cupM || mk(b => cupR(b, 0, 0, 0, 1, '#ffd83a')); E.draw(cupM, X(T(KIDHAND[12], KIDHAND[13] + .02, KIDHAND[14], 0, yaw, 0), T(.2, 0, .1, 0, 0, -.16 + Math.sin(time * 4.4) * .1, 1.55)), { ...OL, em: .1 }); if (Math.random() < .25) PT.add({ p: [KIDHAND[12] + rr(-.1, .6), KIDHAND[13] + rr(.2, 1), KIDHAND[14] + rr(-.1, .4)], v: [0, .25, 0], k: 1, c: [1.4, 1.2, .6], s0: rr(.03, .07), life: .5, gr: 0, a: .9 }); }
   if (HELD && KIDHAND) { const hm = { cone: iceConeM, waffle: waffleM, banana: bananaM, box: boxHeldM, fries: friesHeldM, flowers: flowersHeldM }[HELD.m]; const up = HELD.m === 'cone' || HELD.m === 'fries' || HELD.m === 'flowers'; E.draw(hm, X(KIDHAND, T(0, up ? .1 : .04, .05, HELD.m === 'waffle' ? 1.2 : up ? .85 : 0, 0, 0, 1.3)), OL); }
   if (PLY.nap > 0) for (let k = 0; k < 3; k++) { const u = (time * .5 + k / 3) % 1; E.draw(QUADM, T(p[0] + u * .6, 1.3 + u * 1.2, p[2] - .6, 0, 0, 0, .35 + u * .2, .35 + u * .2, 1), { tex: rtex('zzz', () => textTex(['Z'], { w: 128, h: 128, fs: 110, c: '#2f80e0' })), alpha: 1 - u, noSh: true }); }
   if (PLY.wet > 0 && Math.random() < .5) PT.add({ p: [p[0] + rr(-.3, .3), p[1] + rr(.5, 1.7), p[2] + rr(-.3, .3)], v: [0, -.5, 0], k: 1, c: [.7, .88, 1], s0: .035, life: .5, gr: 6, a: .9 });
@@ -173,20 +177,27 @@ function step(dt) {
   }
   for (const g of GOALS) g.net.tick(dt); PT.step(dt); extrasTick(dt); soundTick(dt);
 }
+// the cameras of the games are made for a wide screen: on a tablet (4:3) they look a bit wider, so nobody falls off the edge
+const fovK = () => { const a = innerWidth / innerHeight; return !window.CAMF && a >= 1 && a < 1.7 && (MODE !== 'walk' || RES) ? 1.7 / a : 1; };
 function camera(dt) {
   let eye, at_, titF, k = 5;
   if (CAMX && MODE === 'mg') { eye = CAMX[0]; at_ = CAMX[1]; k = CAMX[3] ?? 3.5; }
   else if (MODE === 'walk' && ROOM) { [eye, at_] = roomCam(innerWidth < innerHeight); k = 5; }
+  else if (RES) { const p = mePos(), a = innerWidth / innerHeight, u = 1 - Math.exp(-(RES.t += dt) * 1.4), d = a < 1 ? 6.6 : 4.9 - u * .5, sx = a < 1 ? 0 : d * Math.tan(.36) * a * fovK() * .5, w = Math.sin(time * .5) * .35; // next to the result card
+    eye = [p[0] + sx + w, a < 1 ? 1.9 : 1.55, p[2] + d]; at_ = a < 1 ? [p[0], .35, p[2]] : [p[0] + sx, 1.42, p[2]]; titF = a < 1 ? .85 : .72; k = 60; }
   else if (MODE === 'walk') { const R = RIDES.find(r => r.id === S.ride), p = mePos(), portrait = innerWidth < innerHeight, back = (portrait ? 9 : 7.4) + (R ? (R.fly ? 6 : 1.5) : 0), cf = [Math.sin(camYaw), 0, Math.cos(camYaw)];
     eye = add(add(p, mul(cf, -back)), [0, (portrait ? 4.6 : 3.8) + (R && R.fly ? 3 : 0), 0]); at_ = add(add(p, [0, 1.3, 0]), mul(cf, 4)); k = 6;
     if (PLY.slide >= 0) { eye = [HX + 12, 9, HZ - 8]; at_ = [HX + 3, 3, HZ - 1]; k = 3; } }
   else { [eye, at_, titF] = titleCam(); }
-  if (MODE === 'walk' && !CAMX && !ROOM) eye = camClip(mePos(), eye);
+  if (MODE === 'walk' && !CAMX && !ROOM && !RES) eye = camClip(mePos(), eye);
   const fovT = CAMX && MODE === 'mg' && CAMX[2] ? CAMX[2] : .95; camF = titF || (CAMX && CAMX[3] > 40 ? fovT : lerp(camF, fovT, 1 - Math.exp(-dt * 3)));
   if (window.CAMF) { const c = window.CAMF(); eye = c[0]; at_ = c[1]; k = 60; if (c[2]) camF = c[2]; }
   const s = 1 - Math.exp(-dt * k);
   if (MODE === 'title' || camSnap) { camE = eye; camA = at_; camSnap = false; } else { camE = mix3(camE, eye, s); camA = mix3(camA, at_, Math.min(1, s * 1.4)); }
   camE[1] = Math.max(camE[1], .8);
+  // passing: all three answers must be in the picture, so look wider when a ring would fall off the edge
+  let need = 0; if (MG && MG.kind === 'pass' && MG.phase === 'ask') { const f = V.norm(V.sub(camA, camE)), r = V.norm(V.cross(f, UP)); for (const q of MG.U) { const v = [q.x - camE[0], 2.75 - camE[1], q.z - camE[2]], z = V.dot(v, f); if (z > 1) need = Math.max(need, (Math.abs(V.dot(v, r)) + 1) / z); } need = Math.min(.9, need * innerHeight / innerWidth); }
+  camW = lerp(camW, need, need > camW ? 1 - Math.exp(-dt * 9) : 1 - Math.exp(-dt * 2));
 }
 // the title: George and his friends on the centre spot, the full stand behind them
 function titleCam() { const a = Math.sin(time * .16) * .3, tall = innerWidth < innerHeight, r = tall ? 9.6 : 9.2, z0 = PC[1] + 4; return [[Math.sin(a) * r, (tall ? 2.3 : 1.75) + Math.sin(time * .21) * .15, z0 + Math.cos(a) * r], [0, tall ? 1.5 : 1.12, z0], tall ? .92 : .6]; }
@@ -207,7 +218,7 @@ function drawAll(dt) {
   ENV.cheer = clamp(.28 + (crowdJump > 0 ? 1.3 : 0) + (MATCH ? .3 : 0), 0, 2);
   SC.goal = Math.max(0, (SC.goal || 0) - dt); const led = SC.goal > 0 ? 'g' + (Math.floor(time * 5) % 2) : Math.floor(time / 7) % LEDS; for (const m of SC.ads) m.hide = m.set !== 'led' + led;
   const pm = mePos(), clr = !ROOM && !window.CAMF && (MODE === 'walk' || MG && MG.phase === 'after') ? [pm[0], pm[1] + 1.1, pm[2], 1.25] : null;
-  VIEW = { clear: clr, eye: add(camE, sh), at: camA, up: UP, fov: camF, far: ROOM ? 90 : 420, near: .25, focus: MG && MG.focus ? MG.focus : MG ? camA : mePos(), size: ROOM ? 11 : MG ? 20 : 17 };
+  VIEW = { clear: clr, eye: add(camE, sh), at: camA, up: UP, fov: 2 * Math.atan(Math.max(Math.tan(camF / 2) * fovK(), window.CAMF ? 0 : camW)), far: ROOM ? 90 : 420, near: .25, focus: MG && MG.focus ? MG.focus : MG ? camA : mePos(), size: ROOM ? 11 : MG ? 20 : 17 };
   E.fx.ao = ROOM ? .5 : .8; E.render([VIEW], env, time); liveShot(dt);
 }
 function mainFrame(now) {

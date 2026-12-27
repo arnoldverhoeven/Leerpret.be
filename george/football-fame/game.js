@@ -144,7 +144,7 @@ function walk(dt) {
   idleT = PLY.mv < .05 && !PLY.frozen && !PLY.air && !MG ? idleT + dt : 0;
   if (idleT > 10) { idleT = -4; PLY.dance = 2.4; PLY.danceK = R_(0, 3); SND.dance();
     say(pick(['Is it match day yet? ⚽', 'Keepy-uppy time!', 'Psst! Coach Bart has a match for us!', 'La la la... *dances*', 'One day I\'ll play in the World Cup!', 'Can we buy a puppy? 🐶']), 'me', 2.6); }
-  if (dizzy > 0) dizzy -= dt; if (PLY.dance > 0) PLY.dance -= dt; if (PLY.kick > 0) PLY.kick -= dt / .38; if (PLY.freeze > 0) PLY.freeze -= dt; if (PLY.sugar > 0) PLY.sugar -= dt;
+  if (dizzy > 0) dizzy -= dt; if (PLY.dance > 0) PLY.dance -= dt; if (PLY.cup > 0) PLY.cup -= PLY.mv > .12 ? dt * 9 : dt; if (PLY.kick > 0) PLY.kick -= dt / .38; if (PLY.freeze > 0) PLY.freeze -= dt; if (PLY.sugar > 0) PLY.sugar -= dt;
   PLY.anim = PLY.sit > 0 ? 'zit' : R ? 'zit' : PLY.kick > 0 ? 'kick' : PLY.freeze > 0 ? 'think' : PLY.dance > 0 ? DANCES[PLY.danceK][0] : PLY.air && PLY.h > .9 ? 'juich' : PLY.mv > .12 ? (PLY.mv > .9 && PLY.sugar > 0 ? 'sprint' : 'loop') : 'sta';
 }
 let tramp = 0;

@@ -166,6 +166,7 @@ function drawKid(look, o) {
   let y = 0, lean = 0, aL = [0, .14], aR = [0, -.14], lL = 0, lR = 0, sL = 0, sR = 0, hx = Math.sin(t * 1.3) * .03, hy = Math.sin(t * .7) * .12, hz = 0, sq = 1 + Math.sin(t * 2.6) * .012, roll = 0, spin = 0, mood = o.mood || 'blij';
   if (an === 'loop' || an === 'sprint') { const f = an === 'sprint' ? 1.25 : 1, s = Math.sin(o.ph || t * 11); lL = s * .95 * f; lR = -s * .95 * f; aL = [-s * .9 * f, .2]; aR = [s * .9 * f, -.2]; y += Math.abs(Math.cos(o.ph || t * 11)) * .09 * f; lean = .17 * f; roll = Math.sin(o.ph || t * 11) * .035; hy = 0; hx = -.1; }
   if (an === 'kick') { const k = o.k ?? .5, sw = k < .5 ? -k * 2 * 1.1 : -1.1 + (k - .5) * 2 * 2.6; lR = sw; lL = .15; aL = [.6, .9]; aR = [-.5, -.6]; lean = -.12 + k * .1; roll = -.08; mood = 'lach'; }
+  if (an === 'beker') { const s = Math.abs(Math.sin(t * 4.4)); y += s * .16; aR = [.12, -2.75 + Math.sin(t * 8.8) * .05]; aL = [0, 1.5 + Math.sin(t * 8.8) * .35]; lL = -.16 * s; lR = .16 * s; mood = 'lach'; }
   if (an === 'juich') { const s = Math.abs(Math.sin(t * 6)); y += s * .34; aL = [0, 2.7]; aR = [0, -2.7]; lL = -.25 * s; lR = .25 * s; sq = .95 + .07 * s; mood = 'lach'; }
   if (an === 'zwaai') { aR = [0, -2.5 + Math.sin(t * 9) * .35]; hy = .1; hz = .06; }
   if (an === 'val') { lean = -1.3; aL = [0, 2.2]; aR = [0, -2.2]; lL = -.5; lR = .3; mood = 'oh'; y += .15; }
@@ -181,7 +182,7 @@ function drawKid(look, o) {
   if (an === 'klaar') { const s = Math.sin(t * 5); aL = [.5, 1.05 + s * .1]; aR = [.5, -1.05 - s * .1]; lL = .3; lR = .3; sL = -.22; sR = .22; y -= .07; lean = .16; hy = 0; roll = s * .05; } // keeper, ready
   if (an === 'vlieg') { const u = o.k ?? 1; aL = [.1, 2.75 * u]; aR = [.1, -2.75 * u]; lL = -.25; lR = .2; hx = -.2; mood = 'oh'; } // keeper in the air
   if (an === 'fluit') { aR = [1.9, .35]; hx = -.05; mood = 'oh'; }
-  if (o.hold && an !== 'kick' && an !== 'juich') aR = [1.25, -.18];
+  if (o.hold && an !== 'kick' && an !== 'juich' && an !== 'beker') aR = [1.25, -.18];
   if (o.brolly) aR = [1.5, -.05];
   if (an === 'think') { aR = [1.9, -.3]; hx = .15; hy = .25; mood = 'oh'; }
   const root = X(o.M, X(T(0, y + .7, 0, lean, spin, roll, 1, sq, 1), T(0, -.7, 0))), P = (mm, q) => E.draw(mm, X(root, q), op);
