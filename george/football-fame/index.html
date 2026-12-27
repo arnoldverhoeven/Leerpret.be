@@ -216,6 +216,28 @@ button.pil{pointer-events:auto;cursor:pointer}
 @media (max-width:520px){#titel .tip{border-radius:18px;padding:7px 14px}}
 @media (orientation:landscape) and (max-height:540px){#titel{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))} #titel .logo{font-size:clamp(46px,17vh,84px)} #titel .ondertitel{margin-top:8px;font-size:15px;padding:4px 14px 3px} #titel .tip{margin-top:12px;font-size:14px} #titel .knop{min-height:46px;padding:8px 18px;font-size:17px} #titel .knop.groot{font-size:24px;padding:11px 30px}}
 </style>
+<style id="v12">
+/* question strip: one flat line at the bottom, half see-through, so you keep seeing the game */
+#mg{background:rgba(255,252,244,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:20px;padding:9px 12px 11px;box-shadow:0 0 0 2px #fff,0 10px 30px #0006;width:min(520px,calc(100vw - 20px))}
+#mg .kop{font-size:13px;gap:10px}
+#mgQ{font-size:clamp(20px,3.6vmin,28px);margin:3px 0 8px;line-height:1.12}
+#mgTip{margin:-5px 0 7px;color:#5b6480;font-weight:700;text-align:center;font-size:15px;line-height:1.15}
+#mgA{gap:8px}
+#mgA button{min-height:54px;border-radius:15px;font-size:27px}
+@media (orientation:landscape){#mg{display:grid;grid-template-columns:minmax(200px,1fr) minmax(270px,1.05fr);align-items:center;gap:14px;width:min(760px,calc(100vw - 24px));text-align:left;padding:8px 10px 10px 16px;bottom:calc(10px + env(safe-area-inset-bottom))}#mg[hidden]{display:none}#mg .kop{justify-content:flex-start}#mg .kop #mgN{color:var(--navy2);opacity:.8}#mgQ{margin:2px 0 0;font-size:clamp(19px,4.2vmin,28px)}#mgTip{text-align:left;margin:1px 0 0}}
+/* while a game is on only the score is on top of the picture */
+.spel #balk>*:not(#mgPil){display:none}.spel #merkers{display:none}
+.spel #score{top:calc(12px + env(safe-area-inset-top))}
+#score{box-shadow:0 0 0 2px #fff,0 6px 18px #0006;border-radius:13px;font-size:18px}#score .n{font-size:23px;padding:6px 12px}#score span{padding:6px 12px}
+/* replay: film bars and a red dot */
+#rep{position:fixed;z-index:8;inset:0;pointer-events:none}
+.rep #rep{display:block!important}
+#rep:before,#rep:after{content:"";position:absolute;left:0;right:0;height:7vh;background:#0b0f1ee6}#rep:before{top:0}#rep:after{bottom:0}
+.rep #score{display:none}
+#repT{position:fixed;z-index:9;left:calc(18px + env(safe-area-inset-left));top:calc(8.5vh + 8px);color:#fff;font:800 21px/1 "Baloo 2",sans-serif;letter-spacing:.08em;text-shadow:0 2px 6px #000;display:none;align-items:center;gap:9px}.rep #repT{display:flex}#repT:before{content:"";width:14px;height:14px;border-radius:50%;background:#ff2d3c;animation:knip 1s steps(2) infinite}
+@keyframes knip{50%{opacity:.15}}
+.rep #banner{display:none}
+</style>
 </head>
 <body>
 <div id="laad"><div class="bal"></div><b id="laadW">Football Fame</b><div class="lb"><i id="laadB"></i></div></div><div id="fps" hidden></div>
@@ -243,11 +265,12 @@ button.pil{pointer-events:auto;cursor:pointer}
 <button id="land" hidden></button>
 
 <div id="mg" hidden>
-  <div class="kop"><span id="mgT">Penalty</span><span id="mgN"></span></div>
+  <div class="vr"><div class="kop"><span id="mgT">Penalty</span><span id="mgN"></span></div>
   <p id="mgQ"></p>
-  <p id="mgTip" hidden style="margin:-4px 0 8px;color:#8b8f99;font-weight:700;text-align:center"></p>
+  <p id="mgTip" hidden></p></div>
   <div id="mgA"><button></button><button></button><button></button></div>
 </div>
+<div id="rep" hidden></div><div id="repT">REPLAY</div>
 
 <div id="uitslag" class="kaart" hidden><div id="uitslagIn"></div><button class="knop groot" id="uitslagOk" style="width:100%;margin-top:12px">⚽ Great!</button></div>
 
@@ -304,6 +327,7 @@ button.pil{pointer-events:auto;cursor:pointer}
 <script src="engine.js"></script>
 <script src="models.js"></script>
 <script src="util.js"></script>
+<script src="audio.js"></script>
 <script src="net.js"></script>
 <script src="env.js"></script>
 <script src="kid.js"></script>

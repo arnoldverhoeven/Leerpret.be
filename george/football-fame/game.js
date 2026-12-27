@@ -6,7 +6,7 @@
 const KEY = 'footballfame-v1';
 let S = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } })() || {};
 S = Object.assign({ coins: 30, stars: 0, club: 0, clubs: [0], name: 'GEORGE', num: 8, huid: 0, haar: 'kuif', hk: 2, kit: 'hove', kits: ['hove', 'away', 'training'],
-  home: 'flat', homes: ['flat'], rides: [], ride: null, pets: [], pet: null, saved: 0, unlocked: false, matches: 0, wins: 0, goals: 0, trained: {}, introDone: 0, offerSeen: -1, best: {} }, S);
+  home: 'flat', homes: ['flat'], music: true, sound: true, wx: 'auto', rides: [], ride: null, pets: [], pet: null, saved: 0, unlocked: false, matches: 0, wins: 0, goals: 0, trained: {}, introDone: 0, offerSeen: -1, best: {} }, S);
 let saveT = 0; const save = () => { saveT = .5; };
 const reallySave = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 addEventListener('lp-save', () => reallySave()); // another language was chosen: save, the page starts again
@@ -17,60 +17,6 @@ const club = () => CLUBS[S.club];
 const lvl = () => Math.min(5, S.club);
 let trial = null; // { kit, t } trying on a kit from the wardrobe
 const myLook = () => ({ huid: S.huid, haar: S.haar, hk: S.hk, g: S.g || 0, acc: S.acc || 'none', kit: trial ? trial.kit : S.kit });
-
-/* ---------- sound (tiny synth, no files) ---------- */
-let AC = null, noiseBuf = null;
-function tone(f0, f1, dur, type = 'sine', vol = .15, delay = 0, vib = 0) {
-  if (!AC) return; const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
-  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
-  if (vib) { const l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = vib; lg.gain.value = f0 * .06; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur); }
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + dur);
-  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + .05);
-}
-function noise(dur, vol = .2, f0 = 900, f1 = 1400, delay = 0, q = .7) {
-  if (!AC) return; if (!noiseBuf) { noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-  const t = AC.currentTime + delay, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = noiseBuf; s.loop = true;
-  f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.linearRampToValueAtTime(f1, t + dur);
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * .15); g.gain.exponentialRampToValueAtTime(.001, t + dur);
-  s.connect(f); f.connect(g); g.connect(AC.destination); s.start(t); s.stop(t + dur + .05);
-}
-const SND = {
-  kick() { tone(160, 60, .12, 'triangle', .3); noise(.08, .12, 2000, 800); },
-  tap() { tone(220, 120, .07, 'triangle', .12); },
-  post() { tone(1200, 1150, .5, 'triangle', .14, 0, 8); tone(2400, 2300, .3, 'sine', .06); },
-  cheer() { noise(2.4, .22, 700, 1500, 0, .5); noise(2, .1, 2500, 3000, .1, 1); [523, 659, 784, 1046].forEach((f, i) => tone(f, f, .2, 'triangle', .1, .1 + i * .09)); },
-  ooh() { noise(1.2, .14, 500, 300, 0, .8); },
-  whistle(n = 1) { for (let i = 0; i < n; i++) tone(2800, 2700, n > 1 ? .22 : .5, 'square', .05, i * .32, 30); },
-  star() { tone(880, 1320, .12, 'sine', .12); tone(1320, 1760, .15, 'sine', .1, .07); },
-  coin() { tone(1046, 1046, .07, 'square', .06); tone(1568, 1568, .16, 'square', .06, .07); },
-  good() { [523, 659, 784, 1046].forEach((f, i) => tone(f, f, .16, 'triangle', .13, i * .08)); },
-  bad() { tone(220, 150, .3, 'square', .06); },
-  win() { [523, 659, 784, 1046, 784, 1046, 1318].forEach((f, i) => tone(f, f, .2, 'triangle', .14, i * .1)); },
-  jump() { tone(300, 600, .15, 'sine', .1); },
-  boing() { tone(180, 620, .35, 'sine', .18, 0, 14); },
-  bonk() { tone(320, 70, .25, 'triangle', .25); },
-  buy() { tone(523, 1046, .15, 'triangle', .12); tone(784, 1568, .2, 'triangle', .12, .1); },
-  burp() { tone(95, 60, .5, 'sawtooth', .14, 0, 22); },
-  brr() { tone(300, 280, .7, 'square', .05, 0, 30); },
-  bark() { tone(600, 300, .1, 'square', .08); tone(650, 320, .12, 'square', .08, .16); },
-  meow() { tone(700, 1100, .2, 'sine', .1, 0, 6); tone(1100, 600, .3, 'sine', .08, .2, 6); },
-  squawk() { tone(900, 1300, .12, 'square', .07); tone(1100, 700, .15, 'square', .07, .14); },
-  ring() { tone(2000, 2000, .08, 'sine', .1); tone(2000, 2000, .08, 'sine', .1, .14); },
-  splash() { noise(.7, .25, 600, 300, 0, .6); tone(400, 900, .1, 'sine', .08, .1); },
-  coo() { tone(300, 360, .25, 'sine', .14, 0, 8); },
-  quack() { tone(500, 400, .1, 'sawtooth', .07); tone(480, 380, .12, 'sawtooth', .07, .14); },
-  flap() { for (let i = 0; i < 6; i++) noise(.05, .1, 1500, 900, i * .06); },
-  jingle() { [784, 659, 698, 784, 880, 784, 659].forEach((f, i) => tone(f, f, .16, 'triangle', .07, i * .17)); },
-  honk() { tone(330, 330, .25, 'square', .07); tone(392, 392, .3, 'square', .07, .3); },
-  engine() { tone(90, 140, .3, 'sawtooth', .05); },
-  beep(hi) { tone(hi ? 1320 : 880, hi ? 1320 : 880, hi ? .45 : .18, 'square', .06); },
-  slide() { tone(900, 200, 1.6, 'sine', .1, 0, 9); },
-  dance() { [392, 523, 659, 523, 784, 659, 523].forEach((f, i) => tone(f, f, .13, 'square', .045, i * .13)); },
-  oink() { tone(220, 160, .18, 'sawtooth', .09, 0, 30); tone(240, 170, .2, 'sawtooth', .08, .22, 30); },
-  blub() { tone(400, 900, .08, 'sine', .07); tone(500, 1100, .08, 'sine', .06, .12); },
-  boom() { noise(.9, .3, 200, 80, 0, .5); tone(120, 40, .6, 'sine', .2); },
-  wrong() { tone(300, 200, .2, 'sawtooth', .07); tone(200, 140, .3, 'sawtooth', .07, .2); }
-};
 
 /* ---------- state ---------- */
 const PLY = { lean: 0, diveR: 0, mood: null, x: SPOT.spawn[0], z: SPOT.spawn[2], h: 0, vh: 0, yaw: Math.PI, vel: [0, 0], air: false, mv: 0, ph: 0, frozen: false, anim: 'sta', kick: 0, dance: 0, danceK: 1, flip: 0, inPool: false, slide: -1, freeze: 0, spd: 1, sugar: 0, k: 0, sit: 0, nap: 0, wet: 0 };
@@ -326,6 +272,8 @@ function useOpts() {
   L.push({ p: SPOT.penalty, label: '🎯 Penalty training', go: () => startTraining('penalty') });
   L.push({ p: SPOT.freekick, label: '🧱 Free-kick training', go: () => startTraining('freekick') });
   L.push({ p: SPOT.header, label: '💥 Header training', go: () => startTraining('header') });
+  L.push({ p: SPOT.keeper, label: '🧤 Keeper training', go: () => startTraining('keeper') });
+  L.push({ p: SPOT.passing, label: '🔁 Passing training', go: () => startTraining('passing') });
   L.push({ p: SPOT.dribble, label: '🔢 Number dribble', go: () => startTraining('dribble') });
   L.push({ p: SPOT.sprint, label: '🏃 Sprint race', go: () => startTraining('sprint') });
   L.push({ p: SPOT.shop, label: '🚪 Go into the Dream Shop', go: () => enterRoom('shop'), r: 2.6 });

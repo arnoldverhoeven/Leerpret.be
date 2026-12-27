@@ -63,8 +63,7 @@ function drawWorld() {
   // training spots: a glowing ring and a floating ball
   if (!MG && MODE !== 'title') for (const k of TRAIN) { const p = SPOT[k]; if (!vis(p[0], p[2], 80)) continue; E.draw(ringM, T(p[0], .05, p[2], 0, time, 0, 1.2 + Math.sin(time * 3) * .08, .5, 1.2 + Math.sin(time * 3) * .08), GLOWY); E.draw(ballM, T(p[0], 1.6 + Math.sin(time * 2 + p[0]) * .2, p[2], time * 1.5, time, 0, .3), OL); if (Math.random() < .06) { const a = Math.random() * TAU; PT.add({ p: [p[0] + Math.cos(a) * 1.2, .1, p[2] + Math.sin(a) * 1.2], v: [0, rr(.5, 1.2), 0], k: 2, c: [1, .85, .3], s0: .16, s1: 0, life: .9 }); } }
   // balls
-  if (MODE !== 'title') for (const b of activeBalls()) drawBall(b);
-  if (MG) for (const b of BALLS.slice(1)) drawBall(b);
+  if (MODE !== 'title' && !(MG && (MG.kind === 'idle' || MG.kind === 'intro'))) for (const b of activeBalls()) drawBall(b);
   // pets
   if (S.pet && S.pet !== 'parrot' && !MG) drawPet();
   drawExtras();
@@ -78,7 +77,7 @@ function drawBall(b) { const g = b.r || BR; E.draw(wx().snow ? snowBallM : ballM
 function drawMe() {
   const R = RIDES.find(r => r.id === S.ride);
   let p = mePos(), yaw = PLY.yaw, anim = PLY.anim;
-  if (MG && MG.hideMe) return; if (MG && MG.kind === 'shot' && MG.phase === 'after' && !MG.ok) anim = 'think';
+  if (MG && (MG.hideMe || MG.kind === 'idle' || MG.kind === 'intro')) return; if (MG && MG.kind === 'shot' && MG.phase === 'after') anim = MG.ok ? ['dans1', 'dans2', 'juich', 'dans4'][PLY.danceK % 4] : 'think'; if (MG && MG.kind === 'pass' && MG.phase === 'after') anim = 'juich';
   const flipR = PLY.flip > 0 ? -TAU * ease(1 - PLY.flip) : 0;
   let M = T(p[0], p[1], p[2], 0, yaw, dizzy > 0 ? Math.sin(time * 9) * .12 : 0, 1.15);
   if (PLY.diveR) M = X(T(p[0], p[1] + .8, p[2], 0, yaw, PLY.diveR), T(0, -.8, 0, 0, 0, 0, 1.15));
@@ -169,7 +168,7 @@ function step(dt) {
     if (trial.t <= 0) { const K = kitOf(trial.kit); trial = null; $('#kijk').hidden = true; say('Aww, back to my own kit!', 'me', 2); hint(`👕 Like the ${K.name} kit? Get it in the wardrobe!`, 3.5); if (NETS) NETS.kamer.track(); } } else if (!trial) $('#kijk').hidden = true;
   if (!paused) {
     if (MODE === 'walk') walk(dt);
-    if (MG) { const f = MGT[MG.kind]; if (f) f(dt); }
+    if (MG) mgTick(dt);
     townTick(dt); matchClock(dt);
   }
   for (const g of GOALS) g.net.tick(dt); PT.step(dt); extrasTick(dt);
@@ -203,8 +202,8 @@ function drawAll(dt) {
   setScene(); if (ROOM) drawRoom(); else drawWorld(); if (MODE === 'title') { PLY.x = 0; PLY.z = PC[1] + 4; PLY.yaw = 0; drawTitle(); } else drawMe(); drawMG(); if (!ROOM) { drawFriends(); townLights(); weatherTick(dt, camE, camA); hoodFx(dt); }
   if (ROOM && S.pet && S.pet !== 'parrot') drawPet();
   ENV.cheer = clamp(.28 + (crowdJump > 0 ? 1.3 : 0) + (MATCH ? .3 : 0), 0, 2);
-  const led = Math.floor(time / 7) % LEDS; for (const m of SC.ads) m.hide = m.set !== 'led' + led;
-  const pm = mePos(), clr = MODE === 'walk' && !ROOM && !window.CAMF ? [pm[0], pm[1] + 1.1, pm[2], 1.25] : null;
+  SC.goal = Math.max(0, (SC.goal || 0) - dt); const led = SC.goal > 0 ? 'g' + (Math.floor(time * 5) % 2) : Math.floor(time / 7) % LEDS; for (const m of SC.ads) m.hide = m.set !== 'led' + led;
+  const pm = mePos(), clr = !ROOM && !window.CAMF && (MODE === 'walk' || MG && MG.phase === 'after') ? [pm[0], pm[1] + 1.1, pm[2], 1.25] : null;
   VIEW = { clear: clr, eye: add(camE, sh), at: camA, up: UP, fov: camF, far: ROOM ? 90 : 420, near: .25, focus: MG && MG.focus ? MG.focus : MG ? camA : mePos(), size: ROOM ? 11 : MG ? 20 : 17 };
   E.render([VIEW], env, time); liveShot(dt);
 }
@@ -229,7 +228,7 @@ const breathe = () => Promise.race([new Promise(r => requestAnimationFrame(() =>
 })();
 requestAnimationFrame(mainFrame);
 $('#start').addEventListener('click', () => {
-  if (!READY) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {}
+  if (!READY) return; AU.unlock();
   $('#titel').hidden = true; $('#balk').hidden = false; MODE = 'walk'; FOX.p = SPOT.mascot.slice(); FOX.copy = FOX.party = 0; PLY.x = SPOT.spawn[0]; PLY.z = SPOT.spawn[2]; PLY.yaw = Math.PI; camYaw = Math.PI; camE = [0, 6, 16];
   controls('walk'); hud(); missionCard(); albumCheck(); startMusic();
   { const d = new Date(), day = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; if (S.introDone && S.lastDay !== day) { S.lastDay = day; save(); setTimeout(() => { SND.win(); banner('🎁 Daily gift!', `Coach Bart gives you ${5 * club().mult} coins`); gain(5 * club().mult, 0, mePos()); }, 2500); } else if (!S.lastDay) S.lastDay = day; }

@@ -8,8 +8,11 @@ function buildBoards(D) {
   for (let x = -31.5; x <= 31.5; x += 5) { if (Math.abs(x) < 4) continue; S_(x, -9.56, Math.PI); S_(x, -9.44, 0); }
   for (let z = -48; z <= -13; z += 5) { S_(-HL - 3.94, z, Math.PI / 2); S_(-HL - 4.06, z, -Math.PI / 2); S_(HL + 3.94, z, -Math.PI / 2); S_(HL + 4.06, z, Math.PI / 2); }
   for (let v = 0; v < LEDS; v++) B.forEach((M, k) => SG.add(ADCV[(k + v * 5 + (v ? k * v : 0)) % n], M, 4.75, .86, MT.led, { set: 'led' + v }));
+  // when a goal is scored all boards shout GOAL!
+  const GO = [['#e3262b', '#ffffff'], ['#ffcc1f', '#13203d']].map(([bg, c_]) => textCv(['⚽ GOAL! GOAL! ⚽'], { bg, c: c_, w: 512, h: 92, fs: 74, r: 2 })); GO.forEach((cv, v) => B.forEach(M => SG.add(cv, M, 4.75, .86, MT.led, { set: 'ledg' + v })));
   // small stands for the boards in front of the main stand
   for (let x = -31.5; x <= 31.5; x += 5) for (let v = 0; v < LEDS; v++) SG.add(ADCV[(Math.round((x + 32) / 5) * 7 + v * 3) % n], T(x, .5, STAND_Z + 1.32, -.12, 0, 0), 4.8, .9, MT.led, { set: 'led' + v });
+  for (let x = -31.5; x <= 31.5; x += 5) GO.forEach((cv, v) => SG.add(cv, T(x, .5, STAND_Z + 1.32, -.12, 0, 0), 4.8, .9, MT.led, { set: 'ledg' + v }));
   for (let x = -31.5; x <= 31.5; x += 5) box(D.b(x, STAND_Z), x, .48, STAND_Z + 1.18, 4.95, 1, .16, '#1b2032', MT.paint);
   return SG.done(400);
 }
