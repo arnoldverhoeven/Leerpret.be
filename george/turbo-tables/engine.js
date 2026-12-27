@@ -182,32 +182,27 @@ const noiseT = gl => { const n = 256, r = rng(20261227), a = new Uint8Array(n * 
   const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, n, n); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, n, n, gl.RGBA, gl.UNSIGNED_BYTE, d); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.activeTexture(gl.TEXTURE0); return t; };
 const SKYUV = `vec2 suv(vec3 d){return vec2(atan(d.x,d.z)*.15915494+.5,1.-clamp((asin(clamp(d.y,-1.,1.))+.35)/1.9208,.002,.998));}`;
 const VERT = `layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec2 aU;layout(location=3) in vec4 aC;layout(location=4) in vec4 aM;
-#ifdef INST
 layout(location=5) in vec4 iA;layout(location=6) in vec4 iB;layout(location=7) in vec4 iC;
-#else
-uniform mat4 uM;
-#endif
-uniform mat4 uVP,uLS,uLB;uniform float uT,uPush,uCheer;uniform vec3 uEye,uFan;
+uniform mat4 uM,uVP,uLS,uLB;uniform float uT,uPush,uCheer,uIns;uniform vec3 uEye,uFan;
 out vec3 vP,vN,vS,vB;out vec4 vC;out vec2 vU;flat out vec4 vM;
-void main(){vec3 p=aP,n=aN;int mt=int(aM.x*255.+.5);float sw=aM.z;
-#ifdef INST
- int kind=int(iB.w+.5);vec3 q=p*vec3(iB.x,iB.y,iB.x);
+void main(){vec3 p=aP,n=aN,w;int mt=int(aM.x*255.+.5);float sw=aM.z;
+ // many copies at once
+ if(uIns>.5){int kind=int(iB.w+.5);vec3 q=p*vec3(iB.x,iB.y,iB.x);
  if(kind==1){float a=uT*5.2+iB.z,nr=smoothstep(30.,7.,distance(iA.xyz,uFan));float b=abs(sin(a))*uCheer*(1.+1.5*nr);q.y=q.y*(1.+.1*sin(a*2.)*uCheer)+b*.5*iB.y;q.x+=sin(uT*3.1+iB.z*1.7)*.08*q.y;}
  if(kind==2){float w=sin(uT*1.7+iA.x*.33+iA.z*.27)+.45*sin(uT*3.7+iB.z*3.);float h=q.y*q.y;q.x+=w*h*sw*.13;q.z+=w*h*sw*.07;}
  if(kind==3){q.y+=sin(uT*1.3+iB.z)*.35;q.x+=sin(uT*.7+iB.z*2.)*.25;}
  // butterflies and birds: flapping wings, flying in circles
  if(kind==4){q.y+=abs(q.x)*sin(uT*(iB.x<1.5?15.:7.)+iB.z*9.)*.95;float a=uT*(iB.x<1.5?.9:.35)+iB.z,rd=iB.x<1.5?1.7:iB.x*4.;float c0=cos(-a),s0=sin(-a);q.xz=vec2(c0*q.x+s0*q.z,-s0*q.x+c0*q.z);q+=vec3(cos(a)*rd,sin(uT*1.6+iB.z*3.)*rd*.18+sin(uT*4.+iB.z)*.1,sin(a)*rd);}
  if(iC.w>0.)q*=1.-smoothstep(iC.w*.7,iC.w,distance(iA.xyz,uEye));
- float cs=cos(iA.w),sn=sin(iA.w);vec3 w=iA.xyz+vec3(cs*q.x+sn*q.z,q.y,-sn*q.x+cs*q.z);n=normalize(n/vec3(iB.x,iB.y,iB.x));n=vec3(cs*n.x+sn*n.z,n.y,-sn*n.x+cs*n.z);
+ float cs=cos(iA.w),sn=sin(iA.w);w=iA.xyz+vec3(cs*q.x+sn*q.z,q.y,-sn*q.x+cs*q.z);n=normalize(n/vec3(iB.x,iB.y,iB.x));n=vec3(cs*n.x+sn*n.z,n.y,-sn*n.x+cs*n.z);
  vC=vec4(pow(aC.rgb,vec3(2.2))*mix(iC.rgb,vec3(1.),step(.5,aM.w)),aC.a);
-#else
+ }else{
  if(mt==13&&sw>0.){float k=aU.x*sw,sd=aM.w>.5?-1.:1.;p+=n*sd*sin(uT*5.-aU.x*7.+aU.y*2.)*k*.35;p.y+=sin(uT*3.3-aU.x*5.)*k*.14;}
  if(mt==3&&sw>0.){p+=n*sin(uT*6.+p.y*3.+p.x*1.5)*sw*.12;}
- vec3 w=(uM*vec4(p,1.)).xyz;mat3 m=mat3(uM);m[0]/=dot(m[0],m[0]);m[1]/=dot(m[1],m[1]);m[2]/=dot(m[2],m[2]);n=normalize(m*n);
+ w=(uM*vec4(p,1.)).xyz;mat3 m=mat3(uM);m[0]/=dot(m[0],m[0]);m[1]/=dot(m[1],m[1]);m[2]/=dot(m[2],m[2]);n=normalize(m*n);
  if(mt==16&&sw>0.){float a=sin(uT*1.5+w.x*.3+w.z*.25)+.4*sin(uT*3.3+w.x*1.1+w.y);w.x+=a*sw*.35;w.z+=a*sw*.2;}
  if(mt==15){float a=sin(uT*1.4+w.x*.35)+sin(uT*1.1+w.z*.42+w.x*.13);w.y+=a*.07*sw*4.;}
- vC=vec4(pow(aC.rgb,vec3(2.2)),aC.a);
-#endif
+ vC=vec4(pow(aC.rgb,vec3(2.2)),aC.a);}
  if(uPush>0.){vec3 q=w-uEye;float d=length(q);w+=n*uPush*max(1.,sqrt(d*.14))+q/d*uPush*2.2;}
  vP=w;vN=n;vU=aU;vM=aM*255.;vS=(uLS*vec4(w+n*.05,1.)).xyz*.5+.5;vB=(uLB*vec4(w+n*.09,1.)).xyz*.5+.5;gl_Position=uVP*vec4(w,1.);}`;
 const FRAG = `in vec3 vP,vN,vS,vB;in vec4 vC;in vec2 vU;flat in vec4 vM;out vec4 o;
@@ -366,7 +361,7 @@ const fragOf = (mats, cau, group = 6) => {
 };
 
 // what is used where: karts, people and hats (all), and what each world adds. Anything missing is added while playing (see know)
-const WMAT = { all: '1 2 3 4 5 9 12 13 15 16 21 25', hub: '6 7 8 10 18 22 23 26 27 28 29 31 32 33 r0 r6', waffle: '6 7 17 22 23 24 26 27 28 29 33 r0 r6 r9', bath: '10 17 29 r2 r11 r12', toy: '17 29 33 r13', candy: '17 22 24 29 30 31 r0 r3 r9 r10 r14', lava: '6 7 14 17 22 27 28 29 31 32 r10 r16', snow: '7 8 17 28 29 32 r5 r17', spook: '6 7 8 10 17 22 23 26 27 28 29 31 r1 r6 r10 r18', space: '6 7 10 17 24 26 29 31 32 r19 r20' };
+const WMAT = { all: '1 2 3 4 5 9 12 13 15 16 21 25', hub: '6 7 8 10 18 22 23 26 27 28 29 31 32 33 r0 r6', waffle: '6 7 17 22 23 24 26 27 28 29 33 r0 r6 r9', bath: '10 17 29 r2 r11 r12', toy: '17 29 33 r13', candy: '17 22 24 29 30 31 r0 r3 r9 r10 r14', lava: '6 7 14 17 22 27 28 29 31 32 r10 r16', snow: '7 8 17 28 29 32 r5 r17', spook: '6 7 8 10 17 22 23 26 27 28 29 31 r1 r6 r10 r18', space: '6 7 10 17 24 26 27 29 31 32 r19 r20' };
 const matsOf = {}; for (const w in WMAT) matsOf[w] = new Set((WMAT.all + ' ' + WMAT[w]).split(' '));
 
 const E = {
@@ -383,11 +378,13 @@ const E = {
       if (!gl.getProgramParameter(q.p, gl.LINK_STATUS)) { q.bad = 1; console.error('shader: ' + [gl.getShaderInfoLog(q.a), gl.getShaderInfoLog(q.b), gl.getProgramInfoLog(q.p)].filter(Boolean).join(' ').slice(0, 600)); return false; }
       const u = {}, n = gl.getProgramParameter(q.p, gl.ACTIVE_UNIFORMS); for (let k = 0; k < n; k++) { const a = gl.getActiveUniform(q.p, k).name; u[a] = gl.getUniformLocation(q.p, a); } q.u = u; gl.deleteShader(q.a); gl.deleteShader(q.b); return true; };
     this.nzT = noiseT(gl); this.PG = new Map(); this.pM = this.pI = this.cur = this.want = this.any = null;
-    // the big shader (for loose things and for many copies): kind 0 light, 1 full, 2 with mirrors; for one world, or for all of them
-    this.pair = (kind, id) => { const m = id && matsOf[id], key = kind + (id ? id + m.size : '*'); let g = this.PG.get(key); if (!g) { const d = ['#define LITE\n', '', '#define SSR\n'][kind], f = fragOf(m, !id || id === 'bath'); this.PG.set(key, g = { key, kind, M: prog(VERT, f, d), I: prog(VERT, f, '#define INST\n' + d) }); base.length -= 2; } return g; };
+    // one program, used in two ways: M for loose things, I for many copies at once
+    const two = q => [0, 1].map(ins => ({ q, p: q.p, ins, get u() { return q.u; } }));
+    // the big shader: kind 0 light, 1 full, 2 with mirrors; for one world, or for all of them
+    this.pair = (kind, id) => { const m = id && matsOf[id], key = kind + (id ? id + m.size : '*'); let g = this.PG.get(key); if (!g) { const d = ['#define LITE\n', '', '#define SSR\n'][kind], f = fragOf(m, !id || id === 'bath'); this.PG.set(key, g = { key, kind, q: prog(VERT, f, d) }); base.pop(); [g.M, g.I] = two(g.q); } return g; };
     this.small = () => { for (const q of base) if (q.bad) throw new Error('shader'); return base.map(this.ok).every(Boolean); };
     const SF = 'void main(){}';
-    this.sM = prog(VERT, SF); this.sI = prog(VERT, SF, '#define INST\n');
+    [this.sM, this.sI] = two(prog(VERT, SF)); gl.vertexAttrib4f(5, 0, 0, 0, 0); gl.vertexAttrib4f(6, 1, 1, 0, 0); gl.vertexAttrib4f(7, 1, 1, 1, 0);
     const TRI = 'out vec2 v;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);v=p;gl_Position=vec4(p,.99999,1.);}';
     this.pSky = prog(TRI, `in vec2 v;out vec4 o;uniform vec3 uR,uU,uF,uSun,uSunC;uniform vec2 uTan;uniform float uDisc,uT,uTw;uniform sampler2D uSkyT;${HASH}${SKYUV}
 void main(){vec3 d=normalize(uF+v.x*uTan.x*uR+v.y*uTan.y*uU);vec3 c=pow(textureLod(uSkyT,suv(d),0.).rgb,vec3(2.2));float s=max(dot(d,uSun),0.);c+=uSunC*(pow(s,900.)*4.+pow(s,90.)*.28+pow(s,9.)*.1)*uDisc;
@@ -443,8 +440,8 @@ void main(){vec2 u=v*.5+.5;vec3 p=ps(u);if(-p.z>150.){o=vec4(1.);return;}vec2 px
   // a thing with a material that this world's shader does not know yet? Then a new shader is made, in the background
   know(m) { m.for = this.id; const s = matsOf[this.id]; let n = 0; if (s) for (const q of m.mt) { const k = q < 64 ? '' + q : 'r' + (q - 64); if (q && !s.has(k)) { s.add(k); n = 1; if (typeof DEBUG !== 'undefined' && DEBUG) console.warn('material ' + k + ' is missing for ' + this.id); } } if (n) this.plan(this.id); },
   // the best one that is ready. The light version for all worlds steps in when the real one takes long
-  best(late) { const r = g => g && !!(this.ok(g.M) & this.ok(g.I)), w = this.want; let g = r(w) ? w : null; if (!g && (late || w && (w.M.bad || w.I.bad))) { this.any = this.any || this.pair(0); if (r(this.any)) g = this.any; } if (g && g !== this.cur) { this.cur = g; this.pM = g.M; this.pI = g.I; this.fresh = 1; } return g; },
-  async settle(s = 8) { const t = performance.now(); while (!this.small() || !this.best(performance.now() - t > s * 1000)) { if (this.gl.isContextLost()) return; await new Promise(r => setTimeout(r, 25)); } },
+  best(late) { const r = g => g && this.ok(g.q), w = this.want; let g = r(w) ? w : null; if (!g && (late || w && w.q.bad)) { this.any = this.any || this.pair(0); if (r(this.any)) g = this.any; } if (g && g !== this.cur) { this.cur = g; this.pM = g.M; this.pI = g.I; this.fresh = 1; } return g; },
+  async settle(s = 8) { const t = performance.now(); while (!this.small() || !this.best(performance.now() - t > s * 1000)) { if (this.gl.isContextLost()) return; await new Promise(r => setTimeout(r, 25)); } this.took = (performance.now() - t) / 1000; },
   // until the picture card has really drawn everything (the very first time it has to get its things ready)
   async drawn(s = 10) { const gl = this.gl, f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t = performance.now(); gl.flush(); while (f && gl.clientWaitSync(f, 0, 0) === gl.TIMEOUT_EXPIRED && performance.now() - t < s * 1000) await new Promise(r => setTimeout(r, 25)); if (f) gl.deleteSync(f); },
   shadow(k) { if (this.sh[k]) return this.sh[k]; const gl = this.gl, s = this.shSize, t = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, s, s);
@@ -456,7 +453,7 @@ void main(){vec2 u=v*.5+.5;vec3 p=ps(u);if(-p.z>150.){o=vec4(1.);return;}vec2 px
     const n = -b[2] - 60, f = -a[2] + 10, P = M4.id(); P[0] = 2 / (b[0] - a[0]); P[5] = 2 / (b[1] - a[1]); P[10] = -2 / (f - n); P[12] = -(b[0] + a[0]) / (b[0] - a[0]); P[13] = -(b[1] + a[1]) / (b[1] - a[1]); P[14] = -(f + n) / (f - n); this.LB = M4.mul(P, LV); this.bkB = .28 / (f - n);
     const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, this.q ? gl.DEPTH_COMPONENT24 : gl.DEPTH_COMPONENT16, S, S); for (const [x, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, x, v);
     const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.viewport(0, 0, S, S); gl.disable(gl.BLEND); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.4, 2); gl.disable(gl.CULL_FACE);
-    for (const pr of [this.sM, this.sI]) { const isI = pr === this.sI, u = pr.u; gl.useProgram(pr.p); gl.uniformMatrix4fv(u.uVP, false, this.LB); gl.uniform1f(u.uT, 0); gl.uniform1f(u.uPush, 0); if (u.uCheer) gl.uniform1f(u.uCheer, 0); if (!isI) gl.uniformMatrix4fv(u.uM, false, ID); for (const m of this.stat) if (!!m.inst === isI && !m.noSh) this.go(m.far2 && !m.near ? m.far2 : m); } gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); this.shB = t; },
+    for (const pr of [this.sM, this.sI]) { const isI = pr === this.sI, u = pr.u; gl.useProgram(pr.p); gl.uniform1f(u.uIns, pr.ins); gl.uniformMatrix4fv(u.uVP, false, this.LB); gl.uniform1f(u.uT, 0); gl.uniform1f(u.uPush, 0); if (u.uCheer) gl.uniform1f(u.uCheer, 0); if (!isI) gl.uniformMatrix4fv(u.uM, false, ID); for (const m of this.stat) if (!!m.inst === isI && !m.noSh) this.go(m.far2 && !m.near ? m.far2 : m); } gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); this.shB = t; },
   unbake() { if (this.shB) this.gl.deleteTexture(this.shB); this.shB = null; },
   freeT() { const g = this.gl, t = this.T; if (!t) return; t.tex.forEach(x => g.deleteTexture(x)); t.fb.forEach(x => g.deleteFramebuffer(x)); t.rb.forEach(x => g.deleteRenderbuffer(x)); this.T = null; },
   targets() { // the picture is first drawn off screen, so glow and speed blur can be added
@@ -516,7 +513,7 @@ void main(){vec2 u=v*.5+.5;vec3 p=ps(u);if(-p.z>150.){o=vec4(1.);return;}vec2 px
       const S = v.size || 34, f = v.focus || v.at, s = this.shadow(i); let LV = M4.look([sun[0] * 90, sun[1] * 90, sun[2] * 90], [0, 0, 0], Math.abs(sun[1]) > .98 ? [0, 0, 1] : [0, 1, 0]); const q = M4.pt(LV, f), tx = 2 * S / this.shSize; LV = M4.mul(T(-Math.round(q[0] / tx) * tx, -Math.round(q[1] / tx) * tx, -90 - q[2]), LV); v.LS = M4.mul(M4.ortho(S, 1, 190), LV); if (env.shK === 0) return;
       gl.bindFramebuffer(gl.FRAMEBUFFER, s.f); gl.viewport(0, 0, this.shSize, this.shSize); gl.disable(gl.BLEND); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.6, 2.5); gl.disable(gl.CULL_FACE);
       const inS = (c, r) => { const p = M4.pt(v.LS, c), k = r / S; return Math.abs(p[0]) < 1 + k && Math.abs(p[1]) < 1 + k; };
-      for (const pr of [this.sM, this.sI]) { const isI = pr === this.sI, u = pr.u; gl.useProgram(pr.p); gl.uniformMatrix4fv(u.uVP, false, v.LS); gl.uniform1f(u.uT, time); gl.uniform1f(u.uPush, 0); if (u.uCheer) gl.uniform1f(u.uCheer, env.cheer ?? 1);
+      for (const pr of [this.sM, this.sI]) { const isI = pr === this.sI, u = pr.u; gl.useProgram(pr.p); gl.uniform1f(u.uIns, pr.ins); gl.uniformMatrix4fv(u.uVP, false, v.LS); gl.uniform1f(u.uT, time); gl.uniform1f(u.uPush, 0); if (u.uCheer) gl.uniform1f(u.uCheer, env.cheer ?? 1);
         if (!isI) gl.uniformMatrix4fv(u.uM, false, ID);
         if (!this.shB || this.still) for (const m of this.stat) if (!!m.inst === isI && !m.noSh && !(this.q < 2 && m.small) && inS(m.c, m.r)) this.go(m.far2 || m);
         for (const d of L) if (!!d.m.inst === isI && !d.o.noSh && !(d.o.alpha < 1) && !d.o.add && inS(d.c, d.r)) { if (!isI) gl.uniformMatrix4fv(u.uM, false, d.M); const l = d.m.low; this.go(l ? l.thin && V.dist(d.c, f) > 9 ? l.thin : l : d.m); } }
@@ -537,7 +534,7 @@ void main(){vec2 u=v*.5+.5;vec3 p=ps(u);if(-p.z>150.){o=vec4(1.);return;}vec2 px
     if (v.fade) for (const d of L) { if (d.a0) { d.o = d.a0; d.a0 = 0; } if (d.g) { const a = v.fade(d.g); if (a < 1) { d.a0 = d.o; d.o = { ...d.o, ol: 0, noSh: true, alpha: (d.o.alpha ?? 1) * a }; } } }
     const dyn = L.filter(d => !(d.o.alpha <= .02) && (!d.o.only || d.o.only === v.id) && !(d.o.skip && d.o.skip === v.id) && this.seen(v.pl, d.c, d.r + (d.o.ol || 0)));
     for (const d of dyn) { const l = d.m.low, u = V.dist(d.c, eye) - d.r, k = this.q === 2 ? 13 : this.q === 1 ? 9 : 5.5; d.lm = l && !d.o.hi && u > k ? (l.thin && u > k * 2.4 ? l.thin : l) : d.m; d.lin = d.o.ol && (this.q === 2 || u < (this.q ? 90 : 48)); }
-    const set = pr => { const u = pr.u; gl.useProgram(pr.p); gl.uniformMatrix4fv(u.uVP, false, v.VP); gl.uniformMatrix4fv(u.uLS, false, v.LS); gl.uniform1f(u.uT, time); gl.uniform1f(u.uPush, 0); if (u.uCheer) gl.uniform1f(u.uCheer, env.cheer ?? 1); if (u.uFan) gl.uniform3fv(u.uFan, this.fan || [0, -999, 0]); gl.uniform3fv(u.uSun, sun); gl.uniform3fv(u.uSunC, env.sunC); gl.uniform3fv(u.uSkyC, env.sky); gl.uniform3fv(u.uGndC, env.gnd); gl.uniform3fv(u.uEye, eye); gl.uniform3fv(u.uUp, [0, 1, 0]); gl.uniform1f(u.uFog, env.fog); gl.uniform1f(u.uFogMin, env.fogMin || 0); gl.uniform1f(u.uEnv, this.q); gl.uniform1f(u.uShK, env.shK ?? 1); gl.uniform1i(u.uShB, 3); gl.uniform1f(u.uBk, this.shB && !this.still ? this.bkB : 0); if (this.LB) gl.uniformMatrix4fv(u.uLB, false, this.LB); gl.uniform1f(u.uEm, 0); if (u.uCau) gl.uniform3fv(u.uCau, [env.cau || 0, 0, 0]); gl.uniform1i(u.uTex, 0); gl.uniform1i(u.uSh, 1); gl.uniform1i(u.uSkyT, 2); gl.uniform1i(u.uNz, 6); gl.uniform4f(u.uTint, 1, 1, 1, 1); gl.uniform4f(u.uOut, 0, 0, 0, 0); gl.uniform1f(u.uTexOn, 0); gl.uniform1i(u.uLn, v.lN); if (v.lN) { gl.uniform4fv(u['uL[0]'], v.lA); gl.uniform4fv(u['uLd[0]'], v.lB); gl.uniform3fv(u['uLc[0]'], v.lC); } gl.uniform1f(u.uNi, env.nite || 0); gl.uniform1f(u.uWet, env.wet || 0); if (u.uSr) { const k = this.sr; gl.uniform1i(u.uPv, 4); gl.uniform1i(u.uPd, 5); gl.uniform4f(u.uSr, k ? 1 : 0, k ? k.a : 0, k ? k.b : 0, 0); if (k) gl.uniformMatrix4fv(u.uPM, false, k.M); } return u; };
+    const set = pr => { const u = pr.u; gl.useProgram(pr.p); gl.uniform1f(u.uIns, pr.ins); gl.uniformMatrix4fv(u.uVP, false, v.VP); gl.uniformMatrix4fv(u.uLS, false, v.LS); gl.uniform1f(u.uT, time); gl.uniform1f(u.uPush, 0); if (u.uCheer) gl.uniform1f(u.uCheer, env.cheer ?? 1); if (u.uFan) gl.uniform3fv(u.uFan, this.fan || [0, -999, 0]); gl.uniform3fv(u.uSun, sun); gl.uniform3fv(u.uSunC, env.sunC); gl.uniform3fv(u.uSkyC, env.sky); gl.uniform3fv(u.uGndC, env.gnd); gl.uniform3fv(u.uEye, eye); gl.uniform3fv(u.uUp, [0, 1, 0]); gl.uniform1f(u.uFog, env.fog); gl.uniform1f(u.uFogMin, env.fogMin || 0); gl.uniform1f(u.uEnv, this.q); gl.uniform1f(u.uShK, env.shK ?? 1); gl.uniform1i(u.uShB, 3); gl.uniform1f(u.uBk, this.shB && !this.still ? this.bkB : 0); if (this.LB) gl.uniformMatrix4fv(u.uLB, false, this.LB); gl.uniform1f(u.uEm, 0); if (u.uCau) gl.uniform3fv(u.uCau, [env.cau || 0, 0, 0]); gl.uniform1i(u.uTex, 0); gl.uniform1i(u.uSh, 1); gl.uniform1i(u.uSkyT, 2); gl.uniform1i(u.uNz, 6); gl.uniform4f(u.uTint, 1, 1, 1, 1); gl.uniform4f(u.uOut, 0, 0, 0, 0); gl.uniform1f(u.uTexOn, 0); gl.uniform1i(u.uLn, v.lN); if (v.lN) { gl.uniform4fv(u['uL[0]'], v.lA); gl.uniform4fv(u['uLd[0]'], v.lB); gl.uniform3fv(u['uLc[0]'], v.lC); } gl.uniform1f(u.uNi, env.nite || 0); gl.uniform1f(u.uWet, env.wet || 0); if (u.uSr) { const k = this.sr; gl.uniform1i(u.uPv, 4); gl.uniform1i(u.uPd, 5); gl.uniform4f(u.uSr, k ? 1 : 0, k ? k.a : 0, k ? k.b : 0, 0); if (k) gl.uniformMatrix4fv(u.uPM, false, k.M); } return u; };
     const opq = d => !(d.o.alpha < 1) && !d.o.blend && !d.o.add;
     // solid things first; every outlined thing leaves its own number, so its outline never runs over itself
     let sid = 0, one = null; gl.enable(gl.STENCIL_TEST); // o.one: parts of one animal share a number, so no lines run between them
@@ -546,7 +543,7 @@ void main(){vec2 u=v*.5+.5;vec3 p=ps(u);if(-p.z>150.){o=vec4(1.);return;}vec2 px
       // dark cartoon outline: the same shape, a little bigger, only outside its own silhouette
       gl.stencilMask(0); for (const d of dyn) if (!!d.m.inst === isI && d.lin && opq(d)) { const c = d.o.olC || OLC; gl.stencilFunc(gl.NOTEQUAL, d.sid, 255); gl.uniform4f(u.uOut, c[0], c[1], c[2], 1); gl.uniform1f(u.uPush, d.o.ol); if (!isI) gl.uniformMatrix4fv(u.uM, false, d.M); this.go(d.lm); } gl.uniform1f(u.uPush, 0); gl.uniform4f(u.uOut, 0, 0, 0, 0); }
     gl.disable(gl.STENCIL_TEST); gl.stencilMask(255);
-    for (const pr of [this.pM, this.pI]) { const isI = pr === this.pI, u = pr.u; gl.useProgram(pr.p); gl.uniform4f(u.uTint, 1, 1, 1, 1); gl.uniform1f(u.uEm, 0); gl.uniform1f(u.uFil, 0); if (!isI) gl.uniformMatrix4fv(u.uM, false, ID); for (const m of vis) if (!!m.inst === isI && !m.blend) { const k = (m.lod || 45) * (this.q === 0 ? .3 : this.q === 1 ? .7 : 1); this.go(m.thin && m.d > THIN[this.q] ? m.thin : m.far3 && m.d > k * 1.9 ? m.far3 : m.far2 && m.d > k ? m.far2 : m); } }
+    for (const pr of [this.pM, this.pI]) { const isI = pr === this.pI, u = pr.u; gl.useProgram(pr.p); gl.uniform1f(u.uIns, pr.ins); gl.uniform4f(u.uTint, 1, 1, 1, 1); gl.uniform1f(u.uEm, 0); gl.uniform1f(u.uFil, 0); if (!isI) gl.uniformMatrix4fv(u.uM, false, ID); for (const m of vis) if (!!m.inst === isI && !m.blend) { const k = (m.lod || 45) * (this.q === 0 ? .3 : this.q === 1 ? .7 : 1); this.go(m.thin && m.d > THIN[this.q] ? m.thin : m.far3 && m.d > k * 1.9 ? m.far3 : m.far2 && m.d > k ? m.far2 : m); } }
     // sky behind everything
     { const a = this.pSky.u, ty = Math.tan(v.fv / 2); gl.useProgram(this.pSky.p); gl.uniform3fv(a.uR, R); gl.uniform3fv(a.uU, U); gl.uniform3fv(a.uF, F); gl.uniform3fv(a.uSun, sun); gl.uniform3fv(a.uSunC, env.sunC); gl.uniform2f(a.uTan, ty * v.asp, ty); gl.uniform1f(a.uDisc, env.disc ?? 1); gl.uniform1f(a.uT, time); gl.uniform1f(a.uTw, env.stars || 0); gl.uniform1i(a.uSkyT, 2); gl.bindVertexArray(this.sky); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     // see-through things, far to near
