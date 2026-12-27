@@ -93,8 +93,8 @@ function enterVillage(at) { MODE = 'hub'; closeAll(); GAR.on = false; $('#titel'
 const bolts = () => { $('#dBout').textContent = `🔩 ${S.bolts.length}/12`; };
 let useK = '', belT = 0, belN = null;
 const useText = z => z.k === 'world' ? (worldOpen(z.id) ? '🏁 ' : '👀 ') + TRN(WORLDS[z.id].name) : { garage: '🔧 Garage', hats: '🎩 Hats', tables: '🪨 My tables', troph: '🏆 Trophies', duel: '🤝 Race a friend', cannon: '🎆 Fly!', npc: '💬 Say hello' }[z.k];
-function hubUi(v, dt) {
-  const z = HUB.use, b = $('#doe'), open = anyOpen(), k = z && !open ? z.k + (z.id || (z.n && z.n.id) || '') : ''; if (k !== useK) { useK = k; b.hidden = !k; if (k) { b.textContent = useText(z); if (z.k !== 'npc') SND.fx('open'); } }
+let wasOpen = false; function hubUi(v, dt) {
+  const z = HUB.use, b = $('#doe'), open = anyOpen(), k = z && !open ? z.k + (z.id || (z.n && z.n.id) || '') : ''; if (k !== useK) { useK = k; b.hidden = !k; if (k) { b.textContent = useText(z); if (z.k !== 'npc') SND.fx('open'); } } if (open && !wasOpen) $('#melding').hidden = true; wasOpen = open;
   belT -= dt; const B = $('#bel'); if (belT > 0 && belN && !open) { if (!v.VP) E.prep(v); const p = E.project(v, [belN.x, belN.y + 2.7, belN.z]); if (p.ok) { B.hidden = false; const w = B.offsetWidth, h = B.offsetHeight; B.style.transform = `translate(${clamp(p.x - w / 2, 8, innerWidth - w - 8)}px,${clamp(p.y - h - 12, 60, innerHeight - h - 90)}px)`; } else B.hidden = true; } else if (!B.hidden) B.hidden = true;
 }
 function doUse() { const z = HUB.use; if (!z || anyOpen()) return; if (z.k === 'world') { SND.fx('portal'); openSetup({ world: z.id }); } if (z.k === 'garage') GAR.open('kart'); if (z.k === 'hats') GAR.open('hat'); if (z.k === 'tables') openTables(); if (z.k === 'troph') { SND.fx('cheer'); HUB.cheer = 2; openBook(); } if (z.k === 'duel') openFriends(); if (z.k === 'cannon') HUB.shoot(); if (z.k === 'npc') talk(z.n); }

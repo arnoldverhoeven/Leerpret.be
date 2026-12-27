@@ -58,7 +58,7 @@ const G = {
       const f0 = A ? T0 : V.norm([u[0] * 2 + T0[0], u[1] * 2 + T0[1], 0]), f1 = B ? T1 : V.norm([u[0] * 2 + T1[0], u[1] * 2 + T1[1], 0]); for (let j = 1; j < n; j++) { const f = j / n, g = f * f, h = g * f, a = 2 * h - 3 * g + 1, b = h - 2 * g + f, c = 3 * g - 2 * h, d = h - g; out.push([Math.max(0, a * pr[k][0] + b * e.l * f0[0] + c * pr[k + 1][0] + d * e.l * f1[0]), a * pr[k][1] + b * e.l * f0[1] + c * pr[k + 1][1] + d * e.l * f1[1]]); tv.push((k + f) / (N - 1)); } }
     out.push(pr[N - 1]); tv.push(1); return [out, tv];
   },
-  lathe(pr, seg = 20, a0 = 0, a1 = TAU, raw = false) { if (G.q < 1) seg = Math.max(4, Math.round(seg * G.q));
+  lathe(pr, seg = 20, a0 = 0, a1 = TAU, raw = false) { if (G.q < 1) seg = Math.max(4, Math.round(Math.min(seg, 32) * G.q));
     let tv = null; if (!raw && G.q >= 1 && seg >= 12 && pr.length > 2 && pr.length < 24) [pr, tv] = G.curve(pr);
     const p = [], n = [], i = [], t = [], L = pr.length;
     const sn = k => { if (k < 0 || k >= L - 1) return [0, 0]; const dr = pr[k + 1][0] - pr[k][0], dy = pr[k + 1][1] - pr[k][1], l = Math.hypot(dr, dy); return l < 1e-6 ? [0, 0] : [dy / l, -dr / l]; };
@@ -74,7 +74,7 @@ const G = {
   // cylinder with soft edges
   puck(r, h, e = .08, seg = 24) { e = Math.min(e, h / 2, r); const pr = [[0, -h / 2]]; for (let k = 0; k <= 4; k++) { const a = -Math.PI / 2 + Math.PI / 2 * k / 4; pr.push([r - e + e * Math.cos(a), -h / 2 + e + e * Math.sin(a)]); } for (let k = 0; k <= 4; k++) { const a = Math.PI / 2 * k / 4; pr.push([r - e + e * Math.cos(a), h / 2 - e + e * Math.sin(a)]); } pr.push([0, h / 2]); return G.lathe(pr, seg, 0, TAU, true); },
   disc(seg = 28) { return G.lathe([[1, 0], [0, 0]], seg, 0, TAU, true); }, ring(a, b, seg = 40) { return G.lathe([[b, 0], [a, 0]], seg, 0, TAU, true); },
-  torus(R, r, a0 = 0, a1 = TAU, seg = 24, tube = 8) { if (G.q < 1) { seg = Math.max(5, Math.round(seg * G.q)); tube = Math.max(3, Math.round(tube * G.q)); }
+  torus(R, r, a0 = 0, a1 = TAU, seg = 24, tube = 8) { if (G.q < 1) { seg = Math.max(5, Math.round(Math.min(seg, 32) * G.q)); tube = Math.max(3, Math.round(tube * G.q)); }
     const p = [], n = [], i = [], t = []; for (let s = 0; s <= seg; s++) { const q = a0 + (a1 - a0) * s / seg, c = Math.cos(q), d = Math.sin(q); for (let k = 0; k <= tube; k++) { const u = k / tube * TAU, w = R + r * Math.cos(u); p.push(w * c, w * d, r * Math.sin(u)); n.push(Math.cos(u) * c, Math.cos(u) * d, Math.sin(u)); t.push(s / seg, k / tube); } }
     for (let s = 0; s < seg; s++) for (let k = 0; k < tube; k++) { const a = s * (tube + 1) + k, b = a + tube + 1; i.push(a, b, a + 1, a + 1, b, b + 1); } return { p, n, i, t };
   },
