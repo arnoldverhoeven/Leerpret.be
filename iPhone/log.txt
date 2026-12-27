@@ -1,0 +1,2 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-27 15:30:39.765 F  App[6035:5b3d] (libsystem_trace.dylib) QUARANTINED DUE TO HIGH LOGGING VOLUME
