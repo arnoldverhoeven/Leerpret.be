@@ -30,11 +30,16 @@ let laadN = 0;
 async function cover(title) { const L = $('#laad'); laadN++; $('#laadW').textContent = title; $('#laadT').textContent = '💡 ' + TRN(pick(TIPS)); if (L.classList.contains('dicht')) { L.classList.remove('dicht'); await wait(.5); } }
 function uncover() { $('#laad').classList.add('dicht'); }
 // too slow? a slightly smaller picture. Still too slow? next time a simpler one
-const PF = { n: 0, s: 0, cap: 1, bad: 0, good: 0, hold: 0 };
+const PF = { n: 0, s: 0, cap: 1, bad: 0, good: 0, hold: 0, stuck: 0, skip: 1.2, top: 0 };
+function lowerQ() { if (S.q !== 'auto' || E.q < 1) return; S.qa = E.q - 1; E.setQ(S.qa); nextQ = null; save(); }
 function perf(raw) {
-  if (raw > .25 || MODE === 'laad' || paused) { PF.n = PF.s = 0; return; } PF.n++; PF.s += raw; if (PF.s < 1.1) return; const f = PF.n / PF.s; PF.n = PF.s = 0; if (PF.hold > 0) { PF.hold--; return; }
-  if (f < 41) { PF.good = 0; if (++PF.bad >= 2) { PF.bad = 0; if (E.scale > .56) { E.scale = Math.max(.55, E.scale - (f < 26 ? .2 : .1)); PF.cap = E.scale; PF.hold = 1; } else if (S.q === 'auto' && f < 34 && E.q > 0) { S.qa = E.q - 1; nextQ = S.qa; PF.cap = .9; save(); } } }
-  else { PF.bad = 0; if (f > 56 && E.scale < Math.min(1, PF.cap) - .01) { if (++PF.good > 5) { PF.good = 0; E.scale = Math.min(PF.cap, E.scale + .05); } } }
+  if (MODE === 'laad' || paused) { PF.n = PF.s = PF.stuck = 0; PF.skip = 1.2; return; } if (PF.skip > 0) { PF.skip -= Math.min(raw, .3); return; }
+  if (raw > .25) { PF.n = PF.s = 0; if (++PF.stuck >= 4) { PF.stuck = 0; PF.skip = 1; E.scale = Math.max(.42, E.scale - .3); PF.cap = E.scale; lowerQ(); } return; } PF.stuck = 0;
+  PF.n++; PF.s += raw; if (PF.s < 1.1) return; const f = PF.n / PF.s; PF.n = PF.s = 0; if (PF.hold > 0) { PF.hold--; return; }
+  if (f < 41) { PF.good = PF.top = 0; if (++PF.bad >= 2) { PF.bad = 0; PF.hold = 1; if (f < 17) { E.scale = Math.max(.5, E.scale - .3); PF.cap = E.scale; lowerQ(); } else if (E.scale > .56) { E.scale = Math.max(.55, E.scale - (f < 26 ? .2 : .1)); PF.cap = E.scale; } else if (f < 34) { PF.cap = .9; lowerQ(); } } }
+  else { PF.bad = 0; if (f > 56 && E.scale < Math.min(1, PF.cap) - .01) { if (++PF.good > 5) { PF.good = 0; E.scale = Math.min(PF.cap, E.scale + .05); } }
+    // it was only slow for a moment? then try the nicer picture once more, in the next world
+    else if (f > 56 && S.q === 'auto' && S.qa !== undefined && S.qa < (coarse ? 1 : 2) && !S.qaUp && ++PF.top > 45) { S.qaUp = 1; S.qa++; nextQ = S.qa; PF.cap = 1; save(); } }
 }
 const farOK = (a, e) => { const p = a.p; if (!p || !a.far || a.far > 1e8) return true; return V.dist(p, e) < a.far + (a.r || 0); };
 function tickWorld(dt, who) { W.t += dt; const e = W.camP; for (const a of W.act) if (a.tick) { if (e && a.far && a.far < 1e8 && a.p && V.dist(a.p, e) > a.far + (a.r || 0) + 40) continue; let n = null, b = 1e9; if (a.p) for (const q of who) { const d = V.dist(a.p, q); if (d < b) { b = d; n = q; } } a.tick(dt, W.t, n ? { d: b, p: n } : null); } }
@@ -383,7 +388,7 @@ function receive(p) {
 /* ================================================================ the clock ================================================================ */
 function stepScene(dt) { if (MODE === 'title' || MODE === 'hub') sceneHub(dt); else if ((MODE === 'race' || MODE === 'podium') && RC.R) { if (!paused) RC.step(dt); if (RC.R) RC.draw(); } }
 function mainLoop(ts) {
-  requestAnimationFrame(mainLoop); const raw = (ts - lastT) / 1000; lastT = ts; if (saveT > 0) { saveT -= raw; if (saveT <= 0) reallySave(); } if (MODE === 'laad' || document.hidden || !W) return; perf(raw); const dt = clamp(raw, .001, .05); clock += dt; E.resize(); makeLow(2); stepScene(dt); if (DEBUG) $('#melding').hidden = false, $('#melding').textContent = `${Math.round(1 / Math.max(.001, raw))} fps · q${E.q} · ${E.scale.toFixed(2)} · ${Math.round(E.cntT / 1000)}k · ${E.cntD}`;
+  requestAnimationFrame(mainLoop); const raw = (ts - lastT) / 1000; lastT = ts; if (saveT > 0) { saveT -= raw; if (saveT <= 0) reallySave(); } if (MODE === 'laad' || document.hidden || !W) { PF.skip = 1.2; return; } perf(raw); const dt = clamp(raw, .001, .05); clock += dt; E.resize(); makeLow(2); stepScene(dt); if (DEBUG) $('#melding').hidden = false, $('#melding').textContent = `${Math.round(1 / Math.max(.001, raw))} fps · q${E.q} · ${E.scale.toFixed(2)} · ${Math.round(E.cntT / 1000)}k · ${E.cntD}`;
 }
 async function boot() {
   icons(); SND.vol(S.music, S.sound); const cv = $('#c'); $('#laadT').textContent = '💡 ' + TRN(pick(TIPS)); await paint(); E.q = wantQ(); if (!E.init(cv)) { $('#laadT').textContent = 'This device cannot show the 3D picture. Please update your browser.'; return; }
