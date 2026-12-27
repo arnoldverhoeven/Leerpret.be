@@ -163,7 +163,7 @@ const crestBan = (C, bg) => { const k = C.id + bg; return crestBan[k] || (crestB
 function stadiumBuild(t) {
   const C = CLUBS[t], c1 = C.col, c2 = t === 4 ? '#7fd3f7' : '#ffffff', gold = t === 5, trim = gold ? '#f2b51b' : '#ffffff', big = t >= 3, D = new Decor(34), SG = new Signs(2048), rn = rng(300 + t), F1 = RGB(c1), F2 = RGB(c2), MIX = [RGB('#2f80e0'), RGB('#ffcc1f'), RGB('#3fa34d'), RGB('#ff7a1a'), [.95, .95, .95]];
   const steel = '#d6dbe4', wall = big ? '#dcdad4' : '#b9b4aa', lamps = [];
-  const fan = (x, y, z, ry, p = .82) => { if (rn() > p) return; const q = rn(), c = q < .6 ? F1 : q < .84 ? F2 : MIX[Math.floor(rn() * 5)], s = .92 + rn() * .2; D.put(fanP(Math.floor(rn() * 10)), [x, y, z, ry + (rn() - .5) * .35, s, s, rn() * 20, 1, ...c], { lod: 15, far: 190, cell: 36, noSh: 1 }); };
+  const fan = (x, y, z, ry, p = .82, nw) => { if (rn() > p) return; const q = rn(), c = q < .6 ? F1 : q < .84 ? nw ? MIX[Math.floor(rn() * 4)] : F2 : MIX[Math.floor(rn() * (nw ? 4 : 5))], s = .92 + rn() * .2; D.put(fanP(Math.floor(rn() * 10)), [x, y, z, ry + (rn() - .5) * .35, s, s, rn() * 20, 1, ...c], { lod: 15, far: 190, cell: 36, noSh: 1 }); };
   const seat = (x, y, z, ry, k) => D.put(seatM(), [x, y, z, ry, 1, 1, 0, 0, ...(k ? F1 : F2)], { lod: 20, far: 170, cell: 40, noSh: 1, small: 1 });
   // one block of rows. at(u, v, y) -> place; u along the stand, v towards the back; ry = where the people look
   const tier = (W, rows, y0, dy, dz, at_, ry, yaw, gaps, mouths = []) => {
@@ -224,7 +224,7 @@ function stadiumBuild(t) {
     for (const s of [-1, 1]) { box(D.b(s * R, Z), s * R, .9, Z, 3.6, 1.8, 3.6, '#a9a49a', MT.conc); XS.push({ x: s * R, z: Z, r: 2.4, h: 12 }); } }
   if (gold) for (const x of [-9, 9]) { const b = D.b(x, -7.6); box(b, x, .35, -7.6, 2.2, .7, 2.2, '#ffffff', MT.gloss); box(b, x, .74, -7.6, 2.4, .1, 2.4, '#f2b51b', MT.metal); b.add(G.lathe([[0, 0], [.9, 0], [.9, .12], [.5, .3], [.22, .7], [.2, 1.1], [.55, 1.5], [1.0, 2.2], [1.12, 3], [1.02, 3.02], [.9, 2.3], [0, 1.7]], 26), T(x, .78, -7.6), '#f2b51b', MT.metal); for (const s of [-1, 1]) b.add(G.torus(.5, .09, -1.3, 1.3, 14, 8), T(x + s * .95, 3.1, -7.6, 0, s > 0 ? 0 : Math.PI, 0), '#f2b51b', MT.metal); b.add(G.sphere(16, 10), T(x, 3.9, -7.6, 0, 0, 0, .6), '#ffffff', MT.gloss); XS.push({ x, z: -7.6, r: 1.3, h: 4 }); }
   // the first supporters stand along the railing at Hove Sport
-  for (let k = 0; k < 30; k++) { const s = k % 2 ? 1 : -1, x = s * (13.6 + (k >> 1) * 1.28 + rn() * .4); if (Math.abs(x) < 33) fan(x, .32, -8.55 - rn() * .2, Math.PI, t ? .5 : .75); }
+  for (let k = 0; k < 30; k++) { const s = k % 2 ? 1 : -1, x = s * (13.6 + (k >> 1) * 1.28 + rn() * .4); if (Math.abs(x) < 33) fan(x, .32, -8.55 - rn() * .2, Math.PI, t ? .5 : .75, 1); }
   // substitutes and coaches in the dug-outs
   for (const s of [-1, 1]) for (let k = 0; k < 5; k++) { D.put(fanP([1, 4, 7, 2, 9][k]), [s * 10 - 2.2 + k * 1.1, .28, -10.55, Math.PI, 1, 1, rn() * 9, 0, ...(s < 0 ? F1 : MIX[0])], { lod: 15, far: 90, cell: 36, noSh: 1 }); }
   const out = D.done().concat(SG.done()); return { out, XS, lamps, yr: yr(rf), rf, H };

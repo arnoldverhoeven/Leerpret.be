@@ -142,7 +142,7 @@ function shotTick(dt) {
     // camera: behind the shooter, looking at the goal
     const side = [-m.dir[2], 0, m.dir[0]], hd = m.variant === 'header', tall = isTall(), fk = m.variant === 'freekick';
     if (m.phase === 'after' && m.ok && m.t > .55) { const p = mePos(), a = -1.1 + m.t * .22; CAMX = [[p[0] + Math.cos(a) * 5.2, 1.9, p[2] - Math.sin(a) * 5.2], [p[0], 1.15, p[2]], tall ? .95 : .75, 4.5]; }
-    else CAMX = [add(add(sub2(m.spot, mul(m.dir, (hd ? 5.4 : fk ? 5.4 : 5.6) + (tall ? 1.6 : 0))), mul(side, (hd ? 2.6 : 2.35) * (tall ? .4 : 1))), [0, fk ? 3.5 : 2.5, 0]), [HL, (fk ? .35 : hd ? .7 : .55) - (tall ? .5 : 0), PC[1] + (tall ? 0 : .7)], tall ? .92 : fk ? .56 : hd ? .62 : .52]; }
+    else CAMX = [add(add(sub2(m.spot, mul(m.dir, (hd ? 5.4 : fk ? 5.4 : 5.6) + (tall ? 1.6 : 0))), mul(side, (hd ? 2.6 : 2.35) * (tall ? .4 : 1))), [0, (fk ? 3.5 : 2.5) + (tall ? 2.6 : 0), 0]), [HL, (fk ? .35 : hd ? .7 : .55) - (tall ? .3 : 0), PC[1] + (tall ? 0 : .7)], tall ? .92 : fk ? .56 : hd ? .62 : .52]; }
 }
 function shotEnd() { const m = MG; m.phase = 'done'; m.ball.inNet = null; m.i++; if (m.ctx === 'match') { const ok = m.ok; MG = null; m.onDone(ok); } else if (m.i < m.shots) { nextShot(); cut(); } else finishShot(); }
 // everything that happens around a goal: net, noise, flash, confetti, boards, screen, the wave
@@ -183,7 +183,7 @@ function saveTick(dt) {
   if (m.phase === 'fly') { b.v = [-15, 0, 0]; saveAt(m, m.t); b.rx -= dt * 30; if (m.t >= (m.ok ? .56 : .62)) { m.phase = 'after'; m.t = 0; b.v = [0, 0, 0]; if (m.ok) { m.made++; SND.tap(); SND.cheer(); crowdJump = 2.6; burst(b.p, 26); bigScreen('SAVE!', '#1f8a4c', 3); banner(pick(['SAVE! 🧤', 'WHAT A SAVE!', 'SUPER KEEPER!']), m.ctx === 'match' ? 'No goal today!' : m.Q.learn); stick('keeper'); } else { goalFx(tgtWest(m.aim), 0, GOALS[1]); say(pick(['Wrong corner… 😮', 'So close!', 'Next one is mine!']), 'me', 1.6); } } }
   if (m.phase === 'after') { saveAt(m, (m.ok ? .56 : .62) + m.t); if (m.t > .9) { PLY.diveR *= Math.exp(-dt * 7); PLY.anim = m.ok ? 'juich' : 'think'; if (m.ok) { PLY.h = 0; } }
     if (m.t > (m.ok ? 2.1 : 2.3)) { if (m.ok && !m.rep && (m.ctx === 'match' || m.i === m.shots - 1)) startReplay(m, -.15, 1.35, t => { saveAt(m, t); q.anim = 'kick'; q.k = clamp(.5 + t * 1.4, 0, 1); }, saveEnd); else saveEnd(); } }
-  if (MG === m && m.phase !== 'replay') { stageTick(dt, b.p, m.phase === 'after' && m.ok && m.t > .9 ? mePos() : null, m.phase === 'after' && !m.ok); m.focus = m.phase === 'ask' ? [-HL, 1.2, PC[1]] : null; const tall = isTall(); CAMX = [[m.spot[0] + 6 + (tall ? 1.4 : 0), 2.8, PC[1] - (tall ? .7 : 2.5)], [-HL, .55 - (tall ? .4 : 0), PC[1] - (tall ? 0 : .6)], tall ? .92 : .5]; }
+  if (MG === m && m.phase !== 'replay') { stageTick(dt, b.p, m.phase === 'after' && m.ok && m.t > .9 ? mePos() : null, m.phase === 'after' && !m.ok); m.focus = m.phase === 'ask' ? [-HL, 1.2, PC[1]] : null; const tall = isTall(); CAMX = [[m.spot[0] + 6 + (tall ? 2.6 : 0), tall ? 5.4 : 2.8, PC[1] - (tall ? .3 : 2.5)], [-HL, .55 - (tall ? .1 : 0), PC[1] - (tall ? 0 : .6)], tall ? .92 : .5]; }
 }
 function saveEnd() { const m = MG; m.phase = 'done'; PLY.diveR = 0; PLY.h = 0; m.i++; if (m.ctx === 'match') { const ok = m.ok; MG = null; m.onDone(ok); } else if (m.i < m.shots) { nextSave(); cut(); } else { const c = m.made * 3 * rewardMult(); exitMG(); S.trained.keeper = (S.trained.keeper || 0) + 1; S.best.keeper = Math.max(S.best.keeper || 0, m.made); showResult(m.made === m.shots ? '🏆 Nothing gets past you!' : m.made ? '🧤 Good saves!' : '💪 Keep practising!', `<p class="groot2">${'🧤'.repeat(m.made)}${'❌'.repeat(m.shots - m.made)}</p><p style="text-align:center"><b>${m.made} of ${m.shots}</b> saves</p>`, c, m.made); } }
 
@@ -192,7 +192,7 @@ function startPass(o) {
   const match = o.ctx === 'match'; MG = { kind: 'pass', ...o, need: match ? 2 : 4, i: 0, lost: 0, phase: 'ask', t: 0, x: match ? 1 : -16, step: match ? 9 : 9.5, z: 0, opp: o.opp || oppKit(), ball: { p: [0, BR, PC[1]], v: [0, 0, 0], rx: 0, rz: 0, hold: 0, lock: true } }; if (!MATCH) makeTeams(MG.opp); enterMG(); nextPass(1); cut();
 }
 function nextPass(first) {
-  const m = MG, U = [1, 3, 5].map(i => OP.us[i]), D_ = [1, 2, 3].map(i => OP.them[i]); m.phase = 'ask'; m.t = 0; const zs = [-8.4, 0, 8.4].map(z => clamp(z + rr(-1.2, 1.2) + m.z * .3, -14, 14)); m.U = U; m.D = D_; m.rec = null;
+  const m = MG, U = [1, 3, 5].map(i => OP.us[i]), D_ = [1, 2, 3].map(i => OP.them[i]); m.phase = 'ask'; m.t = 0; const zs = (isTall() ? [-4.5, 0, 4.5] : [-8.4, 0, 8.4]).map(z => clamp(z + rr(-1.2, 1.2) * (isTall() ? .3 : 1) + m.z * .3, -14, 14)); m.U = U; m.D = D_; m.rec = null;
   U.forEach((q, i) => { q.off = 0; q.tx = m.x + 8.6 + (i === 1 ? 2.2 : 0) + rr(-.6, .6); q.tz = PC[1] + zs[i]; if (first) { q.x = q.tx - 3; q.z = q.tz; } }); D_.forEach((q, i) => { q.off = 0; q.tx = m.x + 6 + (i === 1 ? 1 : 0); q.tz = PC[1] + zs[i] + (i - 1) * -2.6 + (i === 1 ? 2.4 : 0); if (first) { q.x = q.tx + 3; q.z = q.tz; } });
   for (const q of OP.all) if (!U.includes(q) && !D_.includes(q)) q.off = 1; const k = OP.them[0]; k.off = 0; k.x = HL - .7; k.z = PC[1]; k.yaw = -Math.PI / 2; PLY.x = m.x; PLY.z = PC[1] + m.z; PLY.h = 0; PLY.yaw = Math.PI / 2; PLY.anim = 'sta';
   m.Q = Math.random() < .5 ? mathQ(lvl()) : patternQ(lvl()); m.labels = m.Q.o.map((s, i) => numTex(s, '#13203d', LBG[i]));
@@ -210,7 +210,7 @@ function passTick(dt) {
   if (m.phase === 'after') { shootAt(m, .95 + m.t, dt); if (m.t > 2.1) { if (!m.rep) startReplay(m, .12, 1.6, t => { shootAt(m, t, 0); if (t > .95 && !m.rn) { m.rn = 1; netHit(GOALS[0], b.p, 1); } }, () => passEnd(true)); else passEnd(true); } }
   if (m.phase === 'lost' && m.t > (m.ctx === 'match' ? 2.1 : 2.2)) { if (m.ctx === 'match') return passEnd(false); if (m.lost >= 4) return passEnd(false); nextPass(1); cut(); }
   if (MG === m && m.phase === 'after' && MATCH) stageTick(dt, b.p, mePos(), 0);
-  if (MG === m && m.phase !== 'replay') { m.focus = m.phase === 'ask' ? [m.x + 8, 1, PC[1]] : null; const p = mePos(); CAMX = m.phase === 'after' && m.t > .4 ? [[p[0] + 3.4, 1.9, p[2] + 4.6], [p[0], 1.15, p[2]], tall ? .95 : .75, 4.5] : lead ? [[PLY.x - 5.4, 2.7, PLY.z + 1.8], [HL, 1, PC[1]], tall ? .95 : .7, 4] : [[p[0] - (tall ? 8.8 : 6.6), tall ? 8.2 : 4.7, p[2] * .5 + PC[1] * .5 + 1.4], [p[0] + 6.4, tall ? -1 : .1, PC[1] + (p[2] - PC[1]) * .3], tall ? .98 : .86, 3.2]; }
+  if (MG === m && m.phase !== 'replay') { m.focus = m.phase === 'ask' ? [m.x + 8, 1, PC[1]] : null; const p = mePos(); CAMX = m.phase === 'after' && m.t > .4 ? [[p[0] + 3.4, 1.9, p[2] + 4.6], [p[0], 1.15, p[2]], tall ? .95 : .75, 4.5] : lead ? [[PLY.x - 5.4, 2.7, PLY.z + 1.8], [HL, 1, PC[1]], tall ? .95 : .7, 4] : tall ? [[p[0] - 10.6, 11.4, PC[1] + (p[2] - PC[1]) * .4], [p[0] + 5.6, -.6, PC[1] + (p[2] - PC[1]) * .3], .98, 3.2] : [[p[0] - 6.6, 4.7, p[2] * .5 + PC[1] * .5 + 1.4], [p[0] + 6.4, .1, PC[1] + (p[2] - PC[1]) * .3], .86, 3.2]; }
 }
 function shootAt(m, t, dt) { const b = m.ball, k = OP.them[0], s = Math.sign(m.tz - PC[1]); PLY.anim = t < .35 ? 'loop' : 'kick'; if (t < .35) PLY.ph += dt * 13; PLY.k = clamp((t - .35) * 1.6, 0, 1); if (t < .42) b.p = [m.from[0] + t * 1.2, BR, m.from[2]]; else { if (dt && !m.kk) { m.kk = 1; SND.kick(1.3); } const u = Math.min(1, (t - .42) / .53), to = [HL + .15, 1.5, m.tz], f = [m.from[0] + .5, BR, m.from[2]]; b.p = mix3(f, to, u); b.p[1] += Math.sin(u * Math.PI) * .7; if (u >= 1) { const q = t - .95; let y = 1.5 - 1.2 * q - 9 * q * q; b.p = [Math.min(HL + 1.5, HL + .15 + q * 7), Math.max(BR, y), m.tz]; if (dt && m.phase === 'shoot') { m.phase = 'after'; m.t = 0; goalFx(to, 1); banner(pick(['TIKI-TAKA! ⚽', 'GOAL! 🎉', 'TEAMWORK! 🔁']), m.ctx === 'match' ? `${club().short} scores!` : 'What a team move!'); PLY.dance = 2.2; PLY.danceK = R_(0, 3); } } }
   const ku = ease(clamp((t - .55) / .4, 0, 1)); k.dv = -s * ku; b.rx += dt * 24; }
@@ -351,6 +351,7 @@ function exitMG() { MG = null; CAMX = null; mgHide(); $('#mgPil').hidden = true;
 $('#c').addEventListener('pointerdown', () => { if (MG && MG.skip) MG.skip(); });
 let afterOk = null;
 function showResult(title, html, coins, stars, ok) {
+  melding.hidden = true; hintT = 0; sayT = 0;
   paused = true; PLY.frozen = true; const el = $('#uitslag'); afterOk = ok || null;
   $('#uitslagIn').innerHTML = `<h3 style="text-align:center">${title}</h3>${html}<div style="display:flex;justify-content:center;gap:14px;font:800 30px/1 'Baloo 2',sans-serif;margin-top:10px">${coins ? `<span>+${coins} 💰</span>` : ''}${stars ? `<span>+${stars} ⭐</span>` : ''}</div>`;
   el.hidden = false; if (coins || stars) setTimeout(() => gain(coins, stars, null), 300); save();

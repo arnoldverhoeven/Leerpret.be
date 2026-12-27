@@ -205,7 +205,7 @@ function drawAll(dt) {
   SC.goal = Math.max(0, (SC.goal || 0) - dt); const led = SC.goal > 0 ? 'g' + (Math.floor(time * 5) % 2) : Math.floor(time / 7) % LEDS; for (const m of SC.ads) m.hide = m.set !== 'led' + led;
   const pm = mePos(), clr = !ROOM && !window.CAMF && (MODE === 'walk' || MG && MG.phase === 'after') ? [pm[0], pm[1] + 1.1, pm[2], 1.25] : null;
   VIEW = { clear: clr, eye: add(camE, sh), at: camA, up: UP, fov: camF, far: ROOM ? 90 : 420, near: .25, focus: MG && MG.focus ? MG.focus : MG ? camA : mePos(), size: ROOM ? 11 : MG ? 20 : 17 };
-  E.render([VIEW], env, time); liveShot(dt);
+  E.fx.ao = ROOM ? .5 : .8; E.render([VIEW], env, time); liveShot(dt);
 }
 function mainFrame(now) {
   requestAnimationFrame(mainFrame); const raw = (now - last) / 1000; last = now; if (!READY || document.hidden) { PF.skip = 1.5; return; }
