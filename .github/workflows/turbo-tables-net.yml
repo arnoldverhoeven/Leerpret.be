@@ -1,0 +1,23 @@
+# Test van samen spelen in Turbo Tables: twee spelers racen tegen elkaar over de echte live server.
+# Enkel bij een push naar tak turbo-tables met [net] in het bericht, of handmatig.
+name: Turbo Tables net
+
+on:
+  push:
+    branches: [turbo-tables]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  net:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[net]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: |
+          (python3 -m http.server 8080 >/dev/null 2>&1 &) ; sleep 2
+          python3 turbo-tables-app/store/net-test.py > net.log 2>&1; R=$?; cat net.log; echo "::notice::$(tail -n 40 net.log | cut -c1-300 | tr '\n' '~')"; exit $R
