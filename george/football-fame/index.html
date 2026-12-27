@@ -237,6 +237,48 @@ button.pil{pointer-events:auto;cursor:pointer}
 #repT{position:fixed;z-index:9;left:calc(18px + env(safe-area-inset-left));top:calc(8.5vh + 8px);color:#fff;font:800 21px/1 "Baloo 2",sans-serif;letter-spacing:.08em;text-shadow:0 2px 6px #000;display:none;align-items:center;gap:9px}.rep #repT{display:flex}#repT:before{content:"";width:14px;height:14px;border-radius:50%;background:#ff2d3c;animation:knip 1s steps(2) infinite}
 @keyframes knip{50%{opacity:.15}}
 .rep #banner{display:none}
+/* top bar: counters on the left, round buttons on the right, the mission in between */
+#balk{align-items:center}#balk .gat{flex:1}
+.pil{background:rgba(16,24,52,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 0 0 1.5px rgba(255,255,255,.35),0 4px 12px #0004;min-height:38px;padding:3px 13px 3px 8px;font-size:17px}
+.pil .ik{font-size:20px}
+#clubB{background:rgba(255,255,255,.8);box-shadow:0 0 0 1.5px #fff,0 4px 12px #0004}
+#kastB,#rideB,#albumB{background:rgba(16,24,52,.62)}
+.pil.rond{position:relative;width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border-radius:50%}
+.pil.rond .ik{font-size:23px}
+.pil.rond span:not(.ik){position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);font-size:10.5px;line-height:1;background:var(--goud);color:var(--navy);border-radius:8px;padding:2px 5px;font-weight:800;display:block!important}
+#samenB:not(.in) span:not(.ik),#rideB span:not(.ik){display:none!important}
+#mgPil{background:rgba(255,204,31,.9)}#kijk{background:rgba(255,95,168,.85)}
+#missie{top:calc(8px + env(safe-area-inset-top))!important;left:0;right:0;margin:0 auto;transform:none;width:fit-content;padding:5px 14px 5px 9px!important;border-radius:16px!important;gap:8px!important;max-width:min(400px,calc(100vw - 590px))!important}
+#missie .ik{font-size:24px}#missie b{font-size:11px}#missie span#mTekst{font-size:14.5px;line-height:1.15}
+@media (max-width:900px){#missie{top:calc(58px + env(safe-area-inset-top))!important;max-width:min(400px,calc(100vw - 24px))!important}}
+@media (orientation:landscape) and (max-height:540px){.pil{min-height:34px;font-size:15px!important}.pil.rond{width:40px;height:40px;min-height:40px;padding:0!important}.pil.rond .ik{font-size:21px!important}#missie{top:calc(6px + env(safe-area-inset-top))!important;max-width:min(330px,calc(100vw - 560px))!important}#missie b{font-size:9.5px!important}#missie span#mTekst{font-size:12.5px!important}}
+@media (orientation:landscape) and (max-height:540px) and (max-width:830px){#missie{top:calc(50px + env(safe-area-inset-top))!important;max-width:min(330px,60vw)!important}}
+@media (max-width:460px){#balk{gap:5px}.pil{font-size:15px;padding:2px 9px 2px 6px}.pil.rond{width:38px;height:38px;min-height:38px;padding:0}#clubB{order:9}#balk .gat{order:0}#missie{top:calc(98px + env(safe-area-inset-top))!important}}
+/* cards: light and a little see-through */
+.kaart{background:rgba(255,252,244,.93);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 0 0 2px #fff,0 18px 50px #0007;border-radius:24px}
+.kaart .knop{box-shadow:0 4px 0 #0002,0 8px 16px #0002}.kaart .knop.groot{box-shadow:0 5px 0 var(--diep)}.kaart .knop.licht{box-shadow:0 3px 0 #e3c48d}
+.ding,.trede{box-shadow:0 0 0 2px #e8dcc4}@keyframes pop{0%{opacity:0;transform:scale(.8)}100%{opacity:1;transform:none}}img.pop{animation:pop .25s ease-out}
+.inst{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:7px 0;border-bottom:2px solid #0f1b3a14;flex-wrap:wrap}.inst b{font-size:18px;white-space:nowrap}
+.keuze{display:flex;gap:6px;flex-wrap:wrap}.keuze button{min-width:46px;min-height:44px;border-radius:13px;background:#efe3cc;font-weight:800;font-size:16px;padding:4px 12px}.keuze button.aan{background:var(--navy);color:#fff}
+/* the action button: smaller, see-through */
+#land{background:rgba(63,224,138,.92);box-shadow:0 4px 0 #1f9a55,0 0 0 2px #fff,0 10px 22px #0005;font-size:20px;padding:12px 22px}
+@media (max-width:640px){#land{font-size:18px;padding:12px 18px}}
+#kick{width:104px;height:104px;font-size:19px;opacity:.94}#kick b{font-size:34px}#dansB{width:58px;height:58px;font-size:28px;right:calc(134px + env(safe-area-inset-right))}
+@media (max-width:640px),(max-height:540px){#kick{width:92px;height:92px;font-size:17px}#kick b{font-size:30px}#dansB{right:calc(120px + env(safe-area-inset-right));width:52px;height:52px;font-size:25px}}
+#praat{border-radius:16px;padding:7px 13px;font-size:16px;box-shadow:0 0 0 2px rgba(19,32,61,.75),0 6px 16px #0005}
+/* wide screens: broader cards, the wardrobe in two halves; only the choices scroll */
+#voorbeeld{margin:0 0 8px}#voorbeeld img{background:none;mix-blend-mode:multiply;width:min(48%,220px)}#voorbeeld{background:radial-gradient(circle at 50% 40%,#fff,#d9efff 75%);border-radius:20px}
+.ding img{border-radius:12px}.ding{background:linear-gradient(#e6f4ff,#fff 62%)}.ding img{mix-blend-mode:multiply}
+.ding .lock{z-index:1}
+@media (min-width:720px){#winkel,#album{width:min(860px,calc(100vw - 24px))}
+ #kast{width:min(900px,calc(100vw - 24px))}#kast .half{display:flex;gap:16px}#kast .lnk{flex:0 0 40%}#kast .rts{flex:1;min-width:0;display:flex;flex-direction:column;max-height:calc(100dvh - 190px)}#kastIn{overflow:auto;padding:3px}
+ #winkel{display:flex;flex-direction:column}#winkel[hidden]{display:none}#winkelIn{overflow:auto;padding:3px}#winkel .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+@media (min-width:720px) and (max-height:540px){.kaart{padding:10px 14px}.kaart .kop2{margin-bottom:4px}.kaart h3{font-size:22px}.kaart .knop{margin-top:6px;min-height:40px;padding:6px 12px;font-size:17px}#kast .rts{max-height:calc(100dvh - 136px)}#winkel .grid{grid-template-columns:repeat(5,1fr)}#winkel .ding img{aspect-ratio:1.5}#winkel .ding small{font-size:11px;line-height:1.1}#winkel .leer{display:none}#kast .lnk{flex-basis:36%}.naamRij input{font-size:20px;padding:4px 8px}.naamRij{flex-wrap:wrap}.tabs{margin-bottom:6px}.tab{padding:5px 4px;font-size:15px}}
+#clubB i{width:22px;height:26px;border-radius:0;box-shadow:none;background:center/contain no-repeat}
+.trede img{width:34px;height:40px;flex:none;object-fit:contain}.wapen img{float:left;width:56px;height:65px;margin:0 12px 4px 0;object-fit:contain}
+.rij2 .knop{flex:1 1 0;width:auto;min-width:0}#vraagIn .rij2 .knop,#kastIn .rij2 .knop{white-space:normal}
+@media (min-width:720px){#carriere{width:min(760px,calc(100vw - 24px))}.ladder{display:grid;grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.keuze{gap:5px}.keuze button{min-width:39px;padding:4px 7px;font-size:15px}}
 </style>
 </head>
 <body>
@@ -247,12 +289,14 @@ button.pil{pointer-events:auto;cursor:pointer}
   <div class="pil" id="munten"><span class="ik">💰</span><span id="muntN">0</span></div>
   <div class="pil" id="sterren"><span class="ik">⭐</span><span id="sterN">0</span></div>
   <button class="pil" id="clubB" aria-label="My career"><i id="clubKl"></i><span id="clubN">Hove Sport</span></button>
-  <button class="pil" id="kastB" aria-label="Wardrobe"><span class="ik">👕</span><span>Wardrobe</span></button>
-  <button class="pil" id="samenB" aria-label="Play together"><span class="ik">🤝</span><span id="samenN">Friends</span></button>
-  <button class="pil" id="albumB" aria-label="Sticker album"><span class="ik">📒</span><span id="albumN">1/60</span></button>
-  <button class="pil" id="rideB" hidden aria-label="Ride"><span class="ik" id="rideIk">🚲</span><span id="rideN">Ride</span></button>
   <div class="pil" id="kijk" hidden><span class="ik">👀</span><span id="kijkN">0:30</span></div>
   <div class="pil" id="mgPil" hidden><span id="mgPilT"></span></div>
+  <span class="gat"></span>
+  <button class="pil rond" id="rideB" hidden aria-label="Ride"><span class="ik" id="rideIk">🚲</span><span id="rideN">Ride</span></button>
+  <button class="pil rond" id="kastB" aria-label="Wardrobe"><span class="ik">👕</span></button>
+  <button class="pil rond" id="samenB" aria-label="Play together"><span class="ik">🤝</span><span id="samenN">Friends</span></button>
+  <button class="pil rond" id="albumB" aria-label="Sticker album"><span class="ik">📒</span><span id="albumN">1/60</span></button>
+  <button class="pil rond" id="instelB" aria-label="Settings"><span class="ik">⚙️</span></button>
 </div>
 <div id="missie" hidden><span class="ik" id="mIk">⚽</span><div><b id="mTitel"></b><span id="mTekst"></span></div></div>
 <div id="score" hidden><span id="scA">HOVE</span><span class="n" id="scN">0 – 0</span><span id="scB">GHENT</span><span class="min" id="scM">0'</span></div>
@@ -286,10 +330,10 @@ button.pil{pointer-events:auto;cursor:pointer}
 
 <div id="kast" class="kaart" hidden>
   <div class="kop2"><h3>👕 Wardrobe</h3><span class="pil" id="kastMunt">💰 0</span></div>
-  <div id="voorbeeld"><img id="vbVoor" alt="George from the front"><img id="vbAchter" alt="George from the back"></div>
-  <div class="naamRij"><input id="naamIn" maxlength="10" autocomplete="off" spellcheck="false" aria-label="Name on your shirt"><div class="nummer"><button id="numMin" aria-label="Lower number">−</button><b id="numN">8</b><button id="numPlus" aria-label="Higher number">+</button></div></div>
-  <div class="tabs"><button class="tab aan" data-t="kit">👕 Kits</button><button class="tab" data-t="hair">💇 Hair</button><button class="tab" data-t="skin">🙂 Me</button></div>
-  <div id="kastIn"></div>
+  <div class="half"><div class="lnk"><div id="voorbeeld"><img id="vbVoor" alt="George from the front"><img id="vbAchter" alt="George from the back"></div>
+  <div class="naamRij"><input id="naamIn" maxlength="10" autocomplete="off" spellcheck="false" aria-label="Name on your shirt"><div class="nummer"><button id="numMin" aria-label="Lower number">−</button><b id="numN">8</b><button id="numPlus" aria-label="Higher number">+</button></div></div></div>
+  <div class="rts">  <div class="tabs"><button class="tab aan" data-t="kit">👕 Kits</button><button class="tab" data-t="hair">💇 Hair</button><button class="tab" data-t="skin">🙂 Me</button></div>
+  <div id="kastIn"></div></div></div>
   <div class="onderRij"><button class="knop licht" data-lp-lang></button><button class="knop licht" id="kastDicht">✔ Done</button></div>
 </div>
 
@@ -300,6 +344,14 @@ button.pil{pointer-events:auto;cursor:pointer}
   <button class="knop licht" id="winkelDicht">✔ Done</button>
 </div>
 
+<div id="instel" class="kaart" hidden>
+  <div class="kop2"><h3>⚙️ Settings</h3></div>
+  <div class="inst"><b>🎵 Music</b><div class="keuze" id="insM"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+  <div class="inst"><b>🔊 Sound</b><div class="keuze" id="insS"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+  <div class="inst"><b>🌤️ Weather</b><div class="keuze" id="insW"><button data-v="auto">Auto</button><button data-v="day" aria-label="Sunny">☀️</button><button data-v="evening" aria-label="Evening">🌇</button><button data-v="night" aria-label="Night">🌙</button><button data-v="rain" aria-label="Rain">🌧️</button><button data-v="snow" aria-label="Snow">❄️</button></div></div>
+  <div class="inst"><b>✨ Picture</b><div class="keuze" id="insQ"><button data-v="auto">Auto</button><button data-v="0">Fast</button><button data-v="1">Nice</button><button data-v="2">Super</button></div></div>
+  <div class="onderRij"><button class="knop licht" data-lp-lang></button><button class="knop licht" id="instelDicht">✔ Done</button></div>
+</div>
 <div id="vraagK" class="kaart" hidden><div id="vraagIn"></div></div>
 <div id="carriere" class="kaart" hidden><div id="carIn"></div><button class="knop licht" id="carDicht">✔ Done</button></div>
 <div id="album" class="kaart" hidden>

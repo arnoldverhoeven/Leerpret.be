@@ -211,7 +211,7 @@ function mainFrame(now) {
   requestAnimationFrame(mainFrame); const raw = (now - last) / 1000; last = now; if (!READY || document.hidden) { PF.skip = 1.5; return; }
   if (saveT > 0 && (saveT -= raw) <= 0) reallySave(); if (E.want !== E.cur && E.best()) PF.skip = 2.5;
   const idle = perf(raw), dt = Math.min(.05, raw); if (idle) return; if (PF.next !== undefined && MODE === 'walk' && !MG) { E.setQ(PF.next); PF.next = undefined; setScene(1); PF.skip = 2; }
-  step(dt); camera(dt); netTick(dt); E.resize(); makeLow(1); drawAll(dt); markers(); bubble(dt);
+  step(dt); camera(dt); netTick(dt); if (PICQ.length) { picTick(); PF.skip = 1; } E.resize(); makeLow(1); drawAll(dt); markers(); bubble(dt);
   if (hintT > 0 && (hintT -= dt) <= 0) melding.hidden = true;
   if (DEBUG) { $('#fps').textContent = `${Math.round(1 / Math.max(.001, raw))} fps · q${E.q} · ${E.scale.toFixed(2)} · ${Math.round(E.cntT / 1000)}k · ${E.cntD}`; $('#fps').hidden = false; }
 }

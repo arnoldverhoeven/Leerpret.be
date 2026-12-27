@@ -38,7 +38,7 @@ function banner(big, small, dur = 2600) { const b = $('#banner'); b.innerHTML = 
 function flash() { const f = document.createElement('div'); f.id = 'flits'; document.body.append(f); setTimeout(() => f.remove(), 520); }
 function hud() {
   $('#muntN').textContent = S.coins; $('#sterN').textContent = S.stars;
-  $('#clubN').textContent = club().name; $('#clubKl').style.background = club().col;
+  $('#clubN').textContent = club().name; $('#clubKl').style.backgroundImage = `url(${crestUrl(club())})`;
   const own = RIDES.filter(r => S.rides.includes(r.id)); $('#rideB').hidden = !own.length || MODE !== 'walk';
   const R = RIDES.find(r => r.id === S.ride); $('#rideIk').textContent = R ? R.em : '🚶'; $('#rideN').textContent = R ? 'Get off' : 'Ride';
 }
