@@ -10,10 +10,6 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: turbo-tables-test
-  cancel-in-progress: true
-
 jobs:
   ios:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[test]')
@@ -24,8 +20,8 @@ jobs:
       max-parallel: 2
       matrix:
         include:
-          - { toestel: iPhone, mac: macos-15 }
-          - { toestel: iPad, mac: macos-26 }
+          - { toestel: iPhone, mac: macos-26 }
+          - { toestel: iPad, mac: macos-15 }
     defaults:
       run:
         working-directory: turbo-tables-app
@@ -71,27 +67,13 @@ jobs:
           xcrun simctl boot "$UDID"; for k in $(seq 1 90); do xcrun simctl list devices | grep "$UDID" | grep -q Booted && break; sleep 2; done; sleep 30
           mkdir -p "$RUNNER_TEMP/out/${{ matrix.toestel }}"
           xcrun simctl install "$UDID" "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/App.app"
-          nohup xcrun simctl io "$UDID" recordVideo --codec=h264 --force "$RUNNER_TEMP/film.mov" > "$RUNNER_TEMP/rec.log" 2>&1 & echo $! > "$RUNNER_TEMP/rec.pid"; sleep 3
           xcrun simctl launch "$UDID" be.agvit.turbotables
-      - name: Volgen
-        timeout-minutes: 14
-        run: |
-          END=$((SECONDS + 480)); i=0
-          while [ $SECONDS -lt $END ]; do sleep 10; i=$((i+1)); xcrun simctl io "$UDID" screenshot --type=jpeg "$RUNNER_TEMP/out/${{ matrix.toestel }}/s$(printf %03d $i).jpg" >/dev/null 2>&1 || echo shot-fail; done
-          kill -INT $(cat "$RUNNER_TEMP/rec.pid") || true; sleep 12; ls -la "$RUNNER_TEMP/film.mov" || true
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: turbo-test-${{ matrix.toestel }}
-          path: ${{ runner.temp }}/out
-      - name: Beelden op tak turbo-test zetten
-        if: always()
-        working-directory: ${{ runner.temp }}/out
+      - name: Volgen (om de minuut worden de beelden op tak turbo-test gezet)
+        timeout-minutes: 16
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          brew list ffmpeg >/dev/null 2>&1 || brew install -q ffmpeg >/dev/null 2>&1 || true
-          ffmpeg -loglevel error -i "$RUNNER_TEMP/film.mov" -vf "fps=30,scale='if(gt(iw,ih),1280,-2)':'if(gt(iw,ih),-2,1280)'" -c:v libx264 -crf 27 -preset veryfast -an "${{ matrix.toestel }}/film.mp4" || true
-          git init -q -b turbo-test-${{ matrix.toestel }}
-          git add . && git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "test ${{ github.run_number }}"
-          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" turbo-test-${{ matrix.toestel }}
+          cd "$RUNNER_TEMP/out"; git init -q -b turbo-test-${{ matrix.toestel }}; kort() { perl -e 'alarm shift; exec @ARGV' "$@"; }
+          zet() { git add . && git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "test ${{ github.run_number }}" ; kort 60 git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" turbo-test-${{ matrix.toestel }} || echo push-fail; }
+          END=$((SECONDS + 600)); i=0
+          while [ $SECONDS -lt $END ]; do sleep 8; i=$((i+1)); kort 25 xcrun simctl io "$UDID" screenshot --type=jpeg "${{ matrix.toestel }}/s$(printf %03d $i).jpg" >/dev/null 2>&1 || echo shot-fail; if [ $((i % 6)) = 0 ]; then uptime; zet; fi; done; zet
