@@ -1,0 +1,9 @@
+{
+  "appId": "be.agvit.turbotables",
+  "appName": "Turbo Tables",
+  "webDir": "www",
+  "backgroundColor": "#1d2a5e",
+  "android": { "backgroundColor": "#1d2a5e", "allowMixedContent": false },
+  "ios": { "contentInset": "never", "backgroundColor": "#1d2a5e", "scrollEnabled": false },
+  "plugins": { "SplashScreen": { "launchAutoHide": true, "launchShowDuration": 1200, "backgroundColor": "#1d2a5e" } }
+}

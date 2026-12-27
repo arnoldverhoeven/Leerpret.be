@@ -276,6 +276,27 @@
   to = "/404"
   status = 404
   force = true
+# turbo-tables: privacyverklaring op een kort adres
+[[redirects]]
+  from = "/turbo-tables/privacy"
+  to = "/george/turbo-tables/privacy.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/turbo-tables/privacy.html"
+  to = "/george/turbo-tables/privacy.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/turbo-tables/fonts/*"
+  to = "/george/turbo-tables/fonts/:splat"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/turbo-tables-app/*"
+  to = "/404"
+  status = 404
+  force = true
 # rex-rangers: privacyverklaring op een kort adres
 [[redirects]]
   from = "/rex-rangers/privacy"
