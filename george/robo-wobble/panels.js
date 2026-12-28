@@ -51,7 +51,7 @@ document.querySelectorAll('#kast .tab').forEach(b => b.onclick = () => { kastTab
 
 /* ---------- the robo book: facts, friends, records ---------- */
 let boekTab = 'how'; const openBoek = () => { openCard('#boek'); drawBoek(); };
-const fmtT = s => `${s.toFixed(1)} s`, RECS = [['crane', '🧲', 'Cars crushed', v => v], ['sort', '🍬', 'Sweets sorted', v => v], ['pin', '🎳', 'Milk bowling', v => `${v}/6`], ['pinball', '🎰', 'Pinball', v => v], ['dance', '🕺', 'Dance moves', v => v], ['clock', '🕒', 'Clock quiz', v => v], ['race', '🏎️', 'Robo Rally', fmtT]];
+const fmtT = s => `${s.toFixed(1)} s`, RECS = [['crane', '🧲', 'Cars crushed', v => v], ['sort', '🍬', 'Sweets sorted', v => v], ['pin', '🎳', 'Milk bowling', v => `${v}/6`], ['pinball', '🎰', 'Pinball', v => v], ['dance', '🕺', 'Dance moves', v => v], ['paint', '🖍️', 'Shapes drawn', v => `${v}/7`], ['clock', '🕒', 'Clock quiz', v => v], ['surf', '🏄', 'Lava surfing', v => `🐚 ${v}`], ['rocket', '🚀', 'Space flight', v => `⭐ ${v}`], ['race', '🏎️', 'Robo Rally', fmtT]];
 function drawBoek() {
   document.querySelectorAll('#boekTabs .tab').forEach(b => b.classList.toggle('aan', b.dataset.t === boekTab)); let h = '';
   if (boekTab === 'how') { const L = Object.values(FACTS).flat().length; h = `<p>${S.infos.length} of ${L} facts found. Look for the yellow posts with a question mark!</p>` + WORLDS.map(w => `<h4>${w.emo} ${w.name}</h4>` + (FACTS[w.id] || []).map((f, i) => S.infos.includes(`${w.id}:${i}`) ? `<div class="weet"><span class="em">💡</span><div><b>${f[0]}</b><p>${f[1]}</p></div></div>` : `<div class="weet nee"><span class="em">❔</span><div><b>???</b></div></div>`).join('')).join(''); }

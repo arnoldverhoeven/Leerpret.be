@@ -4,6 +4,7 @@ const merkDiv = $('#merkers'), pool = []; let poolN = 0, VIEW = null, camF = .95
 const rebake = () => { if (!W || !W.ready) return; const D = W.def; E.bake(ENV, D.box || [-62, -62, 62, 62], D.y0 ?? -6, D.y1 ?? 30); };
 /* ---------- everything that moves ---------- */
 function drawNpc(dt) {
+  if (MINI && MINI.id === 'race') return;
   const N = W.npc, far = Math.hypot(N.x - camE[0], N.z - camE[2]); if (far > 95) return; const p = MODE === 'title' ? camE : mePos(), tgt = Math.hypot(p[0] - N.x, p[2] - N.z) < 14 ? Math.atan2(p[0] - N.x, p[2] - N.z) : N.ry; N.fy += clamp(angDiff(tgt, N.fy), -2.2 * dt, 2.2 * dt); if (npcT > 0) npcT -= dt; const s = W.def.npcS || 1;
   NPCR[W.id](T(N.x, N.p[1], N.z, 0, N.fy, 0, s), time, { talk: npcT > 0, eye: camE });
 }
