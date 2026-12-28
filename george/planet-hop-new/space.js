@@ -43,8 +43,8 @@ const CONST = [ // stars [x, y] in a frame of 10 by 7, lines, name, fact
   { n: 'The Big Dipper', s: [[.6, 5.6], [2.4, 6], [3.8, 5.2], [5.2, 4.3], [5.5, 2.4], [8, 2.1], [8.6, 4.2]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]], f: 'With the Big Dipper you can find the Pole Star. Sailors used it to find their way!' },
   { n: 'Cassiopeia', s: [[1, 4.8], [2.8, 2], [4.8, 4.2], [6.8, 1.8], [8.8, 5]], l: [[0, 1], [1, 2], [2, 3], [3, 4]], f: 'Cassiopeia looks like a big W. She was a queen in a very old story.' },
   { n: 'Orion', s: [[2.6, 6], [6.6, 5.6], [5.6, 3.8], [4.8, 3.5], [4, 3.2], [2.4, .9], [6.8, 1.1]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 2], [4, 0]], f: 'Orion is a hunter. The three stars in a row are his belt!' },
-  { n: 'The Swan', s: [[5, 6.4], [5, 4.4], [2.6, 5], [.8, 3.6], [5, 2.6], [5, .7], [7.4, 4.8], [9.2, 3.2]], l: [[0, 1], [1, 2], [2, 3], [1, 4], [4, 5], [1, 6], [6, 7]], f: 'The Swan flies along the Milky Way. Its tail star shines 200,000 times brighter than the Sun!' },
-  { n: 'The Lion', s: [[1, 1.6], [1.6, 3.6], [4.4, 3.4], [7, 2.2], [7.4, 4], [6.6, 5.4], [7.6, 6.4], [9, 6]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7]], f: 'The Lion walks through the sky in spring. The star at his paw is called Regulus: the little king.' },
+  { n: 'The Swan', s: [[5, 6.4], [5, 4.4], [2.6, 5], [.8, 3.6], [5, 2.6], [5, .7], [7.4, 4.8], [9.2, 3.2]], l: [[0, 1], [1, 2], [2, 3], [1, 4], [4, 5], [1, 6], [6, 7]], f: 'The Swan flies along the Milky Way. Its tail star gives more than 50,000 times as much light as the Sun!' },
+  { n: 'The Lion', s: [[1, 1.6], [1.6, 3.6], [4.4, 3.4], [7, 2.2], [7.4, 4], [6.6, 5.4], [7.6, 6.4], [9, 6]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7]], f: 'The Lion walks through the sky in spring. The bright star at his heart is called Regulus: the little king.' },
   { n: 'The Dolphin', s: [[1.2, 1], [3.6, 2.4], [5.4, 4.6], [7.2, 5.6], [8.2, 4], [6, 2.9]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 1]], f: 'The Dolphin is a small picture of stars, but it really looks like a jumping dolphin!' }
 ];
 WDEF.space = {
