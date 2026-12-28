@@ -50,7 +50,7 @@ const OLDM = [0, 6, 22, 16, 34, 1, 29, 25, 7, 48, 49], matN = m => m >= 64 ? m -
 
 /* ---------- shapes: {p, n, i, t} ---------- */
 const G = {
-  q: 1, m: 1, low: new Map(), sub: new Map(),
+  fine: 2.6, q: 1, m: 1, low: new Map(), sub: new Map(),
   // extra points in a profile, so gentle bends become round; sharp corners stay sharp
   curve(pr) {
     const N = pr.length, S = [], out = [], tv = []; for (let k = 0; k < N - 1; k++) { const x = pr[k + 1][0] - pr[k][0], y = pr[k + 1][1] - pr[k][1], l = Math.hypot(x, y); S.push({ x, y, l, a: Math.atan2(y, x) }); }
@@ -160,9 +160,15 @@ class Build {
       const u = (y - g.y0) * h; B[w] = c2 ? c[0] + (c2[0] - c[0]) * u : c[0]; B[w + 1] = c2 ? c[1] + (c2[1] - c[1]) * u : c[1]; B[w + 2] = c2 ? c[2] + (c2[2] - c[2]) * u : c[2]; B[w + 3] = ao ? 255 * (1 - ao * (1 - sst(0, .7, u))) : 255;
       B[w + 4] = mat; B[w + 5] = em; B[w + 6] = sw; B[w + 7] = sw && g.two && j >= cnt / 2 ? 255 : ex;
     }
-    const flip = (m[0] * (m[5] * m[10] - m[6] * m[9]) - m[4] * (m[1] * m[10] - m[2] * m[9]) + m[8] * (m[1] * m[6] - m[2] * m[5])) < 0, I = this.I, gi = g.i;
+    const i0 = this.I.length, flip = (m[0] * (m[5] * m[10] - m[6] * m[9]) - m[4] * (m[1] * m[10] - m[2] * m[9]) + m[8] * (m[1] * m[6] - m[2] * m[5])) < 0, I = this.I, gi = g.i;
     if (flip) for (let q = 0; q < gi.length; q += 3) I.push(base + gi[q], base + gi[q + 2], base + gi[q + 1]); else for (let q = 0; q < gi.length; q++) I.push(base + gi[q]);
-    this.n += cnt; return this;
+    this.n += cnt; if (G.fine) { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; const F = this.f; for (let v = base; v < this.n; v++) { const x = F[v * 8], z = F[v * 8 + 2]; if (x < a) a = x; if (x > b) b = x; if (z < c) c = z; if (z > d) d = z; } if (b - a > G.fine || d - c > G.fine) this.split(i0, G.fine); } return this;
+  }
+  // every edge that is longer than L (seen from above) is cut in two, until none is left
+  split(i0, L) {
+    const T = this.I.splice(i0), out = this.I, mid = new Map(), L2 = L * L, far = (a, b) => { const F = this.f, x = F[a * 8] - F[b * 8], z = F[a * 8 + 2] - F[b * 8 + 2]; return x * x + z * z; };
+    const half = (a, b) => { const k = a < b ? a * 1048576 + b : b * 1048576 + a; let q = mid.get(k); if (q !== undefined) return q; this.grow(1); q = this.n++; const F = this.f, B = this.b; for (let j = 0; j < 8; j++) { F[q * 8 + j] = (F[a * 8 + j] + F[b * 8 + j]) / 2; B[q * 8 + j] = (B[a * 8 + j] + B[b * 8 + j]) / 2; } const l = Math.hypot(F[q * 8 + 3], F[q * 8 + 4], F[q * 8 + 5]) || 1; F[q * 8 + 3] /= l; F[q * 8 + 4] /= l; F[q * 8 + 5] /= l; mid.set(k, q); return q; };
+    while (T.length) { const c = T.pop(), b = T.pop(), a = T.pop(), x = far(a, b), y = far(b, c), z = far(c, a), m = Math.max(x, y, z); if (m <= L2 || this.n > 1e6) out.push(a, b, c); else if (m === x) { const q = half(a, b); T.push(a, q, c, q, b, c); } else if (m === y) { const q = half(b, c); T.push(a, b, q, a, q, c); } else { const q = half(c, a); T.push(a, b, q, q, b, c); } }
   }
   // one loose corner: position, normal, colour (0..255), ao, material bytes, uv
   vert(x, y, z, nx, ny, nz, r, g, b, ao, mat, em, sw, ex, u, v) { mat = matN(mat); this.grow(1); const w = this.n * 8, F = this.f, B = this.b; F[w] = x; F[w + 1] = y; F[w + 2] = z; F[w + 3] = nx; F[w + 4] = ny; F[w + 5] = nz; F[w + 6] = u; F[w + 7] = v; B[w] = r; B[w + 1] = g; B[w + 2] = b; B[w + 3] = ao; B[w + 4] = mat; B[w + 5] = em; B[w + 6] = sw; B[w + 7] = ex; return this.n++; }
@@ -310,7 +316,7 @@ void main(){gX=dFdx(vP);gY=dFdy(vP);gW=vec4(dFdx(vU),dFdy(vU));vec3 vd=vP-uEye;f
  else if(k==12){gl=1.;pw=90.;env=.5;rf=.4*smoothstep(.6,.9,n0.y);float a=no(vP.xz*.7+vP.y);c*=.85+.25*a;rim=.8;}
  else if(k==13){vec2 q=vU*60.;float w=sin(q.x)*sin(q.y);c*=.93+.07*w;rim=.7;gl=.03;wrap=.4;}
  else if(k==14){vec2 q=vP.xz*.22+vec2(0.,uT*.12);float a=no(q+no(q*1.7+uT*.1)*1.3),b=no(q*3.3-uT*.15);float cr=smoothstep(.32,.62,a+.25*b);c=mix(vec3(1.,.55,.08),vec3(.55,.03,.01),cr);c=mix(c,vec3(.13,.03,.03),smoothstep(.62,.85,a+.2*b));em=1.-.85*smoothstep(.6,.8,a+.2*b);}
- else if(k==15){vec2 q=vP.xz*.28;float fl=step(.5,vM.w);if(fl>.5){q=vec2(vU.x*1.1,vU.y*.42-uT*.75);float s1=no(vec2(vU.x*7.,vU.y*.5-uT*1.9)),s2=no(vec2(vU.x*15.,vU.y*.9-uT*3.1));ao=mix(ao,ao-(s1*.5+s2*.35-.3)*(1.3-ao),.8);}float a=no(q+vec2(uT*.22,uT*.13)),b=no(q*2.1-vec2(uT*.2,-uT*.17)+5.),e=no(q*5.3+vec2(-uT*.5,uT*.4));n=normalize(vec3((a-.5)*.5+(e-.5)*.22,1.,(b-.5)*.5+(e-.5)*.16));float ca=pow(clamp(1.-abs(a-b)*3.4,0.,1.),5.);c=c*(.9+.25*a)+vec3(.75)*ca*.38;float fm=smoothstep(.35,.95,(1.-ao)+(a+b-1.)*.55);ao=1.;c=mix(c,vec3(.95),fm);gl=1.4;pw=190.;env=.42;rim=.25;rf=.62;}
+ else if(k==15){vec2 q=vP.xz*.28;float fl=step(.5,vM.w);if(fl>.5){q=vec2(vU.x*1.1,vU.y*.42-uT*.75);float s1=no(vec2(vU.x*7.,vU.y*.5-uT*1.9)),s2=no(vec2(vU.x*15.,vU.y*.9-uT*3.1));ao=mix(ao,ao-(s1*.5+s2*.35-.3)*(1.3-ao),.8);}float a=no(q+vec2(uT*.22,uT*.13)),b=no(q*2.1-vec2(uT*.2,-uT*.17)+5.),e=no(q*5.3+vec2(-uT*.5,uT*.4));n=normalize(vec3((a-.5)*.5+(e-.5)*.22,1.,(b-.5)*.5+(e-.5)*.16));float ca=pow(clamp(1.-abs(a-b)*3.4,0.,1.),5.),cb=pow(clamp(1.-abs(e-.5+(b-.5)*.5)*4.6,0.,1.),5.);c=c*(.78+.46*a)+vec3(.8,.95,1.)*(ca*.42*(.4+.6*mid)+cb*.2*near);float fm=smoothstep(.35,.95,(1.-ao)+(a+b-1.)*.55);ao=1.;c=mix(c,vec3(.95),fm);gl=1.4;pw=190.;env=.42;rim=.25;rf=.62;}
  else if(k==16){float a=no(vP.xz*2.3+vP.y*2.);if(uDet>0.){vec2 q=side(n0)*2.9;vec3 l=leaves(q);float f=smoothstep(90.,18.,D);c*=mix(.8+.38*a,(.42+.76*l.x)*(.86+.3*a),f);n=tilt(n,l.yz*.62*f);c=mix(c,c*vec3(1.28,1.12,.55),smoothstep(.62,.9,hs(floor(q*.5)))*f*.35);}else c*=.8+.38*a;rim=.3;wrap=.55;gl=.05;pw=14.;tl=.5;}
  else if(k==27){float a=no(vP.xz*2.3);c*=.86+.3*a;rim=.2;wrap=.7;gl=.02;tl=.7;}
  else if(k==17){float y=fract(vU.y*.5-uT*1.6),x=abs(vU.x*2.-1.);float v=fract(y+x*.35);float a=smoothstep(.0,.05,v)*smoothstep(.5,.45,v);vec3 hot=vM.w>.5?mix(vec3(.05,.9,1.),vec3(.6,.2,1.),vU.x):vec3(1.,.72,.05);c=mix(c*.55,hot,a);em=a*.62+.1;}
@@ -514,7 +520,7 @@ const fragOf = (mats, cau, group = 6) => {
 };
 
 // what is used where: karts, people and hats (all), and what each world adds. Anything missing is added while playing (see know)
-const WMAT = { all: '1 2 3 4 5 7 9 10 40 12 13 14 16 22 25 27 28 29 33 34 45 46 47 48 49 50 53 54 55 61 62 64 66 67', space: '8 31 40 43 44 58', cheese: '58 6 8 43', jelly: '31 56 24 8 3 58 43 60 44', fizz: '12 31 6 43 44 8 32', disco: '37 17 18 19 40 43 63 62', volcano: '14 7 6 43 48 32 58 8', icecream: '8 12 24 56 3 43 30 11 58', dino: '6 47 50 16 43 48 26 51', pirate: '6 47 53 22 21 43 28 50 26 20', toy: '6 18 40 38 36 26 43 54 60', rainbow: '6 3 21 58 43 19 45'};
+const WMAT = { all: '1 2 3 4 5 7 9 10 40 12 13 14 16 22 25 27 28 29 33 34 45 46 47 48 49 50 53 54 55 61 62 64 66 67', space: '8 31 40 43 44 58', cheese: '58 6 8 43', jelly: '31 56 24 8 3 58 43 60 44', fizz: '12 31 6 43 44 8 32', disco: '37 17 18 19 40 43 63 62', volcano: '14 7 6 43 48 32 58 8', icecream: '8 12 24 56 3 43 30 11 58', dino: '6 15 47 50 16 43 48 26 51 21 8 58', pirate: '6 15 47 22 21 43 28 50 26 20 58 8 25 62', toy: '6 15 18 40 38 36 26 43 54 60 8 49 62', rainbow: '6 8 3 15 21 58 43 19 45 31 49 12 62 16'};
 const matsOf = {}; for (const w in WMAT) matsOf[w] = new Set((WMAT.all + ' ' + WMAT[w]).split(' '));
 
 const E = {
