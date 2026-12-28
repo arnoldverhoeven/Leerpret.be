@@ -8,7 +8,7 @@ function drawNpc(dt) {
   drawFriend(W.id, T(N.x, N.p[1], N.z, 0, N.fy, 0, s), time, { talk: npcT > 0, eye: camE });
 }
 function drawItems(dt) {
-  if (W.qi) for (const it of W.qi) { if (it.got || Math.hypot(it.x - camE[0], it.z - camE[2]) > 80) continue; const m = (COLM[it.mesh] || COLM.star)(), y = it.y + .85 + Math.sin(time * 2.5 + it.i) * .15, sc = ITSC[it.mesh] || 1.1; E.draw(m, T(it.x, y, it.z, 0, time * 1.4 + it.i, .12, sc), { ...OL, em: .1 }); if (Math.random() < .03) PT.add({ p: [it.x + rr(-.6, .6), y + rr(-.5, .8), it.z + rr(-.6, .6)], k: 2, c: [1, .95, .7], s0: .08, s1: .32, life: .7 }); }
+  if (W.qi && !SHOT) for (const it of W.qi) { if (it.got || Math.hypot(it.x - camE[0], it.z - camE[2]) > 80) continue; const m = (COLM[it.mesh] || COLM.star)(), y = it.y + .85 + Math.sin(time * 2.5 + it.i) * .15, sc = ITSC[it.mesh] || 1.1; E.draw(m, T(it.x, y, it.z, 0, time * 1.4 + it.i, .12, sc), { ...OL, em: .1 }); if (Math.random() < .03) PT.add({ p: [it.x + rr(-.6, .6), y + rr(-.5, .8), it.z + rr(-.6, .6)], k: 2, c: [1, .95, .7], s0: .08, s1: .32, life: .7 }); }
   if (RACE) for (const s of RACE.L) if (!s.got) E.draw(starM, T(s.x, s.y + 1.5 + Math.sin(time * 3 + s.x) * .2, s.z, 0, time * 2, 0, 2), { ...OL, em: .15 });
   // the little ones with their questions
   for (const L of W.little || []) { if (Math.hypot(L.x - camE[0], L.z - camE[2]) > 70) continue; if (L.happy > 0) L.happy -= dt; const p = mePos(), d = Math.hypot(p[0] - L.x, p[2] - L.z), tgt = d < 9 ? Math.atan2(p[0] - L.x, p[2] - L.z) : L.ry; L.fy = (L.fy ?? L.ry) + clamp(angDiff(tgt, L.fy ?? L.ry), -3 * dt, 3 * dt); const hop = L.happy > 0 ? Math.abs(Math.sin(time * 9)) * .5 : 0; drawFriend(W.id, T(L.x, L.y + hop, L.z, 0, L.fy, 0, LITS[W.id] || .5), time + L.t, { baby: 1, talk: L.happy > 0, eye: camE, awake: L.got }); }
@@ -41,7 +41,7 @@ function camClip(p, eye) { const n = 10; let best = 1; for (let i = 2; i <= n; i
 function camera(dt) {
   let eye, at_, f = .95, k = 6; const tall = innerWidth < innerHeight, D = W.def;
   if (GLOBE) { [eye, at_, f, k] = flyCam(); }
-  else if (SHOT) { eye = SHOT.eye; at_ = [lerp(SHOT.at[0], PL.x, .16), lerp(SHOT.at[1], PL.y + 1.6, .16), lerp(SHOT.at[2], PL.z, .16)]; f = SHOT.fov; k = 5; }
+  else if (SHOT) { eye = SHOT.eye; at_ = [lerp(SHOT.at[0], PL.x, .16), lerp(SHOT.at[1], PL.y + 1.6, .16), lerp(SHOT.at[2], PL.z, .16)]; f = SHOT.fov; if (innerWidth < innerHeight * 1.5) f = 2 * Math.atan(Math.tan(f / 2) * 1.5 * innerHeight / innerWidth); k = 5; }
   else if (MODE === 'mini' && MINI && MINI.cam) { const c = MINI.cam(dt); eye = c[0]; at_ = c[1]; f = c[2] || .9; k = c[3] || 6; }
   else if (MODE === 'roam' || MODE === 'mini') { const p = mePos(), R = PL.ride, big = R ? R.k ?? 3 : PL.glide ? 2 : 0, back = (tall ? 9.2 : 7.4) + big, h = (tall ? 4.6 : 3.6) + big * .5, cf = [Math.sin(camYaw), 0, Math.cos(camYaw)], ly = PL.air && !R ? lerp(p[1], PL.camY ?? p[1], .5) : p[1]; PL.camY = PL.air ? PL.camY ?? p[1] : p[1]; const q = [p[0], ly, p[2]]; eye = add(add(q, mul(cf, -back)), [0, h, 0]); at_ = add(add(q, [0, 1.35 + big * .18, 0]), mul(cf, 3.6)); if (D.camUp) { const u = D.camUp(p); eye[1] += u; } eye = camClip(add(p, [0, 1.9 + big * .3, 0]), eye); if (D.ceil) eye[1] = Math.min(eye[1], D.ceil); }
   else [eye, at_, f] = titleCam();
