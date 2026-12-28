@@ -459,11 +459,11 @@ void main(){gX=dFdx(vP);gY=dFdy(vP);gW=vec4(dFdx(vU),dFdy(vU));vec3 vd=vP-uEye;f
   bool gr=s<1.5||s>3.5&&s<4.5||s>7.5;
   if(xa>.02){bool hard=s<.5||s>3.5&&s<4.5||s>7.5;float x=xa+(hard?0.:(b-.5)*.24+(e-.5)*.2);m=smoothstep(.5-aw,.5+aw,x);if(hard&&s!=8.)kb=smoothstep(.05+aw,.05,abs(xa-.5));}
   if(m<1.){
-   if(gr){vec2 u=p*vec2(5.2,3.1);float t=no(u+vec2(a*3.,0.)),t2=no(u*2.3+5.);c*=.7+.26*a+.18*b+mix(.17,.3*t+.16*t2,f1);c=mix(c,c*vec3(1.22,1.1,.62),smoothstep(.52,.8,b)*.35);h1=t*.9+t2*.6;bk=.09*f1;wrap=.45;rim=.35;
+   if(gr){vec2 u=p*vec2(5.2,3.1);float t=no(u+vec2(a*3.,0.)),t2=no(u*2.3+5.);c*=.7+.26*a+.18*b+mix(.17,.3*t+.16*t2,f1);c=mix(c,c*vec3(1.22,1.1,.62),smoothstep(.52,.8,b)*.35);h1=t*.9+t2*.6;bk=.09*f1;wrap=.45;rim=.35;float sd=smoothstep(-.012,.03,c0.r-c0.g+(b-.5)*.05+(e-.5)*.035);
     if(s<.5||s>7.5&&s<8.5||s>9.5){for(int j=0;j<2;j++){vec2 v=p*(1.5+.8*float(j))+float(j)*17.,i=floor(v),f=fract(v)-.5-(vec2(hs(i+3.),hs(i+9.))-.5)*.5;float n1=hs(i+2.),de=s<.5?.52+.3*smoothstep(.35,.7,a):s>9.5?.12:.2;if(n1<de){float an=hs(i+5.)*6.28;f=vec2(cos(an)*f.x+sin(an)*f.y,-sin(an)*f.x+cos(an)*f.y);
       if(s>9.5){float r=length(f),pt=.12+.05*cos(atan(f.x,f.y)*5.);vec3 fc=n1<.04?vec3(1.,.86,.2):n1<.08?vec3(.95,.95,.95):vec3(.95,.35,.5);float z=smoothstep(pt,pt-.05,r);c=mix(c,fc,z*f1);c=mix(c,vec3(1.,.6,.05),smoothstep(.05,.03,r)*f1);h1+=z*.8;}
       else{float r=length(f*vec2(1.,1.9)),z=smoothstep(.27,.2,r+abs(f.y)*.4);vec3 fc=mod(floor(n1*97.),3.)<.5?vec3(.92,.42,.03):mod(floor(n1*97.),3.)<1.5?vec3(.78,.12,.03):vec3(.95,.68,.06);if(s>1.)fc=fc*vec3(.45,.3,.4);c=mix(c,fc*(.8+.4*step(0.,f.y)),z*f1);h1+=z*1.4*f2;}}}}
-    if(s>.5&&s<1.5)c=mix(c,c*vec3(1.1,1.12,.8),smoothstep(.4,.6,fract(a*4.))*.18);if(s>8.5&&s<9.5)c*=.93+.13*step(.5,fract(w.x*.09));}
+    if(s>.5&&s<1.5)c=mix(c,c*vec3(1.1,1.12,.8),smoothstep(.4,.6,fract(a*4.))*.18);if(s>8.5&&s<9.5)c*=.93+.13*step(.5,fract(w.x*.09));if(sd>0.){float t3=no(p*8.),t4=no(p*21.),ps=smoothstep(.8,.86,no(p*5.3+3.));vec3 z=c0*(.8+.26*a+.16*b)*(1.+((t3-.5)*.22+(t4-.5)*.2)*f1);z=mix(z,c0*1.35+.05,ps*.6*f1);c=mix(c,z,sd);h1=mix(h1,t3*.5+t4*.4+ps*1.2,sd);bk=mix(bk,.05*f1,sd);}}
    else if(s<2.5){vec2 v=w*vec2(1.7,2.1);float h=hCo(v),n1=hs(floor(vec2(v.x+mod(floor(v.y),2.)*.5,v.y)));c*=mix(.86,(.6+.34*h)*(.84+.3*n1),f1)*(.86+.24*a);h1=h*1.5+e*.2;bk=.09*f1;gl=.16;pw=26.;}
    else if(s<3.5||s>5.5&&s<6.5){float t=s>5.?.35:.6,r=sin((w.x*.7+w.y*2.1)*t*2.4+no(w*.3)*8.+a*4.);c*=.8+.26*a+.07*r+.1*b;vec2 v=p*17.;c*=1.+(hs(floor(v))-.5)*.2*f2;h1=r*.55+no(p*14.)*.5;bk=.06*f1;wrap=.35;rim=.3;
     if(s<4.){vec2 z=p*.8,i=floor(z),f=fract(z)-.5-(vec2(hs(i+3.),hs(i+9.))-.5)*.6;if(hs(i+2.)<.3){float an=hs(i+5.)*6.28;f=vec2(cos(an)*f.x+sin(an)*f.y,-sin(an)*f.x+cos(an)*f.y);f.y+=.05;float R=length(f),fa=atan(f.x,f.y),S=smoothstep(.13,.115,R)*step(-1.3,fa)*step(fa,1.3);c=mix(c,mix(vec3(1.,.8,.7),vec3(.95,.45,.35),step(.5,fract(fa*3.2))),S*f1*.85);h1+=S*1.4;}}}
@@ -473,7 +473,7 @@ void main(){gX=dFdx(vP);gY=dFdy(vP);gW=vec4(dFdx(vU),dFdy(vU));vec3 vd=vP-uEye;f
   if(m>0.){float h2=0.,b2=0.,g2=0.;
    if(s<.5||s>9.5){float t=no(w*9.),t2=no(w*31.),t3=no(w*47.+9.);q=(s<.5?vec3(.165,.17,.19):vec3(.125,.13,.15))*(.84+.22*a+.16*b+.12*t)*(1.+((t2-.5)*.34+(t3-.5)*.3)*f2);q=mix(q,vec3(.42),smoothstep(.8,.9,t2)*smoothstep(.62,.72,t3)*.5*f2);h2=t2*.5+t*.4;b2=.02*f2;g2=.08;}
    else if(s<1.5){float t=w.x*.92+(b-.5)*.5,r=abs(fract(t)-.5)*2.;q=vec3(.26,.13,.06)*(.55+.5*r+.25*e+.2*g);h2=r*2.4+e*.6;b2=.2*f1;}
-   else if(s<2.5){float t=no(p*vec2(5.2,3.1)),t2=no(p*12.);q=vec3(.1,.3,.045)*(.66+.3*a+.3*t+.2*t2);h2=t+t2;b2=.09*f1;}
+   else if(s<2.5){vec2 u=p*vec2(5.2,3.1);float t=no(u+vec2(a*3.,0.)),t2=no(u*2.3+5.);q=vec3(.1,.3,.045)*(.66+.26*a+.18*b+mix(.17,.3*t+.16*t2,f1));q=mix(q,q*vec3(1.22,1.1,.62),smoothstep(.52,.8,b)*.35);h2=t*.9+t2*.6;b2=.09*f1;}
    else if(s<3.5){q=c0*vec3(.55,.52,.5)*(.8+.2*b);h2=b;b2=.04*f1;g2=.75;}
    else if(s<4.5){vec2 v=w*.55,i=floor(v),f=min(fract(v),1.-fract(v));float ed=mix(1.,smoothstep(.02,.05,min(f.x,f.y)),f1);q=mix(vec3(.86,.52,.28),vec3(.95,.74,.46),mod(i.x+i.y,2.))*(.82+.2*a+.12*e)*mix(.55,1.,ed);h2=ed;b2=.04*f1;g2=.25;vec2 z=w*2.1,j=floor(z),o=fract(z)-.5-(vec2(hs(j+3.),hs(j+9.))-.5)*.6;if(hs(j+2.)<.36)q=mix(q,cnd(int(hs(j+8.)*6.99)),smoothstep(.13,.1,max(abs(o.x),abs(o.y)*1.7))*f1);}
    else if(s<5.5){float cr=abs(no(p*.5+3.)-.5)*2.+abs(no(p*1.4)-.5)*.5;q=vec3(.36,.66,.86)*(.82+.22*a+.12*e);q=mix(q,vec3(.86,.95,1.),smoothstep(.12,.02,cr)*.7);h2=cr*.4;b2=.03*f1;g2=1.2;}
@@ -535,7 +535,7 @@ const fragOf = (mats, cau, group = 6) => {
 };
 
 // what is used where: karts, people and hats (all), and what each world adds. Anything missing is added while playing (see know)
-const WMAT = { all: '1 2 3 4 5 6 7 9 10 40 12 13 14 16 20 22 25 26 27 28 29 33 34 43 45 46 47 48 49 50 53 54 55 57 59 60 61 62 63 64 66 67 23 24 32 41 52 8 58', road: '11 15 18 21 35 38 39 42 44 17', school: '51 30 37 39 44 15 21 42 38 18 65', farm: '15 21 42 51 44 65 38', market: '39 15 21 51 44 36 18 38', beach: '15 21 53 65 42 44 38 18', fair: '17 18 19 37 44 36 31 39 15', snow: '11 15 21 56 44 38', desert: '30 38 44 15 21 19 37 31', jungle: '15 21 65 51 44 42 19', spooky: '39 36 41 31 37 51 44 15 21', stadium: '35 38 39 44 37 18 36 42 17'};
+const WMAT = { all: '1 2 3 4 5 6 7 9 10 40 12 13 14 16 20 22 25 26 27 28 29 33 34 43 45 46 47 48 49 50 53 54 55 57 59 60 61 62 63 64 66 67 23 24 32 41 52 8 58', road: '11 15 18 21 35 38 39 42 44 17', school: '51 30 37 39 44 15 21 42 38 18 65', farm: '15 21 42 51 44 65 38', market: '39 15 21 51 44 36 18 38', beach: '51 15 21 53 65 42 44 38 18', fair: '17 18 19 37 44 36 31 39 15', snow: '11 15 21 56 44 38', desert: '30 38 44 15 21 19 37 31', jungle: '15 21 65 51 44 42 19', spooky: '39 36 41 31 37 51 44 15 21', stadium: '35 38 39 44 37 18 36 42 17'};
 const matsOf = {}; for (const w in WMAT) matsOf[w] = new Set((WMAT.all + ' ' + WMAT[w]).split(' '));
 
 const E = {

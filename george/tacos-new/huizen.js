@@ -2,6 +2,8 @@
 /* Taco Team: houses with windows, doors and roofs, autumn trees, roads and other things that stand in more than one place. */
 // for the ground: how far outside a rounded square, a line; EDG makes the soft number that the ground needs (above .5 = inside)
 const SDR = (m, x, z, w, d, r = 1.5) => { const a = Math.abs(m.dx(x)) - w / 2 + r, b = Math.abs(m.dz(z)) - d / 2 + r; return Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - r; }, EDG = (d, e = 4) => clamp(.5 - d / e, 0, 1);
+// paths of earth: L = squares [x, z, w, d, turned] or lines { p: [[x, z] …], w }. Gives how much of a path there is (0..1)
+const PADEN = (m, L, e = 1.5) => { let b = 9; for (const q of L) { let d; if (q.p) d = m.line(q.p) - q.w / 2; else if (q.r) d = m.d(q.x, q.z) - q.r; else { const dx = m.dx(q[0]), dz = m.dz(q[1]), c = Math.cos(q[4] || 0), s = Math.sin(q[4] || 0), a = Math.abs(dx * c - dz * s) - q[2] / 2 + .6, f = Math.abs(dx * s + dz * c) - q[3] / 2 + .6; d = Math.hypot(Math.max(a, 0), Math.max(f, 0)) + Math.min(Math.max(a, f), 0) - .6; } if (d < b) b = d; } return EDG(b, e); };
 const GRAS = ['#86b83e', '#7fae3a'], herfst = [['#e8842a', '#ffc64a'], ['#d2451c', '#ff8a3a'], ['#e0a01c', '#ffe06a'], ['#b8b03a', '#f0dc5a']];
 /* a window in a wall that looks to +z. o: { k: frame, g: glass, s: sill, lit: light inside, cur: curtains, box: flowers, lu: shutters, n: 0 = no cross, rnd: round top } */
 function WIN(A, M, w, h, o = {}) {
@@ -94,3 +96,20 @@ function balTeken(P, dt) {
   }
 }
 const rotAx = ([x, y, z], a) => { const c = Math.cos(a), s = Math.sin(a), t = 1 - c; return new Float32Array([t * x * x + c, t * x * y + s * z, t * x * z - s * y, 0, t * x * y - s * z, t * y * y + c, t * y * z + s * x, 0, t * x * z + s * y, t * y * z - s * x, t * z * z + c, 0, 0, 0, 0, 1]); };
+
+/* ---------- a bus, a boat or a train that goes all the way around the world (to the east). o: { x, z, stop: where it waits, sp: speed, w, d, h: how big (solid), dak: [w, d, y] a roof you can stand on,
+   seat: [forward, up, to the side], uit: where you hop off, y, toet, water: 1 = it does not honk } ---------- */
+function ROND(K, o) { const V_ = { v: 0, a: 0, h: 0, w: 0, hon: 0, y: 0, ...o, wd: o.w, len: o.d, hg: o.h, w: 0, h: 0 }; if (o.dak) V_.D = K.mov({ x: o.x, z: o.z, w: o.dak[0], d: o.dak[1], ry: Math.PI / 2, y: V_.y + o.dak[2] }); if (o.w) { const n = K.P.used.length; V_.S = K.box(o.x, o.z, Math.PI / 2, o.w, o.d, o.h, undefined, V_.y); K.P.used.length = n; } return V_; }
+function rondTick(P, B, dt) {
+  const L = P.L, me = mePos(), dx = wx(me[0] - (B.x + P.c[0])), dz = Math.abs(wx(me[2] - (B.z + P.c[1]))), voor = B.S && MODE === 'roam' && !B.R && !PL.ride && dz < 2.2 && dx > 2 && dx < B.len / 2 + 6 && me[1] < B.y + 2.4, st = mod(B.stop - B.x, L); B.w = Math.max(0, B.w - dt); if (voor && !B.hon) { B.hon = 3; if (B.toet) B.toet(); else SND.toot(); say(pick(['Beep beep!', 'Mind the road, sweetie!']), [B.x + P.c[0], B.y + 4.4, B.z + P.c[1]], 2); } B.hon = Math.max(0, B.hon - dt); if (st < .4 && !B.h) { B.h = 1; B.w = 4; } if (st > 8) B.h = 0; const want = voor || B.w > 0 ? 0 : st < 9 && !B.h ? Math.max(1, st * .8) : B.sp; B.v = lerp(B.v, want, 1 - Math.exp(-dt * (want < B.v ? 5 : 1.2))); if (B.R && B.R.go) B.w = 0; B.x = mod(B.x + L / 2 + B.v * dt, L) - L / 2; B.a += B.v * dt;
+  if (B.D) B.D.x = B.x + P.c[0]; if (B.S) { B.S.x = B.x + P.c[0]; if (B.cx === undefined || Math.abs(B.cx - B.x) > 1) rondCel(P, B); }
+}
+// something solid that moves has to be in the right squares of the map
+function rondCel(P, B) { const s = B.S; B.cx = B.x; for (const k of B.K || []) { const L = WSOL.get(k), i = L ? L.indexOf(s) : -1; if (i >= 0) L.splice(i, 1); } const K_ = [], R = B.len / 2 + 1; for (let i = Math.floor((s.x - R) / 12); i <= Math.floor((s.x + R) / 12); i++) for (let j = Math.floor((s.z - 3) / 12); j <= Math.floor((s.z + 3) / 12); j++) { const k = i * 4096 + j; if (!WSOL.has(k)) WSOL.set(k, []); const L = WSOL.get(k); if (!L.includes(s)) L.push(s); K_.push(k); } B.K = K_; }
+// once around the world. o: { say, anim, einde }
+function rondMee(P, B, o = {}) {
+  B.R = { go: 0 }; const st = [PL.x, PL.y, PL.z], L = P.L, near_ = () => mod(B.stop - B.x + 2, L) < 4; let t = 0, on = 0, d = 0, tt = 0; say('Here it comes!', 'me', 1.8); if (B.toet) B.toet(); else SND.toot(); if (mod(B.stop - B.x, L) > 26) { B.x = mod(B.stop - 24 + L / 2, L) - L / 2; B.h = 0; } PL.vel = [0, 0]; landB.hidden = true; controls({ stick: 0, jump: '⬆' }); const zij = Math.sign(B.uit[1]) || 1;
+  PL.ride = { free: 1, k: o.k ?? 4, tick(dt, R) {
+    const S_ = [B.x + P.c[0] + B.seat[0], B.y + B.seat[1] + (B.gol || 0), B.z + P.c[1] + B.seat[2]]; tt += dt; if (!on) { PL.anim = 'zwaai'; PL.yaw = zij < 0 ? 0 : Math.PI; if (B.v < .3 && near_() || tt > 9) { t += dt; const u = clamp(t / .8, 0, 1); PL.x = lerp(st[0], S_[0], u); PL.z = lerp(st[2], S_[2], u); PL.y = lerp(st[1], S_[1], u) + Math.sin(u * Math.PI) * 1.3; PL.anim = 'spring'; if (u >= 1) { on = 1; B.w = 0; B.R.go = 1; say(o.say || 'Once around the world, please!', 'me', 2.6); } } input.jumpHit = false; return; }
+    d += B.v * dt; R.t = (R.t || 0) + dt; PL.x = S_[0]; PL.y = S_[1] + Math.sin(R.t * 14) * .015; PL.z = S_[2]; PL.yaw = o.yaw ?? (zij < 0 ? Math.PI : 0); PL.anim = o.anim || 'zit'; PL.mood = 'lach'; camYaw += angDiff(Math.PI / 2 + zij * .5, camYaw) * (1 - Math.exp(-dt * 1.4)); if (o.tick) o.tick(dt); const rond = d > L - 12 && mod(B.stop - B.x, L) < 1; if (rond || input.jumpHit && d > 5) { input.jumpHit = false; if (rond) { starsUp(3, mePos()); say(o.einde || 'Once around the world! It really is round!', 'me', 3); } B.R = null; SND.engine(0); zitAf({ out: () => [PL.x + B.uit[0], PL.z + B.uit[1]] }); return; } input.jumpHit = false; if (!B.water) SND.engine(1, B.v / 14); } };
+}
