@@ -46,7 +46,7 @@ function missionCard() {
     else { ik = '🏆'; t = `${w.name}: all done!`; x = !S.secrets.includes(W.id) ? 'Can you find the hidden golden stamp?' : 'You found everything here. Off to a new country!'; } }
   const k = ik + t + x; if (k === mcK) return; mcK = k; $('#mIk').textContent = ik; $('#mTitel').textContent = t; $('#mTekst').textContent = x;
 }
-const questLine = (q, st) => q.type === 'compass' ? `Look in the ${DIRS[q.dir]} 🧭` : q.type === 'find' ? q.title : `${q.title}: ${Math.min(st.n, q.need)}/${q.need}`;
+const questLine = (q, st) => q.type === 'compass' ? `Look in the ${DIRS[q.dir]} 🧭` : q.type === 'find' ? q.title : `${TRX(q.title)}${window.LP_LANG === 'fr' ? '\u00a0:' : ':'} ${Math.min(st.n, q.need)}/${q.need}`;
 /* ---------- missions of the friends ---------- */
 function questEv(e, n = 1) { if (!W) return; const q = curQ(), st = qs(W.id); if (!q || !st.on || q.ev !== e) return; st.n = q.big ? Math.max(st.n, n) : st.n + n; save(); missionCard(); pop(missie); if (st.n >= q.need) questReady(q); }
 // everything found or done: first one little question, then the reward
