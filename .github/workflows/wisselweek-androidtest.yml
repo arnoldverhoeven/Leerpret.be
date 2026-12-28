@@ -2,6 +2,8 @@
 name: Wisselweek test Android
 on:
   workflow_dispatch:
+    inputs:
+      script: {type: string, default: android}
 permissions:
   contents: write
 jobs:
@@ -24,11 +26,11 @@ jobs:
           target: google_apis_playstore
           arch: x86_64
           profile: pixel_6
-          script: adb install -r apks/universal.apk && python3 wisselweek-app/test/android.py
+          script: adb install -r apks/universal.apk && python3 wisselweek-app/test/${{ inputs.script }}.py
       - name: Beelden op tak test-wisselweek
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cd beelden && git init -q -b test-wisselweek && git config user.name a && git config user.email a@a.a && git add -A && git commit -qm beelden
-          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" test-wisselweek
+          cd beelden && git init -q -b test-wisselweek-play && git config user.name a && git config user.email a@a.a && git add -A && git commit -qm beelden
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" test-wisselweek-play
