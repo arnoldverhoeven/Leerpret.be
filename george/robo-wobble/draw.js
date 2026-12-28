@@ -10,6 +10,7 @@ function drawNpc(dt) {
 function drawItems() { if (!W.qi) return; for (const it of W.qi) { if (it.got || Math.hypot(it.x - camE[0], it.z - camE[2]) > 80) continue; const m = (COLM[it.mesh] || COLM.star)(), y = it.y + .75 + Math.sin(time * 2.5 + it.i) * .15, sc = ITSC[it.mesh] || 1; E.draw(m, T(it.x, y, it.z, 0, time * 1.4 + it.i, .12, sc), { ...OL, em: .1 }); if (Math.random() < .03) PT.add({ p: [it.x + rr(-.6, .6), y + rr(-.5, .8), it.z + rr(-.6, .6)], k: 2, c: [1, .95, .7], s0: .08, s1: .32, life: .7 }); } }
 function drawMe(dt) {
   if (MODE === 'puzzle' || MODE === 'title' || MINI && MINI.hideMe) return; const talk = sayWho === 'me' && sayT > .4, v = [PL.vel[0], PL.vy, PL.vel[1]]; if (!PL.ride) WOB.tick(dt, [PL.vel[0], PL.air ? PL.vy : 0, PL.vel[1]], PL.yaw); else WOB.tick(dt, [Math.sin(PL.yaw) * PL.ride.v || 0, 0, Math.cos(PL.yaw) * PL.ride.v || 0], PL.yaw);
+  if (PL.ride && PL.ride.draw) PL.ride.draw(PL.ride);
   drawBolt({ M: T(PL.x, PL.y, PL.z, PL.pitch || 0, PL.yaw, PL.roll || 0, PL.s), t: time, anim: PL.anim, ph: PL.ph, look: myLook(), wob: WOB, talk, toast: PL.toast, flame: PL.jet, vel: v, steer: PL.steer || 0, roll: PL.ball });
   if (PL.dizzy > 0) for (let i = 0; i < 4; i++) { const a = time * 5 + i * TAU / 4; E.draw(starS, T(PL.x + Math.cos(a) * .66, PL.y + 2.5, PL.z + Math.sin(a) * .66, 0, a * 2, 0, .24), { noSh: true }); }
   if (S.pet !== 'none' && (S.pet !== 'dusty' || S.dog) && MODE === 'roam' && !PL.ride) drawPet(S.pet, { M: T(petS.x, petS.y, petS.z, 0, petS.yaw, 0), t: time, ph: petS.ph, run: petS.v > 1.4, sniff: petS.sniff });
