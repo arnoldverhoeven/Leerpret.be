@@ -136,6 +136,7 @@ function drawPilot(look, o) {
   if (an === 'val') { aL = [.2, 1.9 + Math.sin(t * 14) * .3]; aR = [.2, -1.9 + Math.sin(t * 14 + 1) * .3]; lL = -.3; lR = .4; hx = .1; mood = o.mood || 'oh'; }
   if (an === 'dans') { const s = Math.sin(t * 5); roll = s * .14; aL = [.9 + s * .5, .7]; aR = [.9 - s * .5, -.7]; y += Math.abs(s) * .1; hy = s * .3; mood = 'lach'; }
   if (an === 'zit') { aL = [.9, .25]; aR = [.9, -.25]; lL = lR = 1.4; sL = -.16; sR = .16; }
+  if (an === 'woei') { /* down a slide with your hands in the air */ const s = Math.sin(t * 9); aL = [.35, 2.55 + s * .16]; aR = [.35, -2.55 + s * .16]; lL = 1.4 + s * .08; lR = 1.4 - s * .08; sL = -.2; sR = .2; lean = -.1; hx = -.1; mood = o.mood || 'lach'; }
   if (an === 'rijd') { const s = Math.sin(o.ph || t * 8); aL = [1.0 + s * .06, .12]; aR = [1.0 + s * .06, -.12]; lL = lR = .55; sL = -.62; sR = .62; lean = .1 + s * .04; y += Math.abs(s) * .03; mood = o.mood || 'lach'; }
   if (an === 'graaf') { const s = Math.sin(t * 9); lean = .75; aL = [.5 + s * .3, .12]; aR = [.7 - s * .5, -.12]; lL = -.15; lR = .5; hx = -.3; hy = 0; }
   if (an === 'gooi') { const k = o.k ?? .5; aR = [k < .4 ? -1.2 * k / .4 : -1.2 + (k - .4) / .6 * 3.6, -.3]; aL = [.4, .6]; lean = k < .4 ? -.12 : .16; lR = -.3; }
