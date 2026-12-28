@@ -10,6 +10,7 @@ function bakeTick(dt) { const c = MODE === 'title' ? camA : hereP(), up = !UND, 
 function drawMe(dt) {
   if (MODE === 'title' || MODE === 'sub' || MINI && MINI.hideMe || SHOT && SHOT.hide) return; if (PL.ride && PL.ride.draw) PL.ride.draw(PL.ride); if (PL.ride && PL.ride.hideMe) return; const talk = sayWho === 'me' && sayT > .4, s = KIDS_ * PL.s, M = X(T(PL.x, PL.y + .84 * s, PL.z, PL.pit || 0, PL.yaw, PL.roll || 0, s), T(0, -.84, 0));
   drawKid(myLook(), { M, t: time, anim: PL.anim, ph: PL.ph, hat: S.hat, talk, dizzy: PL.dizzy > 0, mood: PL.dizzy > 0 ? 'oh' : undefined, k: PL.k, dry: !PL.wet || PL.top && PL.anim === 'drijf' });
+  if (PL.y < -40 && UND) { const k = sstep(-40, -60, PL.y); E.light([PL.x + Math.sin(PL.yaw) * 4.5, PL.y + 1.2, PL.z + Math.cos(PL.yaw) * 4.5], 12, [1.25 * k, 1.12 * k, .8 * k]); } // a lamp on your mask where it is dark
   if (PL.dizzy > 0) for (let i = 0; i < 4; i++) { const a = time * 5 + i * TAU / 4; E.draw(starM, T(PL.x + Math.cos(a) * .6, PL.y + 2.3, PL.z + Math.sin(a) * .6, 0, a * 2, 0, .24), { noSh: true }); }
 }
 function drawSubHere(dt) {

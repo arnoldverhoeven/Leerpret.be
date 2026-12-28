@@ -16,7 +16,7 @@ const TRX = t => window.TR ? window.TR(t) : t, wOf = id => WORLDS.find(w => w.id
 const qs = id => { let q = S.quest[id]; if (!q || typeof q !== 'object') q = S.quest[id] = {}; if (!Array.isArray(q.d)) { q.d = Array.from({ length: clamp(q.i | 0, 0, 5) }, (_, k) => 'o' + k); q.on = 0; q.n = 0; q.got = []; } if (!Array.isArray(q.got)) q.got = []; return q; };
 for (const w of WORLDS) qs(w.id);
 const curQ = (id = W && W.id) => { const w = id && wOf(id); return w && w.quests.find(q => !qs(id).d.includes(q.k)) || null; }, doneIn = id => { const w = wOf(id), d = qs(id).d; return w.quests.filter(q => d.includes(q.k)).length; }, doneCount = () => WORLDS.reduce((a, w) => a + doneIn(w.id), 0);
-const visitedN = () => WORLDS.filter(w => S.visited[w.id]).length, rankOf = n => RANKS.reduce((r, x) => n >= x[0] ? x : r, RANKS[0]), diverOf = id => DIVERS.find(d => d.id === id) || DIVERS[0], myLook = () => diverLook(S.diver, S.shirt);
+const visitedN = () => WORLDS.filter(w => S.visited[w.id]).length, rankOf = n => RANKS.reduce((r, x) => n >= x[0] ? x : r, RANKS[0]), diverOf = id => DIVERS.find(d => d.id === id) || DIVERS[0], myLook = () => diverLook(S.diver, PL.dye ? PL.dye - 1 : S.shirt);
 
 /* ---------- state ---------- */
 let QBUSY = 0, RACE = null, time = 0, MODE = 'title', shake = 0, paused = false, peekT = 0, MINI = null, camYaw = Math.PI, bakeNow = 1, camE = [0, 6, 12], camA = [0, 1, 0], use = null;
