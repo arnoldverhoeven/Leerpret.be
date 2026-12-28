@@ -13,9 +13,9 @@ addEventListener('lp-save', () => reallySave()); addEventListener('pagehide', ()
 const IN_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const APPV = IN_APP || /[?&]app=1/.test(location.search); if (!APPV) S.unlocked = true; // on leerpret.be everything is free; in the app worlds 4 to 10 are a one-time purchase (?app=1 shows the app version)
 const TRX = t => window.TR ? window.TR(t) : t, wOf = id => WORLDS.find(w => w.id === id), worldIdx = id => WORLDS.findIndex(w => w.id === id);
-const stars = (w, i) => ((S.lv[w] || [])[i] || 0), solved = w => (S.lv[w] || []).filter(v => v > 0).length, totalStars = () => Object.values(S.lv).reduce((a, r) => a + r.reduce((b, v) => b + (v || 0), 0), 0), worldStars = w => (S.lv[w] || []).reduce((a, v) => a + (v || 0), 0);
+const stars = (w, i) => i > 8 ? (S.mk && S.mk.L[i - 9] || {}).st || 0 : ((S.lv[w] || [])[i] || 0), solved = w => (S.lv[w] || []).filter(v => v > 0).length, totalStars = () => Object.values(S.lv).reduce((a, r) => a + r.reduce((b, v) => b + (v || 0), 0), 0), worldStars = w => (S.lv[w] || []).reduce((a, v) => a + (v || 0), 0);
 const paidOK = w => (typeof w === 'string' ? wOf(w) : w).free || S.unlocked, worldOpen = i => i === 0 || solved(WORLDS[i - 1].id) >= 3;
-const padOpen = Q => paidOK(W.id) && (Q.i === 0 || stars(W.id, Q.i - 1) > 0), nextPad = () => W.pads.find(Q => !stars(W.id, Q.i)) || null;
+const padOpen = Q => Q.own || paidOK(W.id) && (Q.i === 0 || stars(W.id, Q.i - 1) > 0), nextPad = () => W.pads.find(Q => !stars(W.id, Q.i)) || null;
 const qs = id => (S.q[id] = S.q[id] || { i: 0, n: 0, on: 0, got: [] }), curQ = () => W ? wOf(W.id).quests[qs(W.id).i] || null : null, questsDone = () => WORLDS.reduce((a, w) => a + Math.min((S.q[w.id] || { i: 0 }).i, 3), 0);
 const myLook = () => ({ paint: S.paint, head: S.head, feet: S.feet, back: S.back }), rankOf = n => RANKS.reduce((r, x) => n >= x[0] ? x : r, RANKS[0]);
 
