@@ -1,466 +1,200 @@
 'use strict';
-/* Compass Kids — the animal friends, rebuilt with proper animal shapes and a funny gimmick each.
-   Every friend faces +Z, stands on y = 0 and is drawn with draw(W, t, act): t = time, act = 0..1 during a celebration (or -1). */
+/* Compass Kids: the animal friends of the seventeen countries, each with a funny gimmick, and the wild animals that live there. The bodies are sculpted
+   (see sculpt.js); eyes, clothes and things they hold are added here. Every friend faces +Z and stands on y = 0. */
+/* ---------- sculpted figures: small files with half an animal, the other half is its mirror image ---------- */
+const SCG = {};
+function scGeo(name, low) {
+  const k = name + (low ? '-' : ''); if (SCG[k]) return SCG[k]; const [sym, v0, t0, v1, t1, lo, sz, dat] = SCULPT[name], bin = atob(dat), n = bin.length, A = new Uint8Array(n); for (let i = 0; i < n; i++) A[i] = bin.charCodeAt(i);
+  const read = (off, nv, nt) => { const D = new DataView(A.buffer, off), P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), F = new Uint16Array(nt * 3); for (let i = 0; i < nv * 3; i++) { P[i] = D.getUint16(i * 2, true) / 65535 * sz + lo[i % 3]; N[i] = D.getInt8(nv * 6 + i) / 127; } const C = A.subarray(off + nv * 9, off + nv * 12), O = A.subarray(off + nv * 12, off + nv * 13); for (let i = 0; i < nt * 3; i++) F[i] = D.getUint16(nv * 13 + i * 2, true); return { nv, nt, P, N, C, O, F, sym }; };
+  SCG[name] = read(0, v0, t0); SCG[name + '-'] = read(v0 * 13 + t0 * 6, v1, t1); return SCG[k];
+}
+// put a sculpted figure in a mesh. o: { mat, s: pattern of the skin, tint: [r, g, b] }
+function SC(b, name, M = T(), mat = MT.skin, o = {}) {
+  const g = scGeo(name, G.q < 1), { nv, nt, P, N, C, O, F } = g, tc = o.tint || [1, 1, 1], sw = o.s || 0, det = M[0] * (M[5] * M[10] - M[6] * M[9]) - M[4] * (M[1] * M[10] - M[2] * M[9]) + M[8] * (M[1] * M[6] - M[2] * M[5]) < 0, k2 = 1 / (M[0] * M[0] + M[1] * M[1] + M[2] * M[2]) ** .5;
+  for (const m of g.sym ? [1, -1] : [1]) { const base = b.n; for (let i = 0; i < nv; i++) { const x = P[i * 3] * m, y = P[i * 3 + 1], z = P[i * 3 + 2], a = N[i * 3] * m, c = N[i * 3 + 1], d = N[i * 3 + 2];
+      b.vert(M[0] * x + M[4] * y + M[8] * z + M[12], M[1] * x + M[5] * y + M[9] * z + M[13], M[2] * x + M[6] * y + M[10] * z + M[14], (M[0] * a + M[4] * c + M[8] * d) * k2, (M[1] * a + M[5] * c + M[9] * d) * k2, (M[2] * a + M[6] * c + M[10] * d) * k2, Math.min(255, C[i * 3] * tc[0]), Math.min(255, C[i * 3 + 1] * tc[1]), Math.min(255, C[i * 3 + 2] * tc[2]), O[i], mat, 0, 0, sw, 0, 0); }
+    const f = (m < 0) !== det; for (let i = 0; i < nt * 3; i += 3) f ? b.I.push(base + F[i], base + F[i + 2], base + F[i + 1]) : b.I.push(base + F[i], base + F[i + 1], base + F[i + 2]); }
+  return b;
+}
 
-/* ---------- shape helpers ---------- */
-const EL = (b, x, y, z, rx, ry, rz, col, aux = 6, ax = 0, ay = 0, az = 0) => b.add(G.sphere(20, 12), T(x, y, z, ax, ay, az, rx, ry, rz), col, aux);
-// a tapered tube from point a to point c
-const TUBE = (b, a, c, r0, r1, col, aux = 6, seg = 14) => { const d = V.sub(c, a), l = len(d); b.add(G.cyl(r0, r1, l, seg), basis(mix3(a, c, .5), d, [0, 0, 1]), col, aux); };
-const CONE = (b, a, c, r, col, aux = 5, seg = 12) => TUBE(b, a, c, r, 0, col, aux, seg);
-// big cartoon eyes looking forward (+z); iris colour optional
-const EYES = (b, x, y, z, r = .11, iris = '#2a2440', lid = null) => {
-  for (const s of [-1, 1]) {
-    EL(b, s * x, y, z, r, r * 1.12, r * .8, '#ffffff', 5);
-    EL(b, s * x, y + .005, z + r * .62, r * .62, r * .7, r * .3, iris, 5);
-    EL(b, s * x, y + .005, z + r * .78, r * .34, r * .4, r * .2, '#121226', 5);
-    EL(b, s * x + r * .22, y + r * .36, z + r * .86, r * .16, r * .16, r * .08, '#ffffff', 4);
-    if (lid) EL(b, s * x, y + r * .42, z + .01, r * 1.06, r * .62, r * .86, lid, 6, -.35);
-  }
-};
-const BLUSH = (b, x, y, z, r = .07) => { for (const s of [-1, 1]) EL(b, s * x, y, z, r, r * .6, r * .3, '#ff8fae', 6); };
-const NOSTR = (b, x, y, z, r = .03) => { for (const s of [-1, 1]) EL(b, s * x, y, z, r, r, r * .6, '#3a2020', 6); };
-const LEGQ = (b, x, y0, z, h, r, col, hoof) => { TUBE(b, [x, y0, z], [x, .12, z], r, r * .8, col); EL(b, x, .08, z + .02, r * 1.05, .1, r * 1.2, hoof || col, 6); };
-const ftr = (t, period, dur, off = 0) => { const c = (t + off) % period; return c < dur ? c / dur : -1; }; // a little timed gimmick: 0..1 or -1
-const bump = p => p < 0 ? 0 : Math.sin(Math.PI * p);
-const PS = (W, m, M, o) => part(W, m, M, o);
+/* ---------- small helpers ---------- */
+const HI = { ol: .028 }, ftr = (t, period, dur, off = 0) => { const c = (t + off) % period; return c < dur ? c / dur : -1; }; // a little timed gimmick: 0..1 or -1
+const starGeo = (R = 1, r = .45, d = .28) => G.star(5, R, r, d);
+let DGR = 1; // parts of one body share a number, so no dark line runs between them
+const PS = (W, m, M, o = HI) => E.draw(m, M ? X(W, M) : W, o);
+const sk = (name, s = 0, f, mat = MT.skin) => mk(b => { if (name) SC(b, name, T(), mat, { s }); if (f) f(b); });
+// big shiny eyes that look a bit to the side; the lids are separate, so everybody blinks
+const EYE3 = (b, x, y, z, r, yaw = .5, pitch = 0, iris = '#3a2a1a') => { for (const s of [-1, 1]) { const M = T(s * x, y, z, pitch, s * yaw, 0), P = (g, q, c, m) => b.add(g, X(M, q), c, m); P(SPH, T(0, 0, 0, 0, 0, 0, r, r * 1.08, r * .92), '#ffffff', MT.gloss); P(SPHm, T(-s * r * .16, 0, r * .46, 0, -s * .14, 0, r * .72, r * .8, r * .5), shade(iris, -.45), MT.gloss); P(SPHm, T(-s * r * .165, -r * .02, r * .5, 0, -s * .14, 0, r * .64, r * .72, r * .48), iris, MT.gloss); P(SPHm, T(-s * r * .18, 0, r * .68, 0, -s * .14, 0, r * .47, r * .55, r * .33), '#0c0a18', MT.gloss); P(SPHs, T(r * .1 - s * r * .1, r * .3, r * .95, 0, 0, 0, r * .19, r * .19, r * .07), '#ffffff', MT.glow); P(SPHs, T(-r * .22 - s * r * .1, -r * .24, r * .93, 0, 0, 0, r * .1, r * .1, r * .05), '#ffffff', MT.glow); } };
+// where a ray from o in direction d leaves a sculpted figure (the farthest place), and which way the skin faces there
+function SKINAT(name, o, d) { const g = scGeo(name, G.q < 1), P = g.P, F = g.F, N = g.N; let best = -1, R = null; for (const m of g.sym ? [1, -1] : [1]) for (let i = 0; i < g.nt * 3; i += 3) { const a = F[i] * 3, b = F[i + 1] * 3, c = F[i + 2] * 3, ax = P[a] * m, ay = P[a + 1], az = P[a + 2], ux = P[b] * m - ax, uy = P[b + 1] - ay, uz = P[b + 2] - az, vx = P[c] * m - ax, vy = P[c + 1] - ay, vz = P[c + 2] - az, hx = d[1] * vz - d[2] * vy, hy = d[2] * vx - d[0] * vz, hz = d[0] * vy - d[1] * vx, det = ux * hx + uy * hy + uz * hz; if (det > -1e-9 && det < 1e-9) continue; const q = 1 / det, sx = o[0] - ax, sy = o[1] - ay, sz = o[2] - az, u = (sx * hx + sy * hy + sz * hz) * q; if (u < -1e-4 || u > 1.0001) continue; const qx = sy * uz - sz * uy, qy = sz * ux - sx * uz, qz = sx * uy - sy * ux, v = (d[0] * qx + d[1] * qy + d[2] * qz) * q; if (v < -1e-4 || u + v > 1.0001) continue; const t = (vx * qx + vy * qy + vz * qz) * q; if (t > best) { best = t; const w = 1 - u - v; R = [(N[a] * w + N[b] * u + N[c] * v) * m, N[a + 1] * w + N[b + 1] * u + N[c + 1] * v, N[a + 2] * w + N[b + 2] * u + N[c + 2] * v]; } }
+  return best < 0 ? null : { t: best, p: [o[0] + d[0] * best, o[1] + d[1] * best, o[2] + d[2] * best], n: V.norm(R) }; }
+// an eye on a head: seen from the point (0, y, z) in the direction yaw, pitch; r = size, out = how far it sticks out (0..1)
+const EYEAT = (name, y, z, yaw, pitch, r, out = .3) => { const h = SKINAT(name, [0, y, z], fwd(yaw, pitch)), c = V.mad(h.p, h.n, r * (out - .5)); return [c[0], c[1], c[2], r, Math.atan2(h.n[0], h.n[2]) * .72, -Math.asin(clamp(h.n[1], -1, 1)) * .45]; };
+// cloth that lies on a body: f(u, v) -> [ray start, direction, extra room]; gaps are bridged, so it hangs like cloth
+const FIT = (name, f, nu, nv, off = .04, th = .03, soft = 2) => { const P = []; for (let i = 0; i <= nu; i++) { const L = []; for (let j = 0; j <= nv; j++) { const [o, d, x = 0] = f(i / nu, j / nv), e = V.norm(d), h = SKINAT(name, o, e); L.push({ o, e, r: h ? h.t : NaN, x }); } P.push(L); } for (const L of P) for (let j = 0; j < L.length; j++) if (isNaN(L[j].r)) { let k = 1; while (k < 30 && isNaN(L[j - k]?.r ?? NaN) && isNaN(L[j + k]?.r ?? NaN)) k++; L[j].r = L[j - k]?.r || L[j + k]?.r || .5; }
+  for (let q = 0; q < soft; q++) { const R = P.map(L => L.map(a => a.r)); for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const g = (a, b) => R[clamp(a, 0, nu)][clamp(b, 0, nv)], m = (g(i - 1, j) + g(i + 1, j) + g(i, j - 1) + g(i, j + 1)) / 4; P[i][j].r = Math.max(R[i][j], m); } }
+  const at = (u, v) => { const x = clamp(u, 0, 1) * nu, y = clamp(v, 0, 1) * nv, i = Math.min(nu - 1, Math.floor(x)), j = Math.min(nv - 1, Math.floor(y)), a = x - i, b = y - j, q = (i, j) => { const w = P[i][j]; return V.mad(w.o, w.e, w.r + off + w.x); }; return V.mix(V.mix(q(i, j), q(i, j + 1), b), V.mix(q(i + 1, j), q(i + 1, j + 1), b), a); };
+  const g = G.sheet(at, nu, nv, th); g.at = at; return g; };
+// a ring on the skin, in the plane through c that looks along ax: n places
+const NECK = (name, c, ax, n = 20, off = .02) => { const A = V.norm(ax), X_ = [1, 0, 0], Y_ = V.norm(V.cross(A, X_)); return Array.from({ length: n }, (_, k) => { const a = k / n * TAU, d = V.add ? V.add(V.mul(X_, Math.cos(a)), V.mul(Y_, Math.sin(a))) : add(mul(X_, Math.cos(a)), mul(Y_, Math.sin(a))), h = SKINAT(name, c, d); return h ? V.mad(h.p, h.n, off) : null; }).filter(Boolean); };
+const LOOP = (b, pts, r, c, m = MT.cloth, seg = 9) => b.add(G.tube(pts, r, seg, false, true), T(), c, m);
+const BEADS = (b, pts, r, c = '#fff6f0') => { for (const q of pts) b.add(SPHs, T(...q, 0, 0, 0, r), c, MT.gloss); };
+const LIDM = {}, lidM = c => LIDM[c] || (LIDM[c] = mk(b => { b.add(G.lathe([[1, -.02], [.98, .2], [.87, .5], [.64, .77], [.34, .94], [0, 1]], 18), T(), c, MT.soft); b.add(G.torus(.99, .05, 0, TAU, 22, 5), T(0, 0, 0, Math.PI / 2), shade(c, -.22), MT.soft); }));
+// F: { e: [x, y, z, r, yaw, pitch], lid: colour, up: how far the lids are open }
+const LIDS = (H_, F, t, off = 0, squint = 0) => { const [x, y, z, r, yaw, pitch = 0] = F.e, b = (t * .29 + off) % 1, k = Math.max(squint, b < .035 ? Math.sin(b / .035 * Math.PI) : 0), a = lerp(F.up ?? -1.02, 1.42, k); for (const s of [-1, 1]) E.draw(lidM(F.lid), X(H_, X(T(s * x, y, z, pitch, s * yaw, -s * .3), T(0, 0, 0, a, 0, 0, r * 1.09, r * 1.17, r * 1.05))), { ol: .012 }); };
+const CLAWS = (b, L, r = .05, c = '#fff3dc') => { for (const [x, y, z, dx = 0, dy = -.02, dz = .16] of L) for (const s of x ? [-1, 1] : [1]) CONE(b, [s * x, y, z], [s * (x + dx), y + dy, z + dz], r, c, MT.gloss, 9); };
+const TOES = (b, L, r = .08, c = '#fff3dc') => { for (const [x, y, z] of L) for (const s of x ? [-1, 1] : [1]) EL(b, s * x, y, z, r, r * .72, r * .62, c, MT.gloss, -.5); };
+const TEETH = (b, n, R, y, z0, h, r, dir = -1, a = 1.25, zz = 1.15) => { for (let k = 0; k < n; k++) { const q = (k / (n - 1) - .5) * 2 * a, x = Math.sin(q) * R, z = z0 + Math.cos(q) * R * zz; CONE(b, [x, y, z], [x * 1.0, y + dir * h * (k % 2 ? .75 : 1), z + .01], r, '#fffaf0', MT.gloss, 8); } };
+const TONGUE = (b, y, z, w, l) => b.add(G.warp(G.sphere(16, 10), (x, yy, zz) => [x, yy + zz * zz * .4, zz]), T(0, y, z, 0, 0, 0, w, .05, l), '#ff7a8a', MT.gloss);
+const SPOTEGG = (b, x, y, z, rx, ry, dot, base = '#fbf6ea') => { b.add(SPH, T(x, y, z, 0, 0, 0, rx, ry, rx), base, MT.gloss); for (let k = 0; k < 11; k++) { const u = 1 - 2 * (k + .5) / 11, a = k * 2.4, q = Math.sqrt(1 - u * u); b.add(SPHs, basis([x + Math.cos(a) * q * rx * .97, y + u * ry * .97, z + Math.sin(a) * q * rx * .97], [Math.cos(a) * q, u * rx / ry, Math.sin(a) * q], [0, 1, .1], rx * (.2 + .07 * (k % 3))).map((v, i) => i > 3 && i < 7 ? v * .3 : v), dot, MT.gloss); } };
+// glasses around the eyes of a head. o: { col: frame, lens: colour or nothing, shape: round | star | heart, up: pushed up on the forehead (radians), k: size }
+const GLASSES = (b, name, F, o = {}) => { const [x, y, z, r, yaw, pitch] = F.e, k = o.k || 1.3, R = r * k, c = o.col || '#ff5fa8', cy = o.cy || .05, U = o.up ? X(T(0, cy, 0, -o.up, 0, 0), T(0, -cy, 0)) : T(), ds = r * (o.out ?? .62), P = (M, q) => M4.pt(M, q).slice(0, 3), IN = [], OUT = [];
+  for (const s of [-1, 1]) { const M = X(U, X(T(s * x, y, z, pitch, s * yaw * .85, 0), T(0, 0, ds))); if (o.only) { if (o.shape === 'star') b.add(starGeo(R * 1.15, R * .6, r * .1), M, o.lens, MT.gloss); else if (o.shape === 'heart') b.add(G.heart(R * .98, r * .1), M, o.lens, MT.gloss); else b.add(SPH, X(M, T(0, 0, 0, 0, 0, 0, R, R, r * .22)), o.lens, MT.gloss); b.add(SPHs, X(M, T(-R * .35, R * .38, r * .2, 0, 0, .6, R * .26, R * .12, r * .05)), '#ffffff', MT.glow); continue; }
+    if (o.shape === 'star') { for (let k = 0; k < 10; k++) { const q = k => { const a = k / 10 * TAU + Math.PI / 2, l = k % 2 ? R * .68 : R * 1.3; return P(M, [Math.cos(a) * l, Math.sin(a) * l, 0]); }; b.add(G.tube([q(k), q(k + 1)], r * .14, 7), T(), c, MT.gloss); } } else if (o.shape === 'heart') { const q = []; for (let k = 0; k < 28; k++) { const t = k / 28 * TAU, h = .06 * R * 1.12; q.push(P(M, [h * 16 * Math.sin(t) ** 3, h * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)), 0])); } b.add(G.tube(q, r * .15, 7, false, true), T(), c, MT.gloss); } else { b.add(G.torus(R, r * .13, 0, TAU, 26, 8), M, c, MT.gloss); if (o.lens) b.add(SPH, X(M, T(0, 0, 0, 0, 0, 0, R, R, r * .22)), o.lens, MT.gloss); }
+    if (o.lens) b.add(SPHs, X(M, T(-R * .35, R * .38, r * .2, 0, 0, .6, R * .26, R * .12, r * .05)), '#ffffff', MT.glow); IN.push(P(M, [-s * R * .92, R * .3, 0])); OUT.push([P(M, [s * R * .98, R * .1, 0]), P(U, [s * (o.side || .3), y + r * .3, o.back ?? -.05])]); }
+  if (o.only) return; const m = V.mix(IN[0], IN[1], .5); PIPE(b, [IN[0], [m[0], m[1] + r * .22, m[2] + r * .1], IN[1]], r * .11, c, MT.gloss, 6); for (const [a, e] of OUT) TUBE(b, a, e, r * .1, r * .09, c, MT.gloss, 6); };
 
-/* ---------- shared props ---------- */
-const friesCupM = mk(b => { b.add(G.cyl(.16, .26, .42, 14), T(0, .21, 0), '#e8332a', 6); b.add(G.cyl(.265, .265, .04, 14), T(0, .41, 0), '#ffffff', 6);
-  for (let k = 0; k < 9; k++) { const a = k * 2.4, r = (k % 3) * .07; b.add(G.rbox(.05, .34, .05, .015), T(Math.cos(a) * r, .55 + (k % 4) * .03, Math.sin(a) * r, Math.sin(k) * .2, 0, Math.cos(k) * .2), '#ffd75a', 5); } });
-const fryM = mk(b => b.add(G.rbox(.05, .26, .05, .015), T(0, 0, 0), '#ffd75a', 5));
-const dropM2 = mk(b => EL(b, 0, 0, 0, 1, 1.3, 1, '#9fdcff', 5));
-const puffM = mk(b => EL(b, 0, 0, 0, 1, 1, 1, '#f2e6c8', 3));
-const zM = mk(b => { b.add(G.rbox(.5, .08, .06, .02), T(0, .2, 0), '#ffffff', 4); b.add(G.rbox(.5, .08, .06, .02), T(0, -.2, 0), '#ffffff', 4); b.add(G.rbox(.56, .08, .06, .02), T(0, 0, 0, 0, 0, -.62), '#ffffff', 4); });
-const heartM = mk(b => { EL(b, -.13, .05, 0, .17, .17, .1, '#ff4a7a', 4); EL(b, .13, .05, 0, .17, .17, .1, '#ff4a7a', 4); b.add(G.cyl(.25, 0, .3, 4), T(0, -.12, 0, 0, Math.PI / 4, 0, 1, 1, .35), '#ff4a7a', 4); });
-const noteM = mk(b => { EL(b, 0, 0, 0, .1, .08, .05, '#22223a', 5, 0, 0, .4); b.add(G.cyl(.018, .018, .32, 6), T(.08, .16, 0), '#22223a', 5); b.add(G.rbox(.14, .05, .03, .01), T(.14, .3, 0, 0, 0, -.4), '#22223a', 5); });
+const BOWTIE = (b, x, y, z, w, col = '#e8332a', dot = '#ffffff', rx = 0) => { for (const s of [-1, 1]) { b.add(G.cyl(w * .55, 0, w, 4), T(x + s * w * .5, y, z, rx, 0, s * Math.PI / 2, 1, 1, .35), col, 5); EL(b, x + s * w * .55, y + w * .12, z + w * .1, w * .08, w * .08, w * .04, dot, 5); } EL(b, x, y, z + w * .05, w * .22, w * .22, w * .18, col, 5); };
+const FLOWER = (b, x, y, z, r, petal = '#ff5fa8', mid = '#ffd21f', rx = 0, ry = 0) => { for (let k = 0; k < 5; k++) { const a = k / 5 * TAU; EL(b, x + Math.cos(a) * r * Math.cos(ry), y + Math.sin(a) * r * Math.cos(rx), z + Math.sin(a) * r * Math.sin(rx) + Math.cos(a) * r * Math.sin(ry), r * .6, r * .6, r * .25, petal, 5, rx, ry); } EL(b, x, y, z + r * .1, r * .45, r * .45, r * .3, mid, 5, rx, ry); };
+const sparkM = mk(b => { b.add(starGeo(.16, .04, .02), T(), '#ffffff', MT.glow); b.add(starGeo(.1, .025, .025), T(0, 0, .01, 0, 0, .4), '#fff6a0', MT.glow); });
+const GLINT = (M, x, y, z, t, off = 0) => { const g = ftr(t, 3.5, .45, off); if (g >= 0) E.draw(sparkM, X(M, T(x, y, z, 0, 0, g * 3, .4 + bump(g) * 1.2)), { noSh: true }); };
 
-/* ===================== Pieter the Pigeon (Belgium): head-bobbing fries thief ===================== */
-const pigBody = mk(b => {
-  EL(b, 0, .78, -.02, .42, .44, .56, '#8f9bb8', 6, -.25);           // body
-  EL(b, 0, .8, .2, .34, .38, .34, '#a3aec8', 6);                     // chest
-  EL(b, 0, 1.08, .22, .29, .25, .26, '#5f9a8e', 6);                  // shiny green neck
-  for (const s of [-1, 1]) {
-    EL(b, s * .17, 1.06, .3, .13, .14, .1, '#9a6fb0', 6);           // purple shimmer
-    EL(b, s * .36, .86, -.08, .13, .3, .5, '#7f8aa8', 6, -.25);      // wing
-    for (const z of [-.12, -.32]) b.add(G.rbox(.04, .07, .22, .02), T(s * .48, .83 + z * .2, z, -.25, 0, 0), '#3d4256', 6); // wing bars
-    TUBE(b, [s * .14, .48, .05], [s * .14, .08, .1], .045, .04, '#ff8a7a');
-    for (const a of [-.45, 0, .45]) TUBE(b, [s * .14, .05, .1], [s * .14 + Math.sin(a) * .16, .03, .1 + Math.cos(a) * .16], .03, .022, '#ff8a7a');
-  }
-  EL(b, 0, .66, -.62, .2, .05, .32, '#6b7592', 6, .35); EL(b, 0, .56, -.86, .2, .045, .1, '#2a2e3e', 6, .35);   // tail with dark tip
-});
-const pigHead = mk(b => {
-  EL(b, 0, 0, 0, .25, .25, .27, '#8f9bb8', 6);
-  EYES(b, .12, .06, .17, .085, '#ff8a2a');
-  CONE(b, [0, -.02, .22], [0, -.06, .42], .055, '#3a3a44');
-  EL(b, 0, .02, .26, .05, .035, .05, '#f2f2f2', 6);                 // white cere
-});
-CH.belgium = { name: 'Pieter the Pigeon', snd: 'coo',
-  greet: ['Coo-coo! Welcome to Antwerp! I\'m Pieter. I know EVERY square in this city.', 'Hello, explorer! Did you bring fries? Pigeons LOVE fries. Belgian fries are the best!'],
-  good: ['Coo-rrect!', 'Frit-tastic!', 'Waffle-licious!', 'That\'s a ten out of ten, coo!'], bad: ['Coo-ps! Try again.', 'Hmm, not quite. Have another peck at it!'],
-  draw(W, t, act) {
-    const peck = ftr(t, 5.5, 1.1), bob = Math.sin(t * 7) * .07, hop = act >= 0 ? bump(act) * 1.6 : 0, fl = act >= 0 ? Math.sin(t * 40) * .9 : 0;
-    const B = X(W, T(0, hop, 0, 0, act >= 0 ? TAU * act : 0, 0));
-    PS(B, pigBody);
-    const hx = peck >= 0 ? -.25 * bump(peck) : 0, hz = peck >= 0 ? .25 * bump(peck) : bob, hy = peck >= 0 ? -.55 * bump(peck) : 0;
-    PS(B, pigHead, T(hx, 1.34 + hy, .26 + hz, peck >= 0 ? 1.1 * bump(peck) : Math.sin(t * 7) * .1, peck >= 0 ? -.5 * bump(peck) : Math.sin(t * .8) * .35, 0));
-    if (act >= 0) for (const s of [-1, 1]) PS(B, pigWing, T(s * .38, .95, -.05, 0, 0, s * (.6 + fl)));
-    PS(W, friesCupM, T(-.7, 0, .35, 0, .4, 0));
-    if (peck >= .5) PS(B, fryM, T(-.25, 1.34 - .55 * bump(peck) - .02, .7, Math.PI / 2, 0, 0));        // Pieter steals a fry!
-  } };
-const pigWing = mk(b => EL(b, 0, -.05, 0, .1, .28, .4, '#7f8aa8', 6));
+/* ---------- what several friends use ---------- */
+const FRD = {}, chat = (o, t, k = .24) => o.talk ? k * (.3 + .7 * Math.abs(Math.sin(t * 11) * Math.sin(t * 4.3))) : 0, headK = o => o.baby ? 1.28 : 1;
+const lookY = (o, W, t, a = .22) => Math.sin(t * .9) * a; // turns the head a little
+const SCARF = (b, name, c, ax, r, col, col2, at_ = .3, l = .55, n = 22) => { const N = NECK(name, c, ax, n, r * .55); LOOP(b, N, r, col, MT.cloth, 9); const h = SKINAT(name, c, fwd(at_, -.1)) || { p: c, n: [0, 0, 1] }, p = V.mad(h.p, h.n, r * .9); EL(b, p[0], p[1], p[2], r * 1.35, r * 1.25, r * .95, col, MT.cloth); for (const [a, k] of [[.12, 1], [-.22, .82]]) { b.add(G.sheet((u, v) => { const y = -u * l * k, w = (v - .5) * r * (2 + u); return [w + Math.sin(a) * u * l * .7, y, u * .16 + Math.sin(u * 5 + v) * .02]; }, 10, 3, .035), T(p[0], p[1] - r * .4, p[2] + .02, .12), col, MT.cloth); if (col2) for (const u of [.72, .86]) b.add(G.sheet((s, v) => { const y = -(u + s * .07) * l * k, w = (v - .5) * r * (2 + u) * 1.03; return [w + Math.sin(a) * u * l * .7, y, u * .16 + .002]; }, 1, 3, .05), T(p[0], p[1] - r * .4, p[2] + .02, .12), col2, MT.cloth); } };
+const FEET = (b, y, col, w = .05, l = .26, claws) => { TUBE(b, [0, y, 0], [0, .05, 0], w, w * .95, col, MT.soft, 9); for (const a of [-.55, 0, .55]) { const e = [Math.sin(a) * l, .035, Math.cos(a) * l]; TUBE(b, [0, .05, 0], e, w * .95, w * .7, col, MT.soft, 8); EL(b, e[0], e[1], e[2], w * .8, w * .62, w * .9, claws || col, claws ? MT.gloss : MT.soft); } TUBE(b, [0, .05, 0], [0, .03, -l * .5], w * .8, w * .5, col, MT.soft, 7); };
+const LASH = (b, F, c = '#2a1a2a') => { const [x, y, z, r, yaw, pitch] = F.e; for (const s of [-1, 1]) { const M = T(s * x, y, z, pitch, s * yaw, 0); for (let k = 0; k < 3; k++) { const a = .55 + k * .34, p = q => M4.pt(M, [s * Math.cos(a) * r * q, Math.sin(a) * r * q * 1.08, r * (.42 - (q - 1) * .3)]).slice(0, 3); TUBE(b, p(1.0), p(1.42), r * .07, r * .02, c, MT.gloss, 5); } } };
+// parts of the left and the right: [right, left]. a = place and turn of the right one
+const pair = (name, mt = 0, f, mat = MT.skin) => [mk(b => { if (name) SC(b, name, T(), mat, { s: mt }); if (f) f(b, T()); }), mk(b => { if (name) SC(b, name, MIRX, mat, { s: mt }); if (f) f(b, MIRX); })];
+const side = (W, m, s, a, g) => { const M = s > 0 ? T(...a) : T(-a[0], a[1], a[2], a[3] || 0, -(a[4] || 0), -(a[5] || 0), ...a.slice(6)), Q = X(W, M); E.draw(m[s > 0 ? 0 : 1], Q, g); return Q; }, both = (W, m, a, g) => { side(W, m, 1, a, g); side(W, m, -1, a, g); };
+// four legs that walk: mv = how far (radians) or nothing
+const legs4 = (W, m, x1, z1, x2, z2, y, o, g, a = .42) => { const v = o.mv; for (const s of [-1, 1]) { PS(W, m, T(s * x1, y, z1, v == null ? 0 : Math.sin(v + (s > 0 ? 0 : Math.PI)) * a), g); PS(W, m, T(s * x2, y, z2, v == null ? 0 : Math.sin(v + (s > 0 ? Math.PI : 0) + .4) * a), g); } }, bobW = o => o.mv == null ? 0 : Math.abs(Math.sin(o.mv)) * .06;
+const zM = mk(b => { for (const [a, c] of [[[-.12, .14, 0], [.12, .14, 0]], [[.12, .14, 0], [-.12, -.14, 0]], [[-.12, -.14, 0], [.12, -.14, 0]]]) TUBE(b, a, c, .032, .032, '#5a7ad8', MT.gloss, 7); });
 
-/* ===================== Coco the Rooster (France): crows in a beret, with a baguette ===================== */
-const roostBody = mk(b => {
-  EL(b, 0, .95, 0, .44, .48, .5, '#fff3dc', 6, -.2);
-  EL(b, 0, 1.3, .22, .26, .3, .26, '#ffe2a8', 6);
-  for (const s of [-1, 1]) { EL(b, s * .4, .98, -.05, .12, .3, .42, '#f2d79a', 6, -.2);
-    TUBE(b, [s * .16, .62, .02], [s * .16, .07, .1], .05, .045, '#ffb02e'); for (const a of [-.5, 0, .5]) TUBE(b, [s * .16, .05, .1], [s * .16 + Math.sin(a) * .2, .03, .1 + Math.cos(a) * .2], .035, .025, '#ffb02e'); }
-  // tail feathers in the colours of the French flag
-  [['#2a4ab8', -.35], ['#ffffff', 0], ['#e8332a', .35]].forEach(([c, a], i) => b.add(G.torus(.42, .07, 0, Math.PI * .9, 14, 6), T(Math.sin(a) * .18, 1.05, -.5, 0, Math.PI / 2 + a * .4, 0, 1, 1, .7), c, 6));
-  b.add(G.cyl(.09, .09, 1.15, 12), T(.5, .95, .1, 0, 0, Math.PI / 2 - .35), '#d9a24a', 8);
-});
-const roostHead = mk(b => {
-  EL(b, 0, 0, 0, .23, .25, .24, '#fff3dc', 6);
-  for (let k = 0; k < 4; k++) EL(b, 0, .24 + Math.sin(k * .9) * .04, -.12 + k * .09, .05, .1, .06, '#e8332a', 6);
-  EYES(b, .1, .05, .15, .08, '#c87a1a');
-  EL(b, 0, -.2, .17, .05, .1, .05, '#e8332a', 6);
-  EL(b, 0, .2, -.04, .26, .06, .26, '#22223a', 6, -.15, 0, .25); EL(b, .04, .27, -.04, .04, .05, .04, '#22223a', 6);   // beret
-});
-const roostBeakT = mk(b => CONE(b, [0, 0, 0], [0, -.02, .17], .05, '#ffb02e'));
-const roostBeakB = mk(b => CONE(b, [0, 0, 0], [0, .0, .13], .04, '#e89a1e'));
-CH.france = { name: 'Coco the Rooster', snd: 'crow',
-  greet: ['Cock-a-doodle-BONJOUR! I\'m Coco. Welcome to France!', 'Bonjour, mon ami! Want a bite of my baguette? It\'s only a little bit pecked.'],
-  good: ['Magnifique!', 'Cock-a-doodle-YES!', 'Formidable!', 'Très bien!'], bad: ['Oh là là, not quite!', 'Non, non! Try again, mon ami.'],
-  draw(W, t, act) {
-    const crow = ftr(t, 7, 1.6, 2), c = bump(crow), y = act >= 0 ? bump(act) * 2 : 0;
-    const B = X(W, T(0, y, 0, act >= 0 ? -TAU * ease(act) : 0, Math.sin(t * .6) * .25, 0));
-    PS(B, roostBody);
-    const H = X(B, T(0, 1.58, .3, -c * .9 + Math.sin(t * 3) * .05, 0, 0));
-    PS(H, roostHead); PS(H, roostBeakT, T(0, -.02, .2, -c * .35)); PS(H, roostBeakB, T(0, -.06, .2, c * .5));
-    if (crow >= .3 && crow < .9) for (let k = 0; k < 3; k++) { const p = ((crow - .3) * 3 + k / 3) % 1; PS(B, noteM, T(.3 + p * .8, 2.1 + p * 1, .3 + k * .1, 0, 0, Math.sin(p * 9) * .3, .9), { noShadow: true }); }
-  } };
+/* ===================== Belgium: Pieter the pigeon, who dreams of fries ===================== */
+const FRY = (b, M, k = 1) => { b.add(G.lathe([[0, 0], [.05, 0], [.2, .42], [.17, .42], [0, .3]], 16), X(M, T(0, 0, 0, 0, 0, 0, k)), '#ffffff', MT.paint); for (let j = 0; j < 3; j++) b.add(G.torus(.085 + j * .045, .009, 0, TAU, 16, 5), X(M, T(0, (.09 + j * .115) * k, 0, Math.PI / 2, 0, 0, k)), '#e2362c', MT.paint); for (let j = 0; j < 11; j++) { const a = j * 2.4, d = .042 * Math.sqrt(j); b.add(G.rbox(.05, .32, .05, .01, 1), X(M, T(Math.cos(a) * d * k, (.47 + (j % 3) * .05) * k, Math.sin(a) * d * k, Math.sin(a) * d * 2.2, a, -Math.cos(a) * d * 2.2, k)), j % 3 ? '#ffd23a' : '#f5b82a', MT.soft); } };
+const piB = sk('piB', 0, b => SCARF(b, 'piB', [0, 1.62, .25], [0, 1, .12], .085, '#e2362c', '#ffd21f', .45, .52), MT.plum), piW = sk('piW', 0, null, MT.plum), PIF = { e: EYEAT('piH', .07, .02, .62, .12, .155, .36), lid: '#8fa3c0' }, piF = mk(b => FEET(b, .46, '#ff8a8a', .045, .24)), piFry = mk(b => FRY(b, T(0, 0, 0, 0, 0, 0, 1.5)));
+const piH = sk('piH', 0, b => { EYE3(b, ...PIF.e, '#ff7a1a'); EL(b, 0, .0, .335, .1, .075, .07, '#ffffff', MT.soft); CONE(b, [0, -.02, .34], [0, -.09, .62], .072, '#5a6478', MT.gloss, 12); BLUSH(b, .2, -.09, .28, .05); PIPE(b, [[0, .36, -.05], [.03, .5, -.12], [.0, .56, -.24]], u => .035 - u * .025, '#7f93b2', MT.plum, 6); PIPE(b, [[0, .35, -.1], [-.05, .46, -.2], [-.05, .48, -.32]], u => .03 - u * .02, '#7f93b2', MT.plum, 6); }, MT.plum), piJ = mk(b => CONE(b, [0, 0, 0], [0, -.03, .2], .05, '#4a5468', MT.gloss, 10));
+FRD.belgium = (W, t, o) => { const g = { ...HI, one: ++DGR }, pk = o.baby ? -1 : ftr(t, 9, 2.4, 3), nod = pk >= 0 ? Math.max(0, Math.sin(pk * TAU * 2 - .6)) * Math.sin(pk * Math.PI) : 0, bobz = pk < 0 ? Math.max(0, Math.sin(t * 2.6)) * .1 : 0, B = X(W, T(0, .02, 0, nod * .3 + .02, 0, Math.sin(t * 1.3) * .03));
+  PS(B, piB, null, g); const fl = ftr(t, 7, .8), f = fl >= 0 ? Math.abs(Math.sin(fl * 14)) * .9 : .06; for (const s of [-1, 1]) { PS(B, piW, T(s * .5, 1.36, -.06, 0, 0, s * (.12 + f)), g); PS(W, piF, T(s * .2, 0, .06, 0, s * .16, 0), g); }
+  const H_ = X(B, T(0, 2.06, .3 + bobz, nod * .7 + Math.sin(t * .8) * .04, lookY(o, W, t, .3) * (pk < 0 ? 1 : .1), Math.sin(t * .53) * .1, headK(o))); PS(H_, piH, null, g); PS(H_, piJ, T(0, -.065, .34, .25 + chat(o, t, .7), 0, 0), g); LIDS(H_, PIF, t, .1);
+  if (!o.baby) E.draw(piFry, X(W, T(.12, 0, 1.18, 0, .3, 0)), HI); };
 
-/* ===================== Pippo the Hedgehog (Italy): pizza-tossing chef ===================== */
-const hedgeB = mk(b => {
-  EL(b, 0, .62, 0, .5, .56, .5, '#e9c9a2', 6);
-  EL(b, 0, .62, -.06, .56, .6, .5, '#7a5236', 3);
-  for (let k = 0; k < 140; k++) { const n = V.norm(randDir()); if (n[2] > .25 || n[1] < -.45) continue; const p = [n[0] * .52, .62 + n[1] * .56, -.06 + n[2] * .48]; CONE(b, p, add(p, mul(V.norm(add(n, [0, .25, -.6])), .32)), .06, k % 3 ? '#5a3a24' : '#8a6040', 8, 5); }
-  b.add(G.rbox(.7, .55, .1, .1), T(0, .5, .48), '#ffffff', 6); b.add(G.rbox(.72, .08, .11, .03), T(0, .78, .49), '#e8332a', 6);
-  for (const s of [-1, 1]) EL(b, s * .22, .1, .22, .14, .1, .2, '#c89870', 6);
-  TUBE(b, [-.42, .72, .15], [-.55, .45, .3], .1, .08, '#e9c9a2'); EL(b, -.55, .44, .31, .1, .1, .1, '#e9c9a2');
-  TUBE(b, [.42, .78, .15], [.62, .98, .33], .1, .08, '#e9c9a2'); EL(b, .62, 1.0, .34, .1, .1, .1, '#e9c9a2');
-});
-const hedgeH = mk(b => {
-  EL(b, 0, 0, 0, .3, .3, .3, '#e9c9a2', 6); CONE(b, [0, -.04, .2], [0, -.08, .5], .16, '#e9c9a2', 6); EL(b, 0, -.08, .5, .07, .06, .06, '#2a1a1a', 5);
-  EYES(b, .12, .08, .22, .085); BLUSH(b, .2, -.06, .22, .06);
-  for (const s of [-1, 1]) EL(b, s * .22, .2, -.02, .08, .1, .05, '#c89870', 6);
-  b.add(G.cyl(.25, .27, .26, 16), T(0, .34, -.04), '#ffffff', 6); for (const [x, z] of [[0, 0], [.13, .1], [-.13, .1], [.11, -.12], [-.11, -.12]]) EL(b, x, .55, z - .04, .17, .14, .17, '#ffffff', 6);
-  // a big Italian moustache
-  for (const s of [-1, 1]) EL(b, s * .1, -.15, .44, .12, .04, .05, '#4a2a1a', 6, 0, 0, s * .35);
-});
-const pizzaPieM = mk(b => { b.add(G.cyl(.42, .42, .05, 24), T(), '#e8b860', 6); b.add(G.cyl(.36, .36, .06, 24), T(0, .01, 0), '#e8432a', 6);
-  for (let k = 0; k < 7; k++) EL(b, Math.cos(k * 2.3) * .22, .045, Math.sin(k * 2.3) * .22, .05, .02, .05, k % 2 ? '#fff6d0' : '#9a2a2a', 6); for (let k = 0; k < 4; k++) EL(b, Math.cos(k * 1.7 + 1) * .12, .05, Math.sin(k * 1.7 + 1) * .12, .06, .015, .03, '#3a9a3a', 6); });
-CH.italy = { name: 'Pippo the Hedgehog', snd: 'squeak',
-  greet: ['Ciao! I\'m Pippo, the spikiest pizza chef in Italy!', 'Ciao, ciao! Watch me throw my pizza! ...and catch it. Usually.'],
-  good: ['Perfetto!', 'Bravissimo!', 'Mamma mia, that\'s right!', 'Delizioso!'], bad: ['Ouch, not quite! Try again.', 'Almost! Another go?'],
-  draw(W, t, act) {
-    const toss = ftr(t, 4.5, 1.3), sp = act >= 0 ? TAU * 2 * ease(act) : 0, jig = Math.abs(Math.sin(t * 3)) * .04;
-    const B = X(W, T(0, jig + (act >= 0 ? bump(act) * .6 : 0), 0, 0, sp + Math.sin(t * .5) * .2, 0));
-    PS(B, hedgeB); PS(B, hedgeH, T(0, 1.32, .12, Math.sin(t * 2) * .06, Math.sin(t * .9) * .25, 0));
-    const py = toss >= 0 ? bump(toss) * 1.5 : 0; PS(B, pizzaPieM, T(.62, 1.1 + py, .34, 0, t * (toss >= 0 ? 14 : 3), Math.sin(t * 2) * .1));
-  } };
+/* ===================== Egypt: Kamal the camel, with sunglasses and hay fever ===================== */
+const kaB = sk('kaB', 0, b => { const f = FIT('kaB', (u, v) => { const a = (v - .5) * 2 * lerp(1.5, 1.72, Math.sin(u * Math.PI)); return [[0, 1.55, lerp(.32, -1.02, u)], [Math.sin(a), Math.cos(a), 0], .0]; }, 12, 26, .035, .035); b.add(f, T(), '#c0272d', MT.mosaic, { x: 3 }); for (const u of [0, 1]) PIPE(b, Array.from({ length: 27 }, (_, k) => f.at(u, k / 26)), .035, '#ffd21f', MT.cloth, 6); for (const v of [0, 1]) for (let k = 0; k < 9; k++) { const p = f.at(k / 8, v); EL(b, p[0], p[1] - .03, p[2], .045, .045, .045, '#ffd21f', MT.cloth); CONE(b, [p[0], p[1] - .22, p[2]], [p[0], p[1] - .04, p[2]], .05, ['#1f8fd0', '#ffd21f', '#e2362c'][k % 3], MT.cloth, 7); } LOOP(b, NECK('kaB', [0, 2.2, 1.52], [0, 1, .02], 20, .03), .05, '#c0272d', MT.cloth); { const h = SKINAT('kaB', [0, 2.12, 1.5], [0, -.2, 1]); EL(b, 0, h.p[1] - .1, h.p[2] + .06, .11, .13, .11, '#ffc83a', MT.metal); EL(b, 0, h.p[1] - .2, h.p[2] + .06, .035, .035, .035, '#8a5a1a', MT.metal); } PIPE(b, [[0, 1.75, -1.2], [0, 1.5, -1.42], [.03, 1.15, -1.46]], u => .06 - u * .025, '#e0b070', MT.skin, 7); EL(b, .03, 1.05, -1.46, .08, .15, .08, '#8a5a2a', MT.fur); }), kaL = sk('kaL');
+const KAF = { e: EYEAT('kaH', .1, .06, .62, .3, .145, .3), lid: '#d0a060' }, kaH = sk('kaH', 0, b => { EYE3(b, ...KAF.e, '#7a4a1a'); LASH(b, KAF); GLASSES(b, 'kaH', KAF, { col: '#ff7f2a', side: .3, back: -.1, k: 1.34, out: .75 }); b.add(G.cyl(.21, .25, .3, 24), T(0, .5, -.06, -.12), '#c0272d', MT.cloth); b.add(G.cyl(.215, .215, .03, 24), T(0, .655, -.08, -.12), '#d8383e', MT.cloth); PIPE(b, [[0, .67, -.08], [.2, .7, -.1], [.27, .5, -.1]], .014, '#23262f', MT.cloth, 5); CONE(b, [.27, .33, -.1], [.27, .5, -.1], .035, '#23262f', MT.cloth, 7); BLUSH(b, .24, -.05, .34, .05); }), kaJ = mk(b => { EL(b, 0, -.03, .16, .15, .07, .2, '#f3d9a4', MT.skin); for (const s of [-1, 1]) b.add(G.rbox(.06, .07, .03, .012, 1), T(s * .035, .045, .31), '#fffaf0', MT.gloss); }), kaLens = mk(b => GLASSES(b, 'kaH', KAF, { lens: '#1a1a34', only: 1, k: 1.34, out: .75 }));
+FRD.egypt = (W, t, o) => { const g = { ...HI, one: ++DGR }, sn = ftr(t, 11, 1.7, 4), pre = sn >= 0 && sn < .62 ? ease(sn / .62) : 0, jo = sn >= .62 ? 1 - (sn - .62) / .38 : 0, B = X(W, T(0, bobW(o) + Math.abs(Math.sin(t * 1.4)) * .02 + jo * .05, -jo * .12, 0, 0, 0)); PS(B, kaB, null, g); legs4(W, kaL, .36, -.86, .33, .56, 1.44, o, g);
+  const H_ = X(B, T(0, 2.66, 1.62, -pre * .55 + jo * .75 + Math.sin(t * 1.2) * .04, lookY(o, W, t, .25) * (1 - pre) + Math.sin(t * 34) * .05 * pre, 0, headK(o) * 1.12)); PS(H_, kaH, null, g); PS(H_, kaJ, T(0, -.2, .48, .06 + chat(o, t, .3) + pre * .3 + jo * .35 + Math.sin(t * 2.4) * .03, Math.sin(t * 2.4) * .1, 0), g); LIDS(H_, KAF, t, .3, Math.max(pre, jo) > .3 ? .95 : 0); PS(H_, kaLens, null, { alpha: .5, noSh: true }); GLINT(H_, -.24, .24, .34, t, 1);
+  if (jo > .15 && Math.random() < .7) { const p = M4.pt(H_, [0, -.05, .95]), d = [H_[8], H_[9], H_[10]]; for (let k = 0; k < 3; k++) PT.add({ p: p.slice(0, 3), v: [d[0] * 7 + rr(-1.6, 1.6), d[1] * 7 + rr(-1, 1.6), d[2] * 7 + rr(-1.6, 1.6)], k: 1, c: [.85, .95, 1], a: .7, s0: .06, s1: .14, life: .55, gr: 3 }); } };
 
-/* ===================== Kamal the Camel (Egypt): cool sunglasses, BIG sneezes ===================== */
-const camelB = mk(b => {
-  const C = '#d6a65a', D = '#b8863e';
-  EL(b, 0, 1.55, -.05, .48, .5, .85, C, 6);                         // body
-  EL(b, 0, 2.08, -.1, .42, .52, .48, C, 6); EL(b, 0, 2.5, -.1, .26, .2, .3, C, 6);      // hump
-  EL(b, 0, 1.35, .1, .4, .3, .6, '#e2b870', 6);                     // belly
-  for (const s of [-1, 1]) for (const z of [-.55, .55]) { TUBE(b, [s * .26, 1.3, z], [s * .26, .7, z + .03], .13, .1, C); TUBE(b, [s * .26, .7, z + .03], [s * .26, .12, z], .09, .08, C); EL(b, s * .26, .72, z + .04, .11, .1, .11, D); EL(b, s * .26, .07, z + .06, .14, .08, .17, '#8a6a4a'); }
-  TUBE(b, [0, 1.75, .65], [0, 1.62, 1.05], .26, .2, C); EL(b, 0, 1.62, 1.05, .2, .2, .2, C); TUBE(b, [0, 1.62, 1.05], [0, 2.05, 1.38], .2, .16, C); EL(b, 0, 2.05, 1.38, .16, .16, .16, C); TUBE(b, [0, 2.05, 1.38], [0, 2.32, 1.48], .16, .15, C);   // U-shaped camel neck
-  TUBE(b, [0, 1.6, -.85], [0, .95, -1.0], .05, .04, C); EL(b, 0, .9, -1.0, .07, .14, .07, '#6a4a2a', 3);           // tail
-  for (const z of [-.55, .35]) { b.add(G.torus(.5, .05, Math.PI * .1, Math.PI * .9, 16, 6), T(0, 1.75, z, 0, Math.PI / 2, 0, 1, 1.25, 1), '#e8332a', 6); }
-  for (const s of [-1, 1]) { b.add(G.rbox(.04, .5, .35, .03), T(s * .5, 1.65, -.1), '#2a6ad8', 6); for (let k = 0; k < 3; k++) EL(b, s * .52, 1.38, -.22 + k * .12, .03, .07, .03, '#ffd21f', 5); }
-});
-const camelH = mk(b => {
-  const C = '#d6a65a';
-  EL(b, 0, 0, 0, .24, .25, .3, C, 6); EL(b, 0, -.1, .3, .19, .16, .24, '#e8c487', 6); EL(b, 0, -.22, .36, .15, .06, .18, '#c99a5a', 6);   // head, muzzle, droopy lip
-  NOSTR(b, .07, -.04, .52, .025);
-  for (const s of [-1, 1]) EL(b, s * .2, .2, -.1, .05, .09, .04, C, 6, 0, 0, s * .5);
-  // sunglasses
-  for (const s of [-1, 1]) { b.add(G.cyl(.1, .1, .04, 16), T(s * .12, .08, .27, Math.PI / 2), '#22223a', 5); }
-  b.add(G.rbox(.12, .03, .03, .01), T(0, .1, .28), '#22223a', 5); for (const s of [-1, 1]) b.add(G.rbox(.02, .03, .25, .01), T(s * .23, .1, .15), '#22223a', 5);
-});
-CH.egypt = { name: 'Kamal the Camel', snd: 'achoo', height: 3.2,
-  greet: ['Ahlan! Welcome to Egypt! I\'m Kamal. Sorry if I sneeze, it\'s the sand... AH-CHOO!', 'Hello, traveller! Do you like my sunglasses? The desert sun is VERY bright.'],
-  good: ['Ahlan wa sahlan, that\'s right!', 'Hump-tastic!', 'Pyramid-perfect!', 'Splendid!'], bad: ['AH-CHOO! Oops, try again.', 'Not quite! Sandy guess.'],
-  draw(W, t, act) {
-    const sn = act >= 0 ? act : ftr(t, 8, 1.4, 3), pre = sn >= 0 && sn < .55 ? sn / .55 : 0, blow = sn >= .55 ? (sn - .55) / .45 : -1;
-    const B = X(W, T(blow >= 0 && blow < .3 ? -.15 : 0, 0, 0, 0, Math.sin(t * .4) * .15, 0));
-    PS(B, camelB);
-    const nod = pre ? -.55 * ease(pre) : blow >= 0 ? .7 * (1 - blow) : Math.sin(t * 1.4) * .06;
-    PS(B, camelH, T(0, 2.5, 1.55, nod, Math.sin(t * .6) * .25, 0));
-    if (blow >= 0) for (let k = 0; k < 7; k++) { const p = clamp(blow * 1.2 - k * .03, 0, 1); PS(B, puffM, T(Math.sin(k * 2.1) * .4 * p, 2.4 + Math.cos(k * 1.3) * .3 * p, 2.1 + p * 1.8, 0, 0, 0, .12 + p * .35), { alpha: 1 - p, noShadow: true }); }
-  } };
+/* ===================== Japan: Momo the snow monkey, with a towel on the head and Mr. Quack ===================== */
+const DUCK = (b, M) => { const a = (g, m, c, q) => b.add(g, X(M, m), c, q || MT.gloss); a(SPHm, T(0, .14, 0, 0, 0, 0, .2, .14, .24), '#ffd21f'); a(SPHm, T(0, .34, .1, 0, 0, 0, .13), '#ffd21f'); a(SPHs, T(0, .31, .24, 0, 0, 0, .06, .03, .07), '#ff8a1f'); for (const s of [-1, 1]) { a(SPHs, T(s * .06, .38, .2, 0, 0, 0, .022), '#23262f'); a(SPHs, T(s * .17, .16, -.02, .3, 0, s * .3, .05, .1, .14), '#ffc21a'); } a(G.cyl(.001, .08, .16, 8), T(0, .22, -.24, -.8), '#ffd21f'); };
+const moB = sk('moB', 0, null, MT.fur), moA = pair('moA', 0, null, MT.fur), moDuck = mk(b => DUCK(b, T(0, 0, 0, 0, 0, 0, 1.15))), MOF = { e: EYEAT('moH', .1, .1, .42, .02, .14, .42), lid: '#e08a76' };
+const moH = sk('moH', 0, b => { EYE3(b, ...MOF.e, '#6a3a1a'); BLUSH(b, .28, -.05, .43, .065); for (const s of [-1, 1]) EL(b, s * .026, .0, .59, .016, .013, .012, '#8a3a2a', MT.gloss); SMILE(b, -.1, .555, .11, '#7a2a2a', .016, .2); for (const s of [-1, 1]) TUBE(b, [s * .08, .32, .46], [s * .24, .33, .42], .022, .016, '#a8917a', MT.fur, 6); b.add(G.rbox(.56, .1, .36, .045, 2), T(0, .67, -.02, .04), '#ffffff', MT.cloth); b.add(G.rbox(.57, .1, .37, .045, 2), T(.01, .755, -.02, .02, .05), '#f4f8ff', MT.cloth); for (const z of [-.12, .1]) b.add(G.box(.575, .205, .03), T(0, .715, z), '#5a9be0', MT.cloth); }, MT.fur);
+FRD.japan = (W, t, o) => { const g = { ...HI, one: ++DGR }, sq = o.baby ? -1 : ftr(t, 8, 1.1, 2), k = sq >= 0 ? Math.sin(sq * Math.PI) : 0, B = X(W, T(0, 0, 0, 0, 0, Math.sin(t * 1.1) * .035)); PS(B, moB, null, g); both(B, moA, [.46, 1.24, .1, -.12 - k * .25, -.42, .1], g);
+  if (!o.baby) E.draw(moDuck, X(B, T(0, .74 + k * .22, .78, -.05, Math.sin(t * .7) * .12, 0, 1 + k * .1, 1 - k * .22, 1 + k * .1)), HI); if (sq > .05 && sq < .12) for (let j = 0; j < 2; j++) PT.add({ p: M4.pt(B, [rr(-.2, .2), 1.35, .95]).slice(0, 3), v: [0, 1.4, 0], k: 2, c: [1, .9, .4], s0: .1, s1: .02, life: .6 });
+  const H_ = X(B, T(0, 1.72, .06, .03 + Math.sin(t * 1.4) * .03, lookY(o, W, t, .2), Math.sin(t * .7) * .06, headK(o))); PS(H_, moH, null, g); LIDS(H_, MOF, t, .5, .22 + .16 * Math.sin(t * .4) + chat(o, t, .3)); if (!o.baby && Math.random() < .05) PT.add({ p: M4.pt(H_, [rr(-.2, .2), .8, 0]).slice(0, 3), v: [0, .5, 0], k: 0, c: [1, 1, 1], a: .3, s0: .1, s1: .34, life: 1.6 }); };
 
-/* ===================== Twiga the Giraffe (Kenya): licks her own ears ===================== */
-const girB = mk(b => {
-  const C = '#f2c262', S = '#b8682a';
-  EL(b, 0, 2.35, -.05, .42, .45, .75, C, 6, .12);
-  for (const s of [-1, 1]) for (const z of [-.5, .5]) { TUBE(b, [s * .24, 2.2, z], [s * .24, 1.1, z], .12, .09, C); TUBE(b, [s * .24, 1.1, z], [s * .24, .14, z], .08, .07, C); EL(b, s * .24, 1.12, z, .1, .1, .1, '#e8b050'); EL(b, s * .24, .08, z + .03, .1, .08, .12, '#5a3a2a'); }
-  TUBE(b, [0, 2.6, .5], [0, 4.4, .95], .22, .14, C);
-  for (let k = 0; k < 9; k++) b.add(G.rbox(.04, .14, .12, .03), T(0, 2.85 + k * .19, .36 + k * .05, -.24, 0, 0), '#a8582a', 6);      // mane
-  for (let k = 0; k < 26; k++) { const n = V.norm(randDir()); if (n[1] < -.3) continue; EL(b, n[0] * .42, 2.35 + n[1] * .44, -.05 + n[2] * .73, .12, .12, .03, S, 6, Math.asin(clamp(n[1], -1, 1)) * -1, Math.atan2(n[0], n[2]), 0); }
-  for (let k = 0; k < 7; k++) { const t = (k + .5) / 7, p = mix3([0, 2.6, .5], [0, 4.4, .95], t); for (const s of [-1, 1]) EL(b, s * (.2 - t * .06), p[1], p[2], .05, .08, .07, S, 6); }
-  TUBE(b, [0, 2.45, -.75], [0, 1.6, -.9], .04, .03, C); EL(b, 0, 1.52, -.9, .07, .14, .07, '#3a2a1a', 3);
-});
-const girH = mk(b => {
-  const C = '#f2c262';
-  EL(b, 0, 0, 0, .22, .24, .3, C, 6); EL(b, 0, -.07, .3, .16, .15, .2, '#f8d890', 6); NOSTR(b, .06, -.02, .48, .022);
-  EYES(b, .14, .07, .12, .08, '#5a3a1a', C);
-  for (const s of [-1, 1]) { TUBE(b, [s * .09, .18, -.05], [s * .11, .42, -.1], .04, .035, C); EL(b, s * .11, .45, -.1, .06, .06, .06, '#5a3a2a', 6); EL(b, s * .26, .14, -.1, .05, .11, .04, C, 6, 0, 0, s * 1.1); }
-});
-const tongueM = mk(b => { TUBE(b, [0, 0, 0], [0, 0, .32], .045, .03, '#7a4a9a', 5); EL(b, 0, 0, .32, .04, .02, .05, '#7a4a9a', 5); });
-CH.kenya = { name: 'Twiga the Giraffe', snd: 'squeak', height: 5,
-  greet: ['Jambo! I\'m Twiga. That means giraffe in Swahili!', 'Jambo, jambo! My tongue is so long I can clean my own ears. Wanna see? ...no?'],
-  good: ['Sawa sawa! That\'s right!', 'Head and shoulders above the rest!', 'Tall-ented!', 'Asante! Brilliant!'], bad: ['Hmm, not quite. Look again!', 'Almost! Try another one.'],
-  draw(W, t, act) {
-    const lick = ftr(t, 7, 1.8, 1), st = act >= 0 ? bump(act) : 0;
-    const B = X(W, T(0, 0, 0, 0, Math.sin(t * .35) * .15, 0));
-    PS(B, girB);
-    const yaw = lick >= 0 ? .9 * bump(lick) : Math.sin(t * .7) * .3;
-    const H = X(B, X(T(0, 4.55 + st * .5, 1.0, -.1 + Math.sin(t * 1.1) * .06 - st * .4, yaw, lick >= 0 ? -.4 * bump(lick) : 0), T(0, 0, 0, 0, 0, 0, 1.35)));
-    PS(H, girH);
-    if (lick >= .15 && lick < .85) PS(H, tongueM, T(.05, -.12, .45, 0, -1.6 * bump((lick - .15) / .7), 0));
-  } };
+/* ===================== Canada: Maple the moose, whose antlers catch everything ===================== */
+const LEAFM = c => once('mapleL' + c, b => { const q = [[0, -.5], [.06, -.2], [.3, -.28], [.27, -.12], [.5, .04], [.38, .1], [.42, .28], [.2, .2], [.16, .3], [0, .56]], P = [...q, ...q.slice(1, -1).reverse().map(([x, y]) => [-x, y])]; b.add(G.slab(P.reverse(), .05, .012, [0, .05]), T(), c, MT.leaf); });
+const maB = sk('maB', 0, b => { SCARF(b, 'maB', [0, 2.2, 1.1], [0, .8, .75], .085, '#e2362c', '#ffffff', .25, .75, 26); }), maL = sk('maL'), MAF = { e: EYEAT('maH', .14, .1, .66, .28, .16, .3), lid: '#8a5a38' };
+const maH = sk('maH', 0, b => { EYE3(b, ...MAF.e, '#5a3314'); BLUSH(b, .3, -.05, .42, .06); SMILE(b, -.2, 1.08, .15, '#6a4030', .018, .1); for (const s of [-1, 1]) TUBE(b, [s * .12, .36, .3], [s * .26, .37, .24], .03, .02, '#5a3820', MT.fur, 6); }), maA = sk('maA', 0, b => { const r = rng(5), C = ['#e2362c', '#ff8a1f', '#ffc21a', '#e2362c']; for (const [x, y, z, a, k] of [[1.0, .78, -.02, .3, 0], [.74, 1.18, -.06, -.5, 1], [-.88, .82, -.04, .7, 2], [-1.4, 1.0, -.08, -.2, 3], [1.4, .98, -.06, 1.2, 2], [-.64, 1.1, -.04, 2.2, 0], [.4, .52, .04, .8, 3]]) b.add(once('mlg', q => 0) && G.slab([[0, -.5], [.06, -.2], [.3, -.28], [.27, -.12], [.5, .04], [.38, .1], [.42, .28], [.2, .2], [.16, .3], [0, .56], [-.16, .3], [-.2, .2], [-.42, .28], [-.38, .1], [-.5, .04], [-.27, -.12], [-.3, -.28], [-.06, -.2]].reverse(), .05, .012, [0, .05]), T(x, y, z + .06, r() * .6 - .3, r() * .8 - .4, a, .36), C[k], MT.leaf); }), maJ = mk(b => EL(b, 0, 0, .12, .2, .09, .26, '#e6cfa8', MT.skin));
+FRD.canada = (W, t, o) => { const g = { ...HI, one: ++DGR }, sh = ftr(t, 9, .9, 5), q = sh >= 0 ? Math.sin(sh * 40) * .12 * (1 - sh) : 0, B = X(W, T(0, bobW(o) + Math.abs(Math.sin(t * 1.2)) * .02, 0)); PS(B, maB, null, g); legs4(W, maL, .4, -.88, .38, .5, 1.42, o, g);
+  const H_ = X(B, T(0, 2.62, 1.38, .1 + Math.sin(t * 1.1) * .04, lookY(o, W, t, .24), q, headK(o))); PS(H_, maH, null, g); if (!o.baby || 1) PS(H_, maA, o.baby ? T(0, .1, 0, 0, 0, 0, .55) : null, g); PS(H_, maJ, T(0, -.34, .7, .04 + chat(o, t, .3), 0, 0), g); LIDS(H_, MAF, t, .6); if (sh > .05 && sh < .3 && Math.random() < .5) PT.add({ p: M4.pt(H_, [rr(-1.2, 1.2), 1, 0]).slice(0, 3), v: [rr(-.6, .6), .3, rr(-.4, .4)], k: 0, c: pick([[1, .35, .1], [1, .6, .1], [.9, .15, .1]]), s0: .12, s1: .1, life: 1.8, gr: 1.4 }); };
 
-/* ===================== Momo the Snow Monkey (Japan): chilling in a hot tub with a rubber duck ===================== */
-const tubM = mk(b => { b.add(G.lathe([[.95, 0], [1.0, .65], [.9, .66], [.86, .06], [0, .06]], 24), T(), '#a8784a', 8); for (let k = 0; k < 3; k++) b.add(G.torus(.97 + k * .015, .035, 0, TAU, 24, 5), T(0, .12 + k * .25, 0, Math.PI / 2), '#5a3a2a', 6);
-  b.add(G.cyl(.86, .86, .04, 24), T(0, .5, 0), '#8fd8f0', 5); });
-const monkB = mk(b => { EL(b, 0, .62, 0, .4, .42, .36, '#c4b3a2', 3); for (const s of [-1, 1]) { TUBE(b, [s * .34, .85, .05], [s * .72, .72, .25], .1, .08, '#c4b3a2', 3); EL(b, s * .74, .72, .27, .08, .07, .09, '#e89a8a', 6); } });
-const monkH = mk(b => { EL(b, 0, 0, 0, .34, .32, .32, '#c4b3a2', 3); EL(b, 0, -.03, .18, .25, .24, .2, '#ff8a8a', 6); EYES(b, .09, .04, .33, .065, '#4a2a1a');
-  NOSTR(b, .03, -.07, .38, .018); b.add(G.torus(.06, .015, Math.PI * 1.15, Math.PI * 1.85, 10, 5), T(0, -.13, .37), '#6a2a2a', 6);
-  for (const s of [-1, 1]) EL(b, s * .3, .02, .02, .07, .09, .05, '#ff8a8a', 6);
-  b.add(G.rbox(.42, .1, .34, .06), T(0, .32, 0, 0, 0, .1), '#ffffff', 6); b.add(G.rbox(.44, .02, .1, .01), T(0, .37, 0, 0, 0, .1), '#ff5fa8', 6); });
-const duckM2 = mk(b => { EL(b, 0, .1, 0, .16, .12, .2, '#ffd21f', 5); EL(b, 0, .26, .1, .1, .1, .1, '#ffd21f', 5); CONE(b, [0, .24, .18], [0, .23, .3], .04, '#ff7a2f'); for (const s of [-1, 1]) EL(b, s * .05, .29, .18, .02, .02, .02, '#151530', 5); });
-const steamM = mk(b => EL(b, 0, 0, 0, 1, 1, 1, '#ffffff', 3));
-CH.japan = { name: 'Momo the Snow Monkey', snd: 'squeak',
-  greet: ['Konnichiwa! I\'m Momo. Ahhh... this hot spring is SO cosy. Want to join? Bring a towel!', 'Konnichiwa! This is my rubber duck, Mr. Quack. He is very shy.'],
-  good: ['Sugoi! That\'s right!', 'Super-duper!', 'Toasty correct!', 'Banzai!'], bad: ['Ooh, not quite. Try again!', 'Almost! Take a deep breath and try again.'],
-  draw(W, t, act) {
-    const sp = ftr(t, 6, 1.2), jump = act >= 0 ? bump(act) * 1.4 : 0;
-    PS(W, tubM);
-    const B = X(W, T(0, jump + Math.sin(t * 1.5) * .02, 0, 0, Math.sin(t * .5) * .2 + (act >= 0 ? TAU * act : 0), 0));
-    PS(B, monkB, T(0, -.05 + (sp >= 0 ? bump(sp) * .1 : 0), 0, 0, 0, 0));
-    PS(B, monkH, T(0, 1.18 + (sp >= 0 ? bump(sp) * .1 : 0), .05, Math.sin(t * .8) * .08 - .1, Math.sin(t * .6) * .3, Math.sin(t * .4) * .12));
-    const dx = Math.sin(t * .7) * .45, dz = Math.cos(t * .5) * .4 + .1; PS(W, duckM2, T(dx, .5 + Math.sin(t * 3) * .02, dz, 0, t * .7, Math.sin(t * 2) * .1));
-    for (let k = 0; k < 4; k++) { const p = (t * .25 + k / 4) % 1; PS(W, steamM, T(Math.sin(k * 2 + t * .5) * .5, .7 + p * 1.6, Math.cos(k * 1.4) * .5, 0, 0, 0, .12 + p * .25), { alpha: .45 * (1 - p), noShadow: true }); }
-    if (sp >= 0) for (let k = 0; k < 6; k++) { const p = sp; PS(W, dropM2, T(Math.sin(k) * (.4 + p * .5), .7 + Math.sin(Math.PI * p) * .9, Math.cos(k) * (.4 + p * .5) + .3, 0, 0, 0, .06), { noShadow: true }); }
-  } };
+/* ===================== Brazil: Tuca the toucan, who balances a mango ===================== */
+const tuB = sk('tuB', 0, null, MT.plum), tuW = sk('tuW', 0, null, MT.plum), tuK = sk('tuK', 0, null, MT.gloss), tuF = mk(b => FEET(b, .5, '#4a90c8', .055, .27, '#23262f')), TUF = { e: EYEAT('tuH', .09, .02, .78, .06, .135, .4), lid: '#2f8fd0' }, mangoM = mk(b => { b.add(G.warp(G.sphere(20, 14), (x, y, z) => [x + y * y * .18, y, z]), T(0, .26, 0, 0, 0, .12, .24, .29, .22), '#ffb01f', MT.candy); EL(b, -.12, .34, .08, .14, .18, .13, '#ff6a2a', MT.candy); TUBE(b, [.03, .52, 0], [.05, .62, 0], .018, .014, '#6a4a2a', MT.wood, 6); b.add(petal2, T(.05, .6, 0, 0, .4, .3, .34, .4, .34), '#4fae3f', MT.leaf); });
+const tuH = sk('tuH', 0, b => EYE3(b, ...TUF.e, '#1a5aa8'), MT.plum);
+FRD.brazil = (W, t, o) => { const g = { ...HI, one: ++DGR }, B = X(W, T(0, 0, 0, 0, 0, Math.sin(t * 1.7) * .05)), tr = o.baby ? -1 : ftr(t, 10, 1.6, 3), th = tr >= 0 ? Math.sin(tr * Math.PI) * 1.3 : 0; PS(B, tuB, null, g); for (const s of [-1, 1]) { PS(B, tuW, T(s * .47, 1.36, .02, 0, 0, s * (.1 + (tr >= 0 ? Math.abs(Math.sin(t * 13)) * .7 : .03))), g); PS(W, tuF, T(s * .2, 0, .06, 0, s * .15, 0), g); }
+  const H_ = X(B, T(0, 1.86, .12, -.06 + Math.sin(t * 1.7) * .05 - (tr >= 0 && tr < .12 ? .16 : 0), lookY(o, W, t, .12), -Math.sin(t * 1.7) * .05, headK(o))); PS(H_, tuH, null, g); PS(H_, tuK, T(0, .0, .3, 0, 0, 0, .74, 1, 1), g); PS(H_, tuK, T(0, -.16, .28, .2 + chat(o, t, .5), 0, 0, .58, .42, .82), g); LIDS(H_, TUF, t, .2); if (!o.baby) E.draw(mangoM, X(H_, T(0, .2 + th, .92, tr >= 0 ? tr * TAU : 0, 0, Math.sin(t * 3.1) * .08, 1.05)), HI); };
 
-/* ===================== Bao the Panda (China): munches bamboo... and falls asleep ===================== */
-const pandB = mk(b => {
-  const W_ = '#fafafa', K = '#22222a';
-  EL(b, 0, .7, 0, .6, .62, .55, W_, 6);
-  b.add(G.torus(.48, .2, 0, TAU, 24, 10), T(0, 1.02, 0, Math.PI / 2, 0, 0, 1.05, 1, .95), K, 6);
-  for (const s of [-1, 1]) { TUBE(b, [s * .3, .32, .2], [s * .38, .18, .7], .22, .2, K); EL(b, s * .38, .2, .75, .2, .2, .12, K); EL(b, s * .38, .2, .86, .11, .11, .03, '#4a4a55', 6); }
-});
-const pandH = mk(b => {
-  const K = '#22222a';
-  EL(b, 0, 0, 0, .44, .4, .4, '#fafafa', 6);
-  for (const s of [-1, 1]) { EL(b, s * .3, .32, -.04, .14, .14, .1, K); EL(b, s * .15, .04, .32, .1, .14, .07, K, 6, 0, 0, s * -.6); }
-  EYES(b, .15, .06, .34, .055);
-  EL(b, 0, -.12, .34, .15, .11, .12, '#ffffff', 6); EL(b, 0, -.06, .45, .06, .04, .04, K, 5);
-});
-const pandArm = mk(b => { TUBE(b, [0, 0, 0], [0, -.15, .42], .16, .14, '#22222a'); EL(b, 0, -.15, .44, .15, .14, .15, '#22222a'); });
-const bambooStickM = mk(b => { for (let k = 0; k < 3; k++) { b.add(G.cyl(.06, .06, .4, 10), T(0, .2 + k * .42, 0), '#7ac84a', 5); b.add(G.cyl(.075, .075, .05, 10), T(0, .41 + k * .42, 0), '#5aa83a', 5); }
-  for (const s of [-1, 1]) EL(b, s * .14, 1.2, 0, .14, .03, .05, '#4fb04a', 6, 0, 0, s * -.5); });
-CH.china = { name: 'Bao the Panda', snd: 'brr',
-  greet: ['Nǐ hǎo! I\'m Bao... *yawn*... welcome to China... zzz...', 'Nǐ hǎo! Oops, I fell asleep again. Bamboo makes me sleepy. Munch munch... zzz.'],
-  good: ['Hǎo! Very good!', 'Bam-boo-tiful!', 'Panda-tastic!', 'Wow, that woke me up!'], bad: ['Zzz... oh! Not quite.', 'Hmm, try again!'],
-  draw(W, t, act) {
-    const cyc = t % 10, sleep = act < 0 && cyc > 5 ? Math.min(1, (cyc - 5) * 1.5) * (cyc > 9.4 ? (10 - cyc) / .6 : 1) : 0, wake = act >= 0 ? bump(act) : 0;
-    const B = X(W, T(0, wake * .9, 0, sleep * .12, Math.sin(t * .4) * .15, sleep * .15));
-    PS(B, pandB);
-    const munch = sleep ? 0 : Math.max(0, Math.sin(t * 5)) * .08;
-    PS(B, pandH, T(0, 1.42 - sleep * .1, .08, .1 + sleep * .55 - munch, 0, sleep * .25));
-    for (const s of [-1, 1]) PS(B, pandArm, T(s * .5, 1.05, .1, sleep * .9 - (s > 0 ? .8 - munch * 3 : .3), 0, s * .3));
-    PS(B, bambooStickM, T(.36, .7 - sleep * .4, .55 - sleep * .2, .2 + sleep * 1.1 - munch * 2, 0, .3));
-    if (sleep > .5) for (let k = 0; k < 3; k++) { const p = (t * .4 + k / 3) % 1; PS(B, zM, T(.3 + p * .6, 1.9 + p * 1.2, .3, 0, 0, 0, .25 + p * .35), { alpha: 1 - p, noShadow: true }); }
-  } };
+/* ===================== Australia: Skip the kangaroo, with Joey in the pouch ===================== */
+const GLOVE = (b, M) => { const a = (g, m, c, q) => b.add(g, X(M, m), c, q); a(SPHm, T(0, -.02, .06, 0, 0, 0, .19, .18, .22), '#e2362c', MT.gloss); a(SPHs, T(-.14, .06, .02, 0, 0, 0, .08, .09, .12), '#e2362c', MT.gloss); a(G.cyl(.13, .15, .13, 18), T(0, 0, -.18, Math.PI / 2), '#e2362c', MT.gloss); a(G.torus(.145, .03, 0, TAU, 18, 6), T(0, 0, -.24), '#ffffff', MT.cloth); };
+const skB = sk('skB', 0, b => { b.add(G.warp(G.torus(.32, .055, 0, Math.PI, 18, 8), (x, y, z) => [x, y * .55, z]), T(0, 1.06, .42, -.18, 0, Math.PI), '#e2bf8c', MT.skin); }), skT = sk('skT'), skF = sk('skF'), skA = mk(b => { b.add(G.capsule(.1, .24), T(0, -.13, .06, .35), '#cf9050', MT.skin); b.add(G.capsule(.085, .2), T(0, -.3, .24, 1.1), '#cf9050', MT.skin); }), skG = pair(null, 0, GLOVE), SKF = { e: EYEAT('skH', .1, .06, .66, .14, .135, .32), lid: '#c08548' };
+const skH = sk('skH', 0, b => { EYE3(b, ...SKF.e, '#5a3314'); LASH(b, SKF); EL(b, 0, .02, .63, .075, .055, .05, '#2a2020', MT.gloss); SMILE(b, -.03, .6, .09, '#7a4030', .014, .3); BLUSH(b, .2, -.08, .36, .055); }), skJ = mk(b => EL(b, 0, 0, .1, .11, .05, .16, '#f6e2bf', MT.skin));
+FRD.australia = (W, t, o) => { const g = { ...HI, one: ++DGR }, hp = ftr(t, 5, 1.5), a = hp >= 0 ? hp * 2 % 1 : 0, y = hp >= 0 ? Math.sin(a * Math.PI) * .55 : 0, sqh = hp >= 0 ? 1 - .1 * Math.max(0, 1 - Math.sin(a * Math.PI) * 3) : 1 + Math.sin(t * 2) * .012, B = X(W, T(0, y, 0, 0, 0, 0, 1, sqh, 1)), pw = !o.baby ? ftr(t, 6, 1.2, 1) : -1; PS(B, skB, null, g); PS(B, skT, T(0, .84, -.5, .1 - y * .4, Math.sin(t * 1.5) * .15, 0), g);
+  for (const s of [-1, 1]) { PS(B, skF, T(s * .34, 0, .12, y * .5, s * .06, 0), g); const pu = pw >= 0 ? Math.max(0, Math.sin(pw * TAU * 2 + (s > 0 ? 0 : Math.PI))) : 0, A = X(B, T(s * .4, 1.7, .16, -pu * .9 + (o.baby ? .1 : -.05), -s * .1, s * .12)); PS(A, skA, null, g); if (!o.baby) side(A, skG, s, [0, -.36, .46 + pu * .12, .1], HI); else EL2(A, g); }
+  if (!o.baby) { const jy = Math.sin(t * .8) * .1 - (Math.sin(t * .37) > .75 ? .22 : 0); const J = X(B, T(0, 1.2 + jy, .4, 0, Math.sin(t * 1.3) * .4, 0, .52)); PS(J, skH, null, g); LIDS(J, SKF, t, .85); }
+  const H_ = X(B, T(0, 2.26, .24, Math.sin(t * 1.3) * .05 - (hp >= 0 ? .06 : 0), lookY(o, W, t), Math.sin(t * .6) * .05, headK(o))); PS(H_, skH, null, g); PS(H_, skJ, T(0, -.15, .38, .1 + chat(o, t, .4), 0, 0), g); LIDS(H_, SKF, t, .4); };
+const skHand = mk(b => EL(b, 0, -.37, .4, .08, .07, .1, '#9a6433', MT.skin)), EL2 = (A, g) => PS(A, skHand, null, g);
 
-/* ===================== Tara the Elephant (India): flappy ears and a trunk fountain ===================== */
-const eleB = mk(b => {
-  const C = '#a3a9b9';
-  EL(b, 0, 1.45, 0, .72, .72, .95, C, 6);
-  for (const s of [-1, 1]) for (const z of [-.55, .55]) { TUBE(b, [s * .38, 1.3, z], [s * .38, .2, z], .24, .22, C); EL(b, s * .38, .14, z + .02, .25, .14, .26, '#c8ccd6'); for (const a of [-.4, 0, .4]) EL(b, s * .38 + Math.sin(a) * .18, .12, z + .22, .05, .05, .03, '#f2f2f6', 6); }
-  TUBE(b, [0, 1.6, -.9], [0, .95, -1.1], .05, .03, C); EL(b, 0, .9, -1.1, .06, .12, .06, '#5a5a6a', 3);
-  // a colourful Indian blanket with tassels
-  b.add(G.rbox(1.1, .1, 1.1, .05), T(0, 2.15, 0), '#ff5fa8', 6); b.add(G.rbox(1.14, .05, 1.14, .02), T(0, 2.12, 0), '#ffd21f', 5);
-  for (const s of [-1, 1]) { b.add(G.rbox(.05, .55, 1.0, .03), T(s * .62, 1.85, 0), '#ff5fa8', 6); for (let k = 0; k < 5; k++) EL(b, s * .64, 1.55, -.4 + k * .2, .04, .06, .04, '#ffd21f', 5); }
-});
-const eleH = mk(b => {
-  const C = '#a3a9b9';
-  EL(b, 0, 0, 0, .5, .5, .48, C, 6); EYES(b, .25, .08, .36, .075, '#3a2a2a'); BLUSH(b, .3, -.08, .38);
-  for (const s of [-1, 1]) CONE(b, [s * .2, -.28, .35], [s * .26, -.5, .7], .06, '#fffbea', 5);
-  b.add(G.rbox(.3, .25, .05, .08), T(0, .32, .38, -.3), '#ffd21f', 5); EL(b, 0, .3, .42, .07, .07, .04, '#e8332a', 5);
-});
-const earL = mk(b => { EL(b, -.36, -.05, 0, .42, .52, .05, '#a3a9b9', 6); EL(b, -.34, -.05, .03, .32, .4, .03, '#e8b6c0', 6); });
-const earR = mk(b => { EL(b, .36, -.05, 0, .42, .52, .05, '#a3a9b9', 6); EL(b, .34, -.05, .03, .32, .4, .03, '#e8b6c0', 6); });
-const trunkM = mk(b => { const P = [[0, 0, 0], [0, -.22, .1], [0, -.45, .16], [0, -.68, .18], [0, -.86, .17], [0, -1.0, .23], [0, -1.06, .35], [0, -1.02, .46]];
-  for (let k = 0; k < P.length - 1; k++) { const r = .19 - k * .016; TUBE(b, P[k], P[k + 1], r, r - .016, '#a3a9b9'); EL(b, ...P[k + 1], r - .01, r - .01, r - .01, '#a3a9b9'); if (k < 5) b.add(G.torus(r - .01, .012, 0, TAU, 14, 4), basis(mix3(P[k], P[k + 1], .5), V.sub(P[k + 1], P[k]), [1, 0, 0]), '#8a90a0', 6); }
-  EL(b, 0, -1.0, .5, .07, .07, .03, '#5a5a6a', 6); });
-CH.india = { name: 'Tara the Elephant', snd: 'trumpet', height: 3.2,
-  greet: ['Namaste! I\'m Tara. Elephants never forget, so I\'ll remember you FOREVER!', 'Namaste! Hot day, isn\'t it? Want a little shower? *PFFFSHH*'],
-  good: ['Bahut accha! Very good!', 'Trunk-tastic!', 'Ele-fantastic!', 'Wonderful!'], bad: ['Toot! Not quite.', 'Almost! Try again, friend.'],
-  draw(W, t, act) {
-    const spray = act >= 0 ? act : ftr(t, 7.5, 2, 1), up = spray >= 0 ? bump(Math.min(1, spray * 1.3)) : 0;
-    const B = X(W, T(0, act >= 0 ? bump(act) * .4 : 0, 0, act >= 0 ? -.25 * bump(act) : 0, Math.sin(t * .4) * .15, 0));
-    PS(B, eleB);
-    const H = X(B, T(0, 1.9, .95, Math.sin(t * 1.2) * .05 - up * .2, Math.sin(t * .6) * .2, 0)); PS(H, eleH);
-    const fl = Math.sin(t * 3.2) * .35 + .35; PS(H, earL, T(-.3, .05, 0, 0, -(.2 + fl * .8), 0)); PS(H, earR, T(.3, .05, 0, 0, .2 + fl * .8, 0));
-    // the trunk curls up when she sprays
-    PS(X(H, T(0, -.1, .42)), trunkM, T(0, 0, 0, -up * 2.3 + Math.sin(t * 1.6) * .12, 0, 0));
-    if (spray >= .2) for (let k = 0; k < 14; k++) { const p = ((spray - .2) * 2 + k / 14) % 1, a = k * 2.4; PS(B, dropM2, T(Math.cos(a) * p * .8, 3.9 + Math.sin(Math.PI * p) * 1.4 - p * 1.6, 1.7 + Math.sin(a) * p * .8 + p * .4, 0, 0, 0, .07), { alpha: .85, noShadow: true }); }
-  } };
+/* ===================== Antarctica: Penny the penguin, the ice-cream chef of the South Pole ===================== */
+const ICEC = (b, M) => { const a = (g, m, c, q) => b.add(g, X(M, m), c, q); a(G.lathe([[0, -.34], [.02, -.33], [.15, .02], [.16, .06], [0, .06]], 16), T(), '#e0a04a', MT.dough); for (let k = 0; k < 3; k++) a(G.torus(.05 + k * .035, .008, 0, TAU, 14, 4), T(0, -.24 + k * .09, 0, Math.PI / 2), '#b87a30', MT.dough); [['#ff9ac4', .15, .16], ['#fff3c8', .36, .145], ['#9fe0c8', .55, .125]].forEach(([c, y, r]) => { a(SPHm, T(0, y, 0, 0, 0, 0, r, r * .94, r), c, MT.candy); a(G.torus(r * .86, r * .22, 0, TAU, 16, 6), T(0, y - r * .5, 0, Math.PI / 2), c, MT.candy); }); a(SPHs, T(.02, .71, .02, 0, 0, 0, .05), '#e2362c', MT.candy); };
+const peB = sk('peB', 0, b => { SCARF(b, 'peB', [0, 1.62, .02], [0, 1, .05], .062, '#ff5fa8', '#ffffff', -.5, .5, 24); }), peW = sk('peW'), peF = sk('peF'), peCone = mk(b => ICEC(b, T(0, 0, 0, 0, 0, 0, 1.25))), PEF = { e: EYEAT('peH', .05, .02, .42, .02, .14, .4), lid: '#e8ecf4' };
+const peH = sk('peH', 0, b => { EYE3(b, ...PEF.e, '#2a4a8a'); CONE(b, [0, -.08, .36], [0, -.1, .62], .1, '#ff9a2a', MT.gloss, 14); BLUSH(b, .27, -.12, .35, .06); // a paper hat of an ice-cream seller
+  b.add(G.lathe([[0, .0], [.3, .0], [.33, .2], [.31, .22], [.0, .18]], 26), T(0, .38, -.04, -.08, 0, 0, 1.05, 1, .85), '#ffffff', MT.paint); for (let k = 0; k < 14; k++) { const a = k / 14 * TAU; b.add(G.box(.05, .19, .012), X(T(0, .38, -.04, -.08, 0, 0, 1.05, 1, .85), T(Math.sin(a) * .322, .1, Math.cos(a) * .322, .14, a, 0)), k % 2 ? '#ff5fa8' : '#38b6ff', MT.paint); } EL(b, 0, .5, .27, .07, .07, .04, '#ff9ac4', MT.gloss); }), peJ = mk(b => CONE(b, [0, 0, 0], [0, -.02, .2], .07, '#e8801a', MT.gloss, 12));
+FRD.antarctica = (W, t, o) => { const g = { ...HI, one: ++DGR }, w = Math.sin(t * 2.2), sp = o.baby ? -1 : ftr(t, 12, 1.4, 5), B = X(W, T(0, .02, 0, 0, sp >= 0 ? ease(sp) * TAU : 0, w * .05)); PS(B, peB, null, g); for (const s of [-1, 1]) PS(W, peF, T(s * .23, Math.max(0, s * w) * .05, .16, 0, s * .22, 0), g); const L = Math.sin(t * 3.1) * .1; PS(B, peW, T(-.6, 1.3, .0, 0, 0, -.35 - Math.abs(L) * 1.6 - (sp >= 0 ? .7 : 0)), g); PS(B, peW, T(.58, 1.3, .04, o.baby ? 0 : -1.15, 0, .3 + (o.baby ? Math.abs(L) * 1.6 : 0)), g); if (!o.baby) E.draw(peCone, X(B, T(.7, 1.2, .92, .1, 0, -.08)), HI);
+  const H_ = X(B, T(0, 1.9, .03, Math.sin(t * 1.5) * .05, lookY(o, W, t, .25), Math.sin(t * .8) * .06, headK(o))); PS(H_, peH, null, g); PS(H_, peJ, T(0, -.13, .36, .18 + chat(o, t, .6), 0, 0), g); LIDS(H_, PEF, t, .15); };
 
-/* ===================== Maple the Moose (Canada): antlers full of leaves ===================== */
-const mooseB = mk(b => {
-  const C = '#6e4529', D = '#4a2c18';
-  EL(b, 0, 1.75, -.05, .55, .6, .85, C, 6); EL(b, 0, 2.0, .45, .5, .55, .45, D, 6);
-  for (const s of [-1, 1]) for (const z of [-.55, .55]) { TUBE(b, [s * .3, 1.5, z], [s * .3, .8, z], .14, .1, C); TUBE(b, [s * .3, .8, z], [s * .3, .12, z], .08, .07, '#c8b08a'); EL(b, s * .3, .07, z + .04, .1, .08, .12, '#2a1a10'); }
-  TUBE(b, [0, 2.0, .75], [0, 2.35, 1.05], .26, .22, D);
-  // red and black lumberjack scarf
-  b.add(G.torus(.3, .09, 0, TAU, 20, 8), T(0, 2.2, .9, Math.PI / 2 - .7), '#e8332a', 6); for (let k = 0; k < 6; k++) b.add(G.rbox(.05, .2, .2, .02), T(Math.cos(k) * .3, 2.2 + Math.sin(k) * .1, .9 + Math.sin(k) * .2, 0, k, 0), '#22222a', 6);
-  b.add(G.rbox(.16, .5, .08, .03), T(.2, 1.95, 1.1, .3, 0, .2), '#e8332a', 6);
-});
-const mooseH = mk(b => {
-  const C = '#6e4529';
-  EL(b, 0, 0, 0, .3, .3, .32, C, 6); TUBE(b, [0, -.05, .2], [0, -.18, .62], .24, .2, C); EL(b, 0, -.2, .66, .22, .2, .18, '#8a5a3a', 6); NOSTR(b, .09, -.14, .82, .03);
-  EL(b, 0, -.42, .15, .07, .16, .07, C, 6);                         // dewlap
-  EYES(b, .16, .1, .2, .075, '#3a2010');
-  for (const s of [-1, 1]) { EL(b, s * .26, .14, -.12, .06, .13, .05, C, 6, 0, 0, s * .8);
-    TUBE(b, [s * .16, .24, -.08], [s * .42, .4, -.1], .06, .055, '#e0cfa8'); EL(b, s * .42, .4, -.1, .07, .07, .07, '#e0cfa8');
-    const m = T(s * .7, .5, -.1, 0, 0, s * .45);     b.add(G.sphere(18, 10), X(m, T(0, 0, 0, 0, 0, 0, .38, .07, .27)), '#e0cfa8', 6);
-    for (let k = 0; k < 5; k++) { const a = -.9 + k * .45, e = [Math.cos(a) * .36 * s, 0, Math.sin(a) * .26]; b.add(G.cyl(.05, 0, .26, 6), X(m, basis(add([e[0] * .9, .04, e[2] * .9], [0, .1, 0]), [e[0] * .4 * s * s, 1, e[2] * .5], [0, 0, 1])), '#e0cfa8', 6); } }
-  // a red maple leaf stuck on the left antler
-  b.add(starGeo(.17, .08, .03), T(-.62, .7, .05, -.4, .3, .5), '#e8332a', 5);
-});
-const leafM2 = mk(b => b.add(starGeo(.12, .06, .02), T(), '#e86a2a', 5));
-CH.canada = { name: 'Maple the Moose', snd: 'moo', height: 3.3,
-  greet: ['Hello, bonjour! I\'m Maple. Welcome to Canada, eh!', 'Hey there! Sorry about the leaves, my antlers catch EVERYTHING. Sorry! Sorry!'],
-  good: ['Awesome, eh!', 'Moose-tastic!', 'Sweet as maple syrup!', 'Correct-o-moose!'], bad: ['Sorry, not quite!', 'Oops! Try again, eh.'],
-  draw(W, t, act) {
-    const shake = act >= 0 ? act : ftr(t, 7, 1.2, 4), sh = shake >= 0 ? Math.sin(shake * 40) * .3 * bump(shake) : 0;
-    const B = X(W, T(0, act >= 0 ? bump(act) * .5 : 0, 0, 0, Math.sin(t * .35) * .15, 0));
-    PS(B, mooseB); PS(B, mooseH, T(0, 2.55, 1.15, Math.sin(t * 1.1) * .06, Math.sin(t * .5) * .2 + sh * .3, sh));
-    if (shake >= 0) for (let k = 0; k < 6; k++) { const p = clamp(shake * 1.3 - k * .08, 0, 1); PS(B, leafM2, T(Math.sin(k * 2.2) * (.4 + p * .8), 3.1 - p * 3, 1 + Math.cos(k * 1.7) * p * .6, p * 6 + k, p * 4, 0), { noShadow: true }); }
-  } };
+/* ===================== France: Coco the chicken, with a beret and a baguette ===================== */
+const BAGU = (b, M, l = 1.5) => { b.add(G.lathe([[0, -.5], [.05, -.48], [.1, -.38], [.115, 0], [.1, .38], [.05, .48], [0, .5]], 14), X(M, T(0, 0, 0, 0, 0, 0, 1, l, 1)), '#d8913a', MT.dough); for (let k = 0; k < 6; k++) b.add(G.box(.13, .025, .05), X(M, T(0, (k - 2.5) * .13 * l, .1, 0, 0, .6)), '#f6d89a', MT.dough); };
+const coB = sk('coB', 0, b => { SCARF(b, 'coB', [0, 1.72, .28], [0, 1, .1], .075, '#e2362c', 0, .1, .3, 22); for (let k = 0; k < 6; k++) { const y = .78 + k * .15, f = FIT('coB', (u, v) => { const a = v * TAU + Math.PI; return [[0, y + u * .065, .06], [Math.sin(a), 0, Math.cos(a)], 0]; }, 2, 40, .004, .012, 0); b.add(f, T(), '#2a4f9a', MT.cloth); } }, MT.plum), coW = sk('coW', 0, null, MT.plum), coF = mk(b => FEET(b, .5, '#ffb52a', .055, .28, '#c8801a')), coBag = mk(b => BAGU(b, T(0, 0, 0, 0, 0, 0, 1.15))), COF = { e: EYEAT('coH', .06, .03, .66, .1, .14, .36), lid: '#f0dcc8' };
+const coH = sk('coH', 0, b => { EYE3(b, ...COF.e, '#c85a1a'); CONE(b, [0, -.0, .28], [0, -.05, .54], .09, '#ffb52a', MT.gloss, 12); for (const s of [-1, 1]) EL(b, s * .055, -.22, .34, .055, .1, .05, '#e2362c', MT.candy); for (const [z, y, r] of [[.2, .4, .09], [.06, .46, .1]]) EL(b, 0, y, z, .05, r, r, '#e2362c', MT.candy); const Q = T(.07, .33, -.08, -.32, 0, -.3); b.add(G.lathe([[0, .02], [.26, .02], [.38, .08], [.37, .15], [.22, .2], [0, .21]], 28), X(Q, T()), '#2a4f9a', MT.cloth); b.add(G.torus(.25, .03, 0, TAU, 24, 6), X(Q, T(0, .02, 0, Math.PI / 2)), '#1c3a78', MT.cloth); TUBE(b, M4.pt(Q, [0, .2, 0]).slice(0, 3), M4.pt(Q, [.02, .29, 0]).slice(0, 3), .025, .018, '#2a4f9a', MT.cloth, 7); BLUSH(b, .22, -.08, .26, .05); }, MT.plum), coJ = mk(b => CONE(b, [0, 0, 0], [0, -.02, .19], .065, '#e89a1a', MT.gloss, 10));
+FRD.france = (W, t, o) => { const g = { ...HI, one: ++DGR }, cr = ftr(t, 10, 1.6, 4), k = cr >= 0 ? Math.sin(cr * Math.PI) : 0, B = X(W, T(0, 0, 0, -k * .12, 0, Math.sin(t * 1.5) * .03)); PS(B, coB, null, g); for (const s of [-1, 1]) { PS(B, coW, T(s * .52, 1.3, .02, 0, 0, s * (.14 + k * .9 * Math.abs(Math.sin(t * 15)) + (s > 0 && !o.baby ? .18 : 0))), g); PS(W, coF, T(s * .2, 0, .04, 0, s * .16, 0), g); } if (!o.baby) E.draw(coBag, X(B, T(.72, 1.02, .22, 1.15, .1, 0)), HI);
+  const pc = Math.max(0, Math.sin(t * 3.2)) * .06, H_ = X(B, T(0, 2.12, .32 + pc, -k * .35 + Math.sin(t * 1.3) * .04, lookY(o, W, t, .3), Math.sin(t * .9) * .08, headK(o))); PS(H_, coH, null, g); PS(H_, coJ, T(0, -.05, .28, .22 + chat(o, t, .7) + k * .5, 0, 0), g); LIDS(H_, COF, t, .35, k * .8); };
 
-/* ===================== Ace the Eagle (USA): sunglasses and superhero poses ===================== */
-const eagB = mk(b => {
-  EL(b, 0, 1.0, 0, .48, .58, .48, '#5a3a24', 6, -.15); EL(b, 0, 1.0, .18, .34, .42, .3, '#6a4630', 6);
-  for (const s of [-1, 1]) { TUBE(b, [s * .16, .55, .05], [s * .17, .12, .12], .08, .06, '#ffcf3a'); for (const a of [-.5, 0, .5]) CONE(b, [s * .17, .07, .14], [s * .17 + Math.sin(a) * .2, .02, .14 + Math.cos(a) * .2], .035, '#3a3a3a'); }
-  EL(b, 0, .78, -.58, .28, .07, .3, '#ffffff', 6, .5);
-});
-const eagH = mk(b => { EL(b, 0, 0, 0, .3, .3, .3, '#ffffff', 6); EL(b, 0, -.2, .05, .3, .14, .28, '#ffffff', 6);
-  b.add(G.torus(.13, .08, 0, Math.PI * .75, 12, 8), T(0, -.02, .32, 0, Math.PI / 2, Math.PI * .1, 1, 1, .8), '#ffcf3a', 5); CONE(b, [0, .04, .25], [0, -.02, .45], .1, '#ffcf3a');
-  b.add(G.rbox(.5, .14, .06, .06), T(0, .08, .26), '#22223a', 5); b.add(G.rbox(.54, .03, .04, .01), T(0, .15, .27), '#c9a33a', 5);
-  EL(b, 0, .18, .16, .25, .05, .12, '#ffffff', 6, -.4); });
-const eagWing = mk(b => { EL(b, 0, -.35, 0, .1, .42, .32, '#4a2c18', 6); for (let k = 0; k < 5; k++) EL(b, 0, -.75 - k * .02, -.2 + k * .1, .05, .18, .08, '#3a2214', 6); });
-CH.usa = { name: 'Ace the Eagle', snd: 'squawk',
-  greet: ['Howdy! I\'m Ace. Super-eagle of the USA! *strikes a pose*', 'Hello there! These sunglasses? They make me fly 10% faster.'],
-  good: ['Awesome!', 'Soaring high!', 'Totally right!', 'Eagle-eyed!'], bad: ['Whoops, not quite!', 'Try again, buddy!'],
-  draw(W, t, act) {
-    const pose = act >= 0 ? act : ftr(t, 6, 1.6, 2), p = bump(pose);
-    const B = X(W, T(0, act >= 0 ? bump(act) * 2 : 0, 0, act >= 0 ? -TAU * ease(act) : 0, Math.sin(t * .5) * .2, 0));
-    PS(B, eagB); PS(B, eagH, T(0, 1.68 + p * .1, .1, -p * .3, Math.sin(t * .8) * .3 * (1 - p), 0));
-    for (const s of [-1, 1]) PS(B, eagWing, T(s * .45, 1.4, -.05, 0, 0, s * (.25 + p * 2.0 + (act >= 0 ? Math.sin(t * 30) * .3 : 0))));
-  } };
+/* ===================== Italy: Pippo the hedgehog, the spikiest pizza chef ===================== */
+const SPIKES = (b, name, c, n, f, l, r) => { for (let k = 0; k < n; k++) { const u = 1 - 2 * (k + .5) / n, a = k * 2.39996, q = Math.sqrt(1 - u * u), d = [Math.cos(a) * q, u, Math.sin(a) * q]; if (!f(d)) continue; const h = SKINAT(name, c, d); if (!h) continue; const e = V.norm([h.n[0], h.n[1] + .12, h.n[2] - .45]), p0 = V.mad(h.p, h.n, -.02); CONE(b, p0, V.mad(p0, e, l * (.85 + (k % 3) * .12)), r, k % 4 ? '#6a4526' : '#8f683e', MT.soft, 5); CONE(b, V.mad(p0, e, l * .62), V.mad(p0, e, l * (.88 + (k % 3) * .12)), r * .42, '#f6e2bf', MT.soft, 5); } };
+const ppB = sk('ppB', 0, b => { SPIKES(b, 'ppB', [0, .95, -.12], 170, d => d[2] < .12 && d[1] > -.72, .27, .07); const ap = FIT('ppB', (u, v) => { const a = (v - .5) * lerp(1.1, 1.9, u); return [[0, lerp(1.32, .52, u), .06], [Math.sin(a), -.06, Math.cos(a)], .01]; }, 9, 14, .03, .03); b.add(ap, T(), '#ffffff', MT.cloth); const q = u => Array.from({ length: 15 }, (_, k) => ap.at(u, k / 14)); PIPE(b, q(1), .03, '#d0322a', MT.cloth, 6); PIPE(b, q(.93), .022, '#2f9a4a', MT.cloth, 6); }), ppA = pair('ppA'), PPF = { e: EYEAT('ppH', .1, .06, .5, .1, .135, .38), lid: '#e0b888' };
+const ppH = sk('ppH', 0, b => { EYE3(b, ...PPF.e, '#4a2a14'); SPIKES(b, 'ppH', [0, .12, -.1], 130, d => d[2] < .16 && d[1] > -.62 && d[1] < .72, .24, .062); EL(b, 0, .0, .68, .085, .07, .07, '#2a1c1c', MT.gloss); BLUSH(b, .27, -.1, .34, .06); for (const s of [-1, 1]) PIPE(b, [[0, -.12, .56], [s * .1, -.13, .57], [s * .2, -.08, .5], [s * .25, .0, .46], [s * .2, .04, .48]], u => .042 * (1 - u * .7), '#2a1c1c', MT.hair, 6); b.add(G.cyl(.27, .25, .22, 24), T(0, .56, -.02, -.06), '#ffffff', MT.cloth); for (let k = 0; k < 7; k++) { const a = k / 7 * TAU; EL(b, Math.cos(a) * .19, .74, Math.sin(a) * .19 - .03, .17, .14, .17, '#ffffff', MT.cloth); } EL(b, 0, .82, -.03, .2, .13, .2, '#ffffff', MT.cloth); }), pizDough = mk(b => { b.add(G.lathe([[0, 0], [.5, .01], [.6, .05], [.66, .1], [.6, .14], [.52, .09], [0, .05]], 34), T(), '#f7e0b0', MT.dough); });
+FRD.italy = (W, t, o) => { const g = { ...HI, one: ++DGR }, B = X(W, T(0, 0, 0, 0, 0, Math.sin(t * 2.1) * .03)); PS(B, ppB, null, g); const c = t * .55 % 1, up = c < .62 ? Math.sin(c / .62 * Math.PI) : 0, ar = c < .1 || c > .62 ? 1 : .72; both(B, ppA, [.52, 1.12, .1, o.baby ? -.2 : -1.75 * ar, -.2, .3], g); if (!o.baby) E.draw(pizDough, X(B, T(0, 2.62 + up * 1.15, .5, Math.sin(t * 5) * .06, t * 7, 0, 1 + up * .25, 1, 1 + up * .25)), HI);
+  const H_ = X(B, T(0, 1.52, .1, -.12 - up * .22 * (o.baby ? 0 : 1) + Math.sin(t * 1.7) * .03, lookY(o, W, t, .14), 0, headK(o))); PS(H_, ppH, null, g); LIDS(H_, PPF, t, .7); };
 
-/* ===================== Axel the Axolotl (Mexico): maracas in a sombrero ===================== */
-const axB = mk(b => { const C = '#ffb6cc';
-  EL(b, 0, .42, -.15, .36, .3, .55, C, 5); TUBE(b, [0, .45, -.6], [0, .5, -1.2], .2, .02, C, 5); EL(b, 0, .5, -.85, .03, .22, .35, '#ff9ab8', 5);
-  for (const s of [-1, 1]) for (const z of [.1, -.45]) { TUBE(b, [s * .3, .35, z], [s * .45, .08, z + .08], .08, .06, C, 5); for (const a of [-.4, 0, .4]) EL(b, s * .45 + Math.sin(a) * .08, .05, z + .14 + Math.cos(a) * .04, .035, .025, .05, C, 5); } });
-const axH = mk(b => { const C = '#ffb6cc';
-  EL(b, 0, 0, 0, .44, .32, .36, C, 5); EYES(b, .24, .1, .22, .08); b.add(G.torus(.2, .025, Math.PI * 1.15, Math.PI * 1.85, 14, 6), T(0, -.04, .34), '#c84a6a', 6); BLUSH(b, .3, -.06, .28);
-  for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const a = -.6 + k * .6, base = [s * .38, .12 + k * -.02, -.05]; const tip = [s * (.72 + Math.cos(a) * .05), .12 + Math.sin(a) * .35, -.12]; TUBE(b, base, tip, .05, .02, '#ff5f8a', 5); for (let j = 1; j < 4; j++) EL(b, ...mix3(base, tip, j / 4), .05, .05, .05, '#ff7fa2', 3); }
-  // sombrero
-  b.add(G.cyl(.62, .62, .05, 28), T(0, .3, 0), '#f2c84a', 8); b.add(G.cyl(.26, .2, .32, 20), T(0, .46, 0), '#f2c84a', 8); b.add(G.torus(.62, .04, 0, TAU, 28, 6), T(0, .31, 0, Math.PI / 2), '#e8332a', 5); b.add(G.torus(.25, .04, 0, TAU, 20, 6), T(0, .36, 0, Math.PI / 2), '#2fbf4a', 5); });
-const maracaShakeM = mk(b => { b.add(G.cyl(.025, .025, .3, 6), T(0, .15, 0), '#8a5a2a', 6); EL(b, 0, .38, 0, .11, .14, .11, '#e8332a', 5); EL(b, 0, .38, 0, .115, .03, .115, '#ffd21f', 5); });
-CH.mexico = { name: 'Axel the Axolotl', snd: 'blub',
-  greet: ['¡Hola! I\'m Axel the axolotl. I always smile! *shake shake*', '¡Hola, amigo! Welcome to Mexico! Can you dance? I can! *maracas*'],
-  good: ['¡Muy bien!', '¡Fantástico!', 'Smile-tastic!', '¡Olé!'], bad: ['Oops, not quite. Smile and try again!', '¡Casi! Almost!'],
-  draw(W, t, act) {
-    const dance = Math.sin(t * 6), sp = act >= 0 ? TAU * ease(act) : 0;
-    const B = X(W, T(dance * .05, Math.abs(dance) * .05 + (act >= 0 ? bump(act) * .5 : 0), 0, 0, sp + Math.sin(t * .7) * .25, dance * .05));
-    PS(B, axB); PS(B, axH, T(0, .8, .45, Math.sin(t * 3) * .06, 0, dance * .1));
-    for (const s of [-1, 1]) PS(B, maracaShakeM, T(s * .45, .65, .45, -.3 + Math.sin(t * 12 + s) * .35, 0, s * .4));
-  } };
+/* ===================== Kenya: Twiga the giraffe, with a very long tongue ===================== */
+const twB = sk('twB', 1, b => { const C = ['#e2362c', '#ffffff', '#1f8fd0', '#ffd21f', '#2f9a5a', '#ff7f2a']; for (let k = 0; k < 6; k++) { const y = 2.62 + k * .085, z = .74 + k * .013, N = NECK('twB', [0, y, z], [0, 1, .16], 20, .035); LOOP(b, N, .045, C[k], MT.gloss, 7); } for (let k = 0; k < 9; k++) { const a = (k - 4) * .22, h = SKINAT('twB', [0, 2.54, .72], fwd(a, -.12)); if (h) EL(b, h.p[0] * 1.06, h.p[1] - .04, h.p[2] + .05, .045, .055, .03, C[k % 6], MT.gloss); } for (let k = 0; k < 12; k++) { const u = k / 11, y = lerp(2.0, 3.86, u), h = SKINAT('twB', [0, y, lerp(.5, .88, Math.min(1, u * 1.25))], [0, .1, -1]); if (h) EL(b, 0, h.p[1], h.p[2], .045, .12, .08, '#a8622a', MT.fur, -.4); } PIPE(b, [[0, 1.85, -.95], [0, 1.6, -1.18], [.03, 1.1, -1.24]], u => .055 - u * .025, '#ffe0a0', MT.skin, 7); EL(b, .03, .96, -1.24, .075, .17, .075, '#6a4426', MT.fur); }), twL = sk('twL', 1), TWF = { e: EYEAT('twH', .1, .05, .74, .26, .14, .34), lid: '#f0cc88' };
+const twH = sk('twH', 0, b => { EYE3(b, ...TWF.e, '#5a3314'); LASH(b, TWF); BLUSH(b, .22, -.06, .38, .055); SMILE(b, -.12, .73, .1, '#8a5030', .014, .2); }), twT = mk(b => { b.add(G.warp(G.capsule(.055, .5), (x, y, z) => [x, y, z * .5]), T(0, -.28, 0), '#a878c8', MT.gloss); }), twJ = mk(b => EL(b, 0, 0, .1, .14, .07, .2, '#fff2d0', MT.skin));
+FRD.kenya = (W, t, o) => { const g = { ...HI, one: ++DGR }, ln = ftr(t, 10, 2.4, 3), k = ln >= 0 ? Math.sin(ln * Math.PI) : 0, B = X(W, T(0, 0, 0)); PS(B, twB, null, g); legs4(W, twL, .3, -.68, .28, .42, 1.57, o, g, .34);
+  const H_ = X(B, T(0, 3.94, .96, .1 + Math.sin(t * 1.1) * .06, lookY(o, W, t, .3) + k * .1, Math.sin(t * .7) * .06, headK(o) * 1.12)); PS(H_, twH, null, g); PS(H_, twJ, T(0, -.24, .46, .06 + chat(o, t, .4) + k * .3, 0, 0), g); if (k > .02) PS(H_, twT, T(.04, -.17, .7, -2.6 * k + .4, .9 * k, 0, 1, .3 + k * 1.1, 1), g); LIDS(H_, TWF, t, .25); };
 
-/* ===================== Kiki the Hummingbird (Colombia): never sits still ===================== */
-const humB = mk(b => { EL(b, 0, 0, 0, .2, .22, .34, '#1fc89a', 5, -.4); EL(b, 0, -.04, .16, .15, .14, .12, '#e8233a', 5); EL(b, 0, -.2, -.36, .08, .03, .22, '#178a6a', 5, .6); });
-const humH = mk(b => { EL(b, 0, 0, 0, .14, .14, .14, '#1fc89a', 5); EYES(b, .07, .03, .1, .05); TUBE(b, [0, -.02, .12], [0, -.06, .52], .02, .008, '#2a2a2a', 5); });
-const humWing = mk(b => EL(b, .3, 0, 0, .3, .02, .1, '#bff7e8', 5));
-const flowerM = mk(b => { b.add(G.cyl(.04, .04, 1.4, 6), T(0, .7, 0), '#3a9a3a', 6); for (let k = 0; k < 5; k++) EL(b, Math.cos(k * 1.26) * .15, 1.45, Math.sin(k * 1.26) * .15, .12, .04, .12, '#ff5fa8', 6); EL(b, 0, 1.47, 0, .07, .07, .07, '#ffd21f', 5); });
-CH.colombia = { name: 'Kiki the Hummingbird', snd: 'squeak', height: 2.5,
-  greet: ['¡Hola! I\'m Kiki! Bzzzz! Colombia has more kinds of birds than anywhere!', '¡Hola! Bzz! Sorry, can\'t stop! My wings flap 50 times a SECOND!'],
-  good: ['¡Chévere!', 'Bzz-tastic!', 'Super fast and super right!', '¡Excelente!'], bad: ['Bzz! Not quite.', 'Try again! Zoom zoom!'],
-  draw(W, t, act) {
-    PS(W, flowerM, T(.9, 0, .2));
-    const sip = ftr(t, 5, 1.6), dart = Math.sin(t * 2.3) * .35, loop = act >= 0 ? act : -1;
-    let M = sip >= 0 ? T(lerp(dart, .55, bump(sip)), 1.55 + Math.sin(t * 9) * .03, lerp(0, .2, bump(sip)), 0, lerp(0, 1.4, bump(sip)), 0) : T(dart, 1.6 + Math.sin(t * 1.7) * .2, Math.cos(t * 1.9) * .2, 0, Math.cos(t * 2.3) * .5, 0);
-    if (loop >= 0) M = X(M, X(T(0, .8, 0, -TAU * loop), T(0, -.8, 0)));
-    const B = X(W, M); PS(B, humB); PS(B, humH, T(0, .2, .2, .2, 0, 0));
-    for (const s of [-1, 1]) PS(B, humWing, T(s * .12, .1, 0, 0, s > 0 ? 0 : Math.PI, Math.sin(t * 70) * .9), { ...OL, alpha: .55 });
-  } };
+/* ===================== India: Tara the elephant, who never forgets ===================== */
+const taB = sk('taB', 9, b => { const f = FIT('taB', (u, v) => { const a = (v - .5) * 2 * 1.62; return [[0, 1.42, lerp(.34, -1.02, u)], [Math.sin(a), Math.cos(a), 0], 0]; }, 12, 28, .04, .04); b.add(f, T(), '#e0307a', MT.mosaic, { x: 3 }); for (const u of [0, 1]) PIPE(b, Array.from({ length: 29 }, (_, k) => f.at(u, k / 28)), .045, '#ffc83a', MT.metal, 7); for (const v of [0, 1]) { PIPE(b, Array.from({ length: 13 }, (_, k) => f.at(k / 12, v)), .045, '#ffc83a', MT.metal, 7); for (let k = 0; k < 10; k++) { const p = f.at(k / 9, v); EL(b, p[0], p[1] - .07, p[2], .055, .055, .055, k % 2 ? '#ffffff' : '#ff7f2a', MT.gloss); CONE(b, [p[0], p[1] - .3, p[2]], [p[0], p[1] - .1, p[2]], .055, k % 2 ? '#1f8fd0' : '#ffc83a', MT.cloth, 7); } } PIPE(b, [[0, 1.6, -1.25], [0, 1.3, -1.42], [.04, .95, -1.44]], u => .06 - u * .03, '#93a9c6', MT.skin, 7); EL(b, .04, .87, -1.44, .06, .12, .06, '#4a5a78', MT.fur); }), taL = sk('taL', 9, b => b.add(G.torus(.32, .045, 0, TAU, 26, 7), T(0, -.72, .02, Math.PI / 2), '#ffc83a', MT.metal)), taE = pair('taE', 0), TAF = { e: EYEAT('taH', .1, .12, .62, .02, .155, .34), lid: '#839ab8' };
+const taH = sk('taH', 9, b => { EYE3(b, ...TAF.e, '#5a3a1a'); LASH(b, TAF); BLUSH(b, .42, -.16, .38, .075); for (const s of [-1, 1]) PIPE(b, [[s * .26, -.34, .42], [s * .3, -.44, .6], [s * .29, -.38, .76]], u => .07 - u * .05, '#fffaf0', MT.gloss, 9); const q = (y, a) => { const h = SKINAT('taH', [0, .1, 0], fwd(a, y)); return h ? V.mad(h.p, h.n, .025) : [0, 0, 0]; }, L = []; for (let k = 0; k < 17; k++) { const a = (k / 16 - .5) * 2.3; L.push(q(.78 - Math.cos(a * 1.3) * .22, a)); } PIPE(b, L, .035, '#ffc83a', MT.metal, 7); L.forEach((p, k) => { if (k % 2) EL(b, p[0], p[1] - .05, p[2] + .02, .038, .05, .03, k % 4 === 1 ? '#e0307a' : '#ffffff', MT.gloss); }); for (const [y, r, c] of [[.62, .13, '#ffc83a'], [.62, .095, '#e0307a'], [.62, .05, '#38d6ff']]) { const h = SKINAT('taH', [0, .1, 0], fwd(0, y)); b.add(G.puck(r, .05, .02, 20), X(basis(V.mad(h.p, h.n, .02 + (.13 - r) * .35), h.n), T()), c, r > .1 ? MT.metal : MT.candy); } for (let k = 0; k < 3; k++) { const h = SKINAT('taH', [0, .1, 0], fwd(0, .36 - k * .13)); EL(b, h.p[0], h.p[1], h.p[2] + .02, .045 - k * .008, .06 - k * .01, .02, k % 2 ? '#ffffff' : '#ff7f2a', MT.gloss); } }), taR = sk('taR', 9);
+FRD.india = (W, t, o) => { const g = { ...HI, one: ++DGR }, sp = ftr(t, 11, 2.2, 4), k = sp >= 0 ? Math.sin(Math.min(1, sp * 1.6) * Math.PI / 2) * (sp > .8 ? (1 - sp) * 5 : 1) : 0, B = X(W, T(0, bobW(o) + Math.abs(Math.sin(t * 1.3)) * .02, 0)); PS(B, taB, null, g); legs4(W, taL, .46, -.86, .44, .44, 1.04, o, g, .32);
+  const H_ = X(B, T(0, 1.98, .98, -k * .12 + Math.sin(t * 1.1) * .04, lookY(o, W, t, .16), 0, headK(o) * 1.05)); PS(H_, taH, null, g); both(H_, taE, [.46, .2, -.1, 0, Math.sin(t * 2.3) * -.16 - .3 - k * .3, 0], g); PS(H_, taR, T(0, -.12, .48, -k * 1.75 + Math.sin(t * 1.4) * .06, Math.sin(t * .8) * .16 * (1 - k), 0, 1, 1 + chat(o, t, .12), 1), g); LIDS(H_, TAF, t, .45);
+  if (k > .85 && Math.random() < .8) { const M = X(H_, T(0, -.12, .48, -k * 1.75, 0, 0)), p = M4.pt(M, [0, -1.0, 1.0]); for (let j = 0; j < 3; j++) PT.add({ p: p.slice(0, 3), v: [M[8] * 2 + rr(-1.4, 1.4), 5.4 + rr(-.6, .8), M[10] * 2 + rr(-1.4, 1.4)], k: 1, c: [.7, .9, 1], a: .75, s0: .08, s1: .05, life: 1, gr: 9 }); } };
 
-/* ===================== Lola the Llama (Peru): poncho, woolly hat... and a sneaky spit ===================== */
-const llB = mk(b => { const C = '#fbf4e8', F = '#efe4d0';
-  EL(b, 0, 1.4, 0, .45, .48, .7, C, 3); for (let k = 0; k < 10; k++) EL(b, Math.sin(k * 2) * .35, 1.6 + Math.cos(k * 1.3) * .2, -.5 + k * .11, .18, .18, .18, F, 3);
-  for (const s of [-1, 1]) for (const z of [-.45, .45]) { TUBE(b, [s * .23, 1.2, z], [s * .23, .12, z], .11, .07, C, 3); EL(b, s * .23, .07, z + .04, .08, .07, .11, '#5a4a3a'); }
-  TUBE(b, [0, 1.6, .55], [0, 2.75, .7], .2, .16, C, 3); EL(b, 0, 1.45, -.72, .12, .15, .12, C, 3);
-  // poncho in the colours of the Andes
-  b.add(G.rbox(1.0, .12, 1.0, .05), T(0, 1.9, -.05), '#e8332a', 6); ['#ffd21f', '#38b6ff', '#4fdc6a', '#ff5fa8'].forEach((c, k) => { for (const s of [-1, 1]) b.add(G.rbox(.04, .5, .96, .02), T(s * (.5 + k * .005), 1.6 - k * .02, -.05), c, 6); });
-  for (const s of [-1, 1]) for (let k = 0; k < 5; k++) EL(b, s * .52, 1.3, -.4 + k * .2, .03, .06, .03, '#ffd21f', 5); });
-const llH = mk(b => { const C = '#fbf4e8';
-  EL(b, 0, 0, 0, .22, .24, .26, C, 3); EL(b, 0, -.08, .24, .15, .14, .17, '#f2e6d4', 6); NOSTR(b, .05, -.04, .4, .02); b.add(G.rbox(.03, .07, .02, .01), T(0, -.14, .4), '#8a6a5a', 6);
-  EYES(b, .12, .06, .16, .075, '#3a2a2a', '#f2e6d4');
-  for (const s of [-1, 1]) { TUBE(b, [s * .12, .2, -.06], [s * .2, .5, -.08], .06, .03, C, 3); EL(b, s * .2, .56, -.08, .04, .06, .04, '#ff5fa8', 5); }
-  // chullo hat with ear flaps and a pompom
-  b.add(G.lathe([[.27, 0], [.25, .14], [.15, .26], [0, .32]], 18), T(0, .12, -.02), '#38b6ff', 6); b.add(G.torus(.26, .03, 0, TAU, 18, 5), T(0, .16, -.02, Math.PI / 2), '#ffd21f', 5);
-  for (const s of [-1, 1]) { b.add(G.rbox(.04, .24, .12, .03), T(s * .25, .02, -.02), '#e8332a', 6); TUBE(b, [s * .25, -.1, -.02], [s * .25, -.32, 0], .015, .015, '#ffd21f', 5); EL(b, s * .25, -.34, 0, .04, .04, .04, '#ffd21f', 3); }
-  EL(b, 0, .46, -.02, .07, .07, .07, '#ff5fa8', 3); });
-CH.peru = { name: 'Lola the Llama', snd: 'hic', height: 3.2,
-  greet: ['¡Hola! Allillanchu! I\'m Lola the llama. Welcome to the mountains of Peru!', 'Hello! Don\'t make me laugh... when llamas laugh, we SPIT! Pfft! Oops.'],
-  good: ['Llama-zing!', '¡Excelente!', 'No pro-blama!', 'Fluff-tastic!'], bad: ['Not quite, llama think...', 'Try again!'],
-  draw(W, t, act) {
-    const spit = ftr(t, 8, 1.4, 5), sp = bump(spit), hop = act >= 0 ? bump(act) * 1.2 : 0;
-    const B = X(W, T(0, hop, 0, 0, Math.sin(t * .4) * .15, 0));
-    PS(B, llB); PS(B, llH, T(0, 2.92, .72, spit >= 0 ? (spit < .4 ? -.4 * spit / .4 : .3 * (1 - spit)) : Math.sin(t * 1.2) * .06, Math.sin(t * .6) * .3 * (1 - sp), 0));
-    if (spit >= .4) { const p = (spit - .4) / .6; PS(B, dropM2, T(0, 2.86 + Math.sin(Math.PI * p) * .6 - p * 1.2, 1.15 + p * 2.2, 0, 0, 0, .08), { noShadow: true }); }
-  } };
+/* ===================== China: Bao the panda, who falls asleep all the time ===================== */
+const BAMB = (b, l = 1.5) => { for (let k = 0; k < 5; k++) { b.add(G.cyl(.06, .06, l / 5 - .02, 10), T(0, (k - 2) * l / 5, 0), k % 2 ? '#7ac84a' : '#68b83e', MT.gloss); b.add(G.torus(.062, .014, 0, TAU, 12, 5), T(0, (k - 1.5) * l / 5, 0, Math.PI / 2), '#a8e070', MT.gloss); } for (const [y, a] of [[.72, .3], [.72, 2.4], [.45, 4.2], [.72, 1.4], [.2, 5.4]]) b.add(petal2, T(0, y * l / 1.5, 0, 0, a, .5, .42, .5, .26), '#4fae3f', MT.leaf); };
+const baB = sk('baB', 0, b => { LOOP(b, NECK('baB', [0, 1.4, 0], [0, 1, .04], 26, .02), .05, '#e2362c', MT.cloth); const h = SKINAT('baB', [0, 1.34, 0], [0, -.1, 1]); EL(b, 0, h.p[1] - .06, h.p[2] + .08, .12, .12, .1, '#ffc83a', MT.metal); b.add(G.box(.15, .02, .03), T(0, h.p[1] - .1, h.p[2] + .17), '#8a5a1a', MT.metal); }, MT.fur), baA = pair('baA', 0, null, MT.fur), baBam = mk(b => BAMB(b)), BAF = { e: EYEAT('baH', .06, .06, .44, .0, .125, .42), lid: '#343a4c' };
+const baH = sk('baH', 0, b => { EYE3(b, ...BAF.e, '#5a3a1a'); EL(b, 0, -.02, .55, .085, .06, .05, '#23262f', MT.gloss); SMILE(b, -.08, .535, .08, '#3a2a2a', .015, .2); BLUSH(b, .42, -.14, .36, .08); b.add(petal2, T(.0, .6, .0, 0, .8, .5, .5, .5, .4), '#5fc03e', MT.leaf); b.add(petal2, T(.0, .6, .0, 0, 3.6, .7, .42, .5, .36), '#4fae3f', MT.leaf); }, MT.fur);
+FRD.china = (W, t, o) => { const g = { ...HI, one: ++DGR }, z = o.baby || o.awake || o.talk ? 0 : sst(.2, .6, Math.sin(t * .42)), mu = !z ? Math.sin(t * 6) * .03 : 0, B = X(W, T(0, 0, 0, z * .05, 0, Math.sin(t * .8) * .04, 1, 1 + Math.sin(t * 1.6) * .012, 1)); PS(B, baB, null, g); side(B, baA, 1, [.5, 1.16, .16, -.42 + z * .3, -.5, .12], g); side(B, baA, -1, [.5, 1.16, .16, .1, -.5, .12], g); if (!o.baby) E.draw(baBam, X(B, T(.3, 1.12 - z * .1, .72, .25, .3, -.72 - z * .3)), HI);
+  const H_ = X(B, T(0, 1.74, .06, z * .42 + mu + Math.sin(t * .9) * .03, lookY(o, W, t, .14) * (1 - z), z * .2, headK(o))); PS(H_, baH, null, g); LIDS(H_, { ...BAF, up: -.8 }, t, .5, Math.max(z, .18 + chat(o, t, .2))); if (z > .7) for (let k = 0; k < 3; k++) { const u = (t * .35 + k / 3) % 1; E.draw(zM, X(H_, T(.5 + u * .6 + Math.sin(u * 7) * .1, .6 + u * 1.3, .2, 0, Math.sin(t + k) * .3, .1, .5 + u * .9)), { noSh: true, alpha: u > .75 ? (1 - u) * 4 : 1 }); } };
 
-/* ===================== Tuca the Toucan (Brazil): balances a mango on his beak ===================== */
-const tucB = mk(b => { EL(b, 0, 1.0, 0, .4, .55, .4, '#1e1e26', 6, -.1); EL(b, 0, 1.2, .2, .26, .28, .2, '#ffffff', 6); EL(b, 0, 1.02, .26, .18, .14, .1, '#ffd21f', 6);
-  for (const s of [-1, 1]) { EL(b, s * .36, 1.0, -.05, .12, .36, .3, '#15151c', 6, -.1); TUBE(b, [s * .14, .5, .02], [s * .15, .1, .12], .05, .045, '#38b6ff'); for (const a of [-.5, .5]) CONE(b, [s * .15, .07, .12], [s * .15 + Math.sin(a) * .16, .02, .12 + Math.cos(a) * .16], .03, '#38b6ff'); }
-  EL(b, 0, .66, -.5, .2, .06, .34, '#15151c', 6, .6); EL(b, 0, .72, -.3, .14, .08, .14, '#e8233a', 6); });
-const tucH = mk(b => { EL(b, 0, 0, 0, .27, .28, .28, '#1e1e26', 6); for (const s of [-1, 1]) EL(b, s * .17, .06, .12, .09, .1, .05, '#38b6ff', 6, 0, s * .5, 0); EYES(b, .18, .06, .16, .06, '#3a2a10');
-  b.add(G.lathe([[0, 0], [.2, .04], [.23, .3], [.2, .6], [.13, .85], [.05, 1.0], [0, 1.04]], 18), T(0, -.04, .2, Math.PI / 2 - .12, 0, 0, .8, 1, 1), '#ffb21a', 5);
-  b.add(G.lathe([[0, 0], [.205, .04], [.235, .2], [0, .2]], 18), T(0, -.04, .21, Math.PI / 2 - .12, 0, 0, .81, 1, 1.02), '#7ad03a', 5);
-  b.add(G.lathe([[.21, 0], [.2, .3], [0, .3]], 18), T(0, -.04 - Math.sin(.12) * .45, .2 + .45, Math.PI / 2 - .12, 0, 0, .82, 1, 1.02), '#ff6a1a', 5);
-  CONE(b, [0, -.15, 1.08], [0, -.2, 1.26], .06, '#1e1e26', 5); b.add(G.rbox(.012, .02, .95, .01), T(0, -.1, .7, -.12), '#e8233a', 5); });
-const mangoM = mk(b => { EL(b, 0, 0, 0, .16, .2, .16, '#ffb02e', 5, 0, 0, .4); EL(b, .05, .05, .06, .08, .1, .05, '#e8432a', 5); TUBE(b, [0, .18, 0], [.04, .26, 0], .015, .01, '#5a3a1a', 6); EL(b, .08, .26, 0, .07, .02, .04, '#3a9a3a', 6); });
-CH.brazil = { name: 'Tuca the Toucan', snd: 'squawk',
-  greet: ['Olá! I\'m Tuca! Look at my beak! It\'s bigger than my head! I can balance a mango on it!', 'Olá, amigo! Welcome to the rainforest of Brazil! Watch this trick!'],
-  good: ['Muito bem!', 'Beak-tastic!', 'Que legal!', 'Fantástico!'], bad: ['Ops, not quite!', 'Try again, amigo!'],
-  draw(W, t, act) {
-    const flip = ftr(t, 4, 1.1), fy = bump(flip) * 1.2, wob = Math.sin(t * 2.2) * .08;
-    const B = X(W, T(0, act >= 0 ? bump(act) * 1.8 : 0, 0, act >= 0 ? -TAU * ease(act) : 0, 1.05 + Math.sin(t * .5) * .15, wob * .3));
-    PS(B, tucB); const H = X(B, T(0, 1.6, .2, -.15 - (flip >= 0 ? .4 * bump(flip) : 0) + wob, -.45 + Math.sin(t * .7) * .2, wob)); PS(H, tucH);
-    if (act < 0) PS(H, mangoM, T(0, .36 + fy, .62, 0, flip >= 0 ? TAU * flip * 2 : 0, flip >= 0 ? TAU * flip : 0));
-  } };
+/* ===================== USA: Ace the eagle, much too cool ===================== */
+const acB = sk('acB', 0, b => { const f = FIT('acB', (u, v) => { const a = Math.PI + (v - .5) * lerp(2.5, 1.5, u); return [[0, lerp(1.56, .5, u), .02], [Math.sin(a), 0, Math.cos(a)], .04 + u * .16 + Math.sin(v * 22) * .02 * u]; }, 12, 18, .05, .035); b.add(f, T(), '#e2362c', MT.cloth); for (const v of [.2, .4, .6, .8]) PIPE(b, Array.from({ length: 13 }, (_, k) => f.at(k / 12, v)), .03, '#ffffff', MT.cloth, 5); LOOP(b, NECK('acB', [0, 1.6, .06], [0, 1, .1], 24, .02), .075, '#2a4f9a', MT.cloth); const h = SKINAT('acB', [0, 1.55, .05], [0, 0, 1]); b.add(starGeo(.13, .058, .05), T(0, h.p[1], h.p[2] + .08, -.1), '#ffd21f', MT.metal); }, MT.plum), acW = pair('acW', 0, null, MT.plum), acF = mk(b => FEET(b, .3, '#ffb81f', .07, .3, '#3a3230')), ACF = { e: EYEAT('acH', .06, .04, .55, .08, .13, .34), lid: '#e8e0d4' };
+const acH = sk('acH', 0, b => { EYE3(b, ...ACF.e, '#ffb81f'); GLASSES(b, 'acH', ACF, { col: '#ffc83a', side: .3, back: -.06, k: 1.36, out: .8 }); }, MT.plum), acK = sk('acK', 0, null, MT.gloss), acJ = mk(b => CONE(b, [0, 0, 0], [0, -.03, .24], .085, '#e89a14', MT.gloss, 10)), acLens = mk(b => GLASSES(b, 'acH', ACF, { lens: '#16203a', only: 1, k: 1.36, out: .8 }));
+FRD.usa = (W, t, o) => { const g = { ...HI, one: ++DGR }, ps = ftr(t, 8, 2.6, 2), k = ps >= 0 ? sst(0, .2, ps) * sst(1, .8, ps) : 0, B = X(W, T(0, k * .06, 0, -k * .06, 0, Math.sin(t * 1.4) * .02)); PS(B, acB, null, g); for (const s of [-1, 1]) { side(B, acW, s, [.42, 1.62, .0, 0, 0, .12 + k * 1.75 + (k > .8 ? Math.sin(t * 9) * .05 : 0)], g); PS(W, acF, T(s * .22, 0, .06, 0, s * .18, 0), g); }
+  const H_ = X(B, T(0, 2.0, .1, -k * .12 + Math.sin(t * 1.2) * .04, lookY(o, W, t, .3) * (1 - k), k * .08, headK(o))); PS(H_, acH, null, g); PS(H_, acK, T(0, -.02, .32), g); PS(H_, acJ, T(0, -.13, .31, .12 + chat(o, t, .6), 0, 0), g); LIDS(H_, ACF, t, .3); PS(H_, acLens, null, { alpha: .62, noSh: true }); GLINT(H_, .24, .2, .42, t, 1.2); };
 
-/* ===================== Skip the Kangaroo (Australia): with a baby joey in the pouch ===================== */
-const kanB = mk(b => { const C = '#c98252', L = '#ebc29a';
-  EL(b, 0, 1.05, -.05, .44, .62, .4, C, 6, -.1); EL(b, 0, .95, .22, .3, .42, .16, L, 6);
-  EL(b, 0, .72, .28, .3, .2, .12, '#d89a6a', 6);                       // pouch
-  for (const s of [-1, 1]) { EL(b, s * .3, .42, -.08, .2, .34, .32, C, 6); TUBE(b, [s * .3, .15, -.1], [s * .3, .06, .55], .09, .07, '#a86a3a'); EL(b, s * .3, .05, .55, .09, .05, .12, '#7a4a2a'); }
-  TUBE(b, [0, .55, -.35], [0, .08, -1.25], .2, .05, C);
-});
-const kanH = mk(b => { const C = '#c98252';
-  EL(b, 0, 0, 0, .24, .25, .26, C, 6); TUBE(b, [0, -.05, .14], [0, -.1, .42], .15, .1, C); EL(b, 0, -.1, .43, .06, .05, .05, '#2a1a1a', 5);
-  EYES(b, .12, .07, .16, .08, '#3a2010'); BLUSH(b, .17, -.06, .2, .05);
-  for (const s of [-1, 1]) { TUBE(b, [s * .12, .18, -.05], [s * .22, .62, -.12], .08, .03, C); EL(b, s * .18, .42, -.06, .03, .14, .02, '#ffb0a0', 6, 0, 0, s * -.2); } });
-const kanArm = mk(b => { TUBE(b, [0, 0, 0], [0, -.25, .2], .07, .05, '#c98252'); EL(b, 0, -.27, .22, .08, .07, .08, '#e8332a'); });          // boxing gloves!
-const joeyM = mk(b => { EL(b, 0, 0, 0, .14, .14, .14, '#d8956a', 6); EYES(b, .06, .03, .1, .045, '#3a2010'); for (const s of [-1, 1]) TUBE(b, [s * .06, .1, -.02], [s * .1, .3, -.04], .04, .015, '#d8956a'); EL(b, 0, -.02, .14, .03, .025, .025, '#2a1a1a', 5); });
-CH.australia = { name: 'Skip the Kangaroo', snd: 'boing',
-  greet: ['G\'day, mate! I\'m Skip. I can\'t stop hopping! And this little one is Joey. Say hi, Joey!', 'G\'day! Welcome down under! Want to see my boxing gloves? Pow pow!'],
-  good: ['Ripper!', 'Bonzer, mate!', 'Hop-tastic!', 'Fair dinkum, that\'s right!'], bad: ['Crikey, not quite!', 'Have another go, mate!'],
-  draw(W, t, act) {
-    const hop = act >= 0 ? bump(act) * 2.4 : Math.max(0, Math.sin(t * 2.6)) * .35, peek = ftr(t, 5, 2.2, 1), box = ftr(t, 9, 1.2, 6);
-    const B = X(W, T(0, hop, 0, -hop * .06, Math.sin(t * .5) * .2, 0));
-    PS(B, kanB); PS(B, kanH, T(0, 1.82, .14, Math.sin(t * 2.6) * .05, Math.sin(t * .7) * .3, 0));
-    for (const s of [-1, 1]) { const punch = box >= 0 && (s > 0 ? box < .5 : box >= .5) ? bump((box % .5) * 2) : 0; PS(B, kanArm, T(s * .26, 1.32, .25 + punch * .35, -punch * .9, 0, 0)); }
-    const jy = peek >= 0 ? bump(peek) * .22 : 0; if (jy > .02) PS(B, joeyM, T(0, .72 + jy, .32, 0, Math.sin(t * 3) * .5, 0));
-  } };
+/* ===================== Mexico: Axel the axolotl, always smiling, always dancing ===================== */
+const SOMBR = (b, M, c = '#f0c040', c2 = '#e2362c') => { const a = (g, m, q, s) => b.add(g, X(M, m), q, s); a(G.lathe([[0, .02], [.3, .02], [.62, .05], [.8, .17], [.84, .16], [.66, .01], [.34, -.03], [0, -.03]], 34), T(), c, MT.thatch); a(G.lathe([[.31, 0], [.28, .22], [.18, .42], [.06, .47], [0, .47]], 26), T(), c, MT.thatch); a(G.torus(.31, .035, 0, TAU, 26, 6), T(0, .05, 0, Math.PI / 2), c2, MT.cloth); a(G.torus(.822, .028, 0, TAU, 40, 6), T(0, .165, 0, Math.PI / 2), c2, MT.cloth); for (let k = 0; k < 16; k++) { const q = k / 16 * TAU; a(SPHs, T(Math.cos(q) * .7, .1, Math.sin(q) * .7, 0, 0, 0, .035), ['#2f9a5a', '#ffffff', '#e2362c', '#1f8fd0'][k % 4], MT.gloss); } };
+const axB = sk('axB', 0, b => { const f = FIT('axB', (u, v) => { const a = (v - .5) * TAU, d = Math.abs(((v * 4 + .5) % 1) - .5) * 2; return [[0, 1.12 - u * .38, 0], [Math.sin(a), -u * .25, Math.cos(a)], u * .1]; }, 7, 34, .04, .035); b.add(f, T(), '#e07a2a', MT.mosaic, { x: 3 }); for (let k = 0; k < 24; k++) { const p = f.at(1, k / 24); TUBE(b, p, [p[0] * 1.02, p[1] - .1, p[2] * 1.02], .02, .012, ['#ffd21f', '#1f8fd0', '#e2362c'][k % 3], MT.cloth, 5); } }), axT = sk('axT'), axA = pair('axA'), axG = pair('axG'), marac = c => once('marac' + c, b => { EL(b, 0, .3, 0, .15, .17, .15, c, MT.gloss); b.add(G.torus(.148, .02, 0, TAU, 18, 5), T(0, .3, 0, Math.PI / 2), '#ffd21f', MT.gloss); for (let k = 0; k < 6; k++) EL(b, Math.cos(k * 1.05) * .12, .4, Math.sin(k * 1.05) * .12, .022, .022, .022, '#ffffff', MT.gloss); TUBE(b, [0, .16, 0], [0, -.16, 0], .035, .045, '#a8703a', MT.wood, 8); }), AXF = { e: EYEAT('axH', .08, .04, .72, .1, .115, .36), lid: '#ff94bc' };
+const axH = sk('axH', 0, b => { EYE3(b, ...AXF.e, '#2a1a3a'); PIPE(b, Array.from({ length: 15 }, (_, k) => { const a = (k / 14 - .5) * 1.5, h = SKINAT('axH', [0, -.08, 0], fwd(a, -.16 + Math.abs(a) * .24)); return V.mad(h.p, h.n, .006); }), .02, '#a02a5a', MT.gloss, 6); for (const s of [-1, 1]) EL(b, s * .05, .02, .5, .014, .01, .01, '#c04a7a', MT.gloss); SOMBR(b, T(0, .42, -.04, -.12, 0, 0, .92)); });
+FRD.mexico = (W, t, o) => { const g = { ...HI, one: ++DGR }, bt = t * 4.2, sw = Math.sin(bt), B = X(W, T(sw * .06, Math.abs(Math.cos(bt)) * .06, 0, 0, sw * .12, -sw * .08)); PS(B, axB, null, g); PS(B, axT, T(0, .62, -.34, 0, sw * .4, 0), g); for (const s of [-1, 1]) { const u = Math.max(0, Math.sin(bt * 2 + (s > 0 ? 0 : Math.PI))), A = side(B, axA, s, [.4, 1.08, .06, -1.1 - u * .5, -.2, .35], g); if (!o.baby) E.draw(marac(s > 0 ? '#2f9a5a' : '#e2362c'), X(A, T(.02, -.3, .42, Math.PI / 2 + .3, 0, 0, 1.05)), HI); }
+  const H_ = X(B, T(0, 1.6, .06, Math.sin(bt * 2) * .04, lookY(o, W, t, .16), sw * .1, headK(o))); PS(H_, axH, null, g); both(H_, axG, [.46, .06, -.06, 0, .1 + Math.sin(t * 2.2) * .16, 0], g); LIDS(H_, AXF, t, .8); };
 
-/* ===================== Kiri the Kiwi (New Zealand): really, REALLY wants to fly ===================== */
-const kiwB = mk(b => { EL(b, 0, .62, 0, .5, .48, .56, '#8a6a46', 3); for (let k = 0; k < 18; k++) { const n = V.norm(randDir()); if (n[1] < -.2) continue; CONE(b, [n[0] * .45, .62 + n[1] * .43, n[2] * .5], [n[0] * .52, .62 + n[1] * .48 + .02, n[2] * .58 - .08], .07, '#7a5a3a', 3, 5); }
-  for (const s of [-1, 1]) { TUBE(b, [s * .18, .25, .05], [s * .2, .06, .14], .06, .05, '#e8c88a'); for (const a of [-.5, 0, .5]) TUBE(b, [s * .2, .04, .14], [s * .2 + Math.sin(a) * .15, .02, .14 + Math.cos(a) * .15], .025, .02, '#e8c88a'); } });
-const kiwH = mk(b => { EL(b, 0, 0, 0, .23, .22, .23, '#8a6a46', 3); EYES(b, .1, .05, .17, .055); TUBE(b, [0, -.03, .18], [0, -.38, .8], .04, .015, '#e8c88a', 5);
-  // tiny aviator cap with goggles: Kiri is READY to fly
-  EL(b, 0, .12, -.02, .25, .14, .25, '#8a4a2a', 6); for (const s of [-1, 1]) { b.add(G.torus(.06, .02, 0, TAU, 12, 5), T(s * .08, .2, .16, -.4), '#c9d2e8', 5); EL(b, s * .08, .2, .16, .05, .05, .02, '#8fe0ff', 4, -.4); } });
-const kiwWing = mk(b => EL(b, 0, -.06, 0, .03, .1, .07, '#8a6a46', 3));
-CH.newzealand = { name: 'Kiri the Kiwi', snd: 'squeak',
-  greet: ['Kia ora! I\'m Kiri. I\'m a kiwi bird. Kiwis can\'t fly... but today I\'m going to try AGAIN!', 'Kia ora! That means hello in Māori. Watch me fly! ...any second now.'],
-  good: ['Sweet as!', 'Choice!', 'Kiwi-tastic!', 'Ka pai! Well done!'], bad: ['Not quite! Try again.', 'Almost there!'],
-  draw(W, t, act) {
-    const tr = act >= 0 ? act : ftr(t, 5.5, 2, 1), up = tr >= 0 ? (tr < .7 ? Math.min(.35, tr * .9) + Math.sin(tr * 60) * .03 : .35 * (1 - (tr - .7) / .3)) : 0, flop = tr >= .85 ? (tr - .85) / .15 : 0;
-    const B = X(W, T(0, up, 0, flop * .2, .9 + Math.sin(t * .6) * .2, 0, 1 + flop * .15, 1 - flop * .2, 1 + flop * .15));
-    PS(B, kiwB); PS(B, kiwH, T(0, 1.05, .32, .3 + Math.sin(t * 2) * .08 - (tr >= 0 ? .3 : 0), -.45 + Math.sin(t * .9) * .25, 0));
-    if (tr >= 0 && tr < .8) for (const s of [-1, 1]) PS(B, kiwWing, T(s * .5, .78, .05, 0, 0, s * (.8 + Math.sin(t * 60) * .7)));
-  } };
+/* ===================== Colombia: Kiki the hummingbird, who can't stop ===================== */
+const VUELT = (b, M) => { const a = (g, m, q, s) => b.add(g, X(M, m), q, s); a(G.lathe([[0, .0], [.2, .0], [.42, .04], [.44, .05], [.42, .015], [.2, -.03], [0, -.03]], 30), T(), '#fff3dc', MT.thatch); a(G.lathe([[.2, 0], [.19, .16], [.16, .19], [0, .16]], 24), T(), '#fff3dc', MT.thatch); for (const [r, y] of [[.27, .018], [.35, .034], [.43, .05]]) a(G.torus(r, .012, 0, TAU, 30, 4), T(0, y, 0, Math.PI / 2), '#23262f', MT.cloth); for (const y of [.04, .09, .14]) a(G.torus(.2 - y * .06, .01, 0, TAU, 24, 4), T(0, y, 0, Math.PI / 2), '#23262f', MT.cloth); };
+const ORCH = (b, M, c = '#e070d0') => { const a = (g, m, q, s = MT.candy) => b.add(g, X(M, m), q, s); for (let k = 0; k < 5; k++) { const q = k / 5 * TAU + Math.PI / 2, l = k === 0 || k === 2 || k === 3 ? 1 : 1.2; a(SPHs, T(Math.cos(q) * .13 * l, Math.sin(q) * .13 * l, 0, 0, 0, q, .12 * l, .062 * l, .02), c); } a(SPHs, T(0, -.05, .05, .5, 0, 0, .07, .07, .05), '#a01a7a'); a(SPHs, T(0, -.02, .07, 0, 0, 0, .03), '#ffd21f'); };
+const kiB = sk('kiB', 0, null, MT.plum), kiW = pair('kiW', 0, null, MT.plum), KIF = { e: EYEAT('kiH', .06, .03, .66, .05, .125, .36), lid: '#1a9a72' }, kiH = sk('kiH', 0, b => { EYE3(b, ...KIF.e, '#2a1a3a'); PIPE(b, [[0, -.04, .24], [0, -.05, .6], [0, -.02, 1.0]], u => .045 - u * .034, '#2a2430', MT.gloss, 8); BLUSH(b, .2, -.09, .24, .05); VUELT(b, T(0, .26, -.02, -.1, 0, 0, .95)); }, MT.plum), kiFl = mk(b => { PIPE(b, [[0, 0, 0], [.05, .5, 0], [-.02, 1.0, .05]], .025, '#4fae3f', MT.leaf, 6); ORCH(b, T(-.02, 1.05, .1, 0, 0, 0, 1.5)); ORCH(b, T(.08, .78, .1, 0, .3, 0, 1.1), '#ffb0e8'); for (const a of [.4, 2.6, 4.4]) b.add(petal2, T(0, .05, 0, 0, a, .5, .5, .5, .3), '#3f9a3a', MT.leaf); });
+FRD.colombia = (W, t, o) => { const g = { ...HI, one: ++DGR }, zp = o.baby ? -1 : ftr(t, 7, 1.3, 2), a = zp >= 0 ? ease(zp) * TAU : 0, r = zp >= 0 ? Math.sin(zp * Math.PI) * .9 : 0, B = X(W, T(Math.sin(a) * r + Math.sin(t * 2.2) * .07, 1.42 + Math.sin(t * 3.4) * .1 + r * .3, Math.cos(a) * r - r, .12, zp >= 0 ? a : Math.sin(t * .8) * .15, Math.sin(t * 2.2) * .06, 1.35)); PS(B, kiB, null, g); const f = Math.sin(t * 47) * .75; for (const s of [-1, 1]) for (const [q, al] of [[f, 1], [-f * .8, .35]]) side(B, kiW, s, [.24, .28, -.02, -.3, 0, .25 + q], al < 1 ? { alpha: al, noSh: true } : g);
+  const H_ = X(B, T(0, .62, .14, -.1 + Math.sin(t * 2.1) * .06, lookY(o, W, t, .2), 0, headK(o))); PS(H_, kiH, null, g); LIDS(H_, KIF, t, .4); if (!o.baby) E.draw(kiFl, X(W, T(.0, 0, 1.55, 0, 0, Math.sin(t * 1.3) * .05)), HI); };
 
-/* the penguin keeps her ice cream (she was already the most normal-looking one) */
-CH.antarctica = { ...CH.penny, name: 'Penny the Penguin', greet: ['Brrr-ello! I\'m Penny, the ice-cream chef of the South Pole!', 'Welcome to Antarctica! I sell ice cream here. Business is... slow. Brrr.'] };
+/* ===================== Peru: Lola the llama, who spits when she laughs ===================== */
+const POM = (b, x, y, z, r, c) => b.add(G.blob(3, .12, 9, 6), T(x, y, z, 0, 0, 0, r), c, MT.fur), PC = ['#e2362c', '#ffd21f', '#1f8fd0', '#ff5fa8', '#2f9a5a', '#ff7f2a'];
+const loB = sk('loB', 0, b => { const f = FIT('loB', (u, v) => { const a = (v - .5) * 2 * 1.55; return [[0, 1.42, lerp(.3, -.88, u)], [Math.sin(a), Math.cos(a), 0], 0]; }, 10, 26, .035, .04); b.add(f, T(), '#c0272d', MT.mosaic, { x: 3 }); for (const v of [0, 1]) for (let k = 0; k < 8; k++) { const p = f.at(k / 7, v); POM(b, p[0], p[1] - .06, p[2], .07, PC[k % 6]); } for (const u of [0, 1]) PIPE(b, Array.from({ length: 27 }, (_, k) => f.at(u, k / 26)), .035, '#ffd21f', MT.cloth, 6); const N = NECK('loB', [0, 2.12, .78], [0, 1, .2], 18, .05); LOOP(b, N, .05, '#e2362c', MT.cloth, 7); N.forEach((p, k) => { if (k % 2) POM(b, p[0], p[1] - .09, p[2] * 1.02, .075, PC[(k >> 1) % 6]); }); }, MT.fur), loL = sk('loL', 0), LOF = { e: EYEAT('loH', .1, .04, .68, .12, .14, .34), lid: '#ecdcc0' };
+const loH = sk('loH', 0, b => { EYE3(b, ...LOF.e, '#3a2418'); LASH(b, LOF); SMILE(b, -.1, .575, .07, '#5a4030', .012, .2); BLUSH(b, .21, -.08, .3, .05); for (const s of [-1, 1]) { POM(b, s * .33, .74, -.12, .075, s > 0 ? '#ff5fa8' : '#ffd21f'); TUBE(b, [s * .29, .62, -.12], [s * .33, .7, -.12], .014, .014, '#e2362c', MT.cloth, 5); POM(b, s * .36, .28, -.02, .07, s > 0 ? '#1f8fd0' : '#e2362c'); } }, MT.fur), loJ = mk(b => EL(b, 0, 0, .08, .11, .055, .13, '#d9b98c', MT.skin));
+FRD.peru = (W, t, o) => { const g = { ...HI, one: ++DGR }, sp = ftr(t, 11, 1.8, 3), la = sp >= 0 && sp < .6 ? Math.abs(Math.sin(t * 13)) * .09 : 0, sb = sp >= .6 && sp < .8 ? 1 : 0, B = X(W, T(0, bobW(o) + la * .5, 0)); PS(B, loB, null, g); legs4(W, loL, .32, -.72, .3, .42, 1.14, o, g);
+  const H_ = X(B, T(0, 2.92, .9, -la * 2.4 + sb * .28 + Math.sin(t * 1.2) * .03, lookY(o, W, t, .28), Math.sin(t * 2.3) * .05, headK(o) * 1.14)); PS(H_, loH, null, g); PS(H_, loJ, T(0, -.18, .4, .05 + chat(o, t, .45) + la * 3 + sb * .3 + Math.sin(t * 3) * .02, 0, Math.sin(t * 3) * .06), g); LIDS(H_, LOF, t, .55, la * 8); if (sb && Math.random() < .6) { const p = M4.pt(H_, [0, -.12, .62]); PT.add({ p: p.slice(0, 3), v: [H_[8] * 6 + rr(-.5, .5), 1.2 + rr(-.3, .5), H_[10] * 6 + rr(-.5, .5)], k: 1, c: [.8, 1, .8], a: .8, s0: .07, s1: .05, life: .8, gr: 9 }); } };
+
+/* ===================== New Zealand: Kiri the kiwi, who tries to fly ===================== */
+const krB = sk('krB', 0, b => { for (const s of [-1, 1]) PIPE(b, Array.from({ length: 9 }, (_, k) => { const h = SKINAT('krB', [0, 1.02, -.05], [s * (.35 + k * .06), Math.cos(k / 8 * Math.PI) * 1.1, Math.sin(k / 8 * Math.PI) * .9 - .1]); return h ? V.mad(h.p, h.n, .03) : [0, 1, 0]; }), .035, '#7a4a2a', MT.cloth, 6); SCARF(b, 'krB', [0, 1.52, .44], [0, 1, .35], .07, '#ffffff', 0, -.6, .42, 20); }, MT.fur), krL = sk('krL'), krW = pair(null, 0, (b, M0) => { const b_ = b; b = { add: (g, m, c, q) => b_.add(g, X(M0, m), c, q) }; b.add(G.slab([[0, -.16], [.5, -.3], [1.15, -.26], [1.3, .0], [1.15, .22], [.5, .24], [0, .14]].reverse(), .045, .015, [.6, 0]), T(0, 0, 0, Math.PI / 2), '#d9a05a', MT.paint); for (const x of [.4, .8]) b.add(G.box(.03, .06, .46), T(x, 0, .02), '#a8703a', MT.wood); b.add(starGeo(.13, .058, .07), T(.62, 0, .0, Math.PI / 2), '#e2362c', MT.paint); }), KRF = { e: EYEAT('krH', .08, .03, .6, .08, .125, .36), lid: '#94693f' };
+const krH = sk('krH', 0, b => { EYE3(b, ...KRF.e, '#3a2414'); PIPE(b, [[0, -.05, .26], [0, -.12, .7], [0, -.3, 1.12]], u => .08 - u * .052, '#f0dcb0', MT.gloss, 9); BLUSH(b, .21, -.08, .27, .05); b.add(G.lathe([[.36, 0], [.35, .14], [.24, .3], [0, .37]], 26), T(0, .08, -.05, -.32), '#8a4a26', MT.leather || MT.soft); for (const s of [-1, 1]) { EL(b, s * .33, -.02, -.05, .07, .16, .12, '#8a4a26', MT.soft); b.add(G.torus(.115, .028, 0, TAU, 20, 6), T(s * .13, .33, .2, -.75, s * .25, 0), '#ffc83a', MT.metal); b.add(SPHm, T(s * .13, .33, .2, -.75, s * .25, 0, .11, .11, .03), '#9fe0ff', MT.pane); } b.add(G.torus(.34, .025, 0, TAU, 28, 5), T(0, .2, -.02, Math.PI / 2 - .55), '#5a3018', MT.soft); }, MT.fur);
+FRD.newzealand = (W, t, o) => { const g = { ...HI, one: ++DGR }, fl = ftr(t, 7, 2.6, 2), run = fl >= 0 && fl < .5 ? fl * 2 : 0, up = fl >= .5 && fl < .8 ? Math.sin((fl - .5) / .3 * Math.PI) : 0, fall = fl >= .8 ? 1 - (fl - .8) / .2 : 0, B = X(W, T(0, up * .8 - fall * .1, 0, fall * .3 - up * .2, 0, Math.sin(t * 1.4) * .04, 1, 1 - fall * .12, 1)); PS(B, krB, null, g); for (const s of [-1, 1]) { PS(X(W, T(0, up * .8, 0)), krL, T(s * .22, .58, -.04, run ? Math.sin(t * 22 + (s > 0 ? 0 : Math.PI)) * .7 : up * .5, s * .1, 0), g); if (!o.baby) { side(B, krW, s, [.5, 1.24, -.12, 0, .1, .12 + (run || up ? Math.sin(t * 24) * .6 : Math.sin(t * 1.4) * .05)], HI); } }
+  const H_ = X(B, T(0, 1.84, .56, .12 + Math.sin(t * 1.3) * .05 - up * .3 + fall * .2, lookY(o, W, t, .25), Math.sin(t * .7) * .07, headK(o))); PS(H_, krH, null, g); LIDS(H_, KRF, t, .65, fall * .9); if (fall > .8 && Math.random() < .5) puff([W[12], W[13] + .1, W[14]], [.9, .85, .75], 3); };
+
+function drawFriend(id, M, t, o = {}) { (FRD[id] || FRD.belgium)(M, t, o); }
+// a little pigeon on the square: f = it flies
+const pig = { b: mk(b => { SC(b, 'piB', T(), MT.plum); SC(b, 'piH', T(0, 2.06, .32), MT.plum); for (const s of [-1, 1]) { EL(b, s * .3, 2.14, .47, .06, .07, .05, '#ff7a1a', MT.gloss); EL(b, s * .325, 2.14, .5, .03, .035, .03, '#111', MT.gloss); TUBE(b, [s * .2, .45, .05], [s * .2, .03, .05], .045, .045, '#ff8a8a', MT.soft, 6); EL(b, s * .2, .04, .16, .09, .035, .16, '#ff8a8a', MT.soft); } CONE(b, [0, 2.02, .6], [0, 1.95, .92], .08, '#5a6478', MT.gloss, 8); }), w: sk('piW', 0, null, MT.plum) };
+function drawPigeon(M, t, f) { const g = { ol: 0 }, hop = f ? 0 : Math.max(0, Math.sin(t * 3)) * .04, B = X(M, T(0, hop, 0, f ? .1 : Math.max(0, Math.sin(t * 2.1)) * .35, 0, 0, .3)); E.draw(pig.b, B, g); for (const s of [-1, 1]) E.draw(pig.w, X(B, T(s * .5, 1.36, -.06, 0, 0, s * (f ? 1.3 + Math.sin(t * 26) * 1.1 : .12))), g); }
