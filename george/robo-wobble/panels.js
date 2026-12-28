@@ -13,7 +13,7 @@ function hideFact() { feit.classList.remove('in'); }
 
 /* ---------- little 3D pictures, made one by one while a card is open ---------- */
 const PICS = {}, PICQ = [], PIC0 = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-function pic(key, make) { if (!PICS[key] && !PICQ.some(q => q[0] === key)) PICQ.push([key, make]); return `<img data-pic="${key}" src="${PICS[key] || PIC0}" alt="">`; }
+function pic(key, make) { key = key.replace(/["<>&]/g, '\''); if (!PICS[key] && !PICQ.some(q => q[0] === key)) PICQ.push([key, make]); return `<img data-pic="${key}" src="${PICS[key] || PIC0}" alt="">`; }
 function picTick() { const t0 = performance.now(); while (PICQ.length && performance.now() - t0 < 12) { const [k, f] = PICQ.shift(); try { PICS[k] = f().toDataURL(); } catch (e) { PICS[k] = PIC0; } document.querySelectorAll('[data-pic]').forEach(m => { if (m.dataset.pic === k) { m.src = PICS[k]; m.classList.add('pop'); } }); } }
 const PENV = () => ({ sun: [.42, .78, .46], sunC: [1.05, 1, .92], sky: [.74, .78, .86], gnd: [.46, .43, .4], fog: 0, fogMin: 999, fill: .5, disc: 0, cheer: 0 }); // the light of a photo studio
 // cuts a picture out and makes it fill its frame
