@@ -76,7 +76,10 @@ button.pil{pointer-events:auto;cursor:pointer}
 #missie.pop{animation:pillpop .4s}
 @media (max-width:1020px){#missie{top:calc(58px + env(safe-area-inset-top));max-width:min(400px,calc(100vw - 150px));margin:0 0 0 calc(10px + env(safe-area-inset-left))}}
 @media (orientation:landscape) and (max-height:540px){.pil{min-height:34px;font-size:15px}.pil.rond{width:40px;height:40px;min-height:40px}.pil.rond .ik{font-size:21px}#missie{top:calc(50px + env(safe-area-inset-top));max-width:min(330px,46vw)}#missie b{font-size:9.5px}#missie span#mTekst{font-size:12.5px}#missie .ik{font-size:20px}}
-@media (max-width:460px){#balk{gap:5px}.pil{font-size:15px;padding:2px 9px 2px 6px}.pil.rond{width:38px;height:38px;min-height:38px}#brandstof{order:9;min-width:150px}#missie{top:calc(56px + env(safe-area-inset-top));max-width:calc(100vw - 118px)}.sub #missie{top:calc(98px + env(safe-area-inset-top))}}
+#balk .br{display:none;flex-basis:100%;height:0}
+/* a phone held upright: two rows of buttons, and the mission and the compass below them */
+@media (max-width:640px){#balk .br{display:block;order:4}#sterren,#schapen,#botten{order:1}#balk .gat{order:2}#samenB,#instelB{order:3}#kaartB,#paspoort,#kastB{order:5}#kijk{order:6}#roepB,#brandstof{order:7;margin-left:auto}#balk{gap:7px 6px}#brandstof{min-width:150px}#missie{top:calc(108px + env(safe-area-inset-top));max-width:calc(100vw - 118px)}}
+@media (max-width:460px){.pil{font-size:15px;padding:2px 9px 2px 6px}.pil.rond{width:40px;height:40px;min-height:40px}#missie{top:calc(111px + env(safe-area-inset-top))}#kompas{top:calc(110px + env(safe-area-inset-top))}}
 #melding{position:fixed;z-index:9;left:50%;width:max-content;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(12,40,30,.76);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;border-radius:15px;padding:7px 16px;font-weight:700;font-size:16px;line-height:1.28;box-shadow:0 3px 10px #0004;max-width:min(480px,calc(100vw - 300px));text-align:center;pointer-events:none}
 @media (max-width:640px){#melding{bottom:calc(150px + env(safe-area-inset-bottom));max-width:86vw;font-size:15px}}
 @media (orientation:landscape) and (max-height:540px){#melding{font-size:13.5px;padding:5px 13px;bottom:calc(10px + env(safe-area-inset-bottom))}}
@@ -121,7 +124,7 @@ body:has(#land:not([hidden])) #melding{bottom:calc(92px + env(safe-area-inset-bo
 #roos i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--navy)}
 #kpijl{position:absolute;inset:12px}#kpijl::before{content:"";position:absolute;left:50%;top:-2px;margin-left:-10px;border:10px solid transparent;border-bottom:24px solid var(--oranje);filter:drop-shadow(0 2px 2px #0005)}
 #ktekst{display:inline-block;margin-top:7px;background:rgba(18,58,42,.85);color:#fff;border-radius:10px;padding:0 10px;font-weight:800;font-size:14px;white-space:nowrap}
-@media (max-width:640px),(max-height:540px){#kompas{transform:scale(.8);transform-origin:top right;top:calc(58px + env(safe-area-inset-top))}}
+@media (max-width:640px),(max-height:540px){#kompas{transform:scale(.8);transform-origin:top right;top:calc(58px + env(safe-area-inset-top))}}@media (max-width:640px){#kompas{top:calc(106px + env(safe-area-inset-top))}}
 /* question strip: one flat line at the bottom, half see-through, so you keep seeing the game */
 #quiz{position:fixed;z-index:11;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100vw - 20px));background:rgba(255,252,244,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:20px;padding:10px 12px 12px;box-shadow:0 0 0 2px #fff,0 10px 30px #0005}
 #quiz .kop{display:flex;justify-content:space-between;align-items:center;gap:8px;font:800 13px/1.1 "Baloo 2",sans-serif;color:var(--diep);text-transform:uppercase;letter-spacing:.04em}
@@ -153,7 +156,7 @@ body:has(#land:not([hidden])) #melding{bottom:calc(92px + env(safe-area-inset-bo
 .vondst{display:flex;gap:10px;align-items:center;background:#fff;border-radius:16px;padding:7px 10px;box-shadow:0 0 0 2px #dfe6cc;margin-bottom:8px}.vondst img{width:92px;height:74px;object-fit:contain;flex:none}.vondst b{font:800 18px/1.1 "Baloo 2",sans-serif;color:var(--navy);display:block}.vondst .chips span{font-size:13px;padding:2px 9px}
 #kaartC{width:100%;aspect-ratio:1;display:block;border-radius:18px;background:#3a96d6}#kaartInfo{margin-top:10px;justify-content:center}
 @media (min-width:720px){#kast,#album{width:min(860px,calc(100vw - 24px))}#kaart{width:min(620px,calc(100vw - 24px),calc(100dvh - 60px))}#slot{width:min(660px,calc(100vw - 24px))}}
-@media (min-width:720px) and (max-height:620px){#kaart{width:min(760px,calc(100vw - 24px))}#kaart .half{display:flex;gap:14px;align-items:flex-start}#kaartC{width:min(58vw,calc(100dvh - 110px))}#kaartInfo{flex:1;margin-top:0;justify-content:flex-start}}
+@media (orientation:landscape) and (max-height:620px){#kaart{width:min(760px,calc(100vw - 24px));display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr auto;gap:8px 16px;padding:10px}#kaart[hidden]{display:none}#kaart .half{display:contents}#kaartC{grid-area:1/1/4/2;width:min(56vw,calc(100vh - 48px))}#kaart .kop2{grid-area:1/2;margin:4px 0 0}#kaartInfo{grid-area:2/2;margin:0;justify-content:flex-start;align-content:flex-start}#kaartDicht{grid-area:3/2;margin:0;min-height:46px}}
 #slot h3{padding-right:40px}#slotPic{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 6px;background:radial-gradient(circle at 50% 40%,#fff,#d8f0dc 80%);border-radius:18px;padding:6px 4px;margin:8px 0}#slotPic img{width:86px;height:86px;object-fit:contain}
 #slotKoop{font-size:24px;padding:14px 20px}@media (max-height:540px){#slotPic img{width:58px;height:58px}#slotPic{padding:3px;margin:4px 0}#slotTekst{font-size:14px;line-height:1.25}#slotKoop{min-height:42px;font-size:19px;padding:8px 14px}.kaart{padding:11px 14px}.kaart h3{font-size:21px}.kaart .kop2{margin-bottom:5px}#slotTerug{min-height:40px;padding:6px;font-size:16px;margin-top:8px}#slotMsg:empty{display:none}}
 #slotIn{font:800 30px/1 "Baloo 2",sans-serif;text-align:center;width:100%;border-radius:14px;border:3px solid var(--navy);padding:6px;margin-top:8px;background:#fff;color:var(--inkt)}
@@ -162,8 +165,9 @@ body:has(#land:not([hidden])) #melding{bottom:calc(92px + env(safe-area-inset-bo
 @media (max-width:460px){.keuze{gap:5px}.keuze button{min-width:39px;padding:4px 7px;font-size:15px}}
 /* digging: brush the sand away */
 #graaf{width:min(520px,calc(100vw - 24px));text-align:center}#graafC{width:100%;aspect-ratio:1.5;display:block;border-radius:18px;touch-action:none;background:#c99a62;box-shadow:inset 0 0 0 3px #8a5c34}#graaf .tank{height:13px;margin-top:10px;background:#dfe0cc;box-shadow:none}
-@media (orientation:landscape) and (max-height:540px){#graaf{width:min(480px,62vw)}#graafC{aspect-ratio:1.9}}
+@media (orientation:landscape) and (max-height:540px){#graaf{width:min(520px,66vw)}#graafC{aspect-ratio:auto;height:calc(100vh - 158px)}#graafF{display:flex;align-items:center;gap:14px;text-align:left}#graafF>div{flex:1}#graafF p{margin:5px 0 0;font-size:14.5px;line-height:1.2;min-height:2.4em}#graafF .knop{flex:none;width:auto;min-width:104px;min-height:44px;margin:8px 0 0;font-size:17px;padding:8px 16px}}
 /* telescope */
+.kijker #feit,.kijker #praat{display:none!important}
 #kijker{position:fixed;inset:0;z-index:6;pointer-events:none;background:radial-gradient(circle at 50% 50%,#0000 0 39vmin,#0a1a14 40vmin)}
 #kijker::after{content:"";position:absolute;left:50%;top:50%;width:80vmin;height:80vmin;margin:-40vmin;border-radius:50%;box-shadow:0 0 0 6px #d9a43a,0 0 0 12px #8a5c1c,inset 0 0 60px #0008}
 .kijker #balk,.kijker #missie,.kijker #kompas,.kijker #turbo,.kijker #kracht{display:none}
@@ -171,6 +175,8 @@ body:has(#land:not([hidden])) #melding{bottom:calc(92px + env(safe-area-inset-bo
 #feit{position:fixed;z-index:10;left:calc(12px + env(safe-area-inset-left));top:50%;width:min(270px,60vw);background:rgba(255,253,245,.9);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--navy);border-radius:14px;padding:10px 13px 11px;box-shadow:0 0 0 2px #fff,0 10px 24px #0005;pointer-events:none;transform:translate(-125%,-50%) rotate(-3deg);transition:transform .45s cubic-bezier(.2,1.4,.4,1),opacity .4s}
 #feit.in{transform:translate(0,-50%) rotate(-2deg)}#feit.weg{opacity:0}#feit b{display:block;font:800 17px/1.12 "Baloo 2",sans-serif;margin-bottom:3px}#feit p{margin:0;font-size:14.5px;line-height:1.3;font-weight:600}
 @media (max-width:640px){#feit{top:auto;bottom:calc(230px + env(safe-area-inset-bottom));transform:translate(-125%,0) rotate(-2deg)}#feit.in{transform:translate(0,0) rotate(-1deg)}}
+@media (max-height:540px){#samenIn .lijst{display:grid;grid-template-columns:1fr 1fr;gap:6px}}
+@media (orientation:landscape) and (max-height:540px){#rang{display:flex;align-items:center;gap:9px;margin:0 0 7px;padding:0;font-size:13px;white-space:nowrap;overflow:hidden}#rang b{font-size:16px;margin:0}#rang i{flex:1;min-width:40px;margin:0;height:9px}.kaart .tab{padding-top:5px;padding-bottom:5px;min-height:34px}}
 @media (orientation:landscape) and (max-height:540px){#feit{width:min(230px,32vw);padding:7px 11px}#feit b{font-size:14.5px}#feit p{font-size:12.5px}}
 #flits{position:fixed;inset:0;z-index:11;background:#fff;pointer-events:none;animation:flits .6s ease-out forwards}@keyframes flits{from{opacity:.9}to{opacity:0}}
 /* together */
@@ -197,7 +203,7 @@ body.kaal #balk,body.kaal #missie,body.kaal #kompas,body.kaal #turbo,body.kaal #
   <div class="pil" id="botten"><span class="ik">🦴</span><span id="botN">0/24</span></div>
   <div class="pil" id="kijk" hidden><span class="ik">👀</span><span id="kijkN">0:30</span></div>
   <button class="pil" id="roepB" hidden aria-label="Call your balloon"><span class="ik">🎈</span><span>Call balloon</span></button>
-  <span class="gat"></span>
+  <span class="gat"></span><i class="br"></i>
   <button class="pil rond" id="kaartB" aria-label="Map"><span class="ik">🗺️</span></button>
   <button class="pil rond" id="paspoort" aria-label="My ranger book"><span class="ik">📒</span><span id="paspoortN">1/14</span></button>
   <button class="pil rond" id="kastB" aria-label="Wardrobe and rank"><span class="ik">👕</span></button>
@@ -227,9 +233,9 @@ body.kaal #balk,body.kaal #missie,body.kaal #kompas,body.kaal #turbo,body.kaal #
 <div id="graaf" class="kaart" hidden>
   <div class="kop2"><h3 id="graafT">⛏️ Dig for fossils</h3></div>
   <canvas id="graafC" width="900" height="600"></canvas>
-  <div class="tank" id="graafP"><i></i></div>
-  <p id="graafX">Brush the sand away with your finger!</p>
-  <button class="knop licht" id="graafDicht">✖ Later</button>
+  <div id="graafF"><div><div class="tank" id="graafP"><i></i></div>
+  <p id="graafX">Brush the sand away with your finger!</p></div>
+  <button class="knop licht" id="graafDicht">✖ Later</button></div>
 </div>
 
 <div id="slot" class="kaart" hidden>

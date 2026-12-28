@@ -26,7 +26,7 @@ const PLY = { x: 0, z: 0, y: 0, vy: 0, yaw: 0, vel: [0, 0], air: false, mv: 0, p
 const SUB = { pos: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, speed: 0, vy: 0, push: [0, 0, 0], call: false };
 let act = { who: null, t: -1 }, camYaw = Math.PI, bonkCD = 0, warnCD = 0, hotCD = 0, boosting = false, dizzy = 0, idleT = 0, kidSpin = 0, use = null, airWarn = 100, hudT = 0;
 const mePos = () => [PLY.x, PLY.y, PLY.z], mePosAny = () => MODE === 'sub' || MODE === 'enter' ? SUB.pos : mePos();
-const goal = () => ZONES.find(Z => Z.free && !S.visited[Z.id]) || ZONES.find(Z => open_(Z) && !S.visited[Z.id]) || ZONES.find(Z => open_(Z) && curQ(Z)) || null;
+const goal = () => ZH && open_(ZH) && curQ(ZH) ? ZH : ZONES.find(Z => Z.free && !S.visited[Z.id]) || ZONES.find(Z => open_(Z) && !S.visited[Z.id]) || ZONES.find(Z => open_(Z) && curQ(Z)) || null;
 const doneCount = () => ZONES.reduce((a, Z) => a + Math.min((S.quest[Z.id] || { i: 0 }).i, Z.quests.length), 0), TOTAL_M = ZONES.reduce((a, Z) => a + Z.quests.length, 0);
 const nameOf = Z => CH[Z.who].name.split(' ')[0];
 
@@ -41,6 +41,7 @@ function banner(big, small) { const b = $('#banner'); b.innerHTML = `${big}${sma
 function burst(p, n = 22, col = null) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, u = Math.random(); PT.add({ p, v: [Math.cos(a) * (1.4 + u * 3.6), 3 + Math.random() * 4.6, Math.sin(a) * (1.4 + u * 3.6)], k: col ? 2 : 4, c: col || pick(CONF), s0: col ? .34 : .1, s1: col ? 0 : .1, life: 1.1 + Math.random() * .7, gr: 9, dr: .7, w: rr(-9, 9), fl: 1 }); } }
 function starsUp(n, p) { S.stars += n; save(); hud(); pop($('#sterren')); if (p) for (let k = 0; k < Math.min(9, n + 2); k++) PT.add({ p: [p[0] + rr(-.5, .5), p[1] + rr(0, .8), p[2] + rr(-.5, .5)], v: [rr(-.6, .6), rr(1.4, 3), rr(-.6, .6)], k: 2, c: [1, .85, .3], s0: .34, s1: .05, life: 1.1, w: 3 }); }
 function hud() {
+  if (MODE !== 'walk') $('#roepB').hidden = true;
   document.body.classList.toggle('sub', MODE === 'sub'); $('#brandstof').hidden = MODE !== 'sub'; $('#tank i').style.width = S.fuel + '%'; $('#brandstof').classList.toggle('laag', S.fuel < 12 && MODE === 'sub'); const sec = Math.ceil(S.fuel * AIR_SEC / 100); $('#luchtT').textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; $('#qTank i').style.width = S.fuel + '%';
   $('#sterN').textContent = S.stars; $('#schaapN').textContent = S.sheep.length + '/' + sheepTotal; $('#botN').textContent = S.digs.length + '/' + DIGS.length; $('#paspoortN').textContent = Object.keys(S.visited).length + '/' + ZONES.length;
 }

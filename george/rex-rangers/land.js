@@ -32,7 +32,7 @@ const HG = (() => { // every height was guessed from its neighbours; the mistake
   const n = LANDD.n, bin = atob(LANDD.d), L = bin.length, A = new Uint8Array(L), I = new Int32Array(n * n); for (let k = 0; k < L; k++) A[k] = bin.charCodeAt(k); let p = 0, acc = 0, nb = 0;
   const get = c => { let v = 0; while (c > 0) { if (!nb) { acc = A[p++]; nb = 8; } const t = Math.min(c, nb); v = v << t | acc >> nb - t & (1 << t) - 1; nb -= t; c -= t; } return v; };
   for (let s = 0; s < n * n; s += 24) { const K = get(4), e = Math.min(n * n, s + 24); for (let k = s; k < e; k++) { let v = 0; if (K < 15) { let q = 0; while (q < 20 && get(1)) q++; v = q < 20 ? q << K | get(K) : get(16); } const i = k % n, a = i ? I[k - 1] : k ? I[k - n] : 0, b = k >= n ? I[k - n] : a, c = i && k >= n ? I[k - n - 1] : a, g = i && k >= n ? Math.max(Math.min(a, b), Math.min(Math.max(a, b), a + b - c)) : a; I[k] = g + (v & 1 ? -(v + 1) / 2 : v / 2); } }
-  const H = new Float32Array(n * n); for (let k = 0; k < n * n; k++) H[k] = I[k] / 100; LANDD.d = ''; return H; })();
+  const H = new Float32Array(n * n); for (let k = 0; k < n * n; k++) { const h = I[k] / 100; H[k] = h - .34 * sstep(.12, -.22, h); } LANDD.d = ''; return H; })(); // (the shore dips a bit faster: a neat water line)
 // height of the ground at a place, exactly as it is drawn
 function gh(x, z) { const fx = clamp((x + HALF) / HGS, 0, HGN - .001), fz = clamp((z + HALF) / HGS, 0, HGN - .001), i = Math.floor(fx), j = Math.floor(fz), u = fx - i, w = fz - j, k = j * HW + i;
   return u + w < 1 ? HG[k] + (HG[k + 1] - HG[k]) * u + (HG[k + HW] - HG[k]) * w : HG[k + HW + 1] + (HG[k + HW] - HG[k + HW + 1]) * (1 - u) + (HG[k + 1] - HG[k + HW + 1]) * (1 - w); }
@@ -86,17 +86,21 @@ function chunkMesh(C, L) {
   const st = LODS[L], n = CHN / st, b = new Build(), i0 = C.ci * CHN, j0 = C.cj * CHN, e = Math.max(1, st >> 1), K = [], V_ = (i, j, dy = 0) => { i = clamp(i, 0, HGN); j = clamp(j, 0, HGN); const y = hAt(i, j), x = i * HGS - HALF, z = j * HGS - HALF, N = V.norm([(hAt(i - e, j) - hAt(i + e, j)), 2 * e * HGS, (hAt(i, j - e) - hAt(i, j + e))]), c = landCol(x, z, y, N[1]); return b.vert(x, y - dy, z, N[0], N[1], N[2], clamp(c[0], 0, 255), clamp(c[1], 0, 255), clamp(c[2], 0, 255), 255, MT.land, 0, 0, c[5], c[3], c[4]); };
   for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) K.push(V_(i0 + i * st, j0 + j * st)); const at_ = (i, j) => K[j * (n + 1) + i];
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = at_(i, j), c = at_(i, j + 1), d = at_(i + 1, j), f = at_(i + 1, j + 1); b.I.push(a, c, d, d, c, f); }
+  const ns = b.I.length; // the skirts below throw no shadow
   // a skirt hides the cracks between fine and coarse pieces
-  const sk = (q, flip) => { let p = null; for (const [i, j] of q) { const t = at_(i, j), o = V_(i0 + i * st, j0 + j * st, 1.2 + st * .9); if (p) flip ? b.I.push(p[0], t, p[1], t, o, p[1]) : b.I.push(p[0], p[1], t, t, p[1], o); p = [t, o]; } }, R = Array.from({ length: n + 1 }, (_, k) => k);
+  const sk = (q, flip) => { let p = null; for (const [i, j] of q) { const t = V_(i0 + i * st, j0 + j * st, .03 * st), o = V_(i0 + i * st, j0 + j * st, 1.2 + st * .9); if (p) flip ? b.I.push(p[0], t, p[1], t, o, p[1]) : b.I.push(p[0], p[1], t, t, p[1], o); p = [t, o]; } }, R = Array.from({ length: n + 1 }, (_, k) => k);
   sk(R.map(k => [k, 0]), true); sk(R.map(k => [k, n]), false); sk(R.map(k => [0, k]), false); sk(R.map(k => [n, k]), true);
-  const m = b.mesh(); m.key = 'land' + L; m.noSh = L > 1; return m;
+  const m = b.mesh(); m.ns = ns; m.key = 'land' + L; m.noSh = L > 1; return m;
 }
 const LANDM = []; // all ground meshes that exist, for E.stat
 function landNeed(C, L) { if (!C.m[L]) { const m = C.m[L] = chunkMesh(C, L); m.hide = true; LANDM.push(m); E.stat.push(m); return true; } return false; }
 // shows the right version of every piece. budget: how many new ones may be made now
 function landTick(eye, budget = 1) {
-  const k = E.q === 0 ? .6 : E.q === 1 ? .85 : 1; for (const C of CHUNKS) { const d = Math.max(0, Math.hypot(C.c[0] - eye[0], C.c[2] - eye[2]) - CHM * .6) + Math.max(0, eye[1] - 40) * .5; let L = d < LODD[0] * k ? 0 : d < LODD[1] * k ? 1 : d < LODD[2] * k ? 2 : 3; if (L < C.lod && C.lod >= 0 && d > LODD[L] * k - 12) L = C.lod; // not to and fro on the border
-    if (!C.m[L]) { if (budget > 0) { landNeed(C, L); budget--; } else { let q = -1; for (let i = L + 1; i < 4 && q < 0; i++) if (C.m[i]) q = i; for (let i = L - 1; i >= 0 && q < 0; i--) if (C.m[i]) q = i; if (q < 0) { landNeed(C, L); } else L = q; } } if (L !== C.lod) { if (C.lod >= 0 && C.m[C.lod]) C.m[C.lod].hide = true; C.m[L].hide = false; C.lod = L; } }
+  const k = E.q === 0 ? .6 : E.q === 1 ? .85 : 1, need = [];
+  for (const C of CHUNKS) { const d = Math.max(0, Math.hypot(C.c[0] - eye[0], C.c[2] - eye[2]) - CHM * .6) + Math.max(0, eye[1] - 40) * .5; let L = d < LODD[0] * k ? 0 : d < LODD[1] * k ? 1 : d < LODD[2] * k ? 2 : 3; if (L < C.lod && C.lod >= 0 && d > LODD[L] * k - 12) L = C.lod; // not to and fro on the border
+    if (!C.m[L]) { need.push([d, C, L]); if (budget > 99) landNeed(C, L); else { let q = -1; for (let i = L + 1; i < 4 && q < 0; i++) if (C.m[i]) q = i; for (let i = L - 1; i >= 0 && q < 0; i--) if (C.m[i]) q = i; if (q < 0) landNeed(C, L); else L = q; } }
+    if (L !== C.lod) { if (C.lod >= 0 && C.m[C.lod]) C.m[C.lod].hide = true; C.m[L].hide = false; C.lod = L; } }
+  if (need.length && budget <= 99) { need.sort((a, b) => a[0] - b[0]); for (const [, C, L] of need.slice(0, budget)) landNeed(C, L); } // the closest first
 }
 
 /* ---------- the sea: flat, with the depth in every corner (for the colour and the foam) ---------- */
@@ -109,12 +113,20 @@ function buildSea() {
   for (const m of E.cells(b, 160, 'sea')) { m.noSh = 1; m.blend = 1; m.alpha = .999; m.thin = null; m.cell = 0; SEAM.push(m); E.stat.push(m); }
 }
 /* ---------- mountain rivers: a ribbon of water that follows the bed, white where it falls ---------- */
+// mossy (or snowy) boulders where a river comes out of the mountain, and here and there along its banks
+const hexc = c => '#' + [0, 1, 2].map(k => Math.round(clamp(c[k], 0, 255)).toString(16).padStart(2, '0')).join('');
+function riverRocks(R) {
+  const b = new Build(), P = R.pts, S = R.S, q = rng(P.length * 7 + Math.abs(P[0][0]) * 3 + 11), put = (x, z, s, y0 = -1e9) => { const g = gh(x, z), y = Math.max(g, y0), top = landCol(x, z, Math.max(g, 1.5), .95); b.add(G.blob(Math.floor(q() * 9) + 1, .2, 11, 8), T(x, y + s * .22, z, q() * .5, q() * TAU, q() * .5, s * (1 + q() * .3), s * (.72 + q() * .3), s), '#857c70', MT.rock, { top: hexc(top.map(v => v * .75 + 45)), ao: .35 }); };
+  const d = V.norm([P[2][0] - P[0][0], 0, P[2][1] - P[0][1]]), n = [-d[2], 0, d[0]]; for (let k = 0; k < 9; k++) { const a = (k / 8 - .5) * 3.7, r = R.w * (1.02 + q() * .22), s = .95 + q() * .75; put(P[0][0] - d[0] * Math.cos(a) * r * .75 + n[0] * Math.sin(a) * r, P[0][1] - d[2] * Math.cos(a) * r * .75 + n[2] * Math.sin(a) * r, s, S[0] - .75); }
+  for (let i = 4; i < P.length - 7; i += 2) { const st = (S[i] - S[i + 2]) / 2.6, e = i % 4 ? 1 : -1; if (q() > (st > .25 ? .85 : .3)) continue; const D = V.norm([P[i + 1][0] - P[i - 1][0], 0, P[i + 1][1] - P[i - 1][1]]), w = R.w * (1.02 + q() * .2); put(P[i][0] - D[2] * w * e, P[i][1] + D[0] * w * e, .4 + q() * (st > .25 ? .75 : .45), S[i] - .45); }
+  const m = b.mesh(); m.far = 300; m.key = 'riverrock'; E.stat.push(m);
+}
 function buildRivers() {
   for (const R of MRIV) { const b = new Build(), P = R.pts, S = R.S, W_ = 6, rows = []; let along = 0;
-    for (let i = 0; i < P.length; i++) { if (i) along += Math.hypot(P[i][0] - P[i - 1][0], S[i] - S[i - 1], P[i][1] - P[i - 1][1]); const a = P[Math.max(0, i - 1)], c = P[Math.min(P.length - 1, i + 1)], dx = c[0] - a[0], dz = c[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l, j = Math.min(S.length - 1, i + 2), run = Math.hypot(P[j][0] - P[i][0], P[j][1] - P[i][1]) || 1, f = sstep(.22, .8, (S[i] - S[j]) / run), w = R.w + 1.2 + f * .5, y = S[i] - .16 - sstep(6, 0, P.length - 1 - i) * .3, N = V.norm([dx / l * f, 1, dz / l * f]), row = [];
+    for (let i = 0; i < P.length; i++) { if (i) along += Math.hypot(P[i][0] - P[i - 1][0], S[i] - S[i - 1], P[i][1] - P[i - 1][1]); const a = P[Math.max(0, i - 1)], c = P[Math.min(P.length - 1, i + 1)], dx = c[0] - a[0], dz = c[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l, j = Math.min(S.length - 1, i + 2), run = Math.hypot(P[j][0] - P[i][0], P[j][1] - P[i][1]) || 1, f = i < 2 ? .8 : sstep(.22, .8, (S[i] - S[j]) / run), w = (R.w + 1.2 + f * .5) * (i < 4 ? Math.sqrt(1 - ((4 - i) / 4.4) ** 2) : 1), y = S[i] - .16 - sstep(6, 0, P.length - 1 - i) * .3, N = V.norm([dx / l * f, 1, dz / l * f]), row = [];
       for (let q = 0; q <= W_; q++) { const u = q / W_ * 2 - 1, e = Math.abs(u), k = clamp(f + (e > .8 ? .5 : 0), 0, 1), c_ = mix3c([84, 188, 214], [150, 214, 236], k); const X_ = P[i][0] + nx * w * u, Z_ = P[i][1] + nz * w * u; row.push(b.vert(X_, Math.max(y + (1 - u * u) * .05, e < .7 ? gh(X_, Z_) + .1 : -9), Z_, N[0], N[1], N[2], c_[0], c_[1], c_[2], 255 * (1 - k * .5), MT.water, 0, 0, 1, u, along)); } rows.push(row); }
     for (let i = 0; i < rows.length - 1; i++) for (let q = 0; q < W_; q++) { const a = rows[i][q], c = rows[i + 1][q], d = rows[i][q + 1], f = rows[i + 1][q + 1]; b.I.push(a, d, c, d, f, c); }
-    const m = b.mesh(); m.noSh = 1; m.far = 620; m.key = 'river'; E.stat.push(m); }
+    const m = b.mesh(); m.noSh = 1; m.far = 620; m.key = 'river'; E.stat.push(m); riverRocks(R); }
 }
 /* ---------- lava: the lake in the crater, and a stream down to T-Rex Volcano ---------- */
 const LAVA = [[0, 0]]; // the stream (filled below): x, z
