@@ -1,489 +1,134 @@
 'use strict';
-/* Planet Hop: Space Math Adventure — fly a little rocket through a real 3D galaxy.
-   Everything the player sees is in English. */
-const $ = s => document.querySelector(s);
-const cv = $('#c');
-if (!E.init(cv)) { document.body.innerHTML = '<p style="color:#fff;padding:30px;font:20px sans-serif">Sorry! This device can\'t show 3D graphics (WebGL2).</p>'; throw new Error('no webgl2'); }
-E.resize(); addEventListener('resize', () => E.resize());
-
-/* ---------- helpers ---------- */
-const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
-const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
-const len = a => Math.hypot(a[0], a[1], a[2]), dist = (a, b) => len(V.sub(a, b)), mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
-const rnd = (s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; })(20261212);
-const pick = a => a[Math.floor(Math.random() * a.length)];
-const R_ = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-const randDir = () => { const u = rnd() * 2 - 1, a = rnd() * TAU, s = Math.sqrt(1 - u * u); return [s * Math.cos(a), u, s * Math.sin(a)]; };
-const X = (a, b) => M4.mul(a, b);
-// matrix whose local Y points along n and local Z towards hint
-function basis(p, n, hint, s = 1) {
-  const y = V.norm(n); let x = V.cross(y, hint || [0, 0, 1]); if (len(x) < 1e-3) x = V.cross(y, [1, 0, 0]); x = V.norm(x); const z = V.cross(x, y);
-  return new Float32Array([x[0] * s, x[1] * s, x[2] * s, 0, y[0] * s, y[1] * s, y[2] * s, 0, z[0] * s, z[1] * s, z[2] * s, 0, p[0], p[1], p[2], 1]);
+/* Planet Hop: the ten friends in space, each with a funny habit. The bodies are sculpted (see sculpt.js); eyes, clothes and things they hold are added
+   here. Everybody faces +Z and stands on (or floats above) y = 0. */
+/* ---------- sculpted figures: small files with half an animal, the other half is its mirror image ---------- */
+const MIRX = T(0, 0, 0, 0, 0, 0, -1, 1, 1), SCG = {};
+function scGeo(name, low) {
+  const k = name + (low ? '-' : ''); if (SCG[k]) return SCG[k]; const [sym, v0, t0, v1, t1, lo, sz, dat] = SCULPT[name], bin = atob(dat), n = bin.length, A = new Uint8Array(n); for (let i = 0; i < n; i++) A[i] = bin.charCodeAt(i);
+  const read = (off, nv, nt) => { const D = new DataView(A.buffer, off), P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), F = new Uint16Array(nt * 3); for (let i = 0; i < nv * 3; i++) { P[i] = D.getUint16(i * 2, true) / 65535 * sz + lo[i % 3]; N[i] = D.getInt8(nv * 6 + i) / 127; } const C = A.subarray(off + nv * 9, off + nv * 12), O = A.subarray(off + nv * 12, off + nv * 13); for (let i = 0; i < nt * 3; i++) F[i] = D.getUint16(nv * 13 + i * 2, true); return { nv, nt, P, N, C, O, F, sym }; };
+  SCG[name] = read(0, v0, t0); SCG[name + '-'] = read(v0 * 13 + t0 * 6, v1, t1); return SCG[k];
 }
-const mk = f => { const b = new Build(); f(b); return b.mesh(); };
-const OL = { lijn: .03, lijnKl: [.05, .06, .17] };
-const part = (W, mesh, local, o = OL) => E.draw(mesh, local ? X(W, local) : W, o);
-const fwd = (y, p) => [Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)];
-
-/* ---------- shapes ---------- */
-function starGeo(Ro = 1, ri = .45, d = .28) {
-  const p = [], n = [], i = [], pts = [];
-  for (let k = 0; k < 10; k++) { const a = k / 10 * TAU + Math.PI / 2, q = k % 2 ? ri : Ro; pts.push([Math.cos(a) * q, Math.sin(a) * q]); }
-  for (const s of [1, -1]) { const b = p.length / 3; p.push(0, 0, d * s); n.push(0, 0, s);
-    for (const [x, y] of pts) { p.push(x, y, 0); const l = Math.hypot(x, y); n.push(x / l * .6, y / l * .6, s * .8); }
-    for (let k = 0; k < 10; k++) i.push(b, b + 1 + k, b + 1 + (k + 1) % 10); }
-  return { p, n, i };
-}
-function rockGeo(seed) {
-  const g = G.sphere(16, 10);
-  for (let j = 0; j < g.p.length; j += 3) { const [x, y, z] = [g.p[j], g.p[j + 1], g.p[j + 2]];
-    const k = 1 + .26 * Math.sin(x * 3.1 + seed) * Math.sin(y * 2.7 + seed * 2) + .16 * Math.sin(z * 4.3 + seed * 3) + .08 * Math.sin((x + y) * 7 + seed);
-    g.p[j] = x * k; g.p[j + 1] = y * k * .82; g.p[j + 2] = z * k; }
-  return g;
+// put a sculpted figure in a mesh. o: { mat, s: pattern of the skin, tint: [r, g, b] }
+function SC(b, name, M = T(), mat = MT.skin, o = {}) {
+  const g = scGeo(name, G.q < 1), { nv, nt, P, N, C, O, F } = g, tc = o.tint || [1, 1, 1], sw = o.s || 0, det = M[0] * (M[5] * M[10] - M[6] * M[9]) - M[4] * (M[1] * M[10] - M[2] * M[9]) + M[8] * (M[1] * M[6] - M[2] * M[5]) < 0, k2 = 1 / (M[0] * M[0] + M[1] * M[1] + M[2] * M[2]) ** .5;
+  for (const m of g.sym ? [1, -1] : [1]) { const base = b.n; for (let i = 0; i < nv; i++) { const x = P[i * 3] * m, y = P[i * 3 + 1], z = P[i * 3 + 2], a = N[i * 3] * m, c = N[i * 3 + 1], d = N[i * 3 + 2];
+      b.vert(M[0] * x + M[4] * y + M[8] * z + M[12], M[1] * x + M[5] * y + M[9] * z + M[13], M[2] * x + M[6] * y + M[10] * z + M[14], (M[0] * a + M[4] * c + M[8] * d) * k2, (M[1] * a + M[5] * c + M[9] * d) * k2, (M[2] * a + M[6] * c + M[10] * d) * k2, Math.min(255, C[i * 3] * tc[0]), Math.min(255, C[i * 3 + 1] * tc[1]), Math.min(255, C[i * 3 + 2] * tc[2]), O[i], mat, 0, 0, sw, 0, 0); }
+    const f = (m < 0) !== det; for (let i = 0; i < nt * 3; i += 3) f ? b.I.push(base + F[i], base + F[i + 2], base + F[i + 1]) : b.I.push(base + F[i], base + F[i + 1], base + F[i + 2]); }
+  return b;
 }
 
-/* ---------- the rocket and Captain Blip ---------- */
-const rocketM = mk(b => {
-  b.add(G.lathe([[0, -1.2], [.5, -1.2], [.68, -.85], [.74, -.2], [.7, .5], [.53, 1.0], [0, 1.0]], 28), T(), '#f3f4fa', 5);
-  b.add(G.lathe([[.55, .98], [.43, 1.22], [.22, 1.46], [0, 1.6]], 28), T(), '#ff4a3a', 5);
-  b.add(G.torus(.72, .07, 0, TAU, 28, 8), T(0, -.78, 0, Math.PI / 2), '#ff4a3a', 5);
-  b.add(G.torus(.75, .05, 0, TAU, 28, 8), T(0, .05, 0, Math.PI / 2), '#ffd21f', 5);
-  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4; b.add(G.rbox(.09, .95, .62, .04), T(Math.sin(a) * .82, -.92, Math.cos(a) * .82, 0, a, 0), '#ff4a3a', 5); }
-  b.add(G.cyl(.42, .56, .32, 20), T(0, -1.34, 0), '#4a5070', 5);
-  b.add(G.torus(.42, .06, 0, TAU, 24, 8), T(0, .3, -.6, .12), '#ffd21f', 5);
-  for (const y of [-.35, .7]) b.add(G.sphere(12, 8), T(0, y, .7, 0, 0, 0, .12, .12, .06), '#38d6ff', 5);
-});
-const glassM = mk(b => b.add(G.sphere(22, 14), T(0, .3, -.58, 0, 0, 0, .44, .44, .32), '#bfe9ff', 5));
-const flameM = mk(b => { b.add(G.lathe([[0, 0], [.42, -.02], [.34, -.5], [0, -1.5]], 16), T(), '#ff7a1f', 4); b.add(G.lathe([[0, .02], [.26, 0], [.2, -.4], [0, -1.0]], 16), T(0, .01, 0), '#fff07a', 4); });
-const blipHead = mk(b => {
-  b.add(G.sphere(24, 16), T(0, .5, 0, 0, 0, 0, .5, .48, .5), '#6fe06a', 6);
-  b.add(G.sphere(20, 14), T(0, .6, .3, 0, 0, 0, .3, .3, .24), '#ffffff', 5);
-  b.add(G.sphere(14, 9), T(0, .61, .5, 0, 0, 0, .13, .13, .08), '#151530', 5);
-  b.add(G.sphere(8, 6), T(.06, .68, .56, 0, 0, 0, .045), '#ffffff', 4);
-  b.add(G.torus(.15, .03, Math.PI * 1.15, Math.PI * 1.85, 12, 6), T(0, .4, .44), '#1a3a1a', 6);
-  for (const s of [-1, 1]) b.add(G.sphere(10, 6), T(s * .3, .42, .34, 0, 0, 0, .08, .05, .04), '#ff8fb3', 6);
-});
-const blipTorso = mk(b => {
-  b.add(G.capsule(.26, .28, 14), T(0, -.38, 0), '#6fe06a', 6);
-  b.add(G.sphere(14, 9), T(0, -.42, .17, 0, 0, 0, .18, .2, .12), '#b7f5a8', 6);
-  b.add(G.torus(.27, .05, 0, TAU, 20, 6), T(0, -.6, 0, Math.PI / 2), '#ff7a2f', 5);
-});
-const blipLeg = mk(b => { b.add(G.cyl(.075, .075, .28, 8), T(0, -.14, 0), '#4fb84a', 6); b.add(G.sphere(12, 8), T(0, -.3, .06, 0, 0, 0, .12, .07, .17), '#ff7a2f', 5); });
-const blipArm = mk(b => { b.add(G.capsule(.06, .22, 8), T(0, -.17, 0), '#6fe06a', 6); b.add(G.sphere(10, 7), T(0, -.34, 0, 0, 0, 0, .085), '#6fe06a', 6); });
-const blipAnt = mk(b => { b.add(G.cyl(.025, .025, .45, 8), T(0, .22, 0), '#4fb84a', 6); b.add(G.sphere(12, 8), T(0, .48, 0, 0, 0, 0, .09), '#ff4a3a', 5); });
-// pilots: every character shares the same little rig (torso, legs, arms) so they can all walk, jump and fly
-function rig(c1, c2, shoe, belly) {
-  return {
-    torso: mk(b => { b.add(G.capsule(.26, .28, 14), T(0, -.38, 0), c1, 6); b.add(G.sphere(14, 9), T(0, -.42, .17, 0, 0, 0, .18, .2, .12), belly || c2, 6); b.add(G.torus(.27, .05, 0, TAU, 20, 6), T(0, -.6, 0, Math.PI / 2), shoe, 5); }),
-    leg: mk(b => { b.add(G.cyl(.075, .075, .28, 8), T(0, -.14, 0), c2, 6); b.add(G.sphere(12, 8), T(0, -.3, .06, 0, 0, 0, .12, .07, .17), shoe, 5); }),
-    arm: mk(b => { b.add(G.capsule(.06, .22, 8), T(0, -.17, 0), c1, 6); b.add(G.sphere(10, 7), T(0, -.34, 0, 0, 0, 0, .085), c1, 6); })
-  };
-}
-const eye1 = (b, x, y, z, r) => { b.add(G.sphere(14, 9), T(x, y, z, 0, 0, 0, r, r, r * .8), '#ffffff', 5); b.add(G.sphere(10, 7), T(x, y + .01, z + r * .7, 0, 0, 0, r * .45, r * .45, r * .3), '#151530', 5); b.add(G.sphere(6, 4), T(x + r * .2, y + r * .25, z + r * .9, 0, 0, 0, r * .15), '#ffffff', 4); };
-const smile = (b, y, z, col = '#3a1a2a', w = .15) => b.add(G.torus(w, .03, Math.PI * 1.15, Math.PI * 1.85, 12, 6), T(0, y, z), col, 6);
-const PILOTS = {
-  blip: { name: 'Blip', em: '👽', head: blipHead, ant: blipAnt, antY: .92, ...rig('#6fe06a', '#4fb84a', '#ff7a2f', '#b7f5a8') },
-  zuzu: { name: 'Zuzu', em: '🐰', need: { visits: 3 },
-    head: mk(b => { b.add(G.sphere(24, 16), T(0, .45, 0, 0, 0, 0, .46, .44, .44), '#ff9cc8', 6); for (const s of [-1, 1]) { eye1(b, s * .16, .52, .3, .13); b.add(G.sphere(10, 6), T(s * .3, .36, .32, 0, 0, 0, .07, .045, .04), '#ff5fa8', 6); }
-      b.add(G.sphere(10, 7), T(0, .4, .43, 0, 0, 0, .06, .045, .04), '#c42a6a', 5); smile(b, .3, .4); for (const s of [-1, 1]) b.add(G.rbox(.07, .12, .03, .02), T(s * .04, .22, .42), '#ffffff', 5); }),
-    ant: mk(b => { for (const s of [-1, 1]) { b.add(G.capsule(.09, .5, 10), T(s * .16, .32, 0, 0, 0, s * -.2, 1, 1, .6), '#ff9cc8', 6); b.add(G.capsule(.05, .38, 8), T(s * .16, .32, .04, 0, 0, s * -.2, 1, 1, .4), '#ffd8ea', 6); } }), antY: .78,
-    ...rig('#ff9cc8', '#ff7ab0', '#38d6ff', '#ffffff') },
-  robo: { name: 'Robo Rob', em: '🤖', need: { missions: 5 },
-    head: mk(b => { b.add(G.rbox(.8, .62, .62, .14), T(0, .45, 0), '#c9d2e8', 5); b.add(G.rbox(.62, .4, .05, .08), T(0, .45, .31), '#1a2040', 5);
-      for (const s of [-1, 1]) { b.add(G.sphere(10, 7), T(s * .14, .5, .33, 0, 0, 0, .08, .08, .03), '#38d6ff', 4); b.add(G.cyl(.08, .08, .1, 12), T(s * .42, .45, 0, 0, 0, Math.PI / 2), '#ff7a2f', 5); }
-      b.add(G.torus(.1, .025, Math.PI * 1.1, Math.PI * 1.9, 10, 5), T(0, .37, .33), '#38d6ff', 4); }),
-    ant: mk(b => { b.add(G.cyl(.025, .025, .3, 8), T(0, .15, 0), '#8a93a8', 5); b.add(G.sphere(10, 7), T(0, .32, 0, 0, 0, 0, .08), '#ff4a3a', 4); }), antY: .76,
-    ...rig('#c9d2e8', '#8a93a8', '#ff7a2f', '#38d6ff') },
-  cat: { name: 'Astro Cat', em: '🐱', need: { sheep: 5 },
-    head: mk(b => { b.add(G.sphere(24, 16), T(0, .45, 0, 0, 0, 0, .46, .42, .44), '#ff9a3a', 6); for (const s of [-1, 1]) { b.add(G.cyl(.16, 0, .26, 4), T(s * .25, .85, 0, 0, Math.PI / 4, s * -.3), '#ff9a3a', 6); b.add(G.sphere(12, 8), T(s * .15, .5, .33, 0, 0, 0, .12, .14, .09), '#7ad85a', 5); b.add(G.sphere(8, 6), T(s * .15, .5, .42, 0, 0, 0, .04, .1, .03), '#151530', 5);
-        for (const k of [-1, 1]) b.add(G.cyl(.008, .008, .4, 4), T(s * .3, .36 + k * .04, .35, 0, 0, Math.PI / 2 + k * .15 * s), '#ffffff', 4); }
-      b.add(G.sphere(12, 8), T(0, .36, .38, 0, 0, 0, .18, .12, .1), '#fff3e0', 6); b.add(G.sphere(8, 6), T(0, .42, .46, 0, 0, 0, .05, .04, .03), '#ff5fa8', 5); }),
-    ant: null, ...rig('#ffffff', '#d8dde8', '#38d6ff', '#38d6ff') },
-  dex: { name: 'Dino Dex', em: '🦕', need: { days: 3 },
-    head: mk(b => { b.add(G.sphere(24, 16), T(0, .45, .04, 0, 0, 0, .44, .42, .5), '#7ad85a', 6); b.add(G.sphere(16, 10), T(0, .36, .38, 0, 0, 0, .3, .2, .22), '#9be87a', 6);
-      for (const s of [-1, 1]) { eye1(b, s * .17, .58, .45, .12); b.add(G.sphere(6, 4), T(s * .08, .38, .58, 0, 0, 0, .03), '#2a5a1a', 5); } smile(b, .28, .5, '#2a5a1a', .12);
-      for (let k = 0; k < 4; k++) b.add(G.cyl(.08, 0, .16, 4), T(0, .86 - k * .05, -.05 - k * .14, -.4 - k * .3), '#ffb02e', 6); }),
-    ant: null, ...rig('#7ad85a', '#5fc04a', '#ffb02e', '#d8f5b0') },
-  sparkle: { name: 'Sparkle', em: '🦄', need: { stickers: 3 },
-    head: mk(b => { b.add(G.sphere(24, 16), T(0, .45, 0, 0, 0, 0, .44, .42, .44), '#ffffff', 6); b.add(G.sphere(16, 10), T(0, .34, .32, 0, 0, 0, .24, .18, .18), '#ffe8f2', 6);
-      for (const s of [-1, 1]) { eye1(b, s * .17, .52, .32, .12); b.add(G.cyl(.08, 0, .2, 8), T(s * .25, .85, -.05, 0, 0, s * -.4), '#ffffff', 6); }
-      ['#ff5fa8', '#b46bff', '#38d6ff'].forEach((c, i) => b.add(G.sphere(12, 8), T(0, .78 - i * .14, -.2 - i * .1, 0, 0, 0, .14, .14, .14), c, 6)); smile(b, .27, .43); }),
-    ant: mk(b => { b.add(G.cyl(.07, .05, .14, 10), T(0, .07, 0), '#ff5fa8', 5); b.add(G.cyl(.05, .03, .14, 10), T(0, .2, 0), '#ffd21f', 5); b.add(G.cyl(.03, 0, .16, 10), T(0, .34, 0), '#38d6ff', 5); }), antY: .82,
-    ...rig('#ffffff', '#f0e6ff', '#b46bff', '#ffd8ea') },
-  glorp: { name: 'Glorp', em: '🟣', need: { missions: 15 },
-    head: mk(b => { b.add(G.lathe([[0, 0], [.5, .05], [.52, .35], [.38, .7], [.15, .95], [0, 1.02]], 22), T(0, .02, 0), '#9b5cff', 5); for (const [x, y, r] of [[-.2, .5, .11], [.2, .5, .11], [0, .7, .13]]) eye1(b, x, y, .34 - (y - .5) * .4, r); smile(b, .28, .45, '#3a1a5a', .17); }),
-    ant: null, ...rig('#9b5cff', '#7d45e0', '#4fdc6a', '#c9a8ff') },
-  nova: { name: 'Nova', em: '⭐', need: { days: 7 },
-    head: mk(b => { b.add(starGeo(.62, .34, .26), T(0, .5, 0), '#ffd21f', 5); for (const s of [-1, 1]) eye1(b, s * .12, .56, .24, .1); smile(b, .4, .27, '#8a4a0a', .1); for (const s of [-1, 1]) b.add(G.sphere(8, 6), T(s * .24, .44, .22, 0, 0, 0, .06, .04, .03), '#ff8f6a', 6); }),
-    ant: null, ...rig('#ffb02e', '#ff9a2a', '#ff5fa8', '#fff3a0') }
-};
-// o: {pilot, wob, body, walk (phase), mv (0..1), wave, air, hat}
-function drawBlip(W, t, o = {}) {
-  const P = PILOTS[o.pilot] || PILOTS.blip;
-  const mv = o.mv || 0, ph = o.walk || 0, sw = Math.sin(ph) * .7 * mv;
-  if (o.body) {
-    part(W, P.torso);
-    for (const s of [-1, 1]) part(W, P.leg, T(s * .13, -.62, 0, o.air ? -.6 : sw * s, 0, 0));
-    for (const s of [-1, 1]) { const wv = o.wave && s > 0;
-      part(W, P.arm, T(s * .27, -.22, 0, wv ? 0 : -sw * s * .8, 0, wv ? 2.6 + Math.sin(t * 12) * .35 : s * (o.air ? 1.9 : .35))); }
-  }
-  const bob = o.body ? Math.abs(Math.sin(ph)) * .06 * mv : 0;
-  part(W, P.head, T(0, bob, 0, 0, 0, Math.sin(ph) * .06 * mv));
-  if (o.hat) { part(W, o.hat.m, T(0, .9 + bob, 0, 0, 0, Math.sin(ph) * .06 * mv)); if (o.hat.prop) part(W, o.hat.prop, T(0, .9 + bob, 0, 0, t * 14, 0)); }
-  if (P.ant) part(W, P.ant, T(0, P.antY + bob, 0, Math.sin(t * 7) * (.15 + (o.wob || 0)) * (P === PILOTS.blip ? 1 : .4) + mv * .2, 0, Math.sin(t * 5.3) * (.2 + (o.wob || 0)) * (P === PILOTS.blip ? 1 : .4)));
-}
+/* ---------- small helpers ---------- */
+const HI = { ol: .028 }, ftr = (t, period, dur, off = 0) => { const c = (t + off) % period; return c < dur ? c / dur : -1; }; // a little timed gimmick: 0..1 or -1
+const starGeo = (R = 1, r = .45, d = .28) => G.star(5, R, r, d);
+let DGR = 1; // parts of one body share a number, so no dark line runs between them
+const PS = (W, m, M, o = HI) => E.draw(m, M ? X(W, M) : W, o);
+const sk = (name, s = 0, f, mat = MT.skin) => mk(b => { if (name) SC(b, name, T(), mat, { s }); if (f) f(b); });
+// big shiny eyes that look a bit to the side; the lids are separate, so everybody blinks
+const EYE3 = (b, x, y, z, r, yaw = .5, pitch = 0, iris = '#3a2a1a') => { for (const s of [-1, 1]) { const M = T(s * x, y, z, pitch, s * yaw, 0), P = (g, q, c, m) => b.add(g, X(M, q), c, m); P(SPH, T(0, 0, 0, 0, 0, 0, r, r * 1.08, r * .92), '#ffffff', MT.gloss); P(SPHm, T(-s * r * .16, 0, r * .46, 0, -s * .14, 0, r * .72, r * .8, r * .5), shade(iris, -.45), MT.gloss); P(SPHm, T(-s * r * .165, -r * .02, r * .5, 0, -s * .14, 0, r * .64, r * .72, r * .48), iris, MT.gloss); P(SPHm, T(-s * r * .18, 0, r * .68, 0, -s * .14, 0, r * .47, r * .55, r * .33), '#0c0a18', MT.gloss); P(SPHs, T(r * .1 - s * r * .1, r * .3, r * .95, 0, 0, 0, r * .19, r * .19, r * .07), '#ffffff', MT.glow); P(SPHs, T(-r * .22 - s * r * .1, -r * .24, r * .93, 0, 0, 0, r * .1, r * .1, r * .05), '#ffffff', MT.glow); } };
+// where a ray from o in direction d leaves a sculpted figure (the farthest place), and which way the skin faces there
+function SKINAT(name, o, d) { const g = scGeo(name, G.q < 1), P = g.P, F = g.F, N = g.N; let best = -1, R = null; for (const m of g.sym ? [1, -1] : [1]) for (let i = 0; i < g.nt * 3; i += 3) { const a = F[i] * 3, b = F[i + 1] * 3, c = F[i + 2] * 3, ax = P[a] * m, ay = P[a + 1], az = P[a + 2], ux = P[b] * m - ax, uy = P[b + 1] - ay, uz = P[b + 2] - az, vx = P[c] * m - ax, vy = P[c + 1] - ay, vz = P[c + 2] - az, hx = d[1] * vz - d[2] * vy, hy = d[2] * vx - d[0] * vz, hz = d[0] * vy - d[1] * vx, det = ux * hx + uy * hy + uz * hz; if (det > -1e-9 && det < 1e-9) continue; const q = 1 / det, sx = o[0] - ax, sy = o[1] - ay, sz = o[2] - az, u = (sx * hx + sy * hy + sz * hz) * q; if (u < -1e-4 || u > 1.0001) continue; const qx = sy * uz - sz * uy, qy = sz * ux - sx * uz, qz = sx * uy - sy * ux, v = (d[0] * qx + d[1] * qy + d[2] * qz) * q; if (v < -1e-4 || u + v > 1.0001) continue; const t = (vx * qx + vy * qy + vz * qz) * q; if (t > best) { best = t; const w = 1 - u - v; R = [(N[a] * w + N[b] * u + N[c] * v) * m, N[a + 1] * w + N[b + 1] * u + N[c + 1] * v, N[a + 2] * w + N[b + 2] * u + N[c + 2] * v]; } }
+  return best < 0 ? null : { t: best, p: [o[0] + d[0] * best, o[1] + d[1] * best, o[2] + d[2] * best], n: V.norm(R) }; }
+// an eye on a head: seen from the point (0, y, z) in the direction yaw, pitch; r = size, out = how far it sticks out (0..1)
+const EYEAT = (name, y, z, yaw, pitch, r, out = .3) => { const h = SKINAT(name, [0, y, z], fwd(yaw, pitch)), c = V.mad(h.p, h.n, r * (out - .5)); return [c[0], c[1], c[2], r, Math.atan2(h.n[0], h.n[2]) * .72, -Math.asin(clamp(h.n[1], -1, 1)) * .45]; };
+// cloth that lies on a body: f(u, v) -> [ray start, direction, extra room]; gaps are bridged, so it hangs like cloth
+const FIT = (name, f, nu, nv, off = .04, th = .03, soft = 2) => { const P = []; for (let i = 0; i <= nu; i++) { const L = []; for (let j = 0; j <= nv; j++) { const [o, d, x = 0] = f(i / nu, j / nv), e = V.norm(d), h = SKINAT(name, o, e); L.push({ o, e, r: h ? h.t : NaN, x }); } P.push(L); } for (const L of P) for (let j = 0; j < L.length; j++) if (isNaN(L[j].r)) { let k = 1; while (k < 30 && isNaN(L[j - k]?.r ?? NaN) && isNaN(L[j + k]?.r ?? NaN)) k++; L[j].r = L[j - k]?.r || L[j + k]?.r || .5; }
+  for (let q = 0; q < soft; q++) { const R = P.map(L => L.map(a => a.r)); for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const g = (a, b) => R[clamp(a, 0, nu)][clamp(b, 0, nv)], m = (g(i - 1, j) + g(i + 1, j) + g(i, j - 1) + g(i, j + 1)) / 4; P[i][j].r = Math.max(R[i][j], m); } }
+  const at = (u, v) => { const x = clamp(u, 0, 1) * nu, y = clamp(v, 0, 1) * nv, i = Math.min(nu - 1, Math.floor(x)), j = Math.min(nv - 1, Math.floor(y)), a = x - i, b = y - j, q = (i, j) => { const w = P[i][j]; return V.mad(w.o, w.e, w.r + off + w.x); }; return V.mix(V.mix(q(i, j), q(i, j + 1), b), V.mix(q(i + 1, j), q(i + 1, j + 1), b), a); };
+  const g = G.sheet(at, nu, nv, th); g.at = at; return g; };
+// a ring on the skin, in the plane through c that looks along ax: n places
+const NECK = (name, c, ax, n = 20, off = .02) => { const A = V.norm(ax), X_ = [1, 0, 0], Y_ = V.norm(V.cross(A, X_)); return Array.from({ length: n }, (_, k) => { const a = k / n * TAU, d = V.add ? V.add(V.mul(X_, Math.cos(a)), V.mul(Y_, Math.sin(a))) : add(mul(X_, Math.cos(a)), mul(Y_, Math.sin(a))), h = SKINAT(name, c, d); return h ? V.mad(h.p, h.n, off) : null; }).filter(Boolean); };
+const LOOP = (b, pts, r, c, m = MT.cloth, seg = 9) => b.add(G.tube(pts, r, seg, false, true), T(), c, m);
+const BEADS = (b, pts, r, c = '#fff6f0') => { for (const q of pts) b.add(SPHs, T(...q, 0, 0, 0, r), c, MT.gloss); };
+let LIDOL = .012; const LIDM = {}, lidM = c => LIDM[c] || (LIDM[c] = mk(b => { b.add(G.lathe([[1, -.02], [.98, .2], [.87, .5], [.64, .77], [.34, .94], [0, 1]], 18), T(), c, MT.soft); b.add(G.torus(.99, .05, 0, TAU, 22, 5), T(0, 0, 0, Math.PI / 2), shade(c, -.22), MT.soft); }));
+// F: { e: [x, y, z, r, yaw, pitch], lid: colour, up: how far the lids are open }
+const LIDS = (H_, F, t, off = 0, squint = 0) => { const [x, y, z, r, yaw, pitch = 0] = F.e, b = (t * .29 + off) % 1, k = Math.max(squint, b < .035 ? Math.sin(b / .035 * Math.PI) : 0), a = lerp(F.up ?? -1.02, 1.42, k); for (const s of [-1, 1]) E.draw(lidM(F.lid), X(H_, X(T(s * x, y, z, pitch, s * yaw, -s * .3), T(0, 0, 0, a, 0, 0, r * 1.09, r * 1.17, r * 1.05))), { ol: LIDOL }); };
+const CLAWS = (b, L, r = .05, c = '#fff3dc') => { for (const [x, y, z, dx = 0, dy = -.02, dz = .16] of L) for (const s of x ? [-1, 1] : [1]) CONE(b, [s * x, y, z], [s * (x + dx), y + dy, z + dz], r, c, MT.gloss, 9); };
+const TOES = (b, L, r = .08, c = '#fff3dc') => { for (const [x, y, z] of L) for (const s of x ? [-1, 1] : [1]) EL(b, s * x, y, z, r, r * .72, r * .62, c, MT.gloss, -.5); };
+const TEETH = (b, n, R, y, z0, h, r, dir = -1, a = 1.25, zz = 1.15) => { for (let k = 0; k < n; k++) { const q = (k / (n - 1) - .5) * 2 * a, x = Math.sin(q) * R, z = z0 + Math.cos(q) * R * zz; CONE(b, [x, y, z], [x * 1.0, y + dir * h * (k % 2 ? .75 : 1), z + .01], r, '#fffaf0', MT.gloss, 8); } };
+const TONGUE = (b, y, z, w, l) => b.add(G.warp(G.sphere(16, 10), (x, yy, zz) => [x, yy + zz * zz * .4, zz]), T(0, y, z, 0, 0, 0, w, .05, l), '#ff7a8a', MT.gloss);
+const SPOTEGG = (b, x, y, z, rx, ry, dot, base = '#fbf6ea') => { b.add(SPH, T(x, y, z, 0, 0, 0, rx, ry, rx), base, MT.gloss); for (let k = 0; k < 11; k++) { const u = 1 - 2 * (k + .5) / 11, a = k * 2.4, q = Math.sqrt(1 - u * u); b.add(SPHs, basis([x + Math.cos(a) * q * rx * .97, y + u * ry * .97, z + Math.sin(a) * q * rx * .97], [Math.cos(a) * q, u * rx / ry, Math.sin(a) * q], [0, 1, .1], rx * (.2 + .07 * (k % 3))).map((v, i) => i > 3 && i < 7 ? v * .3 : v), dot, MT.gloss); } };
+// glasses around the eyes of a head. o: { col: frame, lens: colour or nothing, shape: round | star | heart, up: pushed up on the forehead (radians), k: size }
+const GLASSES = (b, name, F, o = {}) => { const [x, y, z, r, yaw, pitch] = F.e, k = o.k || 1.3, R = r * k, c = o.col || '#ff5fa8', cy = o.cy || .05, U = o.up ? X(T(0, cy, 0, -o.up, 0, 0), T(0, -cy, 0)) : T(), ds = r * (o.out ?? .62), P = (M, q) => M4.pt(M, q).slice(0, 3), IN = [], OUT = [];
+  for (const s of [-1, 1]) { const M = X(U, X(T(s * x, y, z, pitch, s * yaw * .85, 0), T(0, 0, ds))); if (o.only) { if (o.shape === 'star') b.add(starGeo(R * 1.15, R * .6, r * .1), M, o.lens, MT.gloss); else if (o.shape === 'heart') b.add(G.heart(R * .98, r * .1), M, o.lens, MT.gloss); else b.add(SPH, X(M, T(0, 0, 0, 0, 0, 0, R, R, r * .22)), o.lens, MT.gloss); b.add(SPHs, X(M, T(-R * .35, R * .38, r * .2, 0, 0, .6, R * .26, R * .12, r * .05)), '#ffffff', MT.glow); continue; }
+    if (o.shape === 'star') { for (let k = 0; k < 10; k++) { const q = k => { const a = k / 10 * TAU + Math.PI / 2, l = k % 2 ? R * .68 : R * 1.3; return P(M, [Math.cos(a) * l, Math.sin(a) * l, 0]); }; b.add(G.tube([q(k), q(k + 1)], r * .14, 7), T(), c, MT.gloss); } } else if (o.shape === 'heart') { const q = []; for (let k = 0; k < 28; k++) { const t = k / 28 * TAU, h = .06 * R * 1.12; q.push(P(M, [h * 16 * Math.sin(t) ** 3, h * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)), 0])); } b.add(G.tube(q, r * .15, 7, false, true), T(), c, MT.gloss); } else { b.add(G.torus(R, r * .13, 0, TAU, 26, 8), M, c, MT.gloss); if (o.lens) b.add(SPH, X(M, T(0, 0, 0, 0, 0, 0, R, R, r * .22)), o.lens, MT.gloss); }
+    if (o.lens) b.add(SPHs, X(M, T(-R * .35, R * .38, r * .2, 0, 0, .6, R * .26, R * .12, r * .05)), '#ffffff', MT.glow); IN.push(P(M, [-s * R * .92, R * .3, 0])); OUT.push([P(M, [s * R * .98, R * .1, 0]), P(U, [s * (o.side || .3), y + r * .3, o.back ?? -.05])]); }
+  if (o.only) return; const m = V.mix(IN[0], IN[1], .5); PIPE(b, [IN[0], [m[0], m[1] + r * .22, m[2] + r * .1], IN[1]], r * .11, c, MT.gloss, 6); for (const [a, e] of OUT) TUBE(b, a, e, r * .1, r * .09, c, MT.gloss, 6); };
 
-/* ---------- residents with silly gimmicks ---------- */
-const sph = (b, x, y, z, sx, col, aux = 6, sy = sx, sz = sx) => b.add(G.sphere(16, 10), T(x, y, z, 0, 0, 0, sx, sy, sz), col, aux);
-const eyes = (b, x, y, z, r = .12) => { for (const s of [-1, 1]) { sph(b, s * x, y, z, r, '#ffffff', 5); sph(b, s * x, y + .01, z + r * .8, r * .5, '#151530', 5); sph(b, s * x + .03, y + r * .45, z + r * 1.1, r * .18, '#ffffff', 4); } };
+const BOWTIE = (b, x, y, z, w, col = '#e8332a', dot = '#ffffff', rx = 0) => { for (const s of [-1, 1]) { b.add(G.cyl(w * .55, 0, w, 4), T(x + s * w * .5, y, z, rx, 0, s * Math.PI / 2, 1, 1, .35), col, 5); EL(b, x + s * w * .55, y + w * .12, z + w * .1, w * .08, w * .08, w * .04, dot, 5); } EL(b, x, y, z + w * .05, w * .22, w * .22, w * .18, col, 5); };
+const FLOWER = (b, x, y, z, r, petal = '#ff5fa8', mid = '#ffd21f', rx = 0, ry = 0) => { for (let k = 0; k < 5; k++) { const a = k / 5 * TAU; EL(b, x + Math.cos(a) * r * Math.cos(ry), y + Math.sin(a) * r * Math.cos(rx), z + Math.sin(a) * r * Math.sin(rx) + Math.cos(a) * r * Math.sin(ry), r * .6, r * .6, r * .25, petal, 5, rx, ry); } EL(b, x, y, z + r * .1, r * .45, r * .45, r * .3, mid, 5, rx, ry); };
+const sparkM = mk(b => { b.add(starGeo(.16, .04, .02), T(), '#ffffff', MT.glow); b.add(starGeo(.1, .025, .025), T(0, 0, .01, 0, 0, .4), '#fff6a0', MT.glow); });
+const GLINT = (M, x, y, z, t, off = 0) => { const g = ftr(t, 3.5, .45, off); if (g >= 0) E.draw(sparkM, X(M, T(x, y, z, 0, 0, g * 3, .4 + bump(g) * 1.2)), { noSh: true }); };
 
-// Moolinda the Moo-nicorn — does a backflip over the moon
-const mooBody = mk(b => {
-  b.add(G.capsule(.5, .9, 18), T(0, .95, 0, Math.PI / 2), '#ffffff', 6);
-  [[.4, 1.05, .2, .14, .26, .3], [-.42, .95, -.25, .14, .28, .32], [.15, 1.42, -.3, .3, .12, .28], [-.25, 1.38, .35, .25, .12, .22], [.38, .88, -.5, .13, .22, .2]].forEach(([x, y, z, a, c, d]) => sph(b, x, y, z, a, '#2a2440', 6, c, d));
-  for (const [x, z] of [[.28, .45], [-.28, .45], [.28, -.45], [-.28, -.45]]) { b.add(G.cyl(.12, .12, .55, 12), T(x, .35, z), '#ffffff', 6); b.add(G.cyl(.135, .135, .13, 12), T(x, .07, z), '#4a3a55', 6); }
-  sph(b, 0, .55, -.1, .18, '#ff9cc8', 6, .13, .2);
-});
-const mooHead = mk(b => {
-  sph(b, 0, .15, .15, .42, '#ffffff', 6, .4, .42);
-  sph(b, 0, 0, .48, .33, '#ff9cc8', 6, .25, .22);
-  for (const s of [-1, 1]) { sph(b, s * .1, .02, .69, .05, '#7a2a4a', 6, .06, .03); sph(b, s * .43, .32, .1, .2, '#ffffff', 6, .08, .13); }
-  eyes(b, .18, .3, .45, .12);
-  b.add(G.cyl(.1, .075, .17, 14), T(0, .58, .2, .3), '#ff4a6a', 5);
-  b.add(G.cyl(.075, .045, .17, 14), T(0, .74, .25, .3), '#ffd21f', 5);
-  b.add(G.cyl(.045, .0, .22, 14), T(0, .92, .31, .3), '#38b6ff', 5);
-  b.add(G.rbox(.24, .1, .16, .02), T(.18, -.16, .6, 0, .4, .2), '#ffd34d', 5);
-});
-const mooTail = mk(b => { b.add(G.cyl(.035, .035, .55, 8), T(0, -.27, 0), '#ffffff', 6); sph(b, 0, -.58, 0, .09, '#2a2440', 6, .14, .09); });
+/* ---------- what several friends use ---------- */
+const FRD = {}, chat = (o, t, k = .24) => o.talk ? k * (.3 + .7 * Math.abs(Math.sin(t * 11) * Math.sin(t * 4.3))) : 0, headK = o => o.baby ? 1.2 : 1, lookY = (o, W, t, a = .22) => Math.sin(t * .9) * a;
+const LASH = (b, F, c = '#2a1a2a') => { const [x, y, z, r, yaw, pitch] = F.e; for (const s of [-1, 1]) { const M = T(s * x, y, z, pitch, s * yaw, 0); for (let k = 0; k < 3; k++) { const a = .55 + k * .34, p = q => M4.pt(M, [s * Math.cos(a) * r * q, Math.sin(a) * r * q * 1.08, r * (.42 - (q - 1) * .3)]).slice(0, 3); TUBE(b, p(1.0), p(1.42), r * .07, r * .02, c, MT.gloss, 5); } } };
+const pair = (name, mt = 0, f, mat = MT.plum) => [mk(b => { if (name) SC(b, name, T(), mat, { s: mt }); if (f) f(b, T()); }), mk(b => { if (name) SC(b, name, MIRX, mat, { s: mt }); if (f) f(b, MIRX); })];
+const side = (W, m, s, a, g) => { const M = s > 0 ? T(...a) : T(-a[0], a[1], a[2], a[3] || 0, -(a[4] || 0), -(a[5] || 0), ...a.slice(6)), Q = X(W, M); E.draw(m[s > 0 ? 0 : 1], Q, g); return Q; }, both = (W, m, a, g) => { side(W, m, 1, a, g); side(W, m, -1, a, g); };
+const PLU = MT.plum, bub1 = mk(b => b.add(G.sphere(14, 9), T(), '#dff6ff', MT.pane)), bubbleAt = (p, s = .1, v = 1) => PT.add({ p, v: [rr(-.2, .2), rr(1.1, 2) * v, rr(-.2, .2)], k: 3, c: [.85, .97, 1], a: .85, s0: s * .5, s1: s, life: rr(1.6, 2.6), fl: .5 });
+const mouthM = (w, t, c = '#5a1a2a') => mk(b => b.add(G.torus(w, t, Math.PI * 1.12, Math.PI * 1.88, 18, 6), T(), c, MT.gloss)), mouthO = mk(b => { b.add(SPHm, T(0, 0, 0, 0, 0, 0, 1, 1, .3), '#5a1024', MT.soft); b.add(SPHs, T(0, -.42, .16, 0, 0, 0, .62, .36, .2), '#ff7a8a', MT.soft); });
+// a mouth that talks: closed line or an open one
+const MOUTH = (H, line, x, y, z, r, o, t, rx = 0) => { const k = chat(o, t, 1); if (k > .3) E.draw(mouthO, X(H, T(x, y, z, rx, 0, 0, r, r * (.35 + k * .7), r)), { noSh: true }); else E.draw(line, X(H, T(x, y + r * .5, z, rx)), { noSh: true }); };
 
-// Grandma Gloop — a jelly granny who wobbles when she giggles
-const gloopM = mk(b => {
-  b.add(G.lathe([[0, 0], [.78, .04], [.88, .35], [.8, .8], [.6, 1.15], [.32, 1.38], [0, 1.45]], 28), T(), '#86e35a', 5);
-  b.add(G.torus(.8, .13, 0, TAU, 28, 8), T(0, .5, 0, Math.PI / 2), '#b46bff', 6);
-  eyes(b, .22, 1.02, .6, .15);
-  for (const s of [-1, 1]) { b.add(G.torus(.19, .028, 0, TAU, 20, 6), T(s * .22, 1.02, .76), '#ffcf3a', 5); sph(b, s * .44, .84, .56, .1, '#ff8fb3', 6, .06, .05); }
-  b.add(G.cyl(.02, .02, .08, 6), T(0, 1.03, .78, 0, 0, Math.PI / 2), '#ffcf3a', 5);
-  b.add(G.torus(.17, .035, Math.PI * 1.15, Math.PI * 1.85, 12, 6), T(0, .86, .72), '#2a5a1a', 6);
-  b.add(G.cyl(.025, .025, .9, 8), T(-.12, .55, .97, 0, 0, .7), '#ffcf3a', 5); b.add(G.cyl(.025, .025, .9, 8), T(.12, .55, .97, 0, 0, -.7), '#ffcf3a', 5);
-  for (let k = 0; k < 4; k++) b.add(G.rbox(.44, .09, .07, .03), T(0, .18 + k * .09, .95), k % 2 ? '#ff5fa8' : '#ffd21f', 6);
-});
-const cherryM = mk(b => { sph(b, 0, .15, 0, .18, '#e8202a', 5); b.add(G.cyl(.02, .015, .3, 6), T(.05, .42, 0, 0, 0, -.3), '#3a7a1a', 6); });
+/* ===================== Cheese Moon: Moolinda the Moo-nicorn. She does a flip when she is happy ===================== */
+const MOF = { e: EYEAT('moH', .4, .12, .42, .12, .15, .4), lid: '#e8e4f4' }, HORNC = ['#ff5fa8', '#ffb02a', '#ffe14d', '#5fd86a', '#38b6ff', '#9b6bff'];
+const HORN = (b, M, k = 1, n = 6) => { for (let j = 0; j < n; j++) { const r0 = .125 * (1 - j / n) + .008, r1 = .125 * (1 - (j + 1) / n) + .008; b.add(G.cyl(r0 * k, r1 * k, .105 * k, 14), X(M, T(0, (j + .5) * .1 * k, 0)), HORNC[j % 6], MT.gloss); b.add(G.torus(r0 * k * .98, .014 * k, 0, TAU, 16, 5), X(M, T(0, j * .1 * k, 0, Math.PI / 2 - .2)), '#fff6d8', MT.gloss); } };
+const cheeseBit = (b, M, s = 1) => { b.add(G.warp(G.rbox(.42 * s, .2 * s, .26 * s, .03 * s, 3), (x, y, z) => [x, y, z * (1 - (x / s + .21) * 1.1)]), M, '#ffcf3a', MT.gloss); for (const [x, y, z, r] of [[-.1, .1, .04, .045], [.06, .1, -.02, .03], [-.06, .02, .13, .035], [-.17, -.03, .13, .03]]) b.add(SPHs, X(M, T(x * s, y * s, z * s, 0, 0, 0, r * s, r * s * .5, r * s)), '#d99a1a', MT.soft); };
+const moB = sk('moB'), moL = sk('moL'), moH = sk('moH', 0, b => { EYE3(b, ...MOF.e, '#3a2a6a'); LASH(b, MOF); BLUSH(b, .42, .16, .42, .07); for (const s of [-1, 1]) EL(b, s * .15, .17, .75, .055, .075, .03, '#c4557e', MT.soft); HORN(b, T(0, .78, .22, .28), 1.15); for (let k = 0; k < 7; k++) EL(b, (k % 3 - 1) * .1, .8 - k * .015, .1 - k * .07, .12, .1, .13, ['#ff7ac0', '#ffb84a', '#6ad0ff'][k % 3], MT.fur, 0, k); FLOWER(b, .42, .72, .16, .1, '#ffffff', '#ffd21f', -.3, .5); }), moT = mk(b => { PIPE(b, [[0, 0, 0], [0, .02, -.16], [0, -.2, -.3], [0, -.46, -.3]], .045, '#ffffff', MT.soft, 8); EL(b, 0, -.56, -.3, .11, .17, .11, '#ff7ac0', MT.fur); }), moC = mk(b => cheeseBit(b, T(.2, -.06, .76, 0, .5, .1), .9)), moBell = mk(b => { b.add(G.torus(.4, .06, 0, TAU, 30, 8), T(0, 0, 0, Math.PI / 2 - .5), '#38b6ff', MT.cloth); b.add(G.lathe([[0, .1], [.07, .09], [.1, 0], [.14, -.06], [0, -.05]], 18), T(0, -.24, .38), '#ffd21f', MT.metal); });
+FRD.cheese = (W, t, o) => { const g = { ...HI, one: ++DGR }, fl = o.baby ? -1 : ftr(t, 11, 1.5, 3), y = fl >= 0 ? Math.sin(fl * Math.PI) * 2.2 : 0, B = X(W, X(T(0, 1 + y, 0, fl >= 0 ? -TAU * ease(fl) : Math.sin(t * 1.3) * .015, 0, 0), T(0, -1, 0))), wv = o.baby ? 0 : Math.max(0, Math.sin(t * .8)) > .55 && fl < 0 ? 1 : 0; PS(B, moB, null, g);
+  for (const [x, z, k] of [[.3, .42, 0], [-.3, .42, 1], [.3, -.52, 1], [-.3, -.52, 0]]) { const w = k && z > 0 && wv; PS(B, moL, w ? T(x, .72, z + .1, -2.0 + Math.sin(t * 9) * .3, 0, -.5) : T(x, .62, z, fl >= 0 ? (z > 0 ? -.8 : .8) : 0, 0, 0), g); } PS(B, moT, T(0, 1.22, -.8, -.3 + Math.sin(t * 2.4) * .12, 0, Math.sin(t * 3.1) * .4), g); if (!o.baby) PS(B, moBell, T(0, 1.28, .62), HI);
+  const H = X(B, T(0, 1.36, .56, chat(o, t, .1) + Math.sin(t * 1.7) * .04, lookY(o, W, t, .25), Math.sin(t * 1.1) * .06, headK(o))); PS(H, moH, null, g); LIDS(H, MOF, t); if (o.talk) MOUTH(H, moSm, 0, -.03, .77, .1, o, t, .3); else if (!o.baby) PS(H, moC, null, HI); else MOUTH(H, moSm, 0, -.03, .77, .1, o, t, .3); };
+const moSm = mouthM(.1, .018, '#a8406a');
 
-// Disco Dave — a robot with a disco-ball head who can't stop dancing
-const daveBody = mk(b => {
-  for (const s of [-1, 1]) { b.add(G.cyl(.11, .13, .6, 12), T(s * .22, .42, 0), '#c9d2e8', 5); b.add(G.rbox(.3, .2, .42, .06), T(s * .22, .1, .06), '#ffffff', 5); }
-  b.add(G.rbox(.85, .75, .52, .12), T(0, 1.05, 0), '#7d5cff', 5);
-  b.add(G.rbox(.88, .1, .55, .04), T(0, .72, 0), '#ffd21f', 5);
-  b.add(G.rbox(.5, .3, .04, .03), T(0, 1.08, .27), '#1a1440', 5);
-  b.add(G.cyl(.12, .14, .18, 12), T(0, 1.5, 0), '#c9d2e8', 5);
-});
-const daveHead = mk(b => {
-  sph(b, 0, 0, 0, .45, '#d7deea', 5);
-  const cols = ['#ffffff', '#9fe6ff', '#ffb3e6', '#fff3a0', '#c0c8d8'];
-  for (let k = 0; k < 90; k++) { const n = randDir(); if (n[2] > .5 && Math.abs(n[1]) < .35) continue; b.add(G.rbox(.09, .02, .09, .01, 1), basis(mul(n, .45), n, [0, 1, 0]), cols[k % 5], 5); }
-  b.add(G.rbox(.58, .15, .1, .04), T(0, .06, .42), '#151530', 5);
-  b.add(G.torus(.13, .03, Math.PI * 1.1, Math.PI * 1.9, 12, 6), T(0, -.17, .41), '#151530', 5);
-});
-const daveArm = mk(b => { b.add(G.cyl(.08, .08, .55, 10), T(0, -.3, 0), '#c9d2e8', 5); sph(b, 0, -.62, 0, .12, '#ffffff', 5); });
-const dotM = mk(b => sph(b, 0, 0, 0, 1, '#ffffff', 4));
+/* ===================== Jelly Planet: Grandma Gloop, a pudding that wobbles when she giggles ===================== */
+const GLF = { e: EYEAT('glB', 1.24, 0, .34, .06, .2, .36), lid: '#7acc3e' }, glB = sk('glB', 0, b => { EYE3(b, ...GLF.e, '#3a2a1a'); BLUSH(b, .6, 1.02, .6, .1); const F = GLF.e; for (const s of [-1, 1]) { const M = T(s * F[0], F[1], F[2], F[5], s * F[4], 0); b.add(G.torus(.255, .032, 0, TAU, 30, 8), X(M, T(0, 0, .15)), '#ffc21a', MT.metal); } PIPE(b, [[-.06, 1.27, 1.02], [0, 1.31, 1.03], [.06, 1.27, 1.02]], .024, '#ffc21a', MT.metal, 6);
+  b.add(FIT('glB', (u, v) => [[0, .55 + v * .2, 0], fwd(u * TAU, 0)], 40, 3, .02, .04, 0), T(), '#9b5cf0', MT.cloth); const at = a => { const h = SKINAT('glB', [0, .82, 0], fwd(a, -.02)); return h.p; }; PIPE(b, [[-.3, 1.0, .86], [-.2, .8, 1.0], [-.08, .62, 1.08]], .02, '#ffc21a', MT.metal, 6); PIPE(b, [[.3, 1.0, .86], [.2, .8, 1.0], [.08, .62, 1.08]], .02, '#ffc21a', MT.metal, 6); b.add(G.rbox(.42, .3, .12, .05, 2), T(0, .5, 1.1, -.12), '#ffa92a', MT.cloth); b.add(G.slab([[-.19, .13], [.19, .13], [0, -.05]], .03, .01, [0, .04]), T(0, .5, 1.17, -.12), '#ffc85a', MT.cloth); b.add(SPHs, T(0, .47, 1.19, 0, 0, 0, .03), '#ffffff', MT.gloss); }, MT.jelly), glA = pair('glA', 0, null, MT.jelly), glCh = mk(b => { b.add(G.warp(G.sphere(20, 14), (x, y, z) => [x, y - .16 * Math.exp(-(x * x + z * z) * 7) * Math.max(0, y), z]), T(0, .17, 0, 0, 0, 0, .2), '#e8202a', MT.gloss); PIPE(b, [[0, .32, 0], [.04, .5, 0], [.15, .64, .02]], .02, '#4a8a2a', MT.soft, 7); b.add(G.sheet((u, v) => { const w = Math.sin(Math.PI * u) * .08; return [.15 + u * .26, .64 + Math.sin(u * 2) * .06, (v - .5) * 2 * w]; }, 6, 2, .012), T(), '#5fb83a', MT.leaf); EL(b, -.07, .25, .14, .05, .035, .02, '#ffffff', MT.glow); }), glS = mouthM(.12, .022, '#2f5a1a'), knitM = mk(b => { for (const s of [-1, 1]) { TUBE(b, [s * .34, -.12, 0], [s * -.1, .18, .06], .018, .012, '#d8b070', MT.wood, 7); b.add(SPHs, T(s * .34, -.12, 0, 0, 0, 0, .04), '#ff5fa8', MT.gloss); } b.add(G.sheet((u, v) => [(u - .5) * .42, .04 - v * .52 + Math.sin(u * 9) * .012, .05 + Math.sin(v * 5) * .06], 8, 9, .035), T(), '#ff7ab8', MT.cloth, { top: '#ffd21f' }); });
+FRD.jelly = (W, t, o) => { const g = { ...HI, one: ++DGR }, gg = o.baby ? -1 : ftr(t, 8, 1.7, 2), a = gg >= 0 ? .15 * Math.sin(gg * 38) * (1 - gg) : .03 * Math.sin(t * 4.2), j = gg >= 0 ? Math.abs(Math.sin(gg * Math.PI * 2)) * .25 : 0, B = X(W, T(0, j, 0, 0, Math.sin(t * .6) * .12, Math.sin(t * 3.1) * .02, 1 + a, 1 - a * 1.25, 1 + a)); PS(B, glB, null, g); LIDS(B, GLF, t, .4); MOUTH(B, glS, 0, .94, .87, .1, o, t, -.12); PS(B, glCh, T(0, 1.78, 0, Math.sin(t * 3.3) * .1, 0, Math.sin(t * 4.2 - .6) * .16 + a), HI);
+  const up = Math.sin(t * .7) > .3; side(B, glA, 1, [.84, .78, .32, 0, -.5, up ? .7 + Math.sin(t * 8) * .3 : -.1], g); side(B, glA, -1, [.84, .78, .32, 0, -.9, .1 + Math.sin(t * 6) * .06], g); if (!o.baby && !up) PS(B, knitM, T(0, .88, 1.32, -.3, 0, Math.sin(t * 7) * .05), HI); };
 
-// Professor Fizz — a soda can scientist who burps giant bubbles
-const fizzBody = mk(b => {
-  b.add(G.cyl(.45, .45, 1.1, 28), T(0, .72, 0), '#e8332a', 5);
-  b.add(G.cyl(.455, .455, .26, 28), T(0, .8, 0), '#ffffff', 5);
-  b.add(G.cyl(.4, .38, .1, 28), T(0, 1.31, 0), '#c9d2e8', 5);
-  b.add(G.torus(.08, .02, 0, TAU, 12, 6), T(.12, 1.37, 0, Math.PI / 2), '#c9d2e8', 5);
-  b.add(G.cyl(.43, .4, .08, 28), T(0, .13, 0), '#c9d2e8', 5);
-  eyes(b, .18, 1.0, .4, .12);
-  for (const s of [-1, 1]) { b.add(G.cyl(.07, .07, .14, 8), T(s * .2, .05, 0), '#3a3a55', 5); b.add(G.torus(.15, .045, 0, TAU, 18, 6), T(s * .18, 1.0, .47), '#3a3a55', 5);
-    b.add(G.capsule(.055, .2, 8), T(s * .13, .78, .47, 0, 0, s * 1.25), '#6a3a1a', 6); }
-  for (let k = 0; k < 12; k++) { const a = k / 12 * TAU, rr = k % 3 ? .28 : .12; sph(b, Math.cos(a) * rr, 1.45 + (k % 4) * .06, Math.sin(a) * rr, .1 + .05 * (k % 3), '#dff7ff', 5); }
-});
-const fizzArm = mk(b => { b.add(G.cyl(.065, .065, .5, 8), T(0, -.26, 0), '#e8332a', 5); sph(b, 0, -.55, 0, .12, '#ffffff', 5); });
-const bubbleM = mk(b => sph(b, 0, 0, 0, 1, '#c8f2ff', 5));
+/* ===================== Fizz Planet: Professor Fizz, a soda can who burps bubbles ===================== */
+const pfB = mk(b => { b.add(G.lathe([[0, .2], [.36, .2], [.46, .3], [.48, .36], [.48, 1.28], [.46, 1.34], [.38, 1.46], [.38, 1.5], [.35, 1.5], [.33, 1.45], [0, 1.45]], 44), T(), '#f03a34', MT.paint); b.add(G.lathe([[.484, .62], [.488, .63], [.488, .97], [.484, .98]], 44), T(), '#ffffff', MT.paint); for (const y of [.6, 1.0]) b.add(G.torus(.482, .014, 0, TAU, 44, 6), T(0, y, 0, Math.PI / 2), '#ffd21f', MT.metal); b.add(G.lathe([[.485, .27], [.49, .3], [.485, .34]], 44), T(), CH, MT.metal); b.add(G.torus(.375, .035, 0, TAU, 40, 8), T(0, 1.49, 0, Math.PI / 2), CH, MT.metal); b.add(G.torus(.09, .022, 0, TAU, 18, 6), T(.14, 1.52, -.1, Math.PI / 2 - .5), CH, MT.metal);
+  for (let k = 0; k < 9; k++) { const a = k / 9 * TAU + .2; b.add(SPHs, T(Math.sin(a) * .486, .7 + (k * 7 % 5) * .05, Math.cos(a) * .486, 0, a, 0, .04, .04, .012), '#ffc0c0', MT.gloss); } // a lab coat with a pocket and pens
+  b.add(G.sheet((u, v) => { const a = .55 + v * (TAU - 1.1), r = .5 + u * .07; return [Math.sin(a) * r, .98 - u * .66, Math.cos(a) * r]; }, 6, 34, .03), T(), '#f6f8ff', MT.cloth); for (const s of [-1, 1]) b.add(G.sheet((u, v) => { const a = s * (.56 + v * .24 * (1 - u)); return [Math.sin(a) * .535, .98 - u * .3, Math.cos(a) * .535]; }, 5, 3, .02), T(), '#dfe6f6', MT.cloth); b.add(G.rbox(.16, .15, .02, .02, 1), T(.4, .66, .4, 0, .78, 0), '#e2e8f8', MT.cloth); for (const [d, c] of [[-.04, '#38b6ff'], [.03, '#ff5fa8']]) b.add(G.capsule(.014, .12, 6), T(.4 + d * .7, .76, .42 - d * .7), c, MT.gloss); for (const s of [-1, 1]) { TUBE(b, [s * .2, .24, 0], [s * .2, .08, .02], .075, .07, '#3a4160', MT.soft, 10); EL(b, s * .21, .07, .1, .12, .08, .19, '#7a4a2a', MT.gloss); } });
+const pfF = { e: [.17, 1.18, .42, .14, .3, 0], lid: '#c42a26' }, pfFace = mk(b => { EYE3(b, ...pfF.e, '#2a6a3a'); for (const s of [-1, 1]) { const M = T(s * .17, 1.18, .42, 0, s * .3, 0); b.add(G.torus(.18, .035, 0, TAU, 26, 8), X(M, T(0, 0, .09)), '#3a4160', MT.gloss); b.add(G.tube(Array.from({ length: 9 }, (_, k) => { const a = (.35 + k / 8 * .85) * s; return [Math.sin(a) * .5, 1.18, Math.cos(a) * .5]; }), .022, 5), T(), '#7a4a2a', MT.cloth); b.add(G.tube([[0, 1.0, .5], [s * .12, 1.0, .53], [s * .24, .97, .5], [s * .3, 1.05, .46], [s * .24, 1.09, .47]], u => .06 * (1 - u * .7), 8), T(), '#8a4a26', MT.fur); } BLUSH(b, .3, 1.06, .38, .06); }), pfFoam = mk(b => { const r = rng(5); for (let k = 0; k < 24; k++) { const a = k * 2.4, q = .32 * Math.sqrt(k / 24), y = 1.52 + (.32 - q) * .7 + r() * .08; EL(b, Math.cos(a) * q, y, Math.sin(a) * q, .12 + r() * .06, .1 + r() * .05, .12 + r() * .06, k % 5 ? '#fffaf0' : '#ffe9c8', MT.soft); } }), pfA = [1, -1].map(s => mk(b => { b.add(G.capsule(.08, .26, 10), T(s * .1, -.12, 0, 0, 0, s * .6), '#f6f8ff', MT.cloth); b.add(G.capsule(.07, .18, 10), T(s * .22, -.26, .08, .5, 0, s * .2), '#f6f8ff', MT.cloth); EL(b, s * .24, -.38, .14, .095, .1, .095, '#5fd8a0', MT.gloss); EL(b, s * .17, -.36, .2, .035, .06, .035, '#5fd8a0', MT.gloss, .5); })), flaskM = mk(b => { b.add(G.lathe([[0, 0], [.17, .01], [.19, .06], [.06, .28], [.055, .4], [.075, .42]], 22), T(), '#dff6ff', MT.pane); b.add(G.lathe([[0, .02], [.16, .025], [.175, .06], [.115, .17], [0, .17]], 20), T(), '#7affc0', MT.glow); });
+FRD.fizz = (W, t, o) => { const g = { ...HI, one: ++DGR }, bp = o.baby ? -1 : ftr(t, 7, 1.4, 1.5), sq = bp >= 0 && bp < .3 ? Math.sin(bp / .3 * Math.PI) * .13 : 0, B = X(W, T(0, 0, 0, bp >= 0 && bp < .3 ? -.12 : 0, Math.sin(t * .8) * .16, Math.sin(t * 1.6) * .03, 1 + sq * .5, 1 + sq, 1 + sq * .5)); PS(B, pfB, null, g); PS(B, pfFace, null, g); LIDS(B, pfF, t, .2); PS(B, pfFoam, T(0, Math.sin(t * 5) * .012 + sq * .3, 0), HI); E.draw(pfA[0], X(B, T(.44, .98, .04, -.7 + Math.sin(t * 2.2) * .12, 0, .1)), g); E.draw(pfA[1], X(B, T(-.44, .98, .04, -.1, 0, -.35 - Math.max(0, Math.sin(t * .9)) * 1.6)), g); { const F = X(B, T(.62, .86, .42, .1, 0, Math.sin(t * 2.2) * .15)); E.draw(flaskM, F, { ol: .015 }); if (Math.random() < .12) bubbleAt(P3(F, [0, .42, 0]), .05); } if (o.talk || bp >= 0 && bp < .5) E.draw(mouthO, X(B, T(0, .88, .5, 0, 0, 0, .09, .07 + sq * .4 + chat(o, t, .06), .08)), { noSh: true }); if (bp >= 0 && bp < .16 && Math.random() < .9) bubbleAt(P3(B, [rr(-.1, .1), .95, .7]), rr(.14, .4), .8); if (Math.random() < .06) bubbleAt(P3(B, [rr(-.2, .2), 1.8, rr(-.2, .2)]), .07); };
 
-// Hiccup Harry — a little dragon whose hiccups come out as fire
-const harryBody = mk(b => {
-  sph(b, 0, .72, 0, .62, '#ff8a2a', 6, .66, .58);
-  sph(b, 0, .65, .32, .44, '#ffd36b', 6, .5, .3);
-  for (const s of [-1, 1]) { sph(b, s * .3, .12, .18, .18, '#ff8a2a', 6, .12, .24); sph(b, s * .55, .75, .2, .13, '#ff8a2a', 6, .2, .13); }
-  b.add(G.cyl(.18, .02, .75, 12), T(0, .42, -.72, -1.2), '#ff8a2a', 6);
-  b.add(G.cyl(.12, 0, .22, 4), T(0, .28, -1.08, -1.6), '#9b5cff', 6);
-  for (let k = 0; k < 4; k++) { const a = .5 + k * .38; b.add(G.cyl(.09, 0, .2, 4), T(0, .72 + .7 * Math.cos(a), -.62 * Math.sin(a), -a), '#9b5cff', 6); }
-  sph(b, 0, 1.45, .1, .46, '#ff8a2a', 6, .42, .44);
-  sph(b, 0, 1.33, .5, .3, '#ffa452', 6, .22, .28);
-  for (const s of [-1, 1]) { sph(b, s * .1, 1.38, .77, .05, '#7a2a1a', 6); b.add(G.cyl(.07, 0, .26, 10), T(s * .22, 1.9, 0, -.3, 0, s * -.35), '#fff3a0', 5); }
-  eyes(b, .18, 1.62, .4, .14);
-});
-const wingM = mk(b => { b.add(G.rbox(.6, .38, .05, .1), T(.32, .1, 0, 0, 0, .3), '#9b5cff', 6); b.add(G.rbox(.4, .22, .06, .08), T(.45, .32, 0, 0, 0, .6), '#b88aff', 6); });
-const fireM = mk(b => sph(b, 0, 0, 0, 1, '#ffb02e', 4));
+/* ===================== Disco Planet: Disco Dave, a robot with a mirror ball for a head ===================== */
+const dvBall = mk(b => { b.add(SPHx, T(0, 0, 0, 0, 0, 0, .44), '#8a94b8', MT.metal); for (let j = 0; j < 11; j++) { const el = (j - 5) / 11 * Math.PI * .98, n = Math.max(3, Math.round(24 * Math.cos(el))); for (let k = 0; k < n; k++) { const a = k / n * TAU, d = fwd(a, el); b.add(G.box(.098, .012, .098), X(basis(mul(d, .447), d, [0, 1, .01]), T()), [['#ffffff', '#cfe6ff', '#ffd0f0', '#fff3b0', '#c0ffe8', '#d8ccff'][(k * 5 + j * 3) % 6]][0], MT.metal); } } });
+const dvB = mk(b => { const PL_ = '#7a3ff0', G_ = '#ffd21f'; for (const s of [-1, 1]) { b.add(G.lathe([[0, 0], [.27, .01], [.27, .05], [.16, .34], [.13, .66], [0, .68]], 22), T(s * .22, .1, 0), PL_, MT.paint); b.add(G.torus(.262, .025, 0, TAU, 24, 6), T(s * .22, .14, 0, Math.PI / 2), G_, MT.metal); b.add(G.rbox(.26, .12, .42, .05, 2), T(s * .22, .06, .06), '#ffffff', MT.gloss); b.add(G.star(5, .09, .04, .03), T(s * .3, .45, .13, 0, .5 * s), G_, MT.metal); }
+  b.add(G.lathe([[0, .7], [.36, .7], [.4, .78], [.34, .96], [.42, 1.28], [.46, 1.42], [.36, 1.52], [.14, 1.56], [0, 1.56]], 34), T(0, 0, 0, 0, 0, 0, 1, 1, .74), PL_, MT.paint); b.add(G.lathe([[.4, .72], [.425, .74], [.425, .83], [.4, .85]], 34), T(0, 0, 0, 0, 0, 0, 1, 1, .76), G_, MT.metal); b.add(G.rbox(.2, .15, .06, .03, 2), T(0, .785, .33), '#ffffff', MT.metal); b.add(G.slab([[-.2, .3], [.2, .3], [0, -.18]], .03, .01, [0, .1]), T(0, 1.24, .315, -.1), '#ffe0b0', MT.gloss); for (const s of [-1, 1]) b.add(G.warp(G.rbox(.36, .13, .05, .02, 2), (x, y, z) => [x, y + x * .5 * s, z]), T(s * .24, 1.5, .26, -.2, s * .35, s * -.45), '#ffffff', MT.cloth); PIPE(b, [[-.15, 1.46, .3], [0, 1.2, .37], [.15, 1.46, .3]], .018, G_, MT.metal, 6); b.add(G.star(5, .11, .05, .04), T(0, 1.15, .38), G_, MT.metal); b.add(G.cyl(.1, .13, .16, 16), T(0, 1.6, 0), CH, MT.metal); });
+const dvA = [1, -1].map(s => mk(b => { b.add(SPHm, T(0, 0, 0, 0, 0, 0, .12), CH, MT.metal); b.add(G.cyl(.075, .085, .34, 14), T(0, -.2, 0), '#7a3ff0', MT.paint); b.add(SPHs, T(0, -.38, 0, 0, 0, 0, .085), CH, MT.metal); b.add(G.lathe([[0, -.72], [.17, -.71], [.17, -.67], [.08, -.4], [0, -.4]], 18), T(), '#7a3ff0', MT.paint); b.add(G.torus(.165, .02, 0, TAU, 18, 5), T(0, -.69, 0, Math.PI / 2), '#ffd21f', MT.metal); EL(b, 0, -.8, 0, .1, .11, .09, '#ffffff', MT.gloss); TUBE(b, [s * -.03, -.85, .02], [s * -.03, -1.03, .03], .035, .03, '#ffffff', MT.gloss, 8); })), dvG = mk(b => { for (const s of [-1, 1]) { b.add(G.star(5, .21, .12, .05), T(s * .19, .04, .43, 0, s * .34, 0), '#ff3ea8', MT.gloss); b.add(G.star(5, .15, .085, .07), T(s * .19, .04, .435, 0, s * .34, 0), '#2a1a5a', MT.gloss); b.add(SPHs, T(s * .15, .1, .5, 0, s * .3, .6, .04, .015, .01), '#ffffff', MT.glow); } b.add(G.rbox(.12, .035, .03, .012, 1), T(0, .06, .46), '#ff3ea8', MT.gloss); }), dvM = mouthM(.12, .026, '#2a1a5a'), dvMh = mk(b => { b.add(SPHm, T(0, -.02, 0, 0, 0, 0, .115, .1, .03), '#2a1a5a', MT.gloss); b.add(G.rbox(.17, .04, .03, .012, 1), T(0, .03, .015), '#ffffff', MT.gloss); });
+FRD.disco = (W, t, o) => { const g = { ...HI, one: ++DGR }, bt = t * 4.2, s4 = Math.floor(t * .5) % 4, sp = o.baby ? -1 : ftr(t, 12, 1.2, 5), B = X(W, T(Math.sin(bt / 2) * .06, Math.abs(Math.sin(bt)) * .06, 0, 0, Math.sin(bt / 2) * .2 + (sp >= 0 ? ease(sp) * TAU * 2 : 0), Math.sin(bt / 2) * .05)); PS(B, dvB, null, g); const H = X(B, T(0, 2.06, 0, Math.sin(bt) * .05, 0, Math.sin(bt / 2) * .1)); E.draw(dvBall, X(H, T(0, 0, 0, 0, t * 1.1, 0)), HI); PS(H, dvG, null, HI); if (chat(o, t, 1) > .3) E.draw(dvMh, X(H, T(0, -.2, .41, .25)), { noSh: true }); else E.draw(dvM, X(H, T(0, -.12, .43, .25)), { noSh: true });
+  const pose = [[2.75, .5], [.5, 2.75], [2.5, -2.5], [1.5, 1.5]][s4], w = Math.sin(bt) * .16; E.draw(dvA[0], X(B, T(.48, 1.4, 0, 0, 0, pose[0] + w)), g); E.draw(dvA[1], X(B, T(-.48, 1.4, 0, 0, 0, -pose[1] + w)), g); if (Math.random() < .12) { const a = Math.random() * TAU; PT.add({ p: P3(H, [Math.cos(a) * .6, rr(-.3, .5), Math.sin(a) * .6]), k: 2, c: pick([[1, .5, .9], [.5, .9, 1], [1, .95, .5]]), s0: .05, s1: .26, life: .7 }); } };
 
-const CH = {
-  moo: { name: 'Moolinda the Moo-nicorn', snd: 'moo',
-    greet: ['Moo-hoo! Welcome to Cheese Moon! Want some cheese? It\'s VERY old.', 'Hello, space cadet! I\'m Moolinda. Solve a sum and I\'ll do a flip!'],
-    good: ['MOO-gical!', 'Udderly brilliant!', 'Holy cow, you\'re good!', 'That deserves a backflip!'],
-    bad: ['Moo-oops! Try another one.', 'Hmm, not quite. Moo-ve to another answer!'],
-    draw(W, t, act) {
-      let y = 0, flip = 0; if (act >= 0) { y = Math.sin(Math.PI * act) * 2.6; flip = -TAU * ease(act); }
-      const B = X(W, X(T(0, 1 + y, 0, flip), T(0, -1, 0)));
-      part(B, mooBody); part(B, mooHead, T(0, 1.25, .85, Math.sin(t * 2) * .08 + Math.sin(t * 9) * .02, Math.sin(t * .7) * .3, 0));
-      part(B, mooTail, T(0, 1.15, -.95, -.6 + Math.sin(t * 4) * .15, 0, Math.sin(t * 6) * .5));
-    } },
-  gloop: { name: 'Grandma Gloop', snd: 'boing',
-    greet: ['Oh my jiggly jelly, a visitor! Sit down, dearie. Let\'s do some sums.', 'Hello sweetie! I\'m knitting a scarf for a comet. Help me count?'],
-    good: ['Ooh, that tickles! Correct!', 'Wibbly-wobbly WONDERFUL!', 'You clever little cherry!', 'Jiggle-tastic!'],
-    bad: ['Oh dear, not quite, dearie.', 'Close! Have another wobble at it.'],
-    draw(W, t, act) {
-      const a = act >= 0 ? .24 * Math.sin(act * 42) * (1 - act) : .035 * Math.sin(t * 5), j = act >= 0 ? Math.sin(Math.PI * act) * .7 : 0;
-      const B = X(W, T(0, j, 0, 0, Math.sin(t * .6) * .2, 0, 1 + a, 1 - a * 1.3, 1 + a));
-      part(B, gloopM); part(B, cherryM, T(0, 1.42 + Math.max(0, -a) * 2, 0, 0, 0, Math.sin(t * 3) * .2));
-    } },
-  dave: { name: 'Disco Dave', snd: 'disco',
-    greet: ['Groovy, baby! Welcome to Disco Planet!', 'Can you feel the beat? It goes 2, 4, 6, 8!'],
-    good: ['GROOVY!', 'Far out, space cadet!', 'You\'ve got the math moves!', 'Boogie time!'],
-    bad: ['Whoops, wrong step! Try again.', 'Not quite, but nice moves!'],
-    draw(W, t, act) {
-      const sp = act >= 0 ? TAU * 2 * ease(act) : 0, beat = Math.sin(t * 6);
-      const B = X(W, T(0, Math.abs(beat) * .08, 0, 0, Math.sin(t * 3) * .25 + sp, beat * .06));
-      part(B, daveBody); part(B, daveHead, T(0, 1.95, 0, 0, t * 1.5, 0));
-      const up = Math.floor(t / 1.2) % 2;
-      for (const s of [-1, 1]) { const r = act >= 0 ? s * (2.6 + Math.sin(act * 30) * .4) : ((s > 0) === !!up ? s * 2.7 : s * .3 + beat * .1 * s); part(B, daveArm, T(s * .5, 1.32, 0, 0, 0, r)); }
-      for (let k = 0; k < 3; k++) { const h = (t * 2 + k * .33) % 1; E.draw(dotM, X(B, T(-.15 + k * .15, 1.08, .3, 0, 0, 0, .05)), { tint: [1, .3 + .7 * h, 1 - h], noShadow: true }); }
-    } },
-  fizz: { name: 'Professor Fizz', snd: 'burp',
-    greet: ['Fizz-tastic! A visitor! I\'m Professor Fizz. Let\'s do science! I mean... math!', 'Welcome to Fizz Planet! Mind the bubbles!'],
-    good: ['*BURP* ...pardon me! Correct!', 'Fizz-bang-brilliant!', 'Eureka! You got it!', 'Bubbly good!'],
-    bad: ['Hmm, that went a bit flat. Try again!', 'Not quite! Shake it up and try again.'],
-    draw(W, t, act) {
-      const j = act >= 0 && act < .15 ? Math.sin(act / .15 * Math.PI) * .18 : 0;
-      const B = X(W, T(0, j, 0, act >= 0 && act < .25 ? -.18 : 0, Math.sin(t * .8) * .2, 0));
-      part(B, fizzBody);
-      for (const s of [-1, 1]) part(B, fizzArm, T(s * .5, .98, 0, 0, 0, s * (.35 + (s > 0 ? Math.sin(t * 2) * .3 + .4 : 0))));
-      for (let k = 0; k < 4; k++) { const ph = (t * .5 + k / 4) % 1; E.draw(bubbleM, X(B, T(Math.sin(k * 2 + t) * .25, 1.65 + ph * 1.4, 0, 0, 0, 0, .07 * (1 - ph) + .03)), { alpha: .5, noShadow: true }); }
-      if (act >= 0 && act < .85) { const p = act / .85; E.draw(bubbleM, X(B, T(0, .78 + p * 2.4, .6 + p * .3, 0, 0, 0, .15 + p * .6)), { alpha: .32, noShadow: true }); }
-    } },
-  harry: { name: 'Hiccup Harry', snd: 'hic',
-    greet: ['Hi! I\'m Harry. I\'m a dragon! *hic* Sorry. I always have the hiccups.', 'Welcome to Volcano Planet! *hic* Don\'t stand in front of me!'],
-    good: ['*HIC!* ...that was a happy hiccup!', 'Hot stuff! Correct!', 'Roar-some!', 'Fire-tastic!'],
-    bad: ['Oops! *hic* Try again.', 'Not quite! *hic* You can do it!'],
-    draw(W, t, act) {
-      const mini = act < 0 && (t % 4.5) < .35, k = act >= 0 ? act : (t % 4.5) / .35;
-      const j = (act >= 0 && act < .3) ? Math.sin(act / .3 * Math.PI) * .45 : mini ? Math.sin(k * Math.PI) * .18 : 0;
-      const br = 1 + Math.sin(t * 2.4) * .03;
-      const B = X(W, T(0, j, 0, 0, Math.sin(t * .5) * .25, 0, br, 1 / br, br));
-      part(B, harryBody);
-      for (const s of [-1, 1]) part(B, wingM, T(s * .38, 1.0, -.38, 0, s > 0 ? -.6 : Math.PI + .6, Math.sin(t * (act >= 0 ? 22 : 7)) * .35));
-      if (act >= 0 && act < .9) { const p = act / .9; for (let i = 0; i < 5; i++) { const q = clamp(p * 1.3 - i * .08, 0, 1); if (q <= 0) continue; const z = .8 + q * (1.8 + i * .4);
-        E.draw(fireM, X(B, T(Math.sin(i * 2.3) * .2 * q, 1.35 + q * .5, z, 0, 0, 0, .15 + q * .45)), { alpha: 1 - q, tint: i % 2 ? [1, .55, .2] : [1, 1, .6], noShadow: true }); } }
-      if (mini) E.draw(fireM, X(B, T(0, 1.5 + k * .4, .9 + k * .4, 0, 0, 0, .12 + k * .15)), { alpha: .6 * (1 - k), tint: [.5, .5, .55], noShadow: true });
-    } }
-};
+/* ===================== Volcano Planet: Hiccup Harry the dragon. *hic* and there is a little flame ===================== */
+const HAF = { e: EYEAT('haH', .46, .05, .44, .14, .17, .4), lid: '#e0761e' }, haB = sk('haB', 0, b => { for (let k = 0; k < 6; k++) { const p = [[0, 1.36, -.3], [0, 1.08, -.5], [0, .8, -.62], [0, .56, -.8], [0, .42, -1.08], [0, .5, -1.4]][k], q = 1 - k * .1; b.add(G.warp(G.cyl(.13 * q, 0, .26 * q, 5), (x, y, z) => [x * .45, y, z]), T(p[0], p[1], p[2], -.8 - k * .12), '#8a4fd6', MT.skin); } b.add(G.slab([[0, .18], [.15, 0], [0, -.13], [-.15, 0]], .05, .015, [0, 0]), T(0, .78, -1.7, .9), '#8a4fd6', MT.skin); }, PLU), haH = sk('haH', 0, b => { EYE3(b, ...HAF.e, '#7a3ad0'); BLUSH(b, .42, .2, .46, .08); for (const s of [-1, 1]) { b.add(G.tube([[s * .24, .78, -.06], [s * .32, .98, -.12], [s * .28, 1.16, -.06]], u => .075 * (1 - u * .85), 9), T(), '#fff0c8', MT.gloss); EL(b, s * .16, .34, .735, .035, .03, .02, '#7a2a1a', MT.soft); } for (let k = 0; k < 3; k++) b.add(G.warp(G.cyl(.1 - k * .015, 0, .2 - k * .03, 5), (x, y, z) => [x * .45, y, z]), T(0, .9 - k * .12, .0 - k * .2, -.25 - k * .5), '#8a4fd6', MT.skin); for (const s of [-1, 1]) CONE(b, [s * .16, .04, .7], [s * .16, -.05, .71], .035, '#ffffff', MT.gloss, 8); }, PLU), haA = pair('haA'), haF_ = pair('haF', 0, (b, M) => { for (const x of [-.1, 0, .1]) b.add(SPHs, X(M, T(x, .07, .33, 0, 0, 0, .05, .04, .05)), '#fff0c8', MT.gloss); }), haW = [1, -1].map(s => mk(b => { const P = [[0, 0, 0], [.42, .5, -.08], [.95, .56, -.2], [1.06, .1, -.24], [.78, .02, -.18], [.66, -.26, -.14], [.4, -.14, -.08], [.24, -.32, -.04]]; b.add(G.slab(P.map(p => [p[0] * s, p[1]]).slice(...(s > 0 ? [0] : [0])).sort((a, b) => 0), .03, .01, [.4 * s, .1]), T(), '#a878ee', MT.skin); PIPE(b, [[0, 0, 0], [.42 * s, .5, 0], [.95 * s, .56, 0]], .045, '#8a4fd6', MT.skin, 8); for (const q of [[.78, .02], [.66, -.26], [.4, -.14]]) PIPE(b, [[.42 * s, .5, .01], [q[0] * s, q[1], .01]], .022, '#8a4fd6', MT.skin, 6); })), haS = mouthM(.13, .02, '#7a2a1a');
+FRD.volcano = (W, t, o) => { const g = { ...HI, one: ++DGR }, hc = o.baby ? -1 : o.hic ?? ftr(t, 5.5, .8, 1), j = hc >= 0 ? Math.sin(Math.min(1, hc * 2) * Math.PI) * .2 : 0, br = Math.sin(t * 2.3) * .015, B = X(W, T(0, j, 0, 0, Math.sin(t * .5) * .16, 0, 1 + br, 1 - br, 1 + br)); for (const s of [0, 1]) E.draw(haW[s], X(B, T((s ? -1 : 1) * .3, 1.0, -.3, 0, (s ? 1 : -1) * (-.35 + Math.sin(t * (o.fly ? 9 : hc >= 0 ? 20 : 3.2)) * (o.fly ? .2 : .3)), o.fly ? (s ? -1 : 1) * (.25 + Math.sin(t * 9) * .75) : 0)), g); PS(B, haB, null, g); both(B, haF_, [.34, 0, .16, 0, .16, 0], g); both(B, haA, [.46, .98, .18, -.2 + Math.sin(t * 1.7) * .15, 0, .1], g);
+  const H = X(B, T(0, 1.18, .08, (hc >= 0 ? -.18 : 0) + chat(o, t, .08), lookY(o, W, t, .3), Math.sin(t * 1.2) * .05, headK(o))); PS(H, haH, null, g); LIDS(H, HAF, t, .1, hc >= 0 && hc < .5 ? .9 : 0); MOUTH(H, haS, 0, .0, .75, .11, hc >= 0 ? { talk: 1 } : o, hc >= 0 ? .14 : t, .2); if (hc >= 0 && hc < .55) { const p = P3(H, [0, -.02, .86]), d = V.norm(V.sub(P3(H, [0, 0, 2]), p)); for (let k = 0; k < 2; k++) PT.add({ p, v: [d[0] * 3 + rr(-.5, .5), d[1] * 3 + rr(.2, 1), d[2] * 3 + rr(-.5, .5)], k: 5, c: pick([[1, .55, .12], [1, .8, .25], [1, .35, .08]]), a: .9, s0: .1, s1: rr(.3, .55), life: .5 }); } else if (Math.random() < .03) PT.add({ p: P3(H, [rr(-.15, .15), .34, .78]), v: [0, .6, 0], k: 0, c: [.7, .7, .75], a: .4, s0: .04, s1: .18, life: 1 }); };
 
-/* ---------- space sheep, stars and rocks ---------- */
-const sheepM = mk(b => {
-  for (const [x, y, z, r] of [[0, 0, 0, .5], [.35, .15, .1, .36], [-.35, .15, .1, .36], [0, .35, 0, .38], [.2, -.2, -.25, .35], [-.2, -.2, -.25, .35], [0, .1, -.4, .36], [0, -.25, .2, .33]]) sph(b, x, y, z, r, '#fbfbff', 3);
-  sph(b, 0, .05, .55, .24, '#2a2440', 6, .27, .27);
-  for (const s of [-1, 1]) { sph(b, s * .11, .12, .75, .08, '#ffffff', 5); sph(b, s * .11, .12, .81, .04, '#151530', 5); sph(b, s * .27, .18, .5, .13, '#2a2440', 6, .05, .07);
-    for (const z of [.25, -.25]) b.add(G.cyl(.06, .06, .3, 8), T(s * .2, -.55, z), '#2a2440', 6); }
-});
-const helmM = mk(b => sph(b, 0, 0, .08, 1, '#cdeeff', 5));
-const starM = mk(b => b.add(starGeo(1, .45, .28), T(), '#ffd21f', 5));
-const rockMs = [0, 1, 2].map(k => mk(b => b.add(rockGeo(k * 1.7 + .4), T(), ['#8a7a6a', '#76708a', '#9a7a5a'][k], 8)));
-const sunM = mk(b => sph(b, 0, 0, 0, 1, '#fff2b0', 4));
+/* ===================== Ice Cream Planet: Chilly Penny the penguin, with her own ice cream shop ===================== */
+const PEF = { e: EYEAT('peH', .02, .06, .4, .06, .125, .4), lid: '#2a3350' }, peB = sk('peB', 0, b => { b.add(FIT('peB', (u, v) => { const a = (v - .5) * 2.0; return [[0, 1.05 - u * .75, 0], fwd(a, 0)]; }, 8, 14, .03, .03, 1), T(), '#ffffff', MT.cloth, { top: '#ffe0f0' }); for (let k = 0; k < 3; k++) b.add(SPHs, T(0, 1.0 - k * .2, .62 + (k === 1 ? .03 : 0), 0, 0, 0, .035), '#ff5fa8', MT.gloss); }, PLU), peW = pair('peW'), peH = sk('peH', 0, b => { EYE3(b, ...PEF.e, '#1f3a7a'); CONE(b, [0, -.04, .36], [0, -.09, .66], .1, '#ffa62a', MT.gloss, 14); BLUSH(b, .3, -.14, .3, .06); }, PLU), peF = pair('peF'), peSc = mk(b => { b.add(G.torus(.42, .1, 0, TAU, 32, 9), T(0, 0, 0, Math.PI / 2), '#ff5a7a', MT.cloth); for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; b.add(G.torus(.11, .02, 0, TAU, 12, 5), X(T(Math.sin(a) * .42, 0, Math.cos(a) * .42, 0, a, 0), T(0, 0, 0, 0, Math.PI / 2, 0)), '#ffffff', MT.cloth); } b.add(G.rbox(.2, .5, .07, .03, 2), T(.2, -.26, .44, -.15, .3, -.1), '#ff5a7a', MT.cloth); }), peHat = mk(b => { b.add(G.lathe([[.4, 0], [.42, .03], [.41, .1], [.4, .12]], 30), T(), '#ff8ac0', MT.cloth); b.add(G.lathe([[.38, .1], [.42, .22], [.4, .3], [0, .34]], 30), T(), '#ffffff', MT.cloth); for (let k = 0; k < 7; k++) { const a = k / 7 * TAU; b.add(SPHm, T(Math.cos(a) * .24, .3, Math.sin(a) * .24, 0, 0, 0, .17, .13, .17), '#ffffff', MT.cloth); } b.add(SPHs, T(0, .46, 0, 0, 0, 0, .09), '#ff3b4a', MT.gloss); });
+const coneM = (n = 2, C = ['#ff8ac0', '#7ae0c8', '#fff0c8']) => once('icone' + n + C.join(''), b => { b.add(G.lathe([[0, 0], [.03, .01], [.15, .4], [.17, .42], [.16, .45], [0, .43]], 18), T(), '#e0a050', MT.tile); for (let k = 0; k < n; k++) { b.add(G.blob(k + 2, .07, 16, 11), T(0, .52 + k * .2, 0, 0, k, 0, .175 - k * .015), C[k % C.length], MT.soft); b.add(G.torus(.15 - k * .015, .035, 0, TAU, 18, 6), T(0, .46 + k * .2, 0, Math.PI / 2), shade(C[k % C.length], .08), MT.soft); } b.add(SPHs, T(0, .5 + n * .2, 0, 0, 0, 0, .06), '#ff2a3a', MT.gloss); });
+FRD.icecream = (W, t, o) => { const g = { ...HI, one: ++DGR }, sh = o.baby ? -1 : ftr(t, 8, 1.4, 2), wob = Math.sin(t * 2.2) * .05 + (sh >= 0 ? Math.sin(sh * 60) * .025 : 0), B = X(W, T(0, Math.abs(Math.sin(t * 2.2)) * .03, 0, 0, Math.sin(t * .7) * .16, wob)); PS(B, peB, null, g); both(W, peF, [.24, 0, .06, 0, .2, 0], g); side(B, peW, -1, [.58, 1.22, .02, 0, 0, .25 + (sh >= 0 ? Math.abs(Math.sin(sh * 40)) * .8 : Math.sin(t * 1.9) * .1)], g); side(B, peW, 1, [.58, 1.22, .02, -1.25, .3, .2], g); if (!o.baby) { PS(B, coneM(3), T(.66, 1.12, .52, .12, 0, Math.sin(t * 1.7) * .05, 1.05), HI); PS(B, peSc, T(0, 1.42, .02), HI); } const H = X(B, T(0, 1.68, .02, chat(o, t, .1), lookY(o, W, t, .3), Math.sin(t * 1.3) * .05, headK(o))); PS(H, peH, null, g); LIDS(H, PEF, t, .5); if (!o.baby) PS(H, peHat, T(0, .28, -.02, -.1, 0, .06), HI); if (o.talk && chat(o, t, 1) > .3) E.draw(mouthO, X(H, T(0, -.2, .4, .3, 0, 0, .07, .05, .06)), { noSh: true }); if (sh >= 0 && Math.random() < .3) PT.add({ p: P3(H, [rr(-.3, .3), .5, rr(-.3, .3)]), v: [rr(-.5, .5), .6, rr(-.5, .5)], k: 7, c: [.85, .95, 1], a: .9, s0: .04, s1: .1, life: 1.2, gr: 1.4, w: 2 }); };
 
+/* ===================== Dino Planet: Tiny-Arms Terry, with two grabbers because his arms are so short ===================== */
+const REXF = { e: EYEAT('rexH', .1, .1, .82, .36, .235), lid: '#4a9440' }, rexB = sk('rexB', 0, b => { for (let k = 0; k < 7; k++) CONE(b, [0, 3.98 - k * .2, .62 - k * .29], [0, 4.22 - k * .2, .4 - k * .31], .13, '#ff8a2a', MT.skin, 8); }, PLU), rexT = sk('rexT', 0, b => { for (let k = 0; k < 7; k++) CONE(b, [0, .56 - k * .02 - (k > 2 ? (k - 2) * .02 : 0) + (k > 4 ? (k - 4) * .12 : 0), -.1 - k * .4], [0, .8 - k * .05 + (k > 4 ? (k - 4) * .12 : 0), -.32 - k * .4], .12 - k * .011, '#ff8a2a', MT.skin, 8); }, PLU), rexL = pair('rexL', 0, (b, M) => { for (const x of [-.23, 0, .23]) b.add(G.cyl(.07, .005, .18, 8), X(M, T(x, -1.93, .66, 1.4)), '#fff3dc', MT.gloss); }), rexH = sk('rexH', 0, b => { EYE3(b, ...REXF.e, '#e8a02a'); BLUSH(b, .5, -.04, .34, .09); TEETH(b, 11, .33, -.14, .62, .17, .05, -1, 1.45, 1.25); }, PLU), rexJ = sk('rexJ', 0, b => { TEETH(b, 7, .29, .08, .5, .11, .042, 1, 1.2, 1.25); TONGUE(b, .1, .5, .2, .34); }, PLU), rexA = pair('rexA'), grabM = mk(b => { TUBE(b, [0, 0, 0], [0, 0, 1.5], .045, .045, '#ffd21f', MT.gloss, 9); for (const z of [.3, .75, 1.2]) b.add(G.torus(.05, .016, 0, TAU, 12, 5), T(0, 0, z), '#e2362c', MT.gloss); b.add(G.rbox(.1, .22, .12, .04, 2), T(0, -.08, .02), '#e2362c', MT.gloss); }), grabF = mk(b => b.add(G.tube([[0, 0, 0], [.16, 0, .12], [.17, 0, .3], [.03, 0, .42]], .04, 7), T(), '#e2362c', MT.gloss)), rexScarf = mk(b => { const R = NECK('rexB', [0, 3.4, .86], [0, .62, .78], 28, .05); LOOP(b, R, .1, '#38b6ff', MT.cloth, 10); R.forEach((q, k) => { if (k % 4 < 2) EL(b, q[0] * 1.02, q[1] + .05, q[2] + .05 * Math.sign(q[2] - .86), .06, .06, .06, '#ffffff', MT.cloth); }); });
+FRD.dino = (W, t, o) => { const g = { ol: .035, one: ++DGR }, r = o.baby ? -1 : ftr(t, 10, 2, 3), rk = r >= 0 ? Math.min(1, Math.min(r, 1 - r) * 5) : 0, S_ = X(W, T(0, 0, 0, 0, 0, 0, o.baby ? .3 : .6)), br = Math.sin(t * 1.6) * .012, B = X(S_, T(0, 0, 0, br, Math.sin(t * .5) * .05, 0)); PS(B, rexB, null, g); PS(B, rexT, T(0, 2.2, -1.25, -.05, Math.sin(t * 1.2) * .22, 0), g); both(B, rexL, [.72, 2.0, -.15, 0, 0, 0], g); if (!o.baby) PS(B, rexScarf, null, g);
+  for (const s of [-1, 1]) { const A = side(B, rexA, s, [.62, 2.62, 1.02, -.15 + Math.sin(t * 2.4 + s) * .14, 0, 0], g); if (!o.baby) { const Q = X(A, T(s * .02, -.62, .5, -.35 + Math.sin(t * 1.3 + s) * .2, s * -.12, 0)); E.draw(grabM, Q, HI); const op = .25 + .25 * Math.sin(t * 3 + s * 1.4); for (const q of [-1, 1]) E.draw(grabF, X(Q, T(0, 0, 1.5, 0, q < 0 ? Math.PI * 0 - op : op, q < 0 ? Math.PI : 0)), HI); } }
+  const H = X(B, T(0, 3.72, 1.2, -rk * .35 + chat(o, t, .05) + Math.sin(t * 1.4) * .03, lookY(o, W, t, .22), 0, o.baby ? 1.25 : 1)); PS(H, rexH, null, g); PS(H, rexJ, T(0, -.2, .1, .1 + rk * .4 + chat(o, t, .5), 0, 0), g); LIDS(H, REXF, t, .3); if (r >= .1 && r < .6 && Math.random() < .25) PT.add({ p: P3(H, [0, 0, 1.4]), v: [rr(-.4, .4), .4, rr(-.4, .4)], k: 8, c: [1, 1, 1], a: .35, s0: .2, s1: 1.1, life: .7 }); };
 
-/* ---------- two more residents ---------- */
-// Chilly Penny — a penguin ice-cream chef who gets brain freeze
-const pennyBody = mk(b => {
-  sph(b, 0, .85, 0, .55, '#22284a', 6, .78, .5);
-  sph(b, 0, .78, .2, .42, '#ffffff', 6, .64, .34);
-  for (const s of [-1, 1]) { sph(b, s * .2, .06, .2, .16, '#ff9a2a', 5, .06, .26); }
-  sph(b, 0, 1.62, .05, .38, '#22284a', 6, .36, .36);
-  sph(b, 0, 1.55, .22, .27, '#ffffff', 6, .24, .2);
-  b.add(G.cyl(.09, 0, .26, 10), T(0, 1.5, .44, Math.PI / 2), '#ff9a2a', 5);
-  eyes(b, .13, 1.66, .37, .1);
-  b.add(G.torus(.36, .08, 0, TAU, 22, 8), T(0, 1.32, 0, Math.PI / 2), '#ff5fa8', 6);
-  b.add(G.rbox(.16, .4, .08, .04), T(.22, 1.08, .32, 0, 0, .2), '#ff5fa8', 6);
-  b.add(G.cyl(.32, .3, .32, 18), T(0, 2.08, 0), '#ffffff', 6); sph(b, 0, 2.3, 0, .36, '#ffffff', 6, .22, .36);
-});
-const pennyFlip = mk(b => b.add(G.capsule(.09, .4, 8), T(0, -.28, 0, 0, 0, 0, 1, 1, .5), '#22284a', 6));
-const coneM = mk(b => { b.add(G.cyl(0, .16, .45, 12), T(0, .22, 0), '#d99a4a', 6); sph(b, 0, .5, 0, .17, '#ff9cc8', 6); sph(b, 0, .72, 0, .14, '#8fe3c0', 6); });
-// Tiny-Arms Terry — a T. rex who tries to clap but his arms are too short
-const terryBody = mk(b => {
-  sph(b, 0, 1.0, -.1, .62, '#5fc95a', 6, .7, .7);
-  sph(b, 0, .95, .25, .42, '#c8f08a', 6, .55, .3);
-  for (const s of [-1, 1]) { sph(b, s * .34, .45, -.05, .24, '#5fc95a', 6, .4, .3); sph(b, s * .36, .08, .12, .22, '#5fc95a', 6, .1, .3);
-    for (const k of [-1, 0, 1]) b.add(G.cyl(.04, 0, .12, 5), T(s * .36 + k * .08, .06, .42, Math.PI / 2), '#ffffff', 5); }
-  b.add(G.cyl(.34, .04, 1.3, 14), T(0, .7, -.95, -1.15), '#5fc95a', 6);
-  for (let k = 0; k < 5; k++) b.add(G.cyl(.08, 0, .2, 4), T(0, 1.62 - k * .18, -.45 - k * .2, -.5 - k * .2), '#2f8f3a', 6);
-  sph(b, 0, 1.78, .3, .44, '#5fc95a', 6, .38, .55);
-  sph(b, 0, 1.58, .55, .36, '#5fc95a', 6, .18, .36);
-  for (let k = 0; k < 6; k++) b.add(G.cyl(.035, 0, .1, 5), T(-.25 + k * .1, 1.5, .78 - Math.abs(k - 2.5) * .05, Math.PI), '#ffffff', 5);
-  eyes(b, .2, 1.95, .7, .12);
-  for (const s of [-1, 1]) sph(b, s * .2, 2.12, .66, .12, '#2f8f3a', 6, .04, .06);
-});
-const terryArm = mk(b => { b.add(G.capsule(.05, .12, 8), T(0, -.1, 0), '#5fc95a', 6); for (const k of [-1, 1]) b.add(G.cyl(.02, 0, .07, 5), T(k * .03, -.24, 0, Math.PI), '#ffffff', 5); });
-const flakeM = mk(b => sph(b, 0, 0, 0, 1, '#ffffff', 4));
-Object.assign(CH, {
-  penny: { name: 'Chilly Penny', snd: 'brr',
-    greet: ['Brrr-illiant, a visitor! I\'m Penny, the ice cream chef of Ice Cream Planet!', 'Welcome! Careful, the ice is super slippy!'],
-    good: ['Cool as ice!', 'Brrr-avo!', 'Ice-ice-baby, that\'s right!', 'Sprinkles for you!'],
-    bad: ['Brrr, not quite! Try again.', 'Oops, that one melted. Another try!'],
-    draw(W, t, act) {
-      const frz = act >= 0 && act > .25 && act < .85, sh = frz ? Math.sin(t * 60) * .04 : 0, wad = Math.sin(t * 4) * .08;
-      const B = X(W, T(sh, act >= 0 && act < .25 ? Math.sin(act / .25 * Math.PI) * .2 : 0, 0, 0, Math.sin(t * .5) * .2, wad));
-      const o = frz ? { ...OL, tint: [.55, .75, 1.5] } : OL;
-      part(B, pennyBody, null, o);
-      part(B, pennyFlip, T(-.52, 1.15, 0, 0, 0, -.4 + Math.sin(t * 3) * .15), o);
-      part(B, pennyFlip, T(.52, 1.15, 0, act >= 0 && act < .3 ? -1.2 : 0, 0, act >= 0 && act < .3 ? 1.6 : .9), o);
-      if (!(act >= 0 && act > .25)) part(B, coneM, T(.62, 1.0, .35, 0, 0, -.2));
-      if (frz) for (let k = 0; k < 6; k++) { const ph = ((act - .25) * 3 + k / 6) % 1; E.draw(flakeM, X(B, T(Math.sin(k * 2.1) * .8 * ph, 2.1 + ph * 1.2, .3 + Math.cos(k * 1.7) * .6 * ph, 0, 0, 0, .06)), { alpha: 1 - ph, noShadow: true }); }
-    } },
-  terry: { name: 'Tiny-Arms Terry', snd: 'roar',
-    greet: ['ROOOAR! ...was that scary? I\'m Terry! Welcome to Dino Planet!', 'Hi friend! I wanted to wave, but... my arms are a bit short.'],
-    good: ['ROAR-some! I\'d clap, but... you know.', 'Dino-mite!', 'Tyranno-SORE-us? No, Tyranno-CORRECT-us!', 'Stomp-tastic!'],
-    bad: ['Hmm, not quite. Stomp and try again!', 'Rawr... wrong one. You got this!'],
-    draw(W, t, act) {
-      const stomp = act >= 0 ? Math.abs(Math.sin(act * 18)) * .18 : Math.abs(Math.sin(t * 1.5)) * .03;
-      const B = X(W, T(0, stomp, 0, act >= 0 && act < .3 ? -.25 : 0, Math.sin(t * .6) * .25, 0));
-      part(B, terryBody);
-      for (const s of [-1, 1]) part(B, terryArm, T(s * .3, 1.28, .5, act >= 0 ? -1.2 + Math.sin(t * 30) * .5 : -.9 + Math.sin(t * 2 + s) * .2, 0, s * (act >= 0 ? .2 + Math.sin(t * 30 + s) * .25 : .2)));
-    } }
-});
+/* ===================== Pirate Cove: Captain Squawk. Pieces of eight! ===================== */
+const SQF = { e: EYEAT('sqH', .08, .06, .56, .1, .15, .34), lid: '#c22a22' }, sqB = sk('sqB', 0, b => { b.add(G.sheet((u, v) => { const a = (v - .5) * 5.2 + Math.PI, r = .52 + u * .12; return [Math.sin(a) * r, 1.42 - u * .72, Math.cos(a) * r * .96 - .02]; }, 6, 26, .04), T(), '#24407a', MT.cloth); for (const s of [-1, 1]) { b.add(G.tube([[s * .28, 1.4, .43], [s * .3, 1.05, .5], [s * .32, .72, .52]], .022, 5), T(), '#ffd21f', MT.metal); for (let k = 0; k < 3; k++) b.add(SPHs, T(s * .36, 1.28 - k * .2, .46 + k * .02, 0, 0, 0, .035), '#ffd21f', MT.metal); } }, PLU), sqW = pair('sqW'), sqH = sk('sqH', 0, b => { EYE3(b, ...SQF.e, '#1a1a1a'); }, PLU), sqK = sk('sqK', 0, null, PLU), sqJ = mk(b => CONE(b, [0, 0, 0], [0, -.06, .22], .09, '#e8a01a', MT.gloss, 10)), sqPeg = mk(b => { TUBE(b, [0, .46, 0], [0, .02, 0], .075, .055, '#a8703a', MT.wood, 9); b.add(G.puck(.09, .05, .015, 12), T(0, .03, 0), '#c8a23a', MT.metal); }), sqLeg = mk(b => { TUBE(b, [0, .46, 0], [0, .05, 0], .055, .05, '#8a5a34', MT.soft, 8); for (const a of [-.5, 0, .5]) TUBE(b, [0, .05, 0], [Math.sin(a) * .24, .04, Math.cos(a) * .24], .05, .035, '#8a5a34', MT.soft, 7); }), sqPatch = mk(b => { const [x, y, z, r, yaw, p] = SQF.e, M = T(-x, y, z, p, -yaw, 0); b.add(SPHm, X(M, T(0, 0, r * .55, 0, 0, 0, r * 1.05, r * 1.05, r * .5)), '#1a1a24', MT.cloth); b.add(G.torus(.41, .018, 0, TAU, 28, 5), T(0, .1, 0, Math.PI / 2 - .1, 0, .22), '#1a1a24', MT.cloth); });
+FRD.pirate = (W, t, o) => { const g = { ...HI, one: ++DGR }, hop = ftr(t, 7, .9, 2), h = hop >= 0 ? Math.abs(Math.sin(hop * TAU)) * .28 : 0, B = X(W, T(0, .06 + h + Math.sin(t * 2) * .02, 0, .04, 0, Math.sin(t * 1.2) * .06)); PS(B, sqB, null, g); for (const s of [-1, 1]) side(B, sqW, s, [.46, 1.32, -.04, 0, 0, .12 + (hop >= 0 ? Math.abs(Math.sin(hop * 40)) * 1.4 : Math.max(0, Math.sin(t * .9 + (s < 0 ? 0 : 2))) * (s < 0 ? 1.9 : .2))], g); PS(W, sqLeg, T(-.2, h * .7, .06), g); PS(W, sqPeg, T(.22, h * .7, .04), HI); const H = X(B, T(0, 1.86, .1, chat(o, t, .12), lookY(o, W, t, .4) + (hop >= 0 ? Math.sin(hop * 30) * .25 : 0), Math.sin(t * 1.7) * .1)); PS(H, sqH, null, g); PS(H, sqK, T(0, -.05, .33), g); PS(H, sqJ, T(0, -.18, .34, .2 + chat(o, t, .8), 0, 0), g); LIDS(H, SQF, t, .15); if (!o.baby) { E.draw(sqPatch, H, { ol: .012 }); E.draw(hatOf('pirate'), X(H, T(0, -.12, -.02, 0, 0, 0, 1.04)), HI); } };
 
-/* ---------- critters and things to find ---------- */
-const cheeseM = mk(b => { b.add(G.rbox(.7, .45, .55, .08), T(0, .23, 0), '#ffd34d', 5); for (const [x, y, z] of [[.36, .3, .1], [-.2, .35, .28], [.1, .12, -.28]]) sph(b, x, y, z, .1, '#e0a92c', 6); });
-const mouseM = mk(b => {
-  sph(b, 0, .28, 0, .3, '#b8b4c8', 6, .26, .42); sph(b, 0, .4, .38, .2, '#b8b4c8', 6);
-  for (const s of [-1, 1]) { b.add(G.cyl(.15, .15, .03, 14), T(s * .16, .6, .32, Math.PI / 2, 0, s * .4), '#ff9cc8', 6); sph(b, s * .08, .46, .55, .05, '#151530', 5); }
-  sph(b, 0, .38, .6, .05, '#ff5fa8', 5); b.add(G.cyl(.02, .01, .6, 6), T(0, .3, -.6, -1.2), '#ff9cc8', 6);
-});
-const yarnM = mk(b => { sph(b, 0, .4, 0, .4, '#b46bff', 3); for (let k = 0; k < 4; k++) b.add(G.torus(.4, .03, 0, TAU, 20, 5), T(0, .4, 0, k * .8, k * .5, 0), '#d9b3ff', 6); });
-const eggM = mk(b => { sph(b, 0, .55, 0, .4, '#fff3d6', 5, .55, .4); for (const [x, y, z] of [[.25, .7, .25], [-.3, .5, .2], [0, .95, -.2], [.1, .35, -.35], [-.15, .85, .3]]) sph(b, x, y, z, .09, '#ff7a2f', 6); });
-const recordM = mk(b => { b.add(G.cyl(.55, .55, .05, 28), T(0, 0, 0, Math.PI / 2), '#151530', 5); b.add(G.cyl(.2, .2, .07, 20), T(0, 0, 0, Math.PI / 2), '#ff5fa8', 6); });
-const scoopM = mk(b => { sph(b, 0, .35, 0, .35, '#ffffff', 6); for (let k = 0; k < 8; k++) { const a = k * 2.4; b.add(G.capsule(.03, .08, 5), T(Math.cos(a) * .3, .5 + (k % 3) * .06, Math.sin(a) * .3, a), ['#ff5fa8', '#38d6ff', '#ffd21f'][k % 3], 5); } });
-const boneM = mk(b => { b.add(G.capsule(.09, .6, 8), T(0, .15, 0, 0, 0, Math.PI / 2), '#f4ecd8', 6); for (const s of [-1, 1]) for (const z of [-.1, .1]) sph(b, s * .42, .15, z, .12, '#f4ecd8', 6); });
-const leafM = mk(b => { sph(b, 0, .1, 0, .45, '#4fdc6a', 6, .06, .25); b.add(G.cyl(.02, .02, .5, 5), T(0, .1, 0, Math.PI / 2), '#2f8f3a', 6); });
-const capM = mk(b => { b.add(G.cyl(.38, .4, .12, 21), T(0, .06, 0), '#ffd21f', 5); b.add(G.cyl(.3, .3, .13, 18), T(0, .07, 0), '#e8332a', 5); });
-const lemonM = mk(b => { b.add(G.cyl(.7, .7, .18, 24), T(0, 0, 0, Math.PI / 2), '#ffd21f', 5); b.add(G.cyl(.6, .6, .2, 24), T(0, 0, 0, Math.PI / 2), '#fff3a0', 5); });
-const gogglesM = mk(b => { for (const s of [-1, 1]) { b.add(G.torus(.18, .06, 0, TAU, 18, 6), T(s * .22, .25, 0), '#3a3a55', 5); b.add(G.cyl(.15, .15, .03, 16), T(s * .22, .25, 0, Math.PI / 2), '#38d6ff', 5); } b.add(G.torus(.28, .03, 0, Math.PI, 12, 5), T(0, .25, -.1, Math.PI / 2), '#3a3a55', 5); });
-const stickerM = mk(b => { b.add(starGeo(1, .5, .22), T(), '#ffcf3a', 5); b.add(G.torus(1.25, .1, 0, TAU, 30, 6), T(), '#ff7a2f', 5); });
-const pumpM = mk(b => {
-  b.add(G.rbox(1, 2, .7, .15), T(0, 1, 0), '#e8332a', 5); b.add(G.rbox(.7, .5, .05, .05), T(0, 1.45, .36), '#151530', 5);
-  b.add(G.rbox(.3, .14, .03, .03), T(0, 1.45, .39), '#4fdc6a', 4); b.add(G.cyl(.08, .08, .8, 8), T(.55, 1.1, 0, 0, 0, .4), '#151530', 5);
-  b.add(G.rbox(1.15, .25, .8, .08), T(0, 2.05, 0), '#ffd21f', 5); b.add(G.rbox(.4, .2, .06, .04), T(0, .9, .37), '#ffffff', 5);
-});
-const trampM = mk(b => { b.add(G.cyl(2.2, 2.3, .9, 28), T(0, .45, 0), '#8ff0ff', 5); b.add(G.torus(2.2, .2, 0, TAU, 28, 8), T(0, .9, 0, Math.PI / 2), '#ffffff', 5); });
-const geyserM = mk(b => { b.add(G.lathe([[2.2, 0], [1.6, .6], [1.0, .7], [.8, .3], [0, .3]], 24), T(), '#8a8aa0', 8); b.add(G.disc(20), T(0, .32, 0, 0, 0, 0, .8), '#bff6ff', 4); });
-const tileM = mk(b => b.add(G.rbox(3, .3, 3, .2, 1), T(0, .15, 0), '#ffffff', 5));
-const speakerM = mk(b => { b.add(G.rbox(2, 3, 1.6, .2), T(0, 1.5, 0), '#2a2440', 5); for (const [y, r] of [[2.2, .55], [1.0, .75]]) { b.add(G.cyl(r, r, .1, 22), T(0, y, .8, Math.PI / 2), '#58628a', 5); b.add(G.cyl(r * .35, r * .35, .14, 16), T(0, y, .82, Math.PI / 2), '#ff5fa8', 5); } });
-const nestM = mk(b => { b.add(G.torus(1.2, .4, 0, TAU, 20, 8), T(0, .3, 0, Math.PI / 2), '#9a7a5a', 3); b.add(G.disc(20), T(0, .1, 0, 0, 0, 0, 1.1), '#6a4a3a', 6); });
-const flagM = mk(b => { b.add(G.cyl(.06, .06, 3, 8), T(0, 1.5, 0), '#c9d2e8', 5); b.add(G.rbox(1.2, .7, .05, .05), T(.62, 2.6, 0), '#ff7a2f', 6); });
-const ringM = mk(b => b.add(G.torus(1, .1, 0, TAU, 32, 6), T(), '#ffffff', 4));
+/* ===================== Toy Planet: Teddy Bonkers. Somebody has to wind him up ===================== */
+const TEF = { e: EYEAT('teH', .46, .08, .36, .06, .13, .36), lid: '#8f5429' }, teB = sk('teB', 0, null, MT.fur), teH = sk('teH', 0, b => { EYE3(b, ...TEF.e, '#2a1a10'); EL(b, 0, .33, .655, .085, .06, .05, '#2a1a16', MT.gloss); b.add(G.tube([[0, .28, .665], [0, .2, .67]], .014, 5), T(), '#5a2f1a', MT.soft); BLUSH(b, .38, .26, .4, .07); }, MT.fur), teA = pair('teA', 0, null, MT.fur), teL = pair('teL', 0, null, MT.fur), teT = mk(b => BOWTIE(b, 0, 0, 0, .3, '#e8262e', '#ffffff')), teS = mouthM(.09, .016, '#5a2f1a'), keyM = mk(b => { b.add(G.cyl(.05, .05, .4, 12), T(0, 0, -.2, Math.PI / 2), '#e0b030', MT.brass); for (const s of [-1, 1]) { b.add(G.torus(.17, .055, 0, TAU, 26, 9), T(0, s * .19, -.42, 0, Math.PI / 2, 0), '#ffd24a', MT.brass); } b.add(G.puck(.09, .05, .02, 16), T(0, 0, -.04, Math.PI / 2), '#ffd24a', MT.brass); });
+FRD.toy = (W, t, o) => { const g = { ...HI, one: ++DGR }, c = (t % 13) / 13, run = o.baby ? 1 : c < .82 ? 1 : 0, sl = c >= .82 && c < .95 && !o.baby, wind = c >= .95 && !o.baby, k = run ? 1 : 0, tt = o.baby ? t : Math.floor(t / 13) * 13 * .82 + Math.min(c, .82) * 13, j = Math.sin(tt * 5), B = X(W, T(0, k * Math.abs(j) * .07, 0, sl ? .12 : 0, k * Math.sin(tt * 2.5) * .22, k * j * .05)); PS(B, teB, null, g); if (!o.baby) PS(B, keyM, T(0, .78, -.46, 0, 0, run ? -t * 2.2 : wind ? t * 16 : 0), HI); PS(B, teT, T(0, 1.13, .36, -.2), HI); side(B, teA, 1, [.42, 1.06, .04, 0, 0, sl ? -.5 : 1.0 + j * .5 * k], g); side(B, teA, -1, [.42, 1.06, .04, 0, 0, sl ? -.5 : .2 - j * .5 * k], g); both(B, teL, [.26, .24, .1, 0, .24, 0], g);
+  const H = X(B, T(0, 1.22, .02, (sl ? .42 : 0) + chat(o, t, .08), sl ? .1 : lookY(o, W, tt, .25), k * Math.sin(tt * 2.5) * .12, headK(o))); PS(H, teH, null, g); LIDS(H, TEF, t, .3, sl ? 1 : 0); MOUTH(H, teS, 0, .15, .655, .075, o, t); if (sl && Math.random() < .05) PT.add({ p: P3(H, [.3, .9, .2]), v: [.2, .5, 0], k: 6, c: [.7, .85, 1], a: .6, s0: .06, s1: .16, life: 1.3 }); };
 
-/* ---------- three faraway residents ---------- */
-// Captain Squawk — a pirate parrot who repeats everything twice
-const squawkBody = mk(b => {
-  sph(b, 0, .9, 0, .5, '#2fbf4a', 6, .62, .48); sph(b, 0, .85, .25, .32, '#ffd36b', 6, .45, .25);
-  sph(b, 0, 1.55, .05, .38, '#ff4a3a', 6, .36, .38);
-  b.add(G.cyl(.15, 0, .38, 10), T(0, 1.42, .42, 2.1), '#ffcf3a', 5);
-  sph(b, .15, 1.62, .3, .11, '#ffffff', 5); sph(b, .16, 1.63, .4, .055, '#151530', 5);
-  b.add(G.cyl(.12, .12, .03, 14), T(-.15, 1.62, .34, Math.PI / 2 - .3), '#151530', 5); b.add(G.torus(.38, .02, 0, TAU, 20, 5), T(0, 1.62, .02, .25, 0, .2), '#151530', 5);
-  b.add(G.rbox(.95, .08, .5, .04), T(0, 1.86, 0, 0, 0, 0), '#22223a', 5); sph(b, 0, 1.92, 0, .3, '#22223a', 5, .22, .3); sph(b, 0, 1.95, .27, .07, '#ffffff', 4);
-  b.add(G.cyl(.05, .05, .35, 8), T(.15, .2, .05), '#ff9a2a', 6); b.add(G.cyl(.06, .04, .4, 8), T(-.15, .2, .05), '#8a5a3a', 6);
-  for (const [c, a] of [['#38b6ff', -.25], ['#ff4a3a', 0], ['#ffd21f', .25]]) b.add(G.capsule(.06, .45, 6), T(a * .5, .5, -.45, .9, 0, a), c, 6);
-});
-const wingP = mk(b => b.add(G.rbox(.12, .55, .35, .08), T(0, -.22, 0), '#38b6ff', 6));
-// Teddy Bonkers — a wind-up teddy who keeps running out of steam
-const teddyBody = mk(b => {
-  sph(b, 0, .85, 0, .55, '#b8794a', 6, .6, .5); sph(b, 0, .82, .25, .36, '#f2d0a8', 6, .42, .28);
-  for (const s of [-1, 1]) { sph(b, s * .28, .2, .1, .2, '#b8794a', 6, .2, .26); sph(b, s * .28, .14, .32, .1, '#f2d0a8', 6, .1, .04); }
-  sph(b, -.13, 1.25, .45, .1, '#e8332a', 5, .09, .06); sph(b, .13, 1.25, .45, .1, '#e8332a', 5, .09, .06); sph(b, 0, 1.25, .48, .05, '#c42222', 5);
-  sph(b, 0, 1.68, 0, .45, '#b8794a', 6, .42, .42); sph(b, 0, 1.6, .38, .2, '#f2d0a8', 6, .15, .14); sph(b, 0, 1.66, .53, .07, '#22171a', 5, .05, .04);
-  for (const s of [-1, 1]) { sph(b, s * .33, 2.0, 0, .15, '#b8794a', 6); sph(b, s * .33, 2.0, .06, .08, '#f2d0a8', 6); sph(b, s * .16, 1.8, .38, .07, '#151530', 5); sph(b, s * .16 + .02, 1.83, .44, .02, '#ffffff', 4); }
-  b.add(G.torus(.07, .02, Math.PI * 1.1, Math.PI * 1.9, 10, 5), T(0, 1.52, .5), '#22171a', 5);
-});
-const teddyArm = mk(b => b.add(G.capsule(.11, .3, 8), T(0, -.22, 0), '#b8794a', 6));
-const keyM = mk(b => { b.add(G.cyl(.04, .04, .3, 8), T(0, 0, -.15, Math.PI / 2), '#c9d2e8', 5); for (const s of [-1, 1]) b.add(G.torus(.13, .04, 0, TAU, 14, 6), T(s * .14, 0, -.32, 0, Math.PI / 2, 0), '#ffd21f', 5); });
-// Bubbles the Space Whale — floats around and sprays rainbows
-const whaleBody = mk(b => {
-  sph(b, 0, 2.2, 0, 1.1, '#4f8ff0', 6, .9, 1.7); sph(b, 0, 1.85, .25, .9, '#bfe0ff', 6, .55, 1.4);
-  for (const s of [-1, 1]) { sph(b, s * .72, 2.35, 1.05, .2, '#ffffff', 5); sph(b, s * .8, 2.36, 1.15, .1, '#151530', 5); sph(b, s * .82, 2.42, 1.2, .03, '#ffffff', 4); sph(b, s * .65, 2.05, 1.25, .12, '#ff8fb3', 6, .07, .06);
-    b.add(G.rbox(.7, .1, .35, .05), T(s * 1.1, 1.75, .4, 0, s * .4, s * -.5), '#3f7fe0', 6); }
-  b.add(G.torus(.35, .05, Math.PI * 1.15, Math.PI * 1.85, 14, 6), T(0, 2.0, 1.55, -.4), '#22223a', 5);
-  b.add(G.cyl(.12, .12, .1, 12), T(0, 3.08, .4), '#2f5fb0', 5);
-});
-const tailM = mk(b => { b.add(G.cyl(.35, .18, 1.1, 12), T(0, 0, -.5, Math.PI / 2), '#4f8ff0', 6); b.add(G.rbox(1.6, .12, .6, .1), T(0, 0, -1.15), '#3f7fe0', 6); });
-const archM = mk(b => ['#ff4a4a', '#ff9a2a', '#ffd21f', '#4fdc6a', '#38b6ff', '#5a5aff', '#b46bff'].forEach((c, i) => b.add(G.torus(1.4 - i * .12, .06, 0, Math.PI, 20, 5), T(), c, 4)));
-Object.assign(CH, {
-  squawk: { name: 'Captain Squawk', snd: 'squawk',
-    greet: ['Squawk! Ahoy, matey! Welcome to Pirate Cove! Pirate Cove!', 'Arrr! A new pirate! A new pirate! Squawk!'],
-    good: ['Squawk! Correct! Correct!', 'Shiver me timbers, that\'s right! That\'s right!', 'Pieces of eight! Pieces of eight!', 'Arrr-mazing! Arrr-mazing!'],
-    bad: ['Squawk! Wrong way, matey! Try again!', 'Arrr, not quite! Not quite!'],
-    draw(W, t, act) {
-      const fly = act >= 0 ? Math.sin(Math.PI * act) * 1.8 : 0, fl = act >= 0 ? 24 : 4;
-      const B = X(W, T(0, fly + Math.abs(Math.sin(t * 2)) * .05, 0, 0, act >= 0 ? TAU * ease(act) : Math.sin(t * .7) * .3, Math.sin(t * 1.4) * .06));
-      part(B, squawkBody);
-      for (const s of [-1, 1]) part(B, wingP, T(s * .48, 1.15, -.05, 0, 0, s * (.25 + Math.abs(Math.sin(t * fl)) * (act >= 0 ? 1.3 : .2))));
-    } },
-  teddy: { name: 'Teddy Bonkers', snd: 'wind',
-    greet: ['Hello! I\'m Teddy Bonkers! Welcome to Toy Planet! *click-click-click*', 'Hiya! Wind me up and let\'s play!'],
-    good: ['Wind me up, that\'s RIGHT!', 'Toy-tally awesome!', 'Bonkers good!', '*squeak* Correct!'],
-    bad: ['Oops, my gears say no! Try again.', 'Hmm, not quite. Give it another spin!'],
-    draw(W, t, act) {
-      const cyc = t % 9, droop = act < 0 && cyc > 6.5 && cyc < 8.6 ? Math.min(1, (cyc - 6.5) * 2) : 0, jolt = act < 0 && cyc >= 8.6 ? Math.sin((cyc - 8.6) / .4 * Math.PI) * .4 : 0;
-      const jig = act >= 0 ? Math.sin(act * 30) : 0;
-      const B = X(W, T(jig * .25, act >= 0 ? Math.abs(Math.sin(act * 15)) * .45 : jolt, 0, droop * .35, Math.sin(t * .5) * .2, jig * .2));
-      part(B, teddyBody);
-      for (const s of [-1, 1]) part(B, teddyArm, T(s * .52, 1.2, .05, act >= 0 ? -2.6 + jig * .4 : -droop * .3, 0, s * (act >= 0 ? .4 : .35 - droop * .2)));
-      part(B, keyM, T(0, 1.0, -.48, 0, 0, t * (act >= 0 ? 18 : droop ? .2 : 2)));
-    } },
-  bubbles: { name: 'Bubbles the Space Whale', snd: 'whale',
-    greet: ['Hellooooo, little astronaut! I\'m Bubbles! Welcome to Rainbow Planet!', 'Blub blub! You came all this way? You\'re amazing!'],
-    good: ['Whale done!', 'That\'s fin-tastic!', 'Splash-tastic!', 'You\'re a rainbow superstar!'],
-    bad: ['Ooh, not quite. Let\'s try again, sweetie!', 'Blub blub... have another go!'],
-    draw(W, t, act) {
-      const B = X(W, T(0, .6 + Math.sin(t * 1.2) * .35, 0, Math.sin(t * .9) * .05, Math.sin(t * .3) * .35, act >= 0 ? Math.sin(act * TAU) * .5 : Math.sin(t * .8) * .06));
-      part(B, whaleBody); part(B, tailM, T(0, 2.2, -1.6, Math.sin(t * 2.5) * .3, 0, 0));
-      if (act >= 0) { for (let k = 0; k < 8; k++) { const ph = (act * 2.5 + k / 8) % 1; E.draw(bubbleM, X(B, T(Math.sin(k * 2.3) * ph, 3.2 + ph * 2.2, .4 + Math.cos(k * 1.9) * ph, 0, 0, 0, .12 + ph * .12)), { alpha: .6 * (1 - ph), noShadow: true }); }
-        E.draw(archM, X(B, T(0, 4.2, .4, 0, 0, 0, 1.4 * Math.min(1, act * 3))), { noShadow: true, alpha: Math.min(1, (1 - act) * 3) }); }
-      else { const ph = (t * .8) % 1; E.draw(bubbleM, X(B, T(0, 3.2 + ph * 1.2, .4, 0, 0, 0, .1)), { alpha: .5 * (1 - ph), noShadow: true }); }
-    } }
-});
-
-/* ---------- things on the faraway planets ---------- */
-const duckM = mk(b => { sph(b, 0, .35, 0, .38, '#ffd21f', 6, .3, .45); sph(b, 0, .7, .18, .25, '#ffd21f', 6); b.add(G.cyl(.1, .02, .2, 8), T(0, .66, .45, Math.PI / 2), '#ff7a2f', 5); for (const s of [-1, 1]) sph(b, s * .11, .78, .36, .05, '#151530', 5); });
-const blockM = mk(b => { b.add(G.rbox(1, 1, 1, .12), T(0, .5, 0), '#ffffff', 5); for (const [rx, ry] of [[0, 0], [0, Math.PI / 2], [0, Math.PI], [0, -Math.PI / 2]]) b.add(G.rbox(.5, .5, .04, .05), X(T(0, .5, 0, rx, ry, 0), T(0, 0, .51)), '#fff6d8', 5); });
-const balloonM = mk(b => { sph(b, 0, 1.1, 0, .6, '#ff4a4a', 5, .75, .6); b.add(G.cyl(.08, .02, .14, 8), T(0, .32, 0), '#ff4a4a', 5); b.add(G.cyl(.01, .01, .9, 4), T(0, -.2, 0), '#ffffff', 6); });
-const coinM = mk(b => { b.add(G.cyl(.45, .45, .1, 22), T(0, 0, 0, Math.PI / 2), '#ffcf3a', 5); b.add(G.torus(.38, .04, 0, TAU, 20, 5), T(0, 0, .05), '#e0a92c', 5); });
-const chestM = mk(b => { b.add(G.rbox(1.2, .7, .8, .08), T(0, .35, 0), '#8a5a3a', 6); b.add(G.cyl(.4, .4, 1.2, 16, 0, Math.PI), T(0, .7, 0, 0, 0, Math.PI / 2), '#a0683f', 6); b.add(G.rbox(1.24, .1, .84, .03), T(0, .65, 0), '#ffcf3a', 5); b.add(G.rbox(.16, .22, .06, .03), T(0, .6, .42), '#ffcf3a', 5); });
-const mapM = mk(b => { b.add(G.rbox(1, .04, .8, .02), T(0, .1, 0, 0, .3, 0), '#f2e2b8', 6); b.add(G.rbox(.3, .06, .06, .02), T(.1, .13, 0, 0, .8, 0), '#e8332a', 4); b.add(G.rbox(.3, .06, .06, .02), T(.1, .13, 0, 0, -.8, 0), '#e8332a', 4); });
-const soldierM = mk(b => { b.add(G.cyl(.25, .25, .6, 14), T(0, .7, 0), '#e8332a', 5); b.add(G.cyl(.22, .22, .5, 14), T(0, .25, 0), '#2a3a8a', 5); sph(b, 0, 1.2, 0, .22, '#ffd8b8', 6); b.add(G.cyl(.2, .2, .45, 14), T(0, 1.55, 0), '#151530', 5); sph(b, 0, 1.2, .2, .04, '#151530', 5); for (const s of [-1, 1]) sph(b, s * .08, 1.25, .19, .03, '#151530', 5); b.add(G.rbox(.06, .5, .06, .02), T(.12, .7, .26, 0, 0, .7), '#ffffff', 5); });
-const bugM = mk(b => { sph(b, 0, .4, 0, .22, '#fff07a', 4); sph(b, 0, .42, .2, .14, '#3a3a55', 6); for (const s of [-1, 1]) { sph(b, s * .2, .55, -.05, .18, '#dff7ff', 5, .04, .12); sph(b, s * .06, .46, .32, .03, '#ffffff', 4); } });
-const gemM = mk(b => { b.add(G.cyl(.45, 0, .6, 6), T(0, .9, 0), '#ffffff', 5); b.add(G.cyl(0, .45, .5, 6), T(0, .35, 0), '#ffffff', 5); });
-const locoM = mk(b => {
-  b.add(G.rbox(1.6, .5, 3.2, .1), T(0, .5, 0), '#e8332a', 5); b.add(G.cyl(.6, .6, 2, 18), T(0, 1.2, .5, Math.PI / 2), '#2a6ad8', 5);
-  b.add(G.cyl(.22, .32, .7, 12), T(0, 2.0, 1.1), '#151530', 5); b.add(G.rbox(1.5, 1.4, 1, .1), T(0, 1.4, -1.05), '#ffd21f', 5); b.add(G.rbox(1.7, .15, 1.2, .05), T(0, 2.15, -1.05), '#e8332a', 5);
-  for (const s of [-1, 1]) for (const z of [-1, 0, 1.1]) b.add(G.cyl(.38, .38, .2, 16), T(s * .82, .38, z, 0, 0, Math.PI / 2), '#151530', 5);
-  sph(b, 0, 1.2, 1.55, .25, '#fff3a0', 4);
-});
-const wagonM = mk(b => { b.add(G.rbox(1.6, .9, 2.4, .12), T(0, .75, 0), '#ffffff', 5); b.add(G.rbox(1.3, .2, 2.1, .05), T(0, 1.15, 0), '#fff6d8', 6); for (const s of [-1, 1]) for (const z of [-.8, .8]) b.add(G.cyl(.32, .32, .2, 14), T(s * .82, .32, z, 0, 0, Math.PI / 2), '#151530', 5); });
-const topM = mk(b => { b.add(G.lathe([[0, 0], [.6, .5], [1.4, 1.1], [1.2, 1.5], [.2, 1.7], [.15, 2.3], [0, 2.3]], 22), T(), '#ffffff', 5); b.add(G.torus(1.35, .12, 0, TAU, 22, 6), T(0, 1.2, 0, Math.PI / 2), '#ff5fa8', 5); });
-const cannonM = mk(b => { b.add(G.rbox(1.6, .5, 2, .1), T(0, .35, 0), '#8a5a3a', 6); b.add(G.cyl(.5, .38, 2.4, 16), T(0, 1.05, .2, -1.0), '#2a2a3a', 5); b.add(G.torus(.42, .08, 0, TAU, 14, 6), T(0, 1.65, 1.15, -1.0 + Math.PI / 2), '#ffcf3a', 5); for (const s of [-1, 1]) for (const z of [-.6, .6]) b.add(G.cyl(.35, .35, .15, 14), T(s * .85, .35, z, 0, 0, Math.PI / 2), '#5a3a2a', 6); });
-const springM = mk(b => { for (let k = 0; k < 5; k++) b.add(G.torus(.9, .1, 0, TAU, 20, 6), T(0, .15 + k * .25, 0, Math.PI / 2), '#c9d2e8', 5); b.add(G.cyl(1.2, 1.2, .2, 22), T(0, 1.4, 0), '#ff5fa8', 5); });
-const cloudM = mk(b => { for (const [x, y, z, r] of [[0, .6, 0, 1.4], [1.2, .5, .2, 1], [-1.2, .5, -.1, 1.05], [.4, 1.1, -.5, .9], [-.4, 1.0, .6, .85]]) sph(b, x, y, z, r, '#ffffff', 3); });
-const xM = mk(b => { b.add(G.rbox(2.2, .08, .4, .05), T(0, .04, 0, 0, .78, 0), '#e8332a', 4); b.add(G.rbox(2.2, .08, .4, .05), T(0, .04, 0, 0, -.78, 0), '#e8332a', 4); });
-
-/* ---------- hats for Blip ---------- */
-const HAT = {
-  party: { m: mk(b => { b.add(G.cyl(.3, 0, .7, 16), T(0, .38, 0), '#ff5fa8', 5); b.add(G.torus(.2, .04, 0, TAU, 14, 5), T(0, .25, 0, Math.PI / 2), '#ffd21f', 5); b.add(G.torus(.12, .035, 0, TAU, 14, 5), T(0, .5, 0, Math.PI / 2), '#38d6ff', 5); sph(b, 0, .76, 0, .09, '#ffd21f', 5); }) },
-  crown: { m: mk(b => { b.add(G.cyl(.32, .32, .25, 20), T(0, .15, 0), '#ffcf3a', 5); for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; b.add(G.cyl(.07, 0, .22, 6), T(Math.cos(a) * .3, .38, Math.sin(a) * .3), '#ffcf3a', 5); sph(b, Math.cos(a) * .32, .16, Math.sin(a) * .32, .05, ['#e8332a', '#38d6ff', '#4fdc6a'][k % 3], 5); } }) },
-  pirate: { m: mk(b => { b.add(G.rbox(.95, .08, .5, .04), T(0, .1, 0), '#22223a', 5); sph(b, 0, .18, 0, .3, '#22223a', 5, .22, .3); sph(b, 0, .2, .27, .06, '#ffffff', 4); }) },
-  cowboy: { m: mk(b => { b.add(G.cyl(.62, .62, .05, 24), T(0, .08, 0), '#a0683f', 6); b.add(G.cyl(.3, .26, .35, 18), T(0, .27, 0), '#a0683f', 6); b.add(G.cyl(.31, .31, .07, 18), T(0, .14, 0), '#22223a', 6); }) },
-  chef: { m: mk(b => { b.add(G.cyl(.3, .3, .3, 18), T(0, .16, 0), '#ffffff', 6); for (const [x, z] of [[0, 0], [.15, .1], [-.15, .1], [.1, -.15], [-.1, -.15]]) sph(b, x, .42, z, .2, '#ffffff', 6); }) },
-  propeller: { m: mk(b => { sph(b, 0, .06, 0, .38, '#e8332a', 5, .2, .38); b.add(G.rbox(.3, .04, .25, .02), T(0, .02, .38), '#38d6ff', 5); b.add(G.cyl(.03, .03, .2, 6), T(0, .3, 0), '#c9d2e8', 5); }),
-    prop: mk(b => { b.add(G.rbox(.9, .03, .12, .02), T(0, .4, 0), '#ffd21f', 5); b.add(G.rbox(.12, .03, .9, .02), T(0, .4, 0), '#4fdc6a', 5); }) },
-  wizard: { m: mk(b => { b.add(G.cyl(.55, .55, .05, 22), T(0, .06, 0), '#5a3ad8', 5); b.add(G.cyl(.28, .02, .9, 16), T(0, .5, -.05, -.15), '#5a3ad8', 5); for (let k = 0; k < 3; k++) b.add(starGeo(.1, .045, .03), T(Math.cos(k * 2) * .18, .3 + k * .18, .2), '#ffd21f', 4); }) },
-  helmet: { m: mk(b => { b.add(G.torus(.42, .06, 0, TAU, 22, 6), T(0, -.02, 0, Math.PI / 2), '#c9d2e8', 5); }), glass: true }
-};
-const helmetGlass = mk(b => sph(b, 0, .5, 0, .62, '#cdeeff', 5));
+/* ===================== Rainbow Planet: Queen Bubbles, the space whale with the rainbow fountain ===================== */
+const WHF = { e: EYEAT('whB', .1, 1.1, .92, .06, .19, .42), lid: '#457fc4' }, whB = sk('whB', 0, b => { EYE3(b, ...WHF.e, '#1a3a7a'); LASH(b, WHF); BLUSH(b, .78, -.18, 2.12, .17); b.add(G.tube(Array.from({ length: 25 }, (_, k) => { const a = (k / 24 - .5) * 2.5; return [Math.sin(a) * 1.0, -.16 - Math.cos(a * 1.1) * .06 + Math.abs(a) * .13, 1.5 + Math.cos(a) * 1.08]; }), .035, 7), T(), '#1f4a88', MT.gloss); }), whT = sk('whT'), whF = pair('whF', 0, null, MT.skin), whCr = mk(b => { b.add(G.lathe([[.3, 0], [.34, .02], [.34, .12], [.3, .14]], 26), T(), '#ffd21f', MT.metal); for (let k = 0; k < 7; k++) { const a = k / 7 * TAU; CONE(b, [Math.cos(a) * .32, .1, Math.sin(a) * .32], [Math.cos(a) * .4, .4, Math.sin(a) * .4], .09, '#ffd21f', MT.metal, 6); b.add(SPHs, T(Math.cos(a) * .4, .42, Math.sin(a) * .4, 0, 0, 0, .055), ['#ff4a5a', '#38b6ff', '#5fdc6a', '#b46bff'][k % 4], MT.gloss); } }), RBC = [[1, .2, .25], [1, .55, .12], [1, .88, .2], [.25, .85, .35], [.2, .6, 1], [.6, .35, 1]];
+const rbArc = once('rbarc', b => { const C = ['#ff3b4a', '#ff9a2a', '#ffe13a', '#4fdc6a', '#38a8ff', '#8a5cff']; for (let k = 0; k < 6; k++) b.add(G.tube(Array.from({ length: 15 }, (_, i) => { const a = i / 14 * 2.5, r = 1.0 - k * .085; return [0, Math.sin(a) * r + .0, (1 - Math.cos(a)) * -1.02 + (1.0 - r) * -Math.cos(a) * 0 - (1.02 - r) * (Math.cos(a))]; }), .048, 7), T(), C[k], MT.glow); });
+FRD.rainbow = (W, t, o) => { const g = { ol: .04, one: ++DGR }, y = 1.7 + Math.sin(t * .9) * .22, s = o.baby ? .8 : 1, B = X(W, T(0, y, 0, Math.sin(t * .7) * .05, Math.sin(t * .4) * .08, Math.sin(t * .6) * .03, s)); PS(B, whB, null, g); PS(B, whT, T(0, .2, -2.7, Math.sin(t * 1.5) * .28, 0, 0), g); for (const q of [-1, 1]) side(B, whF, q, [1.05, -.45, .9, 0, 0, Math.sin(t * 1.3 + q * .4) * .3 - .1], g); LIDS(B, WHF, t, .6); if (!o.baby) { PS(B, whCr, T(0, 1.02, 1.28, .22, 0, 0, .85), HI); const w = .92 + .08 * Math.sin(t * 5); E.draw(rbArc, X(B, T(0, 1.12, .62, 0, 0, 0, w * 1.15)), { noSh: true }); if (Math.random() < .5) { const c = pick(RBC), p = P3(B, [rr(-.12, .12), 1.3, .6]); PT.add({ p, v: [rr(-.9, .9), rr(1.8, 3.2), rr(-1.8, -.2)], k: 1, c, a: .9, s0: .05, s1: .02, life: 1.1, gr: 4 }); } } };
+// who is it: the planet gives the friend
+const drawFriend = (id, M, t, o = {}) => { const f = FRD[id]; if (f) f(M, t, o); };
+const FRH = { cheese: 2.9, jelly: 2.6, fizz: 2.2, disco: 2.8, volcano: 2.4, icecream: 2.6, dino: 3.0, pirate: 2.8, toy: 2.4, rainbow: 3.6 }, FRR = { cheese: 1.2, jelly: 1.3, fizz: .8, disco: .8, volcano: 1.0, icecream: .9, dino: 1.7, pirate: .9, toy: 1.0, rainbow: 2.4 };
