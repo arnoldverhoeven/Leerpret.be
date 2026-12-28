@@ -53,8 +53,8 @@ const TRAM = spline([[22, 14], [23.5, 3], [22, -10], [14.5, -18.4], [2, -19.6], 
 const tramPts = () => { const P = [...TRAM, TRAM[0]].map(p => [p[0], .05, p[1]]); return P; };
 WDEF.belgium = {
   id: 'belgium', R: 47, seed: 31, land: [0, 31], landRy: Math.PI, npc: [7.4, 8.5], npcRy: .3, npcH: 2.9, start: [0, 25.4, Math.PI], title: [1.2, 7.6, Math.PI], npcT: 1.2, water: -.62, deep: .35, dry: -.2, dust: [.86, .82, .76], step: 0, view: 330,
-  stamp: [-19, 1.5, -11.6], chest: [13.8, -37.5, -.2], little: [[-6, -13], [15, 6], [-27, 12], [20, 30]], hello: 'Welcome to Antwerp! Where shall we go first?', qat: { o2: [41, 2] },
-  stars: [[0, 1.4, 4.6], [0, 1.4, -4], [-9, 1, -6], [9.5, 1, -8], [23, 1, 3], [-13, 1, 4], [28, 23.3, 17.6, 1], [-30, 1, -20], [-31, 1, 5], [-31, 1, 20], [15, 1, -14], [36, 1, -14], [38, 1, 14], [12, 1, 38], [-14, 1, 33]],
+  stamp: [-25.4, 1.5, -15.6], chest: [13.8, -37.5, -.2], little: [[-6, -13], [15, 6], [-27, 12], [20, 30]], hello: 'Welcome to Antwerp! Where shall we go first?', qat: { o2: [41, 2] },
+  stars: [[0, 1.4, 4.6], [2.8, 1, -4], [-9, 1, -6], [9.5, 1, -8], [23, 1, 3], [-13, 1, 4], [28, 23.3, 17.6, 1], [-30, 1, -20], [-31, 1, 5], [-31, 1, 20], [15, 1, -14], [36, 1, -14], [38, 1, 14], [12, 1, 38], [-14, 1, 33]],
   H(x, z) { const r = Math.hypot(x, z); let h = Math.max(0, (r - 52) * .1) * (.6 + vnoise(x * .06, z * .06)); const q = -35.2 + Math.sin(z * .07) * 1.4; if (x < q + 1) h = lerp(-2.4, h, sstep(q - .9, q + .1, x)); if (x < -57) h = lerp(h, .6, sstep(-57, -62, x)); return h; },
   ground(x, z, y) { const r = Math.hypot(x, z + 2); if (x < -28 && y > -.3 && x > -50) return { m: MT.paving, c: C3('#b8b0a2'), x: 2 }; if (y < -.3) return { m: MT.sand, c: C3('#7a8a7a') }; if (r < 18) return { m: MT.paving, c: C3('#b4a898'), x: 3 }; const n = vnoise(x * .11, z * .11); return { m: MT.land, c: mix3c(C3('#74bb5a'), C3('#a4d468'), n), x: 0, u: 0, v: 0 }; },
   paths: [[[0, 31], [0, 24], [0, 14]], [[15, 0], [24, 6], [30, 14], [31, 22]], [[-14, 6], [-24, 14], [-28, 24]], [[-14, -10], [-24, -17], [-28, -22]], [[13, -12], [20, -13], [26, -12]], [[24, 6], [32, 0], [40, -4]], [[4, 26], [16, 33], [28, 34], [32, 28]]],
