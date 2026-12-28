@@ -63,15 +63,15 @@ function questDone(q, id) { const st = qs(id), w = wOf(id); QBUSY = 0; if (!st.d
   if (W && W.id === id) { questItems(); setTimeout(() => { if (W && W.id === id && MODE === 'roam') say(curQ() ? pick(['Thank you!! I have another mission for you...', 'You are the best cook ever! Come and talk to me again!']) : 'You did ALL my missions! You\'re a superstar!', 'npc', 4); }, 1900); } missionCard(); }
 
 /* ---------- a question with big buttons. o: { who, title, done(right) } ---------- */
-let QZ = null; const quizEl = $('#quiz');
+let QZ = null; const quizEl = $('#quiz'); const quizOp = v => { quizEl.hidden = !v; document.body.classList.toggle('vraagop', !!v); };
 function ask(Q, done, o = {}) {
   const box = $('#antw'), num = Q.a !== undefined, st = Q.step || 1; let L; if (num) { const s = new Set([Q.a]); let k = 0; while (s.size < 4 && k++ < 60) { const v = Q.a + pick([-3, -2, -1, 1, 2, 3]) * st; if (v >= 0) s.add(v); } for (let j = 1; s.size < 4; j++) s.add(Q.a + j * st); L = [...s].sort((a, b) => a - b).map(v => [String(v), v === Q.a]); } else L = shuffleA([[Q.right, true], ...Q.wrong.map(w => [w, false])]); if (num && Q.fmt) L = L.map(([v, ok]) => [Q.fmt(+v), ok]);
   QZ = { t: 0, tries: 0 }; PL.vel = [0, 0]; stickEnd(); $('#qTitel').textContent = o.title || (o.who === 'npc' && W && wOf(W.id) ? wOf(W.id).npc.name : 'Question'); $('#qTeller').innerHTML = ''; const v = $('#vraag'); v.textContent = Q.q; v.classList.toggle('lang', String(TRX(Q.q)).length > 60); box.innerHTML = '';
   for (const [t, ok] of L) { const b = document.createElement('button'); b.textContent = t; { const n = String(TRX(t)).length; if (n > 22) b.className = 'mini'; else if (n > 11) b.className = 'klein'; }
-    b.onclick = () => { if (!QZ || QZ.ok) return; if (!ok) { QZ.tries++; b.classList.add('fout'); b.disabled = true; SND.bad(); return; } QZ.ok = 1; b.classList.add('goed'); SND.good(); const tr = QZ.tries; setTimeout(() => { quizEl.hidden = true; QZ = null; done(tr === 0, tr); }, 750); }; box.append(b); }
-  quizEl.hidden = false; landB.hidden = true; SND.pop(); return QZ;
+    b.onclick = () => { if (!QZ || QZ.ok) return; if (!ok) { QZ.tries++; b.classList.add('fout'); b.disabled = true; SND.bad(); return; } QZ.ok = 1; b.classList.add('goed'); SND.good(); const tr = QZ.tries; setTimeout(() => { quizOp(0); QZ = null; done(tr === 0, tr); }, 750); }; box.append(b); }
+  quizOp(1); landB.hidden = true; SND.pop(); return QZ;
 }
-const askStop = () => { quizEl.hidden = true; QZ = null; };
+const askStop = () => { quizOp(0); QZ = null; };
 
 /* ---------- controls: the joystick appears wherever you touch the game ---------- */
 const input = { x: 0, y: 0, hold: false, down: false, keys: {}, jumpHit: false };
