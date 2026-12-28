@@ -1,7 +1,7 @@
 # Kiest op een echte Android-emulator een geboortedatum met de drie lijstjes en bewaart een kind (voorbeeldgezin, geen account).
 import subprocess as s, time, re, os
 P='be.agvit.wisselweek'; os.makedirs('beelden',exist_ok=True); n=[0]
-def a(*c): return s.run(['adb',*c],capture_output=True,text=True).stdout
+def a(*c): return s.run(['adb',*c],capture_output=True).stdout.decode('utf-8','replace')
 def foto(t):
     n[0]+=1; open(f'beelden/{n[0]:02d}-{t}.png','wb').write(s.run(['adb','exec-out','screencap','-p'],capture_output=True).stdout)
 def boom():
@@ -30,9 +30,9 @@ tik('Toevoegen'); foto('plus'); tik('Ook met een andere ouder'); foto('kind')
 print('formulier',teksten()[:30])
 tik('Voornaam'); a('shell','input','text','Noor'); time.sleep(2)
 im=re.findall(r'mInputShown=\w+|mIsInputViewShown=\w+|mShowRequested=\w+',a('shell','dumpsys','input_method')); print('toetsenbord',im[:6]); foto('getypt')
-print('keuzevelden',[m for m in re.findall(r'<node[^>]*Spinner[^>]*>',boom())][:4])
-foto('naam')
+print('knopen',[(re.search(r'class="([^"]*)"',m).group(1).split('.')[-1],re.search(r'text="([^"]*)"',m).group(1),re.search(r'content-desc="([^"]*)"',m).group(1),re.search(r'bounds="([^"]*)"',m).group(1)) for m in re.findall(r'<node[^>]*>',boom()) if re.search(r'"(DD|MM|JJJJ|Dag|Maand|Jaar|Geboortedatum)[^"]*"',m)])
 log('na typen')
+a('shell','input','keyevent','KEYCODE_BACK'); time.sleep(3); foto('na-terug'); log('na terugknop'); time.sleep(8); foto('even-later'); log('even later',8)
 for leeg,keuze in (('JJJJ','2018'),('MM','05'),('DD','09')):
     tik(leeg,1); foto('lijst-'+leeg.lower()); print(leeg,'keuzes',teksten()[:16]); tik(keuze,1)
 log('na kiezen'); foto('gekozen'); print('gekozen',teksten()[:30])
