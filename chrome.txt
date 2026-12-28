@@ -1,0 +1,43 @@
+d3d11 ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11) parallel 1
+TITLE after 11257 ms q 2 s 1
+  program {"n":94,"inst":0,"ssr":0,"lite":0,"at":314,"ms":0,"done":2669}
+  program {"n":1245,"inst":0,"ssr":0,"lite":0,"at":314,"ms":0,"done":2670}
+  program {"n":1400,"inst":0,"ssr":0,"lite":0,"at":314,"ms":0,"done":2670}
+  program {"n":215,"inst":0,"ssr":0,"lite":0,"at":314,"ms":0,"done":2670}
+  program {"n":544,"inst":0,"ssr":0,"lite":0,"at":315,"ms":0,"done":2670}
+  program {"n":1209,"inst":0,"ssr":0,"lite":0,"at":315,"ms":0,"done":2670}
+  program {"n":268,"inst":0,"ssr":0,"lite":0,"at":315,"ms":0,"done":2670}
+  program {"n":557,"inst":0,"ssr":0,"lite":0,"at":315,"ms":0,"done":2670}
+  program {"n":1573,"inst":0,"ssr":0,"lite":0,"at":315,"ms":0,"done":2670}
+  program {"n":28183,"inst":0,"ssr":1,"lite":0,"at":316,"ms":0,"done":8446}
+  slow calls []
+30 s: page is busy
+36 s: page is busy
+46 s: page is busy
+AFTER 9 s q 0 s 0.42 2sea39 ready: 2sea39, 0* (busy), 0sea39 (busy)
+start: loaded in 1237 ms, longest pause 1317 ms, 309 frames, 2sea39, q 0 s 0.42, 529k
+dive: loaded in 0 ms, longest pause 515 ms, 126 frames, 0sea39, q 0 s 0.42, 574k
+submarine: loaded in 6 ms, longest pause 507 ms, 33 frames, 0sea39, q 0 s 0.42, 631k
+kelp: loaded in 437 ms, longest pause 546 ms, 56 frames, 0sea39, q 0 s 0.42, 442k
+slalom: loaded in 27 ms, longest pause 587 ms, 57 frames, 0sea39, q 0 s 0.42, 350k
+castle: loaded in 809 ms, longest pause 559 ms, 60 frames, 0sea39, q 0 s 0.42, 367k
+disco: loaded in 450 ms, longest pause 227 ms, 70 frames, 0sea39, q 0 s 0.42, 262k
+party: loaded in 42 ms, longest pause 311 ms, 67 frames, 0sea39, q 0 s 0.42, 214k
+volcano: loaded in 685 ms, longest pause 313 ms, 76 frames, 0sea39, q 0 s 0.42, 276k
+worms: loaded in 2 ms, longest pause 245 ms, 75 frames, 0sea39, q 0 s 0.42, 201k
+iceberg: loaded in 372 ms, longest pause 196 ms, 79 frames, 0sea39, q 0 s 0.42, 244k
+slide: loaded in 20 ms, longest pause 189 ms, 77 frames, 0sea39, q 0 s 0.42, 262k
+trench: loaded in 2182 ms, longest pause 1037 ms, 68 frames, 0sea39, q 0 s 0.42, 305k
+pirate: loaded in 661 ms, longest pause 340 ms, 68 frames, 0sea39, q 0 s 0.42, 265k
+cannon: loaded in 1 ms, longest pause 172 ms, 63 frames, 0sea39, q 0 s 0.42, 262k
+toy: loaded in 579 ms, longest pause 298 ms, 76 frames, 0sea39, q 0 s 0.42, 276k
+derby: loaded in 1 ms, longest pause 256 ms, 64 frames, 0sea39, q 0 s 0.42, 284k
+rainbow: loaded in 455 ms, longest pause 299 ms, 60 frames, 0sea39, q 0 s 0.42, 369k
+belly: loaded in 4 ms, longest pause 260 ms, 69 frames, 0sea39, q 0 s 0.42, 206k
+sail: loaded in 18 ms, longest pause 655 ms, 46 frames, 0sea39, q 0 s 0.42, 245k
+map: loaded in 944 ms, longest pause 1202 ms, 21 frames, 0sea39, q 0 s 0.42, 450k
+wardrobe: loaded in 363 ms, longest pause 943 ms, 25 frames, 0sea39, q 0 s 0.42, 452k
+  program {"n":28183,"inst":0,"ssr":1,"lite":0,"at":316,"ms":0,"done":8446}
+  program {"n":47665,"inst":0,"ssr":0,"lite":1,"at":15490,"ms":0}
+  program {"n":28184,"inst":0,"ssr":0,"lite":1,"at":18641,"ms":78,"done":75220}
+  slow calls ["drawElementsInstanced 440 @20074"]
