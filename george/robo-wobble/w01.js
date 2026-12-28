@@ -104,5 +104,5 @@ WDEF.junk = { id: 'junk', R: 50, seed: 11, portal: [0, 38], npc: [-6.5, 17], npc
     if (E.q) { const L = [], r = rng(5); for (let k = 0; k < (E.q > 1 ? 2600 : 1200); k++) { const a = r() * TAU, d = Math.sqrt(r()) * 50, x = Math.cos(a) * d, z = Math.sin(a) * d; if (Math.min(...W.def.paths.map(P => lineD(P, x, z)[0])) < 2.2 || lineD(JRIV, x, z)[0] < 4.6 || Math.hypot((x - 38) / 1.05, z + 27) < 14 || W.used.some(u => Math.hypot(u[0] - x, u[1] - z) < u[2] - 1.4)) continue; K.copy(PLA.grass(), x, z, r() * 6, .8 + r() * .7, { kind: 2, lod: 16, noSh: 1, fade: 1, far: 34, cell: 14 }); } }
     K.act({ d: () => { if (Math.random() < .05) { const [x, z] = JRIV[Math.floor(rr(20, JRIV.length - 20))]; PT.add({ p: [x + rr(-3, 3), -.35, z + rr(-3, 3)], k: 3, c: [.7, .5, 1], a: .8, s0: .05, s1: .34, life: 1.4, v: [0, .12, 0] }); } }, far: 1 });
     W.items = { bolt: 1 };
-  }, nuts: [[38, 2.7, -27], [18.4, 3.4, -10.8], [-15, 4.2, 11], [32.5, 3.2, 15.5], [35, 2.8, 19.5], [15.5, 2.7, 27.5], [-20.2, 1.5, -3.8], [36.5, 1, -8.5], [44, 2.6, 2], [-34, 2.6, 20]]
+  }, nuts: [[38, 2.7, -27], [18.4, 3.4, -10.8], [-15, 1, 11], [32.5, 3.2, 15.5], [35, 2.8, 19.5], [15.5, 2.7, 27.5], [-20.2, 1.5, -3.8], [36.5, 1, -8.5], [44, 2.6, 2], [-34, 2.6, 20]]
 };

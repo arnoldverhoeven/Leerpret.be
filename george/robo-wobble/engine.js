@@ -375,7 +375,7 @@ void main(){gX=dFdx(vP);gY=dFdy(vP);gW=vec4(dFdx(vU),dFdy(vU));vec3 vd=vP-uEye;f
  // brass: brushed, green in the corners
  else if(k==62){vec2 s=side(n0);float a=no(s*.8),b=no(vec2(s.x*2.,s.y*31.)),d=no(s*3.3+7.),pt=smoothstep(.68,.88,d*.6+a*.5+(1.-vC.a)*.3);c*=.74+.2*a+.16*b*mid;c=mix(c,vec3(.12,.34,.27),pt*.5);gl=.9;pw=44.;env=.6*(1.-.6*pt);rim=.25;H=b;bk=.008*near;}
  // thick and slippery: 0 oil with rainbow colours, 1 green slime, 2 melted chocolate
- else if(k==63){vec2 q=n0.y>.6?vP.xz*.35:vec2((vP.x+vP.z)*.9,vP.y*.2+uT*.8);float s=vM.w,a=no(q+vec2(uT*.09,uT*.06)),b=no(q*2.3-vec2(uT*.11,-uT*.07)+5.);if(n0.y>.7)n=normalize(vec3((a-.5)*.34+(b-.5)*.14,1.,(b-.5)*.3+(a-.5)*.12));if(s<.5){vec3 ir=.5+.5*cos(6.2832*(a*2.2+b*1.1+vec3(0.,.33,.67)));c=mix(c,ir*.6,.4*smoothstep(.35,.7,b));}else c*=.82+.36*a;vec2 g=vP.xz*.8,i=floor(g);float h=hs(i),lf=fract(uT*.35+h*7.),r=length(fract(g)-.5-(vec2(hs(i+3.),hs(i+7.))-.5)*.4),R=.2*lf*step(.6,h)*step(s,1.5);c+=smoothstep(R,R-.03,r)*smoothstep(R-.08,R-.02,r)*.3*step(.03,R);gl=1.3;pw=s>1.5?70.:170.;env=s>1.5?.22:.45;rf=s>1.5?.25:.5;rim=.3;wrap=.4;}
+ else if(k==63){vec2 q=n0.y>.6?vP.xz*.35:vec2((vP.x+vP.z)*.9,vP.y*.2+uT*.8);float s=vM.w,a=no(q+vec2(uT*.09,uT*.06)),b=no(q*2.3-vec2(uT*.11,-uT*.07)+5.);if(n0.y>.7)n=normalize(vec3((a-.5)*.34+(b-.5)*.14,1.,(b-.5)*.3+(a-.5)*.12));if(s<.5){vec3 ir=.5+.5*cos(6.2832*(a*2.2+b*1.1+vec3(0.,.33,.67)));c=mix(c,ir*.6,.4*smoothstep(.35,.7,b));}else c*=.82+.36*a;vec2 g=vP.xz*.8,i=floor(g);float h=hs(i),lf=fract(uT*.35+h*7.),r=length(fract(g)-.5-(vec2(hs(i+3.),hs(i+7.))-.5)*.4),R=.2*lf*step(.6,h)*step(s,1.5);c+=smoothstep(R,R-.03,r)*smoothstep(R-.08,R-.02,r)*.3*step(.03,R);gl=1.3;pw=s>1.5?70.:170.;env=s>1.5?.22:.45;rf=s>1.5?.25:.5;rim=.3;wrap=.4;if(s>2.5){float w=smoothstep(.4,.7,no(q*.9+vec2(uT*.05,-uT*.07))+.25*(b-.5));c=mix(c,vec3(.9,.035,.13),w*.8);c=mix(c,vec3(1.,.42,.03),smoothstep(.6,.82,b)*.45);em=.24+.12*a;env=.1;gl=.9;}}
 #ifndef LITE
  float hx=dFdx(H),hy=dFdy(H);if(bk>0.)n=bmp(n,hx,hy,bk);
 #endif
@@ -426,7 +426,7 @@ const fragOf = (mats, cau, group = 6) => {
 
 // what is used where: karts, people and hats (all), and what each world adds. Anything missing is added while playing (see know)
 const WMAT = { all: '1 2 3 4 5 9 13 16 21 29 31 34 37 40 43 46 54 55 61 62', junk: '6 7 8 15 22 25 27 28 33 36 47 63', candy: '7 12 15 19 24 30 31 56 63 28', fridge: '8 12 15 31 33 44 47 49 28', pinball: '17 18 19 33 58', disco: '17 19 28 33 57 59 60',
-  toy: '12 15 18 28 33 44 49 60', clock: '10 23 25 26 28 33 45 60 7', lava: '7 14 15 22 27 28 31 32 63', rocket: '14 15 17 18 33 36 59', rally: '6 15 17 18 27 28 33 36 39 41 47 r0 r8', shop: '28 33 36 44 60' };
+  toy: '12 15 18 28 33 44 49 60', clock: '10 23 25 26 28 33 45 60 7', lava: '7 14 15 22 27 28 31 32 51 63', rocket: '14 15 17 18 33 36 59', rally: '6 15 17 18 27 28 33 36 39 41 47 r0 r8', shop: '28 33 36 44 60' };
 const matsOf = {}; for (const w in WMAT) matsOf[w] = new Set((WMAT.all + ' ' + WMAT[w]).split(' '));
 
 const E = {
