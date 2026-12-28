@@ -1,0 +1,36 @@
+# Test on Windows (Direct3D 11): how long does Rex Rangers take to start?
+name: Rex Rangers Windows
+on:
+  push:
+    branches: [rex-win-test]
+permissions:
+  contents: write
+jobs:
+  win:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{ kanaal: chrome, wat: rex }]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm i --no-save --no-package-lock playwright-core@1.56.1
+        working-directory: wintest
+      - run: node ${{ matrix.wat }}.mjs
+        working-directory: wintest
+        timeout-minutes: 15
+        env:
+          NAAM: ${{ matrix.kanaal }}
+          KANAAL: chrome
+      - name: Uitslag op een tak zetten
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd winout; git init -q -b rex-win-out-${{ matrix.kanaal }}; git add .; git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "win ${{ github.run_number }}: ${{ github.event.head_commit.message }}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" rex-win-out-${{ matrix.kanaal }}
