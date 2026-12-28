@@ -204,6 +204,8 @@ body.kaal #balk,body.kaal #missie,body.kaal #kompas,body.kaal #turbo,body.kaal
 .mord{display:flex;gap:7px 9px;justify-content:center;align-items:center;flex-wrap:wrap;font:800 24px/1.2 "Baloo 2",sans-serif;color:var(--navy);margin-bottom:10px}.mord span{background:#fff;border-radius:13px;padding:2px 13px;box-shadow:0 0 0 2px #cfe0f2;white-space:nowrap}.mord span.ok{background:#d8f8c4;box-shadow:0 0 0 2px #6fc84a}
 .mtxt{font:800 20px/1.2 "Baloo 2",sans-serif;color:var(--navy);text-align:center;margin:0 0 8px;max-width:min(520px,calc(100vw - 40px))}.mrow .knop{margin:0}
 .mbar{height:16px;border-radius:9px;background:#0f316022;overflow:hidden;min-width:min(320px,70vw)}.mbar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(#ffd21f,#ff9a1f)}
+/* a beat machine: instruments and eight steps */
+.beat{display:grid;grid-template-columns:auto repeat(8,1fr);gap:6px;align-items:center}.beat b{font-size:24px;line-height:1;padding-right:2px}.beat button{width:42px;height:34px;border-radius:10px;background:#ffffffb8;box-shadow:inset 0 0 0 2px #c4d6ea;padding:0;touch-action:manipulation}.beat button:nth-child(9n+6){margin-left:0}.beat button.nu{box-shadow:inset 0 0 0 3px #ff7f2a}.beat button.aan{background:var(--c);box-shadow:inset 0 0 0 2px #0002,0 2px 0 #0003}.beat button.aan.nu{transform:scale(1.14)}@media (max-width:480px),(max-height:540px){.beat{gap:4px}.beat button{width:33px;height:29px;border-radius:8px}.beat b{font-size:20px}}@media (min-width:960px) and (min-height:680px){.beat button{width:54px;height:44px}.beat b{font-size:32px}}
 @media (max-height:540px),(max-width:420px){.mb{width:50px;height:50px;font-size:27px;border-radius:15px}.mb.br{font-size:18px;padding:0 12px}.mord{font-size:19px;margin-bottom:8px}.mtxt{font-size:16.5px;margin-bottom:6px}.mrow{gap:7px}.mrow .knop{min-height:46px;padding:8px 16px;font-size:17px}}
 @media (min-width:960px) and (min-height:680px){.mb{width:76px;height:76px;font-size:41px;border-radius:22px}.mb.br{font-size:26px}.mord{font-size:29px}.mtxt{font-size:24px}}
 #gat{position:fixed;inset:0;z-index:30;overflow:hidden;display:grid;place-items:center;background:linear-gradient(#3f9cec,#9fd8fb 60%,#dff3fd);opacity:0;pointer-events:none;transition:opacity .3s}#gat.in{opacity:1;pointer-events:auto}
@@ -327,6 +329,10 @@ body.kaal #balk,body.kaal #missie,body.kaal #kompas,body.kaal #turbo,body.kaal
 <script src="c_belgium.js"></script>
 <script src="c_egypt.js"></script>
 <script src="c_japan.js"></script>
+<script src="c_canada.js"></script>
+<script src="c_brazil.js"></script>
+<script src="c_australia.js"></script>
+<script src="c_antarctica.js"></script>
 <script src="audio.js"></script>
 <script src="net.js"></script>
 <script src="play.js"></script>

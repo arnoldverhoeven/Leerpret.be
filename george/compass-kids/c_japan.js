@@ -93,7 +93,7 @@ const trainGo = () => { SND.ding(); const T_ = jLen[JTRK.length], s0 = W.tr.s; l
 /* ---------- mini game: listen to the drums and play it again ---------- */
 const DRC = ['#e2362c', '#ffb81f', '#2f7fd8'], DRX = [-2.5, 0, 2.5], DRR = [1.0, .82, .66], drumM = k => once('taiko' + k, b => TAIKO(b, T(), DRR[k], DRC[k])), stickM = once('tstick', b => TUBE(b, [0, 0, 0], [0, .7, .1], .045, .035, '#e8c890', MT.wood, 7));
 const drawDrums = (x, z, a, H) => { const M = T(x, gh(x, z) + .7, z, 0, a, 0); for (let k = 0; k < 3; k++) { const h = H ? H[k] : 0; E.draw(drumM(k), X(M, T(DRX[k], 0, .6, 0, 0, 0, 1 + h * .1)), { ...OL, em: h * .45 }); if (h > .01) E.draw(once('dring', b => b.add(G.torus(1, .06, 0, TAU, 34, 6), T(), '#ffffff', MT.glow)), X(M, T(DRX[k], DRR[k] * 1.35, .6 + DRR[k] * .75, 0, 0, 0, DRR[k] * (1 + (1 - h) * .7))), { alpha: h * .8, noSh: true }); } };
-const boomS = k => { const p = [1, 1.5, 2.2][k]; AU.o('sine', 128 * p, 48 * p, .42, .8); AU.n(.05, .35, 900 * p, 300 * p); AU.o('triangle', 210 * p, 120 * p, .12, .2); };
+const boomS = k => SND.taiko(k);
 MINIS.drum = () => {
   const [x, z, a] = W.drum, M = T(x, gh(x, z) + .7, z, 0, a, 0), H = [0, 0, 0]; let seq = [], lvl = 0, ph = 'wait', t = 1.0, i = 0, who = 0; const tell = s => { const e = $('#drT'); if (e) e.textContent = s; };
   const grow = () => { seq = Array.from({ length: lvl + 2 }, () => R_(0, 2)); if (new Set(seq).size === 1) seq[1] = (seq[0] + 1) % 3; i = 0; ph = 'show'; t = .7; tell('Listen…'); }, hit = k => { H[k] = 1; boomS(k); who = k; };
