@@ -84,8 +84,10 @@ turbo.addEventListener('pointerdown', e => { e.preventDefault(); input.hold = tr
 duikB.addEventListener('pointerdown', e => { e.preventDefault(); input.down = true; duikB.classList.add('aan'); try { duikB.setPointerCapture(e.pointerId); } catch (er) {} }); const dEnd = () => { input.down = false; duikB.classList.remove('aan'); }; for (const n of ['pointerup', 'pointercancel']) duikB.addEventListener(n, dEnd);
 addEventListener('keydown', e => { if (!input.keys[e.code]) { if (e.code === 'Space') input.jumpHit = true; } input.keys[e.code] = true; if (/^(Space|Arrow)/.test(e.code) && e.target === document.body) e.preventDefault(); if ((e.code === 'KeyE' || e.code === 'Enter') && !landB.hidden && !anyOpen() && e.target.tagName !== 'INPUT') { e.preventDefault(); landB.click(); } });
 addEventListener('keyup', e => { input.keys[e.code] = false; }); addEventListener('blur', () => { input.keys = {}; tEnd(); dEnd(); });
-function stickXY() { const k = input.keys, kx = (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0), ky = (k.ArrowDown || k.KeyS ? 1 : 0) - (k.ArrowUp || k.KeyW ? 1 : 0); return [clamp(input.x + kx, -1, 1), clamp(input.y + ky, -1, 1)]; }
-const holding = () => input.hold || !!input.keys.Space, diving = () => input.down || !!input.keys.ShiftLeft || !!input.keys.ShiftRight || !!input.keys.KeyC;
+// under water the arrow down of the keyboard dives, just like the button with the arrow. On land it walks back; S always goes back
+const diveKey = () => !!input.keys.ArrowDown && !duikB.hidden && (MODE !== 'roam' || !!PL.wet && !PL.ride);
+function stickXY() { const k = input.keys, kx = (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0), ky = (k.ArrowDown && !diveKey() || k.KeyS ? 1 : 0) - (k.ArrowUp || k.KeyW ? 1 : 0); return [clamp(input.x + kx, -1, 1), clamp(input.y + ky, -1, 1)]; }
+const holding = () => input.hold || !!input.keys.Space, diving = () => input.down || !!input.keys.ShiftLeft || !!input.keys.ShiftRight || !!input.keys.KeyC || diveKey();
 // which buttons are there? A mini game chooses its own (o: { stick, jump: label, down })
 function controls(o = {}) { stickOK = !!o.stick; if (!stickOK && stickId !== null) stickEnd(); turbo.hidden = !o.jump; if (o.jump) { turbo.textContent = o.jump; turbo.setAttribute('aria-label', o.jump); } turbo.classList.toggle('pijl', o.jump === '⬆'); duikB.hidden = !o.down; if (!o.down) dEnd(); landB.hidden = true; input.jumpHit = false; }
 const roamControls = () => controls({ stick: 1, jump: '⬆', down: 1 });

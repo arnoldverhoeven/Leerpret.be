@@ -110,12 +110,14 @@ body:has(#land:not([hidden])) #melding{bottom:calc(92px + env(safe-area-inset-bo
 #turbo{position:fixed;z-index:9;right:calc(20px + env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom));width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff07a,var(--geel) 55%,#d9a100);color:var(--navy);font:800 20px/1 "Baloo 2",sans-serif;box-shadow:0 7px 0 #b37f00,0 12px 22px #0006;touch-action:none;opacity:.94;padding:0 6px}
 #turbo.spring{background:radial-gradient(circle at 35% 30%,#b4f9ff,var(--cyaan) 55%,#139bc4);box-shadow:0 7px 0 #0e7ea0,0 12px 22px #0006}
 #turbo.aan{transform:translateY(5px) scale(.97);box-shadow:0 2px 0 #0e7ea0}
+#duik{position:fixed;z-index:9;right:calc(20px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));width:88px;height:88px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9fc4ff,#3f86e8 55%,#1f56b0);box-shadow:0 6px 0 #17408a,0 11px 20px #0005;color:#fff;font-size:0;touch-action:none;opacity:.94}#duik::before{content:"";display:block;margin:0 auto;width:38px;height:40px;background:currentColor;clip-path:polygon(50% 0,100% 52%,69% 52%,69% 100%,31% 100%,31% 52%,0 52%);transform:rotate(180deg)}#duik.aan{transform:translateY(4px) scale(.97);box-shadow:0 2px 0 #17408a}
+body:has(#duik:not([hidden])) #turbo{width:88px;height:88px;bottom:calc(122px + env(safe-area-inset-bottom));font-size:18px}
 
 
 #land{position:fixed;z-index:9;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(122,224,74,.93);color:var(--navy);box-shadow:0 4px 0 #3f9a2a,0 0 0 2px #fff,0 10px 22px #0005;font:800 20px/1.15 "Baloo 2",sans-serif;padding:12px 22px;border-radius:19px;width:max-content;max-width:calc(100vw - 420px);animation:wiebel 1.2s infinite}
 #land.uit{background:#d8dfeae6;box-shadow:0 4px 0 #8a94aa,0 0 0 2px #fff;animation:none}
 @keyframes wiebel{50%{transform:translateX(-50%) scale(1.05)}}
-@media (max-width:640px),(max-height:540px){#turbo{width:92px;height:92px;font-size:17px}#stuur{width:124px;height:124px}}
+@media (max-width:640px),(max-height:540px){#turbo{width:92px;height:92px;font-size:17px}#duik{width:74px;height:74px;bottom:calc(14px + env(safe-area-inset-bottom))}#duik::before{width:32px;height:34px}body:has(#duik:not([hidden])) #turbo{width:74px;height:74px;font-size:15px;bottom:calc(100px + env(safe-area-inset-bottom))}#stuur{width:124px;height:124px}}
 @media (max-width:640px){#land{max-width:calc(100vw - 24px);font-size:18px;padding:12px 18px;bottom:calc(148px + env(safe-area-inset-bottom))}}
 @media (orientation:landscape) and (max-height:540px){#land{font-size:17px;padding:10px 18px;bottom:calc(14px + env(safe-area-inset-bottom))}}
 /* compass */
@@ -179,7 +181,7 @@ body:has(#land:not([hidden])) #melding{bottom:calc(92px + env(safe-area-inset-bo
 @media (min-width:960px) and (min-height:680px){#quiz{zoom:1.3;max-width:calc((100vw - 24px)/1.3)}#balk,#missie,#melding,#banner,#feit,#kompas{zoom:1.18}#balk{max-width:calc((100vw - 20px)/1.18)}#missie{max-width:min(400px,calc(100vw/1.18 - 660px))}.kaart{zoom:1.15;max-width:calc((100vw - 24px)/1.15);max-height:calc((100dvh - 30px)/1.15)}#turbo,#praat{font-size:19px}}
 @media (min-width:960px) and (max-width:1300px) and (min-height:680px){#missie{top:calc(58px + env(safe-area-inset-top));max-width:420px;margin:0 0 0 calc(10px + env(safe-area-inset-left))}}
 @media (max-width:959px) and (min-width:700px) and (min-height:900px){#quiz{zoom:1.25;max-width:calc((100vw - 24px)/1.25)}#balk,#missie,#melding,#banner,#feit,#kompas{zoom:1.15}#balk{max-width:calc((100vw - 20px)/1.15)}.kaart{zoom:1.12;max-width:calc((100vw - 24px)/1.12);max-height:calc((100dvh - 30px)/1.12)}#turbo,#praat{font-size:19px}}
-body.kaal #balk,body.kaal #missie,body.kaal #kompas,body.kaal #turbo,body.kaal 
+body.kaal #balk,body.kaal #missie,body.kaal #kompas,body.kaal #turbo,body.kaal #duik,body.kaal 
 @media (prefers-reduced-motion:reduce){#land,.roosje::after{animation:none}}
 
 /* mini games */
@@ -247,6 +249,7 @@ body.kaal #balk,body.kaal #missie,body.kaal #kompas,body.kaal #turbo,body.kaal
 <div id="praat" hidden></div>
 <div id="stuur" hidden><div id="knuppel"></div></div>
 <button id="turbo" class="spring" hidden aria-label="Jump">JUMP</button>
+<button id="duik" hidden aria-label="Down">⬇</button>
 <button id="land" hidden></button>
 <div id="mini" hidden><div><b id="miniT"></b><span id="miniU"></span></div><div id="miniN"></div><button class="klok" id="miniX" aria-label="Stop">✕</button></div>
 <div id="miniP" hidden></div>

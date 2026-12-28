@@ -72,8 +72,8 @@ const needHave = k => k === 'visits' ? visitedN() : k === 'missions' ? doneCount
 function checkDivers() { for (const d of DIVERS) if (!S.divers.includes(d.id) && diverOpen(d)) { S.divers.push(d.id); save(); setTimeout(() => { banner('New explorer unlocked! 🎉', `${d.name} — pick them in the wardrobe`); SND.win(); }, 3200); } }
 
 /* ---------- controls: the joystick appears wherever you touch the game ---------- */
-const input = { x: 0, y: 0, hold: false, keys: {}, jumpHit: false };
-const stuur = $('#stuur'), knuppel = $('#knuppel'), turbo = $('#turbo'), landB = $('#land');
+const input = { x: 0, y: 0, hold: false, down: false, keys: {}, jumpHit: false };
+const stuur = $('#stuur'), knuppel = $('#knuppel'), turbo = $('#turbo'), duikB = $('#duik'), landB = $('#land');
 let stickId = null, stickOK = false, sox = 0, soy = 0;
 cv.addEventListener('pointerdown', e => { if (!stickOK || paused || stickId !== null) return; stickId = e.pointerId; sox = e.clientX; soy = e.clientY; stuur.style.left = sox + 'px'; stuur.style.top = soy + 'px'; stuur.hidden = false; knuppel.style.transform = ''; input.x = input.y = 0; try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
 cv.addEventListener('pointermove', e => { if (e.pointerId === stickId) stick(e); });
@@ -81,10 +81,13 @@ const stickEnd = e => { if (e && e.pointerId !== stickId) return; stickId = null
 for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(n, stickEnd);
 function stick(e) { const h = stuur.offsetWidth / 2 || 70; let x = (e.clientX - sox) / h, y = (e.clientY - soy) / h; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } input.x = x; input.y = y; knuppel.style.transform = `translate(${x * h * .62}px,${y * h * .62}px)`; }
 turbo.addEventListener('pointerdown', e => { e.preventDefault(); input.hold = true; input.jumpHit = true; turbo.classList.add('aan'); try { turbo.setPointerCapture(e.pointerId); } catch (er) {} }); const tEnd = () => { input.hold = false; turbo.classList.remove('aan'); }; for (const n of ['pointerup', 'pointercancel']) turbo.addEventListener(n, tEnd);
+duikB.addEventListener('pointerdown', e => { e.preventDefault(); input.down = true; duikB.classList.add('aan'); try { duikB.setPointerCapture(e.pointerId); } catch (er) {} }); const dEnd = () => { input.down = false; duikB.classList.remove('aan'); }; for (const n of ['pointerup', 'pointercancel']) duikB.addEventListener(n, dEnd);
 addEventListener('keydown', e => { if (!input.keys[e.code]) { if (e.code === 'Space') input.jumpHit = true; } input.keys[e.code] = true; if (/^(Space|Arrow)/.test(e.code) && e.target === document.body) e.preventDefault(); if ((e.code === 'KeyE' || e.code === 'Enter') && !landB.hidden && !anyOpen() && e.target.tagName !== 'INPUT') { e.preventDefault(); landB.click(); } });
-addEventListener('keyup', e => { input.keys[e.code] = false; }); addEventListener('blur', () => { input.keys = {}; tEnd(); });
-function stickXY() { const k = input.keys, kx = (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0), ky = (k.ArrowDown || k.KeyS ? 1 : 0) - (k.ArrowUp || k.KeyW ? 1 : 0); return [clamp(input.x + kx, -1, 1), clamp(input.y + ky, -1, 1)]; }
-const holding = () => input.hold || !!input.keys.Space;
+addEventListener('keyup', e => { input.keys[e.code] = false; }); addEventListener('blur', () => { input.keys = {}; tEnd(); dEnd(); });
+// in the balloon the arrow down of the keyboard goes down, just like the button with the arrow (S turns back)
+const downKey = () => !!input.keys.ArrowDown && !duikB.hidden;
+function stickXY() { const k = input.keys, kx = (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0), ky = (k.ArrowDown && !downKey() || k.KeyS ? 1 : 0) - (k.ArrowUp || k.KeyW ? 1 : 0); return [clamp(input.x + kx, -1, 1), clamp(input.y + ky, -1, 1)]; }
+const holding = () => input.hold || !!input.keys.Space, sinking = () => input.down || downKey() || !!input.keys.KeyC;
 // which buttons are there? roam: stick and jump. A mini game chooses its own (o: { stick, jump: label })
-function controls(o = {}) { stickOK = !!o.stick; if (!stickOK && stickId !== null) stickEnd(); turbo.hidden = !o.jump; if (o.jump) { turbo.textContent = o.jump; turbo.setAttribute('aria-label', o.jump); } landB.hidden = true; input.jumpHit = false; }
-const roamControls = () => controls({ stick: 1, jump: MODE === 'fly' ? 'TURBO' : 'JUMP' });
+function controls(o = {}) { stickOK = !!o.stick; if (!stickOK && stickId !== null) stickEnd(); turbo.hidden = !o.jump; if (o.jump) { turbo.textContent = o.jump; turbo.setAttribute('aria-label', o.jump); } duikB.hidden = !o.down; if (!o.down) dEnd(); landB.hidden = true; input.jumpHit = false; }
+const roamControls = () => controls({ stick: 1, jump: MODE === 'fly' ? 'TURBO' : 'JUMP', down: MODE === 'fly' });
