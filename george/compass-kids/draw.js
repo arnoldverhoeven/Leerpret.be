@@ -27,10 +27,12 @@ function drawTitle() {
 }
 const titleCam = () => { const [x, z, a] = titleAt(), tall = innerWidth < innerHeight, b = a + Math.sin(time * .16) * .14, r = tall ? 9.6 : 8.6, y = gh(x, z); return [[x - Math.sin(b) * r, y + 2.4 + Math.sin(time * .21) * .15, z - Math.cos(b) * r], [x, y + (tall ? 2.5 : 1.75), z], tall ? .95 : .74]; };
 
+// the end of the see-through tunnel lies just behind the thing you ride, so the thing itself stays whole
+const clearTo = (p, r, l) => { const a = V.sub(p, camE), L = Math.hypot(a[0], a[1], a[2]) || 1, k = Math.max(.2, (L - l) / L); return [camE[0] + a[0] * k, camE[1] + a[1] * k, camE[2] + a[2] * k, r]; };
 function drawAll(dt) {
   const D = W.def; if (GLOBE) { drawGlobe(dt); drawFriends(); } else { if (MODE === 'title') drawTitle(); drawCommon(dt); if (MODE !== 'title') { drawNpc(dt); drawFriends(); } drawItems(dt); drawMe(dt); if (D.draw) D.draw(time, dt); if (MINI && MINI.draw) MINI.draw(dt); }
   for (const l of W.lamps) { const d = Math.hypot(l.p[0] - camE[0], l.p[2] - camE[2]); if (d < 60 && (!l.on || l.on())) E.light(l.p, l.r, l.fl ? mul(l.c, .75 + .25 * Math.sin(time * 9 + l.p[0])) : l.c); }
-  const sh = shake > 0 && !calm ? mul([Math.sin(time * 70), Math.cos(time * 63), Math.sin(time * 51)], shake * .5) : [0, 0, 0], pm = mePos(), clr = MODE === 'roam' && !window.CAMF && !SHOT ? [pm[0], pm[1] + 1.1, pm[2], 1.3] : null; // things between you and the camera become see-through
+  const sh = shake > 0 && !calm ? mul([Math.sin(time * 70), Math.cos(time * 63), Math.sin(time * 51)], shake * .5) : [0, 0, 0], pm = mePos(), clr = window.CAMF || SHOT ? null : MODE === 'roam' ? [pm[0], pm[1] + 1.1, pm[2], 1.3] : MODE === 'mini' && MINI && MINI.o && MINI.Q ? clearTo([MINI.Q.x, MINI.Q.y + 1.5, MINI.Q.z], MINI.o.clr ?? 2.3, MINI.o.len ?? 2.4) : null; // things between you and the camera become see-through
   const foc = GLOBE ? [Math.sin(camYaw) * 9, 0, Math.cos(camYaw) * 9] : MODE === 'title' ? camA : MINI && MINI.focus ? MINI.focus() : pm;
   VIEW = { clear: clr, eye: add(camE, sh), at: camA, up: [0, 1, 0], fov: camF, far: D.view || 420, near: .25, focus: foc, size: MINI && MINI.size || (GLOBE ? 30 : PL.ride ? 22 : 17) }; E.fx.ao = .75; E.render([VIEW], ENV, time); if (SHOT) shotGrab();
 }
@@ -127,7 +129,7 @@ function flyOff(to) { const from = W && W.id !== 'globe' ? W.id : S.world; if (t
 // post for another country: which way is it, and how far?
 function takePost() { const L = WORLDS.filter(w => w.id !== W.id && paidOK(w) && w.id !== S.post), a = wOf(W.id), b = pick(L); S.post = b.id; S.postFrom = W.id; save(); SND.good(); banner(`📮 ${b.name}`, `${DIRS[dirIx(bearing(a, b))]} · ${kmOf(a, b)} km`); hint(`Bring this letter to ${b.name}! Take your balloon.`, 4.5); missionCard(); }
 function entered() {
-  const w = wOf(W.id), first = !S.visited[w.id], paid = paidOK(w); MODE = 'roam'; PL.frozen = false; roamControls(); mcK = ''; W.fact = null; hideFact(); questItems(); missionCard(); hud(); music(); PL.y += 2.4; PL.air = true; PL.vy = 0; PL.jt = 0; peekT = 0; FL.goal = null; $('#kijk').hidden = paid; if (!paid) { peekT = 30; setTimeout(() => { if (W.id === w.id && !paidOK(w)) hint(`👀 Have a look around ${w.name}! The missions open when you unlock the whole world.`, 5); }, 700); }
+  const w = wOf(W.id), first = !S.visited[w.id], paid = paidOK(w); MODE = 'roam'; PL.frozen = false; roamControls(); mcK = ''; W.fact = null; hideFact(); questItems(); missionCard(); hud(); music(); PL.y += 2.4; PL.air = true; PL.vy = 0; PL.jt = 0; peekT = 0; FL.goal = null; $('#kijk').hidden = paid; if (!paid) peekT = 30;
   if (S.post === w.id && paid) { S.post = null; S.mail++; setTimeout(() => { banner('Post delivered! 📮', '+8 ⭐'); starsUp(8, mePos()); SND.win(); burst(add(mePos(), [0, 1.4, 0]), 26); }, 1500); }
   if (first && paid) { S.visited[w.id] = 1; setTimeout(() => { SND.stamp(); banner('New passport stamp! 🛂', `${w.name} · ${visitedN()} of ${WORLDS.length}`); hud(); pop($('#paspoort')); checkDivers(); }, 600); setTimeout(() => { if (W.id === w.id && MODE === 'roam') say(w.npc.lines[0], 'npc', 5); }, 3600); } save();
 }
