@@ -440,8 +440,8 @@ const fragOf = (mats, cau, group = 6) => {
 };
 
 // what is used where: karts, people and hats (all), and what each world adds. Anything missing is added while playing (see know)
-const WMAT = { all: '1 2 3 4 5 7 9 13 16 27 28 29 34 43 46 48 49 50 51 56 58 61', globe: '63 6 8 12 14 15 21 22 23 25 26 33 36 45 52 57', belgium: '6 15 23 25 26 33 36 39 45 47 56', france: '6 15 23 25 26 33 39 41 45 47', italy: '15 23 25 26 33 39 41 45 47', egypt: '15 22 25 39 45 47 51 52 59', kenya: '6 15 22 47 51 52', japan: '8 15 22 25 26 33 36 39 40 44 45 47 61', china: '15 23 25 26 39 47', india: '15 22 25 39 45 47 61', canada: '6 8 12 15 25 33 36 47 57',
-  usa: '6 11 r0 15 22 25 33 36 39 45 47 52 57', mexico: '15 22 25 26 33 39 47 59 61', colombia: '6 15 25 26 33 39 47 61', peru: '6 15 25 39 47 51 61', brazil: '6 15 22 25 33 36 39 45 47 57 61', australia: '15 22 25 33 36 39 45 47 57', newzealand: '6 8 15 21 25 28 47', antarctica: '8 12 15 21 33 36 55' };
+const WMAT = { all: '1 2 3 4 5 7 9 13 16 27 28 29 34 40 43 46 48 49 50 51 56 58 61', globe: '63 6 8 12 14 15 21 22 23 25 26 33 36 45 52 57', belgium: '6 15 23 25 26 33 36 39 45 47 56', france: '6 15 23 25 26 33 39 41 45 47', italy: '15 23 25 26 33 39 41 45 47', egypt: '15 22 25 39 45 47 51 52 59', kenya: '6 15 22 47 51 52', japan: '8 15 22 25 26 33 36 39 40 44 45 47 61', china: '15 23 25 26 39 47', india: '15 22 25 39 45 47 61', canada: '6 8 12 15 25 33 36 47 57',
+  usa: '6 11 r0 15 22 25 33 36 39 45 47 52 57', mexico: '15 22 25 26 33 39 47 59 61', colombia: '6 15 25 26 33 39 47 61', peru: '6 15 25 39 47 51 61', brazil: '6 15 22 25 33 36 39 45 47 57 61', australia: '15 22 25 33 36 39 45 47 57', newzealand: '6 8 15 21 25 28 47', antarctica: '8 12 15 21 22 25 33 36 45 55' };
 const matsOf = {}; for (const w in WMAT) matsOf[w] = new Set((WMAT.all + ' ' + WMAT[w]).split(' '));
 
 const E = {
