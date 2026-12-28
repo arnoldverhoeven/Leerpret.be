@@ -213,7 +213,7 @@ void main(){vec3 p=aP,n=aN,w;int mt=int(aM.x*255.+.5);float sw=aM.z;
  vC=vec4(pow(aC.rgb,vec3(2.2)),aC.a);vL=aP;}
  vec3 w0=w;w.xz+=uOff;
  if(uPush>0.){vec3 q=w-uEye;float d=length(q);w+=n*uPush*max(1.,sqrt(d*.14))+q/d*uPush*2.2;}
- vP=w;vN=n;vU=aU;vM=aM*255.;vS=(uLS*vec4(w+n*.05,1.)).xyz*.5+.5;vB=(uLB*vec4(w0+n*.09,1.)).xyz*.5+.5;gl_Position=uVP*vec4(bend(w),1.);}`;
+ vP=w;vN=n;vU=aU;vM=aM*255.;vS=(uLS*vec4(w+n*.05,1.)).xyz*.5+.5;vB=(uLB*vec4(w0+n*.17,1.)).xyz*.5+.5;gl_Position=uVP*vec4(bend(w),1.);}`;
 const FRAG = `in vec3 vP,vN,vS,vB,vL;in vec4 vC;in vec2 vU;flat in vec4 vM;out vec4 o;
 uniform vec3 uSun,uSunC,uSkyC,uGndC,uEye,uUp;uniform vec4 uTint,uOut,uFoc;uniform float uTexOn,uFog,uT,uEnv,uShK,uEm,uFogMin,uBk,uFil;uniform sampler2D uTex,uSkyT;uniform highp sampler2DShadow uSh,uShB;uniform vec3 uCau;
 uniform vec4 uL[6],uLd[6];uniform vec3 uLc[6];uniform int uLn;uniform float uNi,uWet,uSnow;float gSL;
@@ -514,7 +514,7 @@ const fragOf = (mats, cau, group = 6) => {
 };
 
 // what is used where: karts, people and hats (all), and what each world adds. Anything missing is added while playing (see know)
-const WMAT = { all: '1 2 3 4 5 7 9 10 40 12 13 14 16 22 25 27 28 29 33 34 45 46 47 48 49 50 53 54 55 61 62 64 66 67', space: '8 31 40 43 44 58', cheese: '58 6 8 43', jelly: '31 56 24 8 3 58 43 60', fizz: '12 31 6 43 44', disco: '37 17 18 19 40 43 63 62', volcano: '14 7 6 43 48 32', icecream: '8 12 24 56 3 43 30 11', dino: '6 47 50 16 43 48 26 51', pirate: '6 47 53 22 21 43 28 50 26 20', toy: '6 18 40 38 36 26 43 54 60', rainbow: '6 3 21 58 43 19 45'};
+const WMAT = { all: '1 2 3 4 5 7 9 10 40 12 13 14 16 22 25 27 28 29 33 34 45 46 47 48 49 50 53 54 55 61 62 64 66 67', space: '8 31 40 43 44 58', cheese: '58 6 8 43', jelly: '31 56 24 8 3 58 43 60 44', fizz: '12 31 6 43 44 8 32', disco: '37 17 18 19 40 43 63 62', volcano: '14 7 6 43 48 32 58 8', icecream: '8 12 24 56 3 43 30 11 58', dino: '6 47 50 16 43 48 26 51', pirate: '6 47 53 22 21 43 28 50 26 20', toy: '6 18 40 38 36 26 43 54 60', rainbow: '6 3 21 58 43 19 45'};
 const matsOf = {}; for (const w in WMAT) matsOf[w] = new Set((WMAT.all + ' ' + WMAT[w]).split(' '));
 
 const E = {
@@ -539,11 +539,11 @@ const E = {
     const SF = 'void main(){}';
     [this.sM, this.sI] = two(prog(VERT, SF)); gl.vertexAttrib4f(5, 0, 0, 0, 0); gl.vertexAttrib4f(6, 1, 1, 0, 0); gl.vertexAttrib4f(7, 1, 1, 1, 0);
     const TRI = 'out vec2 v;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);v=p;gl_Position=vec4(p,.99999,1.);}';
-    this.pSky = prog(TRI, `in vec2 v;out vec4 o;uniform vec3 uR,uU,uF,uSun,uSunC;uniform vec2 uTan;uniform float uDisc,uT,uTw;uniform vec4 uAt,uA2;uniform vec2 uHz;uniform sampler2D uSkyT;uniform vec4 uUw;uniform vec3 uWa,uWb,uWc;${HASH}${SKYUV}
+    this.pSky = prog(TRI, `in vec2 v;out vec4 o;uniform vec3 uR,uU,uF,uSun,uSunC;uniform vec2 uTan;uniform float uDisc,uT,uTw;uniform vec4 uAt,uA2;uniform vec2 uHz;uniform vec3 uUv;uniform sampler2D uSkyT;uniform vec4 uUw;uniform vec3 uWa,uWb,uWc;${HASH}${SKYUV}
 void main(){vec3 d=normalize(uF+v.x*uTan.x*uR+v.y*uTan.y*uU);if(uUw.x>.5){vec3 q=mix(uWb,uWa,smoothstep(-.02,.92,d.y));q=mix(q,uWc,smoothstep(.04,-.7,d.y));q+=uWa*pow(max(dot(d,normalize(uSun+vec3(0.,.6,0.))),0.),7.)*.3*uUw.w;o=vec4(pow(q/(1.+q*.06),vec3(.4545)),0.);return;}
  vec3 c=pow(textureLod(uSkyT,suv(d),0.).rgb,vec3(2.2));float s=max(dot(d,uSun),0.);c+=uSunC*(pow(s,900.)*4.+pow(s,90.)*.28+pow(s,9.)*.1)*uDisc;
  if(uTw>0.){float el=asin(clamp(d.y,-1.,1.)),rw=floor(el*78.);vec2 q=vec2((atan(d.x,d.z)*.15915494+.5)*floor(520.*cos(rw/78.)),el*78.);vec2 i=floor(q);float h=hs(i);float r=length(fract(q)-.5-(vec2(hs(i+3.),hs(i+7.))-.5)*.6);c+=vec3(1.,.96,.88)*step(.955,h)*smoothstep(.1+.16*fract(h*77.),0.,r)*(.55+.45*sin(uT*2.5+h*90.))*uTw*(.5+1.4*fract(h*31.));}
- if(uAt.a>0.){float h=(asin(clamp(d.y,-1.,1.))+uHz.x)/uHz.y,a=exp(-max(h,0.)*2.6),b=exp(-max(h,0.)*7.);c=mix(c,uAt.rgb,clamp(a*uAt.a,0.,1.));c=mix(c,uA2.rgb,clamp(b*uA2.a,0.,1.));}
+ if(uAt.a>0.){float h=(asin(clamp(dot(d,uUv),-1.,1.))+uHz.x)/uHz.y,a=exp(-max(h,0.)*2.6),b=exp(-max(h,0.)*7.);c=mix(c,uAt.rgb,clamp(a*uAt.a,0.,1.));c=mix(c,uA2.rgb,clamp(b*uA2.a,0.,1.));}
  o=vec4(pow(c/(1.+c*.06),vec3(.4545)),uDisc*pow(s,300.)*.6);}`);
     this.pP = prog(`layout(location=0) in vec4 iA;layout(location=1) in vec4 iB;layout(location=2) in vec4 iC;uniform mat4 uVP;uniform vec3 uR,uU;${BEND}out vec2 v;out vec4 c;flat out float k;void main(){vec2 q=vec2(gl_VertexID%2,gl_VertexID/2)*2.-1.;v=q;c=iB;k=iC.y;float a=cos(iC.x),b=sin(iC.x);vec2 r=vec2(a*q.x-b*q.y,b*q.x+a*q.y)*iA.w;r.y*=iC.z;gl_Position=uVP*vec4(bend(iA.xyz)+uR*r.x+uU*r.y,1.);c.a*=smoothstep(.5,3.2,gl_Position.w);}`,
       `in vec2 v;in vec4 c;flat in float k;out vec4 o;uniform float uT;void main(){float r=length(v),a=0.;vec3 q=c.rgb;int s=int(k);float ad=0.;
@@ -712,7 +712,7 @@ void main(){vec2 u=v*.5+.5;ivec2 T=clamp(at(u),ivec2(1),textureSize(uA,0)-2);vec
     gl.disable(gl.STENCIL_TEST); gl.stencilMask(255);
     for (const pr of [this.pM, this.pI]) { const isI = pr === this.pI, u = pr.u; gl.useProgram(pr.p); gl.uniform1f(u.uIns, pr.ins); gl.uniform4f(u.uTint, 1, 1, 1, 1); gl.uniform1f(u.uEm, 0); gl.uniform1f(u.uFil, 0); if (u.uSnow) gl.uniform1f(u.uSnow, env.snow || 0); if (!isI) gl.uniformMatrix4fv(u.uM, false, ID); let ox = 0, oz = 0; for (const m of vis) if (!!m.inst === isI && !m.blend) { if (m.ox !== ox || m.oz !== oz) gl.uniform2f(u.uOff, ox = m.ox, oz = m.oz); if (m.tex) { gl.uniform1f(u.uTexOn, 1); gl.bindTexture(gl.TEXTURE_2D, m.tex); this.go(m); gl.uniform1f(u.uTexOn, 0); gl.bindTexture(gl.TEXTURE_2D, this.white); continue; } const k = (m.lod || 45) * (this.q === 0 ? .3 : this.q === 1 ? .7 : 1); this.go(m.thin && m.d > THIN[this.q] ? m.thin : m.far3 && m.d > k * 1.9 ? m.far3 : m.far2 && m.d > k ? m.far2 : m); } if (ox || oz) gl.uniform2f(u.uOff, 0, 0); }
     // sky behind everything
-    if (!this.still) { const a = this.pSky.u, ty = Math.tan(v.fv / 2); gl.useProgram(this.pSky.p); gl.uniform3fv(a.uR, R); gl.uniform3fv(a.uU, U); gl.uniform3fv(a.uF, F); gl.uniform3fv(a.uSun, sun); gl.uniform3fv(a.uSunC, env.sunC); gl.uniform2f(a.uTan, ty * v.asp, ty); gl.uniform1f(a.uDisc, env.disc ?? 1); gl.uniform1f(a.uT, time); gl.uniform1f(a.uTw, env.stars || 0); { const A = env.air, H = this.dip(v); gl.uniform4f(a.uAt, ...(A ? [...A.c, A.k * H[2]] : [0, 0, 0, 0])); gl.uniform4f(a.uA2, ...(A ? [...(A.c2 || A.c), (A.k2 ?? .8) * H[2]] : [0, 0, 0, 0])); gl.uniform2f(a.uHz, H[0], (A && A.h || .5) * H[1]); } gl.uniform1i(a.uSkyT, 2); this.uwSet(a, env); gl.bindVertexArray(this.sky); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    if (!this.still) { const a = this.pSky.u, ty = Math.tan(v.fv / 2); gl.useProgram(this.pSky.p); gl.uniform3fv(a.uR, R); gl.uniform3fv(a.uU, U); gl.uniform3fv(a.uF, F); gl.uniform3fv(a.uSun, sun); gl.uniform3fv(a.uSunC, env.sunC); gl.uniform2f(a.uTan, ty * v.asp, ty); gl.uniform1f(a.uDisc, env.disc ?? 1); gl.uniform1f(a.uT, time); gl.uniform1f(a.uTw, env.stars || 0); { const A = env.air, H = this.dip(v); gl.uniform4f(a.uAt, ...(A ? [...A.c, A.k * H[2]] : [0, 0, 0, 0])); gl.uniform4f(a.uA2, ...(A ? [...(A.c2 || A.c), (A.k2 ?? .8) * H[2]] : [0, 0, 0, 0])); gl.uniform2f(a.uHz, H[0], (A && A.h || .5) * H[1]); } gl.uniform1i(a.uSkyT, 2); gl.uniform3fv(a.uUv, bd ? V.norm([eb[0] - bd.x, eb[1] + bd.R, eb[2] - bd.z]) : [0, 1, 0]); this.uwSet(a, env); gl.bindVertexArray(this.sky); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     // see-through things, far to near
     gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE_MINUS_SRC_ALPHA);
     const tr = dyn.filter(d => !opq(d)).map(d => ({ d, z: V.dist(d.cb, eb) + (d.o.z || 0) })).concat(vis.filter(m => m.blend).map(m => ({ s: m, z: V.dist(m.cb, eb) }))).sort((a, b) => b.z - a.z);

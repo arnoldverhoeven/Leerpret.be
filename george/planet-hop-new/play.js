@@ -145,7 +145,7 @@ function landTick(dt) {
   if (S_.fire > .2) { shipSmoke(shipMat(), S_.fire, h < 12 ? 4 : 2); if (h < 9) for (let i = 0; i < 2; i++) { const a = Math.random() * TAU; PT.add({ p: [P.x + Math.cos(a) * 1.4, P.y + .2, P.z + Math.sin(a) * 1.4], v: [Math.cos(a) * rr(4, 8), rr(.3, 1.4), Math.sin(a) * rr(4, 8)], k: 0, c: W.def.dust || [.95, .92, .86], a: .45, s0: .5, s1: rr(1.4, 2.4), life: rr(.8, 1.4), dr: 1.4 }); } } PL.y = P.y;
 }
 // out of the rocket: you stand next to it
-function hopOff() { const P = W.pad, a = P.ry; PL.x = P.x + Math.sin(a) * 2.7; PL.z = P.z + Math.cos(a) * 2.7; PL.y = floorAt(PL.x, PL.z, P.y + 1); PL.yaw = camYaw = a; PL.vel = [Math.sin(a) * 3, Math.cos(a) * 3]; PL.vy = 5; PL.air = true; PL.jt = 0; PL.fly = 0; PL.jp = 1; PL.car = 0; MODE = 'roam'; SHIP.fire = 0; SHIP.p = [P.x, P.y + STAND, P.z]; SND.hatch(); roamControls(); camCut = 0; arrived(); }
+function hopOff() { const P = W.pad, a = P.ry, h = a + (P.def_ ?? .85); PL.x = P.x + Math.sin(h) * 3; PL.z = P.z + Math.cos(h) * 3; PL.y = floorAt(PL.x, PL.z, P.y + 1); PL.yaw = camYaw = a; PL.vel = [Math.sin(h) * 4, Math.cos(h) * 4]; PL.vy = 5; PL.air = true; PL.jt = 0; PL.fly = 0; PL.jp = 1; PL.car = 0; MODE = 'roam'; SHIP.fire = 0; SHIP.p = [P.x, P.y + STAND, P.z]; SND.hatch(); roamControls(); camCut = 0; arrived(); }
 
 /* ---------- space: flying from planet to planet ---------- */
 const SPC = [0, 0, -330], SPR = 760;
