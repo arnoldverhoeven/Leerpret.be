@@ -1,0 +1,66 @@
+d3d11 ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11) parallel 1
+TITLE after 6435 ms q 2 s 1
+  program {"n":94,"inst":0,"ssr":0,"lite":0,"at":630,"ms":0,"done":2334}
+  program {"n":987,"inst":0,"ssr":0,"lite":0,"at":630,"ms":0,"done":2334}
+  program {"n":1400,"inst":0,"ssr":0,"lite":0,"at":630,"ms":0,"done":2334}
+  program {"n":215,"inst":0,"ssr":0,"lite":0,"at":631,"ms":0,"done":2334}
+  program {"n":544,"inst":0,"ssr":0,"lite":0,"at":631,"ms":0,"done":2334}
+  program {"n":1209,"inst":0,"ssr":0,"lite":0,"at":631,"ms":0,"done":2334}
+  program {"n":268,"inst":0,"ssr":0,"lite":0,"at":631,"ms":0,"done":2334}
+  program {"n":557,"inst":0,"ssr":0,"lite":0,"at":631,"ms":0,"done":2334}
+  program {"n":1573,"inst":0,"ssr":0,"lite":0,"at":631,"ms":0,"done":2334}
+  program {"n":22148,"inst":0,"ssr":1,"lite":0,"at":632,"ms":0,"done":5297}
+  slow calls []
+21 s: page is busy
+34 s: page is busy
+39 s: page is busy
+48 s: page is busy
+53 s: page is busy
+AFTER 9 s q 0 s 0.42 2belgium33 ready: 2belgium33, 0* (busy), 0belgium33 (busy)
+start: loaded in 710 ms, longest pause 1007 ms, 61 frames, 0belgium33, q 0 s 0.42, 345k
+waffle: loaded in 12 ms, longest pause 656 ms, 68 frames, 0belgium33, q 0 s 0.42, 271k
+egypt: loaded in 5310 ms, longest pause 349 ms, 322 frames, 0egypt31, q 0 s 0.42, 260k
+dig: loaded in 11 ms, longest pause 273 ms, 137 frames, 0egypt31, q 0 s 0.42, 100k
+japan: loaded in 6210 ms, longest pause 441 ms, 348 frames, 0japan34, q 0 s 0.42, 267k
+canada: loaded in 5772 ms, longest pause 469 ms, 345 frames, 0canada32, q 0 s 0.42, 203k
+hockey: loaded in 8 ms, longest pause 318 ms, 79 frames, 0canada32, q 0 s 0.42, 181k
+brazil: loaded in 5990 ms, longest pause 394 ms, 355 frames, 0brazil33, q 0 s 0.42, 256k
+australia: loaded in 7895 ms, longest pause 400 ms, 454 frames, 0australia32, q 0 s 0.42, 202k
+surf: loaded in 2 ms, longest pause 162 ms, 206 frames, 0australia32, q 0 s 0.42, 45k
+antarctica: loaded in 4748 ms, longest pause 268 ms, 308 frames, 0antarctica33, q 0 s 0.42, 162k
+france: loaded in 6656 ms, longest pause 410 ms, 380 frames, 0france36, q 0 s 0.42, 376k
+fire: loaded in 76 ms, longest pause 338 ms, 76 frames, 0france36, q 0 s 0.42, 226k
+italy: loaded in 5814 ms, longest pause 372 ms, 349 frames, 0italy35, q 0 s 0.42, 239k
+kenya: loaded in 7231 ms, longest pause 434 ms, 419 frames, 0kenya32, q 0 s 0.42, 208k
+safari: loaded in 12 ms, longest pause 414 ms, 77 frames, 0kenya32, q 0 s 0.42, 185k
+india: loaded in 5592 ms, longest pause 425 ms, 319 frames, 0india32, q 0 s 0.42, 243k
+china: loaded in 7006 ms, longest pause 508 ms, 392 frames, 0china33, q 0 s 0.42, 235k
+usa: loaded in 6693 ms, longest pause 486 ms, 413 frames, 0usa35, q 0 s 0.42, 151k
+mexico: loaded in 1968 ms, longest pause 346 ms, 98 frames, 0mexico34, q 0 s 0.42, 281k
+colombia: loaded in 2509 ms, longest pause 512 ms, 96 frames, 0colombia33, q 0 s 0.42, 302k
+peru: loaded in 2077 ms, longest pause 550 ms, 109 frames, 0peru32, q 0 s 0.42, 160k
+newzealand: loaded in 2043 ms, longest pause 393 ms, 113 frames, 0newzealand32, q 0 s 0.42, 171k
+globe: loaded in 1 ms, longest pause 519 ms, 311 frames, 0newzealand32, q 0 s 0.42, 171k
+map: loaded in 2731 ms, longest pause 312 ms, 177 frames, 0globe39, q 0 s 0.42, 51k
+wardrobe: loaded in 285 ms, longest pause 399 ms, 68 frames, 0globe39, q 0 s 0.42, 51k
+  program {"n":22148,"inst":0,"ssr":1,"lite":0,"at":632,"ms":0,"done":5297}
+  program {"n":40582,"inst":0,"ssr":0,"lite":1,"at":11941,"ms":0}
+  program {"n":22149,"inst":0,"ssr":0,"lite":1,"at":25250,"ms":98,"done":76982}
+  program {"n":21853,"inst":0,"ssr":0,"lite":1,"at":147592,"ms":0,"done":151864}
+  program {"n":22484,"inst":0,"ssr":0,"lite":1,"at":171658,"ms":0,"done":176922}
+  program {"n":21142,"inst":0,"ssr":0,"lite":1,"at":184963,"ms":0,"done":189572}
+  program {"n":22566,"inst":0,"ssr":0,"lite":1,"at":214283,"ms":0,"done":219080}
+  program {"n":21834,"inst":0,"ssr":0,"lite":1,"at":227937,"ms":0,"done":234442}
+  program {"n":19672,"inst":0,"ssr":0,"lite":1,"at":249003,"ms":0,"done":252895}
+  program {"n":22617,"inst":0,"ssr":0,"lite":1,"at":260647,"ms":0,"done":266200}
+  program {"n":22023,"inst":0,"ssr":0,"lite":1,"at":281443,"ms":0,"done":286194}
+  program {"n":22609,"inst":0,"ssr":0,"lite":1,"at":294220,"ms":0,"done":300278}
+  program {"n":21092,"inst":0,"ssr":0,"lite":1,"at":316896,"ms":0,"done":321393}
+  program {"n":21640,"inst":0,"ssr":0,"lite":1,"at":329668,"ms":0,"done":335494}
+  program {"n":22217,"inst":0,"ssr":0,"lite":1,"at":343565,"ms":0,"done":349082}
+  program {"n":22617,"inst":0,"ssr":0,"lite":1,"at":356762,"ms":0,"done":357595}
+  program {"n":22023,"inst":0,"ssr":0,"lite":1,"at":365780,"ms":0,"done":367012}
+  program {"n":21640,"inst":0,"ssr":0,"lite":1,"at":375163,"ms":0,"done":376001}
+  program {"n":21640,"inst":0,"ssr":0,"lite":1,"at":384687,"ms":0,"done":385579}
+  program {"n":22588,"inst":0,"ssr":0,"lite":1,"at":393900,"ms":0,"done":401168}
+  slow calls []
