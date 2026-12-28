@@ -245,7 +245,7 @@ float hTi(vec2 b){b.x+=mod(floor(b.y),2.)*.5;vec2 f=fract(b);float cu=f.y-.34*(1
 float hWa(vec2 g){vec2 f=fract(g),e=min(f,1.-f);return smoothstep(.2,.07,min(e.x,e.y));}
 void main(){gX=dFdx(vP);gY=dFdy(vP);gW=vec4(dFdx(vU),dFdy(vU));vec3 vd=vP-uEye;float D=length(vd);vec3 V=-vd/D;
  float fa=1.-exp(-pow(max(D-uFogMin,0.)*uFog,1.6));
- if(uFoc.w>0.){vec3 a=uFoc.xyz-uEye;float L=length(a),t=dot(vd,a)/L;if(t<L-1.1&&D<L){float f=max(smoothstep(uFoc.w*.55,uFoc.w,length(vd-a*(t/L))),smoothstep(L-2.,L-1.1,t))*smoothstep(1.,2.,D);if(f<.98&&f<fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;}}
+ if(uFoc.w>0.&&int(vM.x+.5)!=53){vec3 a=uFoc.xyz-uEye;float L=length(a),t=dot(vd,a)/L;if(t<L-1.1&&D<L){float f=max(smoothstep(uFoc.w*.55,uFoc.w,length(vd-a*(t/L))),smoothstep(L-2.,L-1.1,t))*smoothstep(1.,2.,D);if(f<.98&&f<fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;}}
  if(uOut.a>0.){vec3 c=uOut.rgb;if(fa>.01)c=mix(c,sk(-V,4.5),fa);o=vec4(pow(tm(c),vec3(.4545)),0.);return;}
  vec3 n=normalize(vN),n0=n,c=vC.rgb*uTint.rgb;float ao=vC.a,al=uTint.a,gl=.05,pw=24.,rim=.4,env=0.,em=vM.y/255.+uEm,bl=.75,wrap=.25,H=0.,bk=0.,tl=0.,rf=0.;int k=int(vM.x+.5);
 #ifdef LITE
