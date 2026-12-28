@@ -16,8 +16,8 @@ function drawSamen() {
   else if (spView === 'menu') h = `<h3>🤝 Play with friends</h3><p>Explore the world together — up to 4 friends!</p><div class="naam">${esc(ME.naam)}</div>${err}<div class="rij"><button class="knop groot" id="sNew">🎈 Start a new game</button><button class="knop" id="sJoin">🔑 Join a friend</button><button class="knop licht" id="sClose">✖ Close</button></div>`;
   else if (spView === 'code') h = `<h3>🔑 Type your friend's code</h3><input id="sIn" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Game code">${err}<div class="rij"><button class="knop groot" id="sGo">Join!</button><button class="knop licht" id="sBack">⬅ Back</button></div>`;
   else if (spView === 'wait') h = `<h3>Connecting… 📡</h3>${err}<div class="rij"><button class="knop licht" id="sStop">✖ Stop</button></div>`;
-  else if (spView === 'lobby') { const names = [ME.naam + ' (you)', ...Object.values(friends).map(f => `🎈 ${f.name}`)];
-    h = `<h3>Your game code</h3><div class="code">${esc(NETS.code)}</div><p>Tell your friends this code. They tap <b>Join a friend</b> and type it in.</p><div class="lijst">${names.map(n => `<div>${esc(n)}</div>`).join('')}</div>${err}<div class="rij"><button class="knop groot" id="sPlay">▶ Let's play!</button><button class="knop licht" id="sLeave">👋 Leave game</button></div>`; }
+  else if (spView === 'lobby') { const far = f => f.mode === 'walk' && f.at && MODE !== 'title' && (GLOBE || !W || W.id !== f.at), names = [`<div>${esc(ME.naam + ' (you)')}</div>`, ...Object.entries(friends).map(([id, f]) => `<div class="vr"><span>${esc(`🎈 ${f.name}`)}</span>${f.mode === 'walk' && f.at ? flagImg(f.at) : ''}${far(f) ? `<button class="kn" data-vl="${esc(id)}">🎈 Fly there!</button>` : ''}</div>`)];
+    h = `<h3>Your game code</h3><div class="code">${esc(NETS.code)}</div><p>Tell your friends this code. They tap <b>Join a friend</b> and type it in.</p><div class="lijst">${names.join('')}</div>${err}<div class="rij"><button class="knop groot" id="sPlay">▶ Let's play!</button><button class="knop licht" id="sLeave">👋 Leave game</button></div>`; }
   $('#samenIn').innerHTML = h;
   const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
   on('sOther', () => { newOffer(); spErr = ''; drawSamen(); }); on('sTake', takeName); on('sClose', closeSamen);
@@ -25,6 +25,7 @@ function drawSamen() {
   on('sJoin', () => { spView = 'code'; spErr = ''; drawSamen(); setTimeout(() => { const i = $('#sIn'); i && i.focus(); }, 50); });
   on('sBack', () => { spView = 'menu'; drawSamen(); }); on('sGo', doJoin); on('sStop', () => { leaveRoom(); spView = 'menu'; drawSamen(); });
   on('sLeave', () => { leaveRoom(); spView = 'menu'; drawSamen(); }); on('sPlay', () => { closeSamen(); if (!$('#titel').hidden) $('#start').click(); });
+  for (const b of $('#samenIn').querySelectorAll('[data-vl]')) b.onclick = () => { const f = friends[b.dataset.vl]; closeSamen(); if (f && f.at && wOf(f.at)) { SND.tap(); flyOff(f.at); } }; // straight to your friend
   const i = $('#sIn'); if (i) { i.oninput = () => { i.value = i.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); }; i.onkeydown = e => { if (e.key === 'Enter') doJoin(); }; }
 }
 async function takeName() { if (busyNet) return; busyNet = true; spErr = '';
