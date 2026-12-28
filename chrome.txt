@@ -1,0 +1,46 @@
+d3d11 ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11) parallel 1
+TITLE after 8267 ms q 2 s 1
+  program {"n":94,"inst":0,"ssr":0,"lite":0,"at":365,"ms":0,"done":3612}
+  program {"n":987,"inst":0,"ssr":0,"lite":0,"at":365,"ms":0,"done":3613}
+  program {"n":1400,"inst":0,"ssr":0,"lite":0,"at":365,"ms":0,"done":3613}
+  program {"n":215,"inst":0,"ssr":0,"lite":0,"at":366,"ms":0,"done":3613}
+  program {"n":544,"inst":0,"ssr":0,"lite":0,"at":366,"ms":0,"done":3613}
+  program {"n":1209,"inst":0,"ssr":0,"lite":0,"at":366,"ms":0,"done":3613}
+  program {"n":268,"inst":0,"ssr":0,"lite":0,"at":366,"ms":0,"done":3613}
+  program {"n":557,"inst":0,"ssr":0,"lite":0,"at":366,"ms":0,"done":3613}
+  program {"n":1573,"inst":0,"ssr":0,"lite":0,"at":366,"ms":0,"done":3613}
+  program {"n":19283,"inst":0,"ssr":1,"lite":0,"at":367,"ms":0,"done":5134}
+  slow calls []
+23 s: page is busy
+32 s: page is busy
+37 s: page is busy
+49 s: page is busy
+AFTER 9 s q 0 s 0.42 2junk34 ready: 2junk34, 0* (busy), 0junk34 (busy)
+start: loaded in 2021 ms, longest pause 2598 ms, 19 frames, 0junk34, q 0 s 0.42, 849k
+puzzle: loaded in 68 ms, longest pause 1307 ms, 33 frames, 0junk34, q 0 s 0.42, 434k
+crane: loaded in 29 ms, longest pause 481 ms, 28 frames, 0junk34, q 0 s 0.42, 676k
+candy: loaded in 5823 ms, longest pause 1401 ms, 216 frames, 0candy31, q 0 s 0.42, 399k
+fridge: loaded in 4417 ms, longest pause 1078 ms, 203 frames, 0fridge28, q 0 s 0.42, 268k
+pinball: loaded in 3406 ms, longest pause 545 ms, 161 frames, 0pinball29, q 0 s 0.42, 257k
+disco: loaded in 3844 ms, longest pause 561 ms, 173 frames, 0disco30, q 0 s 0.42, 292k
+toy: loaded in 3877 ms, longest pause 908 ms, 152 frames, 0toy29, q 0 s 0.42, 508k
+clock: loaded in 3897 ms, longest pause 543 ms, 185 frames, 0clock32, q 0 s 0.42, 257k
+lava: loaded in 4182 ms, longest pause 966 ms, 191 frames, 0lava32, q 0 s 0.42, 267k
+rocket: loaded in 3621 ms, longest pause 574 ms, 178 frames, 0rocket30, q 0 s 0.42, 228k
+rally: loaded in 5311 ms, longest pause 1134 ms, 173 frames, 0rally36, q 0 s 0.42, 301k
+race: loaded in 25 ms, longest pause 365 ms, 48 frames, 0rally36, q 0 s 0.42, 350k
+map: loaded in 218 ms, longest pause 514 ms, 39 frames, 0rally36, q 0 s 0.42, 320k
+workshop: loaded in 176 ms, longest pause 988 ms, 32 frames, 0rally36, q 0 s 0.42, 319k
+  program {"n":19283,"inst":0,"ssr":1,"lite":0,"at":367,"ms":0,"done":5134}
+  program {"n":36408,"inst":0,"ssr":0,"lite":1,"at":12421,"ms":0}
+  program {"n":19284,"inst":0,"ssr":0,"lite":1,"at":24808,"ms":0,"done":53707}
+  program {"n":17271,"inst":0,"ssr":0,"lite":1,"at":97252,"ms":0,"done":101853}
+  program {"n":16719,"inst":0,"ssr":0,"lite":1,"at":110562,"ms":0,"done":114061}
+  program {"n":15192,"inst":0,"ssr":0,"lite":1,"at":122431,"ms":0,"done":124894}
+  program {"n":16097,"inst":0,"ssr":0,"lite":1,"at":132851,"ms":0,"done":135730}
+  program {"n":15775,"inst":0,"ssr":0,"lite":1,"at":144165,"ms":0,"done":147047}
+  program {"n":16512,"inst":0,"ssr":0,"lite":1,"at":156928,"ms":0,"done":159940}
+  program {"n":16497,"inst":0,"ssr":0,"lite":1,"at":168468,"ms":0,"done":171608}
+  program {"n":15800,"inst":0,"ssr":0,"lite":1,"at":180458,"ms":0,"done":183174}
+  program {"n":20567,"inst":0,"ssr":0,"lite":1,"at":191453,"ms":0,"done":195818}
+  slow calls ["drawElements 71 @32233","texImage2D 74 @171621"]
