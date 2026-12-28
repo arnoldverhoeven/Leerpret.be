@@ -1,0 +1,35 @@
+Error: page.evaluate: ReferenceError: MODE is not defined
+    at eval (eval at evaluate (:290:30), <anonymous>:1:129)
+    at UtilityScript.evaluate (<anonymous>:292:16)
+    at UtilityScript.<anonymous
+d3d11 ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11) parallel 1
+TITLE after 6509 ms q 2 s 1
+  program {"n":94,"inst":0,"ssr":0,"lite":0,"at":375,"ms":0,"done":3084}
+  program {"n":987,"inst":0,"ssr":0,"lite":0,"at":375,"ms":0,"done":3084}
+  program {"n":1400,"inst":0,"ssr":0,"lite":0,"at":375,"ms":0,"done":3084}
+  program {"n":215,"inst":0,"ssr":0,"lite":0,"at":375,"ms":0,"done":3084}
+  program {"n":544,"inst":0,"ssr":0,"lite":0,"at":376,"ms":0,"done":3084}
+  program {"n":1209,"inst":0,"ssr":0,"lite":0,"at":376,"ms":0,"done":3084}
+  program {"n":268,"inst":0,"ssr":0,"lite":0,"at":376,"ms":0,"done":3084}
+  program {"n":557,"inst":0,"ssr":0,"lite":0,"at":376,"ms":0,"done":3084}
+  program {"n":1573,"inst":0,"ssr":0,"lite":0,"at":376,"ms":0,"done":3084}
+  program {"n":19696,"inst":0,"ssr":1,"lite":0,"at":376,"ms":0,"done":4840}
+  slow calls []
+29 s: page is busy
+34 s: page is busy
+44 s: page is busy
+AFTER 9 s q 0 s 0.42 2isle35 ready: 2isle35, 0* (busy), 0isle35 (busy)
+camp: longest pause 1187 ms, 38 frames in 7 s, 0isle35, q 0 s 0.42, 433k
+museum: longest pause 757 ms, 36 frames in 7 s, 0isle35, q 0 s 0.42, 468k
+fern: longest pause 667 ms, 45 frames in 7 s, 0isle35, q 0 s 0.42, 393k
+volcano: longest pause 872 ms, 50 frames in 7 s, 0isle35, q 0 s 0.42, 244k
+balloon: longest pause 711 ms, 38 frames in 7 s, 0isle35, q 0 s 0.42, 499k
+ice: longest pause 847 ms, 66 frames in 7 s, 0isle35, q 0 s 0.42, 168k
+ride: longest pause 391 ms, 57 frames in 7 s, 0isle35, q 0 s 0.42, 211k
+night: longest pause 233 ms, 77 frames in 7 s, 0isle35, q 0 s 0.42, 176k
+dig: longest pause 503 ms, 65 frames in 7 s, 0isle35, q 0 s 0.42, 173k
+book: longest pause 988 ms, 11 frames in 7 s, 0isle35, q 0 s 0.42, 174k
+  program {"n":19696,"inst":0,"ssr":1,"lite":0,"at":376,"ms":0,"done":4840}
+  program {"n":32387,"inst":0,"ssr":0,"lite":1,"at":12238,"ms":0}
+  program {"n":19697,"inst":0,"ssr":0,"lite":1,"at":17018,"ms":0,"done":53905}
+  slow calls ["drawElements 77 @8204","drawElements 64 @31622","drawElements 93 @52806","drawElements 244 @101871"]
