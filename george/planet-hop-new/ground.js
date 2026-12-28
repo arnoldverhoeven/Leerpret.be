@@ -6,7 +6,7 @@ function carpetCell(P, i, j, N, C) {
   const out = [], D = P.def, R = rng(i * 7349 + j * 9151 + 17), M = new Map(), x0 = (i - N / 2) * C + P.c[0], z0 = (j - N / 2) * C + P.c[1], n = Math.round((E.q === 2 ? 1 : .55) * (D.coverN || 60)), wy = D.water ?? -99; let x, y, z, a;
   const put = (m, s = 1, o = {}) => { if (typeof m === 'function') m = m(); const k = m.id || (m.id = ++Decor.n); let g = M.get(k); if (!g) M.set(k, g = { m, l: [] }); g.l.push([x, y + (o.dy ?? -.02), z, a, s, o.sy ?? s, a, o.kind || 0, ...(o.t || [1, 1, 1])]); };
   for (let k = 0; k < n; k++) { x = x0 + R() * C; z = z0 + R() * C; a = R() * TAU; y = gh(x, z); const q = R(), e = R(); if (y < wy + .05 || floorAt(x, z, y + .5) > y + .06) continue; D.cover(put, q, e, x - P.c[0], z - P.c[1], y, gn(x, z)[1], R); }
-  for (const { m, l } of M.values()) { const w = E.inst(m, l, { noSh: 1, small: 1, far: 40, fade: 1 }); w.key = 'carpet'; w.for = null; out.push(w); } return out;
+  for (const { m, l } of M.values()) { const w = E.inst(E.q === 1 && m.mkLow && m.n > 540 ? m.mkLow() : m, l, { noSh: 1, small: 1, far: 40, fade: 1 }); w.key = 'carpet'; w.for = null; out.push(w); } return out;
 }
 function carpetTick(p, budget = 1) {
   const P = HP; if (!P || !P.def.cover) return; if (E.q === 0) { if (CARP.size) carpetClear(); return; } const N = Math.round(P.L / 13), C = P.L / N, R = E.q === 2 ? 34 : 25, r = Math.ceil(R / C), ci = Math.floor((p[0] - P.c[0] + P.L / 2) / C), cj = Math.floor((p[2] - P.c[1] + P.L / 2) / C), L = [], want = new Set();
