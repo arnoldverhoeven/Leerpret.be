@@ -22,13 +22,13 @@ def teksten(): return [x for x in re.findall(r'text="([^"]+)"',boom()) if x.stri
 a('logcat','-c'); a('shell','monkey','-p',P,'-c','android.intent.category.LAUNCHER','1'); time.sleep(20); foto('start')
 print('begin',teksten()[:12])
 if zoek('Maak je account'): tik('Sluiten')
-tik('Toevoegen',keer=3) or tik('+',1); foto('plus'); tik('Kind toevoegen') or tik('Kind'); foto('kind')
+tik('Toevoegen'); foto('plus'); tik('Ook met een andere ouder'); foto('kind')
 print('formulier',teksten()[:30])
-b=zoek('Voornaam')
-if b: a('shell','input','tap',str((b[0]+b[2])//2),str(b[3]+60)); time.sleep(1); a('shell','input','text','Noor'); time.sleep(1); a('shell','input','keyevent','KEYCODE_BACK'); time.sleep(2)
+tik('Voornaam'); a('shell','input','text','Noor'); time.sleep(2)
+if 'mInputShown=true' in a('shell','dumpsys','input_method'): a('shell','input','keyevent','KEYCODE_BACK'); time.sleep(2)
 foto('naam')
-for leeg,keuze in (('Jaar','2018'),('Maand','05'),('Dag','09')):
-    tik(leeg); foto('lijst-'+leeg.lower()); print(leeg,'keuzes',teksten()[:16]); tik(keuze,1)
+for leeg,keuze in (('JJJJ','2018'),('MM','05'),('DD','09')):
+    tik(leeg,1); foto('lijst-'+leeg.lower()); print(leeg,'keuzes',teksten()[:16]); tik(keuze,1)
 foto('gekozen'); print('gekozen',teksten()[:30])
 tik('Bewaren'); time.sleep(2); foto('bewaard'); t=teksten(); print('na bewaren',t[:40])
 print('GOED' if any('9 mei 2018' in x for x in t) or 'Noor' in ' '.join(t) else 'FOUT')
