@@ -1,0 +1,36 @@
+'use strict';
+/* Taco Team: the little things on the ground around you, and scenery that more than one place uses. */
+/* ---------- the cover: grass, flowers, pebbles. They appear close by and fade away further on. D.cover(put, chance, chance 2, x, z, y, slope) ---------- */
+const CARP = new Map();
+function carpetCell(P, i, j, N, C) {
+  const out = [], D = P.def, R = rng(i * 7349 + j * 9151 + 17), M = new Map(), x0 = (i - N / 2) * C + P.c[0], z0 = (j - N / 2) * C + P.c[1], n = Math.round((E.q === 2 ? 1 : .55) * (D.coverN || 60)), wy = D.water ?? -99; let x, y, z, a;
+  const put = (m, s = 1, o = {}) => { if (typeof m === 'function') m = m(); const k = m.id || (m.id = ++Decor.n); let g = M.get(k); if (!g) M.set(k, g = { m, l: [] }); g.l.push([x, y + (o.dy ?? -.02), z, a, s, o.sy ?? s, a, o.kind || 0, ...(o.t || [1, 1, 1])]); };
+  for (let k = 0; k < n; k++) { x = x0 + R() * C; z = z0 + R() * C; a = R() * TAU; y = gh(x, z); const q = R(), e = R(); if (y < wy + .05 || floorAt(x, z, y + .5) > y + .06) continue; D.cover(put, q, e, x - P.c[0], z - P.c[1], y, gn(x, z)[1], R); }
+  for (const { m, l } of M.values()) { const w = E.inst(E.q === 1 && m.mkLow && m.n > 540 ? m.mkLow() : m, l, { noSh: 1, small: 1, far: 40, fade: 1 }); w.key = 'carpet'; w.for = null; out.push(w); } return out;
+}
+function carpetTick(p, budget = 1) {
+  const P = HP; if (!P || !P.def.cover) return; if (E.q === 0) { if (CARP.size) carpetClear(); return; } const N = Math.round(P.L / 13), C = P.L / N, R = E.q === 2 ? 34 : 25, r = Math.ceil(R / C), ci = Math.floor((p[0] - P.c[0] + P.L / 2) / C), cj = Math.floor((p[2] - P.c[1] + P.L / 2) / C), L = [], want = new Set();
+  for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const x = (ci + i + .5) * C - P.L / 2 + P.c[0] - p[0], z = (cj + j + .5) * C - P.L / 2 + P.c[1] - p[2], d = Math.hypot(x, z); if (d < R + C * .6) L.push([d, mod(ci + i, N), mod(cj + j, N)]); } L.sort((a, b) => a[0] - b[0]);
+  for (const [, i, j] of L) { const k = i * 100 + j; want.add(k); if (CARP.has(k) || budget <= 0) continue; budget--; const m = carpetCell(P, i, j, N, C); CARP.set(k, m); for (const q of m) E.stat.push(q); }
+  if (CARP.size > want.size + 12) { const del = new Set(); for (const [k, m] of CARP) if (!want.has(k)) { for (const q of m) { E.free(q); del.add(q); } CARP.delete(k); } E.stat = E.stat.filter(m => !del.has(m)); }
+}
+function carpetClear() { if (!CARP.size) return; const del = new Set(); for (const m of CARP.values()) for (const q of m) { E.free(q); del.add(q); } CARP.clear(); E.stat = E.stat.filter(m => !del.has(m)); }
+
+/* ---------- scenery ---------- */
+const FLOORG = (w, d, t = .2) => G.sheet((u, v) => [(u - .5) * w, 0, (v - .5) * d], Math.max(1, Math.ceil(w / 2.2)), Math.max(1, Math.ceil(d / 2.2)), t);
+Object.assign(BLD, {
+  // a sculpture as it is. m: material, o: SC options
+  sc(b, M, n, m = MT.soft, o = {}) { SC(b, n, M, m, o); },
+  floor(b, M, w, d, c = '#c98a4e', m = MT.plank, e = '#8a5530') { const A = adder(b, M); A(FLOORG(w, d, .22), T(0, .11, 0), c, m); for (const s of [-1, 1]) { const n = Math.ceil(w / 2.2), k = Math.ceil(d / 2.2); for (let i = 0; i < n; i++) A(G.rbox(w / n + .04, .3, .16, .05, 1), T((i + .5) * w / n - w / 2, .12, s * d / 2), e, m); for (let i = 0; i < k; i++) A(G.rbox(.16, .3, d / k + .04, .05, 1), T(s * w / 2, .12, (i + .5) * d / k - d / 2), e, m); } },
+  round(b, M, r, h = .3, c = '#c98a4e', m = MT.plank, e = '#8a5530') { const A = adder(b, M), L = [[0, h]]; for (let k = 1; k <= Math.ceil(r / 2); k++) L.unshift([Math.min(r - .1, k * 2), h]); A(G.lathe([[r - .1, 0], ...L.filter(([x], i, a) => !i || x !== a[i - 1][0])], 40, 0, TAU, true), T(), c, m); A(G.torus(r - .06, .14, 0, TAU, 44, 6), T(0, h - .06, 0, Math.PI / 2), e, m); },
+  // a lantern on a pole
+  lantern(b, M, c = '#5c678a', g = '#ffd98a', h = 3.2) { const A = adder(b, M); A(G.puck(.3, .18, .06, 16), T(0, .06, 0), c, MT.metal); A(G.cyl(.06, .09, h, 9), T(0, h / 2, 0), c, MT.metal); A(G.tube([[0, h - .1, 0], [.1, h + .3, 0], [.5, h + .42, 0], [.72, h + .16, 0]], .045, 7), T(), c, MT.metal); A(SPHm, T(.72, h - .2, 0, 0, 0, 0, .27), g, MT.lamp); A(G.lathe([[.3, 0], [.22, .14], [0, .22]], 16), T(.72, h - .04, 0), c, MT.metal); },
+  flagpole(b, M, c = '#ff5a4a', h = 4.4) { const A = adder(b, M); A(G.puck(.26, .16, .05, 14), T(0, .05, 0), '#5c678a', MT.metal); A(G.cyl(.045, .06, h, 8), T(0, h / 2, 0), '#f4f6fb', MT.gloss); A(SPHs, T(0, h + .08, 0, 0, 0, 0, .12), '#ffd21f', MT.metal); A(G.sheet((u, v) => [u * 1.5, h - .15 - v * .85 + Math.sin(u * 5) * .07, Math.sin(u * 6) * .14], 9, 3, .025), T(), c, MT.cloth, { s: .3 }); },
+  fence(b, M, l = 4, c = '#fff6e4', h = .9) { const A = adder(b, M), n = Math.max(2, Math.round(l / 1.3)); for (let k = 0; k <= n; k++) { const x = (k / n - .5) * l; A(G.rbox(.16, h, .16, .05, 1), T(x, h / 2, 0), c, MT.wood); A(SPHs, T(x, h + .05, 0, 0, 0, 0, .12), c, MT.gloss); if (k < n) for (const y of [.42, .8]) A(G.rbox(l / n, .1, .07, .03, 1), T(x + l / n / 2, y * h, 0), c, MT.wood); } },
+  // a start arch for races
+  arch(b, M, w = 7, h = 4.2, c = '#ff5a4a', c2 = '#ffffff') { const A = adder(b, M); for (const s of [-1, 1]) { A(G.rbox(.5, h, .5, .12, 2), T(s * w / 2, h / 2, 0), c, MT.gloss); for (let k = 0; k < 4; k++) A(G.rbox(.53, .3, .53, .06, 1), T(s * w / 2, .5 + k * h / 4.4, 0), c2, MT.gloss); A(G.puck(.6, .3, .1, 18), T(s * w / 2, .1, 0), INK, MT.gloss); A(SPHm, T(s * w / 2, h + .8, 0, 0, 0, 0, .3), '#ffd21f', MT.lamp); } const n = Math.round(w / .55); for (let k = 0; k < n; k++) for (let j = 0; j < 2; j++) A(G.box(w / n + .01, .5, .34), T((k + .5) * w / n - w / 2, h + .06 + (j - .5) * .5, 0), (k + j) % 2 ? '#20243c' : '#ffffff', MT.gloss); A(G.rbox(w + .8, .14, .5, .05, 1), T(0, h + .62, 0), c, MT.gloss); A(G.rbox(w + .8, .14, .5, .05, 1), T(0, h - .5, 0), c, MT.gloss); },
+  tyres(b, M, n = 3, k = 0) { const A = adder(b, M); for (let j = 0; j < n; j++) { A(G.torus(.42, .2, 0, TAU, 24, 8), T(0, .2 + j * .38, 0, Math.PI / 2), (j + k) % 2 ? '#f4f6fb' : '#ff5a4a', MT.gloss); } },
+  cone(b, M, c = '#ff7a1f') { const A = adder(b, M); A(G.rbox(.62, .08, .62, .03, 1), T(0, .04, 0), c, MT.rubber); A(G.lathe([[.22, .06], [.05, .82], [0, .84]], 18), T(), c, MT.gloss); A(G.lathe([[.165, .3], [.17, .31], [.122, .5], [.118, .5]], 18), T(), '#ffffff', MT.gloss); },
+  tent(b, M, c = '#ff5a4a', c2 = '#ffffff', w = 4, h = 3) { const A = adder(b, M); for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) A(G.cyl(.07, .07, h, 8), T(x * w * .46, h / 2, z * w * .4), '#ffffff', MT.gloss); for (let k = 0; k < 8; k++) A(G.sheet((u, v) => { const x = -w / 2 + (k + v) / 8 * w; return [x, h + .75 - Math.pow(Math.abs(u - .5) * 2, 1.5) * .7, (u - .5) * w * .95]; }, 6, 1, .05), T(), k % 2 ? c2 : c, MT.cloth); for (const s of [-1, 1]) for (let k = 0; k < 8; k++) A(G.sheet((u, v) => { const x = -w / 2 + (k + v) / 8 * w; return [x, h + .06 - u * (.28 + .16 * Math.sin(v * Math.PI)), s * w * .475]; }, 2, 4, .04), T(), k % 2 ? c2 : c, MT.cloth); }
+});
+const lanternAt = (K, x, z, ry = 0, c, g = '#ffd98a', h = 3.2, lc = [1, .74, .38]) => { K.put('lantern', x, z, ry, 1, c, g, h); K.solid(x, z, .22, h); K.lamp(x + Math.cos(ry) * .72, K.y(x, z) + h - .2, z - Math.sin(ry) * .72, 7, lc); };
