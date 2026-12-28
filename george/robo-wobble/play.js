@@ -47,7 +47,7 @@ function worldTouch(dt) {
 }
 let nutRow = 0; function takeNut(n) { S.roam[W.id].push(n.i); nutsUp(1, [n.x, n.y, n.z]); SND.nut(); if (++nutRow % 6 === 0 && S.head === 'toaster' && !PL.toast) { PL.toast = .001; PL.happy = .8; } if (S.roam[W.id].length >= W.nuts.length) { banner('All golden nuts! 🔩', `in ${wOf(W.id).name} · +20 🔩`); nutsUp(20, mePos()); SND.win(); PL.happy = 2; } }
 // the things to collect for the friend of this world
-function questItems() { W.qi = []; const q = curQ(), st = qs(W.id); if (!q || q.type !== 'collect' || !st.on) return; if (!W.qspots) { const K = W.K; W.qspots = K.sp(12, 10, W.def.R - 6, 7); } for (let i = 0; i < q.need; i++) { const [x, z] = W.qspots[i % W.qspots.length]; W.qi.push({ i, x, z, y: floorAt(x, z), got: st.got.includes(i), mesh: q.mesh }); } }
+function questItems() { W.qi = []; const q = curQ(), st = qs(W.id); if (!q || q.type !== 'collect' || !st.on) return; for (let i = 0; i < q.need; i++) { const [x, z] = W.qspots[i % W.qspots.length]; W.qi.push({ i, x, z, y: floorAt(x, z), got: st.got.includes(i), mesh: q.mesh }); } }
 function talkNpc() {
   const w = wOf(W.id), q = curQ(), st = qs(W.id); PL.vel = [0, 0]; PL.yaw = Math.atan2(W.npc.x - PL.x, W.npc.z - PL.z); if (!paidOK(w)) return say(pick(w.npc.lines), 'npc', 4);
   if (q && !st.on) { st.on = 1; st.n = 0; st.got = []; save(); say(q.say, 'npc', 5.5); questItems(); missionCard(); pop(missie); banner(`${q.icon} ${q.title}`, 'A new job!'); SND.good(); return; } if (q && Math.random() < .5) return say(q.say, 'npc', 5); const L = w.npc.lines; W.npc.n = ((W.npc.n ?? Math.floor(Math.random() * 4)) + 1) % L.length; say(L[W.npc.n], 'npc', 4.5);
