@@ -5,6 +5,7 @@
 const KEY = 'rexrangers-v1';
 const S = Object.assign({ stars: 0, sheep: [], fuel: 100, visited: {}, quest: {}, secrets: [], unlocked: false, hat: null, paint: null, owned: [], best: {}, diver: 'george', shirt: null, divers: ['george'], days: [], chests: [], photos: [],
   digs: [], babies: [], baby: null, fed: {}, rides: {}, done: {}, music: true, sound: true, wx: 'auto' }, SAVED); // new since 1.2: the last line
+{ const P = new Set(ZONES.flatMap(Z => Z.photos.map(p => p.id))); S.photos = [...new Set(S.photos)].filter(i => P.has(i)); S.sheep = S.sheep.filter(i => i < 14); S.chests = S.chests.filter(i => i < 12); S.secrets = S.secrets.filter(i => P.has(i + ':0')); } // progress of an older version
 const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 if (!S.days.includes(dayKey())) S.days.push(dayKey());
 S.visited.camp = 1; if (!DIVERS.some(d => d.id === S.diver)) S.diver = 'george'; if (S.hat && !HATS.includes(S.hat)) S.hat = null;
@@ -28,7 +29,7 @@ let act = { who: null, t: -1 }, camYaw = Math.PI, bonkCD = 0, warnCD = 0, hotCD 
 const mePos = () => [PLY.x, PLY.y, PLY.z], mePosAny = () => MODE === 'sub' || MODE === 'enter' ? SUB.pos : mePos();
 const goal = () => ZH && open_(ZH) && curQ(ZH) ? ZH : ZONES.find(Z => Z.free && !S.visited[Z.id]) || ZONES.find(Z => open_(Z) && !S.visited[Z.id]) || ZONES.find(Z => open_(Z) && curQ(Z)) || null;
 const doneCount = () => ZONES.reduce((a, Z) => a + Math.min((S.quest[Z.id] || { i: 0 }).i, Z.quests.length), 0), TOTAL_M = ZONES.reduce((a, Z) => a + Z.quests.length, 0);
-const nameOf = Z => CH[Z.who].name.split(' ')[0];
+const nameOf = Z => Z.id === 'camp' ? 'Professor Pip' : CH[Z.who].name.split(' ')[0], anA = t => (/^[AEIOU]/i.test(t) ? 'an ' : 'a ') + t;
 
 /* ---------- speech, tips, counters ---------- */
 const praat = $('#praat'), melding = $('#melding'), missie = $('#missie');
@@ -70,4 +71,4 @@ addEventListener('keydown', e => { if (!input.keys[e.code]) { if (e.code === 'Sp
 addEventListener('keyup', e => { input.keys[e.code] = false; }); addEventListener('blur', () => { input.keys = {}; tEnd(); });
 function stickXY() { const k = input.keys, kx = (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0), ky = (k.ArrowDown || k.KeyS ? 1 : 0) - (k.ArrowUp || k.KeyW ? 1 : 0); return [clamp(input.x + kx, -1, 1), clamp(input.y + ky, -1, 1)]; }
 const holding = () => input.boost || input.keys.Space || input.keys.ShiftLeft || input.keys.ShiftRight;
-function controls(mode) { const sub = mode === 'sub', walk = mode === 'walk', sc = mode === 'scope'; stickOK = sub || walk || sc; turbo.hidden = !(sub || walk); if (!stickOK && stickId !== null) stickEnd(); turbo.textContent = walk ? 'JUMP' : '🔥 UP'; turbo.classList.toggle('spring', walk); turbo.setAttribute('aria-label', walk ? 'Jump' : 'Heat the balloon to go up'); if (!sub && !walk && !sc) landB.hidden = true; kracht.hidden = !(walk && PLY.mount && PLY.mount.def.pow); input.jumpHit = input.powHit = false; }
+function controls(mode) { const sub = mode === 'sub', walk = mode === 'walk', sc = mode === 'scope'; stickOK = sub || walk || sc; turbo.hidden = !(sub || walk); if (!stickOK && stickId !== null) stickEnd(); turbo.textContent = walk ? (PLY.mount && PLY.mount.def.fly ? 'FLAP' : 'JUMP') : '🔥 UP'; turbo.classList.toggle('spring', walk); turbo.setAttribute('aria-label', walk ? 'Jump' : 'Heat the balloon to go up'); if (!sub && !walk && !sc) landB.hidden = true; kracht.hidden = !(walk && PLY.mount && PLY.mount.def.pow); input.jumpHit = input.powHit = false; }

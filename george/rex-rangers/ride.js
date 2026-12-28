@@ -4,7 +4,7 @@
 // seat: part of the body, where the saddle lies (z), height of its middle (y), how long it is, how far it goes down the sides
 const SEATS = { fern: ['stegB', .98, 1.3, .62, 1.0], desert: ['codB', .0, 1.15, .5, 1.1], eggbeach: ['maiB', .2, 1.6, .75, 1.0], volcano: ['rexB', .1, 2.2, .9, .95], canyon: ['rapB', .05, 1.0, .5, 1.1], lake: ['braB', .3, 2.4, 1.1, .9], plains: ['triB', .1, 1.6, .85, .95], swamp: ['spiB', 1.0, 1.9, .5, 1.0], cliffs: ['ptB', -.05, 1.0, .5, 1.1], bay: ['shB', -.1, .7, .8, .8], rocks: ['ankB', .62, 1.0, .6, 1.0], honk: ['parB', .15, 1.6, .75, 1.0], ice: ['mamB', .3, 1.9, .95, .95] };
 const MOUNTS = {
-  camp: { name: 'the ranger jeep', jeep: 1, spd: 20, jump: 6.5, rad: 1.9, pow: 'horn', ic: '📯', s: 1.12, c: '' },
+  camp: { name: 'Jeep', jeep: 1, spd: 20, jump: 6.5, rad: 1.9, pow: 'horn', ic: '📯', s: 1.12, c: '' },
   fern: { name: 'Stompy', spd: 13.5, jump: 9, rad: 1.5, pow: 'stomp', ic: '💥', s: .95, c: '#ff8a2a' }, desert: { name: 'Turbo', spd: 21, jump: 10.5, rad: .9, pow: 'dash', ic: '💨', s: 1.25, c: '#38b6ff' },
   eggbeach: { name: 'Mimi', spd: 15, jump: 13, rad: 1.2, pow: 'egg', ic: '🥚', s: 1, c: '#ffd21f' }, volcano: { name: 'Rocky', spd: 16, jump: 9.5, rad: 1.5, pow: 'roar', ic: '🦖', s: .95, c: '#5a3a8a', hot: 1 },
   canyon: { name: 'Dash', spd: 22, jump: 12.5, rad: .9, pow: 'dash', ic: '💨', s: 1.35, c: '#ffd21f' }, lake: { name: 'Stretch', spd: 13, jump: 7, rad: 1.9, pow: 'stomp', ic: '💥', s: .72, c: '#ff6fae' },
@@ -29,8 +29,8 @@ function drawRide(R, look, hat, o = {}) {
 const nearRide = (x, z, y) => { let best = null, bd = 1e9; for (const R of RIDE) { if (R === PLY.mount) continue; const d = Math.hypot(R.x - x, R.z - z); if (d < bd && Math.abs(R.y - y) < 4) { bd = d; best = R; } } return best && bd < best.def.rad + 2.6 ? best : null; };
 function hopOn(R) { if (PLY.mount || PLY.ride) return; if (RACE && !RACE.dino) RACE.dino = 1; PLY.mount = R; R.away = 0; PLY.x = R.x; PLY.z = R.z; PLY.y = R.y; PLY.yaw = R.yaw; PLY.vel = [0, 0]; PLY.air = false; camYaw = R.yaw; SND.hop(); if (R.def.jeep) SND.engine(); else { SND[CH[R.who].snd](); R.act = 0; }
   controls('walk'); kracht.textContent = R.def.ic || ''; if (!S.rides[R.who]) { S.rides[R.who] = 1; starsUp(3, mePos()); setTimeout(() => banner(R.def.jeep ? 'Beep beep! 🚙' : `You ride ${R.def.name}! 🦕`, '+3 ⭐'), 200); }
-  hint(R.def.jeep ? 'Drive with the stick · 📯 = beep beep!' : R.def.fly ? 'Tap FLAP again and again to fly higher!' : `${R.def.ic} is ${R.def.name}'s special power!`, 4); }
-function hopOff(jump = 1) { const R = PLY.mount; if (!R) return; const s = [Math.cos(R.yaw), 0, -Math.sin(R.yaw)], q = R.def.rad + 1; for (const e of [1, -1]) { const x = R.x + s[0] * q * e, z = R.z + s[2] * q * e; if (gh(x, z) > -.7 || e < 0) { PLY.x = x; PLY.z = z; break; } } PLY.mount = null; R.fl = 0; R.roll = R.pitch = 0; R.away = 0; R.v = 0; PLY.y = Math.max(PLY.y, floorAt(PLY.x, PLY.z, PLY.y + 1)); if (jump) { PLY.vy = 6; PLY.air = true; SND.hop(); } controls('walk'); }
+  hint(R.def.jeep ? 'Drive with the stick! 📯 = beep beep!' : R.def.fly ? 'Tap FLAP again and again to fly higher!' : `${R.def.name}'s special power: ${R.def.ic}`, 4); }
+function hopOff(jump = 1) { const R = PLY.mount; if (!R) return; if (jump && gh(R.x, R.z) < -2.6 && floorAt(R.x, R.z, R.y + 1) < -2.6) { SND.bad(); say(pick(['Not here, it\'s way too deep! Let\'s find a beach first.', 'I can\'t hop off in the middle of the sea!']), 'me', 2.6); return; } const s = [Math.cos(R.yaw), 0, -Math.sin(R.yaw)], q = R.def.rad + 1; for (const e of [1, -1]) { const x = R.x + s[0] * q * e, z = R.z + s[2] * q * e; if (gh(x, z) > -.7 || e < 0) { PLY.x = x; PLY.z = z; break; } } PLY.mount = null; R.fl = 0; R.roll = R.pitch = 0; R.away = 0; R.v = 0; PLY.y = Math.max(PLY.y, floorAt(PLY.x, PLY.z, PLY.y + 1)); if (jump) { PLY.vy = 6; PLY.air = true; SND.hop(); } controls('walk'); }
 /* ---------- the powers ---------- */
 const ringFx = (p, c = [1, .9, .6], s = 9) => { for (let k = 0; k < 3; k++) PT.add({ p: [p[0], p[1] + .15 + k * .05, p[2]], k: 8, c, a: .8, s0: .6, s1: s * (1 - k * .2), life: .7 + k * .12, st: .3, rot: 0 }); for (let k = 0; k < 26; k++) { const a = k / 26 * TAU; PT.add({ p: [p[0] + Math.cos(a) * 1.2, p[1] + .1, p[2] + Math.sin(a) * 1.2], v: [Math.cos(a) * 9, rr(.5, 2), Math.sin(a) * 9], k: 0, c: [.8, .72, .6], a: .5, s0: .4, s1: 1.5, life: .8, dr: 3 }); } };
 function power(R) {
@@ -62,11 +62,10 @@ function ridesTick(dt) {
 
 /* ---------- your baby dino follows you ---------- */
 const BABY = { p: [0, 0, 0], yaw: 0, ph: 0, act: -1, hop: 0, t: 4, v: 0 };
-const BABYN = { camp: 'Hoot', fern: 'Spike', desert: 'Zippy', eggbeach: 'Marsha', volcano: 'Tiny', canyon: 'Feathers', lake: 'Noodle', plains: 'Horny', swamp: 'Drip', cliffs: 'Flappy', bay: 'Shelldon', rocks: 'Pebble', honk: 'Tooty', ice: 'Fluffy' };
-Object.assign(BABYN, { fern: 'Plato', plains: 'Trio', swamp: 'Sailor' });
+const BABYN = { camp: 'Hoot', fern: 'Plato', desert: 'Zippy', eggbeach: 'Marsha', volcano: 'Tiny', canyon: 'Feathers', lake: 'Noodle', plains: 'Trio', swamp: 'Sailor', cliffs: 'Flappy', bay: 'Shelldon', rocks: 'Pebble', honk: 'Tooty', ice: 'Fluffy' };
 const BABYS = { camp: .5, fern: .3, desert: .42, eggbeach: .36, volcano: .3, canyon: .46, lake: .24, plains: .34, swamp: .3, cliffs: .42, bay: .36, rocks: .36, honk: .34, ice: .28 };
 function babyTick(dt) {
-  if (!S.baby || !S.babies.includes(S.baby) || MODE === 'title') return; const w = S.baby, me = mePosAny(); if (MODE !== 'walk') { BABY.p = [...me]; return; }
+  if (!S.baby || !S.babies.includes(S.baby) || MODE === 'title') return; const w = S.baby, me = mePosAny(); if (NEST.on === 2) { BABY.p = nestP(); return; } if (MODE !== 'walk') { BABY.p = [...me]; return; }
   const b = BABY, side = [Math.cos(PLY.yaw), 0, -Math.sin(PLY.yaw)], f = [Math.sin(PLY.yaw), 0, Math.cos(PLY.yaw)], off = PLY.mount ? 3.4 : 1.9, tx = me[0] + side[0] * 1.2 - f[0] * off, tz = me[2] + side[2] * 1.2 - f[2] * off; let dx = tx - b.p[0], dz = tz - b.p[2], l = Math.hypot(dx, dz); if (l > 40) { b.p = [tx, me[1], tz]; l = 0; }
   const want = l > 1.1 ? Math.min(26, l * 3.2) : 0; b.v = lerp(b.v, want, 1 - Math.exp(-dt * 6)); if (l > .05) { b.p[0] += dx / l * Math.min(l, b.v * dt); b.p[2] += dz / l * Math.min(l, b.v * dt); } if (b.v > .4) b.yaw += angDiff(Math.atan2(dx, dz), b.yaw) * (1 - Math.exp(-dt * 9)); else b.yaw += angDiff(Math.atan2(camE[0] - b.p[0], camE[2] - b.p[2]), b.yaw) * (1 - Math.exp(-dt * 2.5));
   const g = Math.max(floorAt(b.p[0], b.p[2], me[1] + 1), -.12); b.p[1] = Math.abs(b.p[1] - g) > 3 ? g : lerp(b.p[1], g, 1 - Math.exp(-dt * 12)); b.ph += b.v * dt / (STRIDE[w] * BABYS[w]) * TAU * .8; b.t -= dt; if (b.act >= 0) { b.act += dt / 1.5; if (b.act >= 1) b.act = -1; }

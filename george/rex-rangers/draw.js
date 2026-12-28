@@ -59,9 +59,11 @@ function drawTitle() {
 }
 const titleCam = () => { const tall = innerWidth < innerHeight, a = Math.sin(time * .16) * .16, r = tall ? 11.5 : 11, y = gh(TTX, TTZ); return [[TTX + Math.sin(a) * r, y + (tall ? 2.6 : 2.1) + Math.sin(time * .21) * .15, TTZ + Math.cos(a) * r], [TTX, y + (tall ? 2.6 : 1.95), TTZ - 1], tall ? .98 : .72]; };
 
+const mad3 = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
 function drawAll(dt) {
   if (MODE === 'title') drawTitle(); for (const Z of ZONES) drawPlace(Z, dt); drawMuseum(); if (MODE !== 'title') { drawSky(dt); drawMe(dt); ridesTick(dt); babyTick(dt); drawDigs(); drawNest(dt); shotTick(dt); drawFriends(); } lifeTick(dt);
-  const sh = shake > 0 && !calm ? mul([Math.sin(time * 70), Math.cos(time * 63), Math.sin(time * 51)], shake * .5) : [0, 0, 0], pm = mePosAny(), clr = MODE === 'walk' && !CAMS && !window.CAMF ? [pm[0], pm[1] + (PLY.mount ? 2 : 1.2), pm[2], PLY.mount ? 2.2 : 1.3] : null, fly = MODE === 'sub' || MODE === 'enter';
+  const sh = shake > 0 && !calm ? mul([Math.sin(time * 70), Math.cos(time * 63), Math.sin(time * 51)], shake * .5) : [0, 0, 0], pm = mePosAny(), mo = PLY.mount || (PLY.ride ? { def: { rad: 2.4, s: 1 } } : null), cp = mo ? mad3([pm[0], pm[1] + 2, pm[2]], V.norm(V.sub(camE, [pm[0], pm[1] + 2, pm[2]])), mo.def.jeep ? 2.6 : 2 + mo.def.rad * 2) : null, clr = MODE === 'walk' && !CAMS && !window.CAMF ? cp ? [...cp, 2] : [pm[0], pm[1] + 1.2, pm[2], 1.3] : null, // things between you and the camera become see-through (but not the animal that you ride)
+     fly = MODE === 'sub' || MODE === 'enter';
   VIEW = { clear: clr, eye: add(camE, sh), at: camA, up: UP, fov: camF, far: 1500, near: fly ? .5 : .28, focus: fly ? SUB.pos : MODE === 'title' ? [TTX, 3, TTZ] : pm, size: fly ? 34 : MODE === 'title' ? 17 : PLY.mount || PLY.ride ? 24 : 17 }; E.fx.ao = .75; E.render([VIEW], ENV, time);
 }
 

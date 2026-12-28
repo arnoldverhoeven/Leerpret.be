@@ -18,14 +18,14 @@ function walk(dt) {
   const ox = PLY.x, oz = PLY.z, oy = PLY.y; let nx = ox + PLY.vel[0] * dt, nz = oz + PLY.vel[1] * dt; const lim = HALF - 22; nx = clamp(nx, -lim, lim); nz = clamp(nz, -lim, lim);
   // the deep sea: only a swimming dinosaur may go there
   const tooDeep = (x, z) => gh(x, z) < (R && R.def.swim ? -99 : R && R.fl ? -99 : -3.1) && !(PLY.air && PLY.y > 2) && floorAt(x, z, PLY.y + .3) < -3.1;
-  if (tooDeep(nx, nz)) { nx = ox; nz = oz; PLY.vel = [PLY.vel[0] * -.3, PLY.vel[1] * -.3]; if (warnCD <= 0) { say(R ? 'That is too deep for my dino!' : 'Too deep for me! Let\'s take the balloon 🎈', 'me', 2.5); if (!R) hint('🎈 Tap "Call balloon" to fly over the sea!', 3); warnCD = 6; } }
+  if (tooDeep(nx, nz) && !(tooDeep(ox, oz) && gh(nx, nz) > gh(ox, oz) - .03)) { nx = ox; nz = oz; PLY.vel = [PLY.vel[0] * -.3, PLY.vel[1] * -.3]; if (warnCD <= 0) { say(R ? 'That is too deep for my dino!' : 'Too deep for me! Let\'s take the balloon 🎈', 'me', 2.5); if (!R) hint('🎈 Tap "Call balloon" to fly over the sea!', 3); warnCD = 6; } }
   // steep mountains: you slide back
   const hgt = (x, z) => floorAt(x, z, PLY.y + .35); if (!PLY.air && !sw) { const l = Math.hypot(nx - ox, nz - oz); if (l > 1e-4) { const up = q => (hgt(q[0], q[1]) - hgt(ox, oz)) / Math.max(.02, Math.hypot(q[0] - ox, q[1] - oz)), bad = q => gh(q[0], q[1]) > hgt(ox, oz) - .1 && up(q) > 1.25 && gn(q[0], q[1])[1] < .66; if (bad([nx, nz])) { if (!bad([nx, oz])) nz = oz; else if (!bad([ox, nz])) nx = ox; else { nx = ox; nz = oz; PLY.vel = [0, 0]; if (warnCD <= 0) { say(pick(['Too steep for my shoes!', 'I\'m a ranger, not a mountain goat!']), 'me', 2); warnCD = 7; } } } } }
   PLY.x = nx; PLY.z = nz; if (!PLY.ride) solids(dt, Z, R, v);
   // up and down
   if (input.jumpHit && !PLY.frozen) { if (R && R.def.fly) { flap(R); } else if (!PLY.air || sw) { PLY.vy = R ? R.def.jump : sw ? 7.5 : 8.6; PLY.air = true; SND.jump(); if (sw) SND.swim(); } } input.jumpHit = false; if (input.powHit && R && !PLY.frozen) power(R); input.powHit = false;
   windTick(dt, R); const gr = R && R.fl ? 7.5 : PLY.glide > 0 && PLY.vy < 0 ? 4.5 : 22; const surf = sw ? w - float : -1e9; let floor = Math.max(floorAt(PLY.x, PLY.z, PLY.y + .3), surf); if (tooDeep(PLY.x, PLY.z)) floor = Math.max(floor, -2);
-  if (PLY.air) { PLY.vy -= gr * dt; if (R && R.fl) PLY.vy = Math.max(PLY.vy, -4.5); else if (PLY.glide > 0) PLY.vy = Math.max(PLY.vy, -3.4); PLY.y += PLY.vy * dt; if (PLY.y <= floor) landed(floor, R, sw); }
+  if (PLY.air) { PLY.vy -= gr * dt; if (R && R.fl) { const dive = sy > .45; if (dive) PLY.vy -= 9 * dt; PLY.vy = Math.max(PLY.vy, dive ? -13 : -4.5); } else if (PLY.glide > 0) PLY.vy = Math.max(PLY.vy, -3.4); PLY.y += PLY.vy * dt; if (PLY.y <= floor) landed(floor, R, sw); }
   else if (floor < PLY.y - .75 && !sw) { PLY.air = true; PLY.vy = Math.min(0, PLY.vy); } else { PLY.y = lerp(PLY.y, floor, 1 - Math.exp(-dt * (sw ? 5 : 18))); if (sw) PLY.y += Math.sin(time * 2.4) * .0025; }
   // where the camera looks
   if (m > .08 && mx * cf[0] + mz * cf[2] > -.4) camYaw += angDiff(PLY.yaw, camYaw) * (1 - Math.exp(-dt * 1.6 * m));
@@ -217,7 +217,7 @@ function talkNpc(Z, q, i) {
 }
 /* ---------- races: grab ten stars; the friend runs with you ---------- */
 function startRace(Z, q) {
-  const items = [], ok = (x, z) => gh(x, z) > .4 && flatAt(x, z, .84) && okSpot(x, z, 1) && Math.abs(gh(x, z) - Z.homePos[1]) < 8; let a = Math.random() * TAU; for (let i = 0; i < q.need; i++) { let p = null; for (let t = 0; t < 60 && !p; t++) { a += .5 + Math.random() * .9; const d = Z.r * (.25 + Math.random() * .62), x = Z.c[0] + Math.cos(a) * d, z = Z.c[1] + Math.sin(a) * d; if (ok(x, z)) p = [x, z]; } if (!p) p = [Z.home[0] + 5, Z.home[1] + 5]; items.push({ x: p[0], z: p[1], pos: atG(p[0], p[1], 1.4), got: false }); }
+  const items = [], ok = (x, z) => gh(x, z) > .4 && flatAt(x, z, .84) && okSpot(x, z, 1) && floorAt(x, z) < gh(x, z) + .3 && Math.abs(gh(x, z) - Z.homePos[1]) < 8 && ![...WINDS, ...Z.bounce, ...Z.hot].some(W => Math.hypot(W.x - x, W.z - z) < W.r + 2.4); let a = Math.random() * TAU; for (let i = 0; i < q.need; i++) { let p = null; for (let t = 0; t < 60 && !p; t++) { a += .5 + Math.random() * .9; const d = Z.r * (.25 + Math.random() * .62), x = Z.c[0] + Math.cos(a) * d, z = Z.c[1] + Math.sin(a) * d; if (ok(x, z)) p = [x, z]; } if (!p) p = [Z.home[0] + 5, Z.home[1] + 5]; items.push({ x: p[0], z: p[1], pos: atG(p[0], p[1], 1.4), got: false }); }
   RACE = { Z, q, t: q.time, t0: q.time, items, got: 0, wait: 3, run: { x: Z.home[0], z: Z.home[1], yaw: 0, ph: 0, i: 0 } }; $('#kijk').hidden = false; $('#kijk .ik').textContent = '⏱'; PLY.vel = [0, 0]; missionCard(); music(); banner('3'); SND.beep(); setTimeout(() => { if (RACE) { banner('2'); SND.beep(); } }, 1000); setTimeout(() => { if (RACE) { banner('1'); SND.beep(); } }, 2000); setTimeout(() => { if (RACE) { banner('Ready, set, GO! 🏁'); SND.beep(1); } }, 3000);
 }
 function tEndRace() { if (RACE) { const Z = RACE.Z; RACE = null; $('#kijk').hidden = true; music(); missionCard(); } }
