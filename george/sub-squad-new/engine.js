@@ -459,7 +459,7 @@ void main(){gX=dFdx(vP);gY=dFdy(vP);gW=vec4(dFdx(vU),dFdy(vU));vec3 vd=vP-uEye;f
  // sunlight shining through leaves and grass
  if(tl>0.)r+=c*vec3(1.05,1.,.45)*uSunC*pow(max(dot(-V,uSun),0.),3.)*tl*(.25+.75*sh)*ao;
 #ifndef LITE
- if(uCau.x>0.){vec2 cp=vP.xz*.34+vP.y*.1;float a=no(cp+vec2(uT*.31,uT*.17)),b=no(cp*1.37+vec2(-uT*.23,uT*.29)+4.1);r+=c*uSunC*pow(clamp(1.-abs(a-b)*3.2,0.,1.),4.)*uCau.x*(.3+.7*sh);}
+ if(uCau.x>0.){vec2 cp=vP.xz*.34+vP.y*.1;float a=no(cp+vec2(uT*.31,uT*.17)),b=no(cp*1.37+vec2(-uT*.23,uT*.29)+4.1);r+=c*uSunC*pow(clamp(1.-abs(a-b)*3.2,0.,1.),4.)*uCau.x*(.3+.7*sh)*smoothstep(.25,-.3,vP.y);}
 #endif
  if(uUw.y>0.)r*=exp(min(vP.y,0.)*-uUw.y*vec3(-1.,-.26,-.1));
  r+=uSunC*pow(max(dot(n,Hv),0.),pw)*gl*sh;
