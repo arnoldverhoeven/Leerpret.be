@@ -8,7 +8,7 @@
              X repeat (n times) the command before it (or the next one if 🔁 comes first) */
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 const CMD = {
-  F: { ic: '⬆', name: 'Forward', cls: 't1' }, L: { ic: '↰', name: 'Turn left', cls: 't2' }, R: { ic: '↱', name: 'Turn right', cls: 't2' },
+  F: { ic: '⬆', name: 'Forward', cls: 't1' }, L: { ic: '↰', name: 'Turn left', cls: 't2' }, R: { ic: '↱', name: 'Turn right', cls: 't2r' },
   J: { ic: '🦘', name: 'Jump', cls: 't3' }, M: { ic: '🧲', name: 'Magnet', cls: 't5' }, W: { ic: '⏳', name: 'Wait', cls: 't6' }, X: { ic: '🔁', name: 'Repeat', cls: 't4' }
 };
 function parseLevel(L) {
@@ -25,14 +25,14 @@ function solid(P, st, c, tau) { if (c === '_') return false; if (c === 'l') retu
 function enterable(P, st, x, y, tau) { const c = tileAt(P, x, y);
   if (c === '#' || c === 'x') return false; if (c === 'D') return st.key || st.open.includes(x + ',' + y);
   if (c === 'c') return tau % 2 === 0; if (c === 'C') return tau % 2 === 1; return true; }
-function pick(P, st, x, y, ev) { const k = x + ',' + y, c = tileAt(P, x, y);
+function pickAt(P, st, x, y, ev) { const k = x + ',' + y, c = tileAt(P, x, y);
   if (c === 'n' && !st.got.includes(k)) { st.got.push(k); ev.push({ t: 'nut', x, y }); }
   if (c === 'k' && !st.key) { st.key = true; ev.push({ t: 'key', x, y }); }
   if (c === 'D' && !st.open.includes(k)) { st.open.push(k); ev.push({ t: 'door', x, y }); } }
 // arrive on a tile (after a move); handles slides, belts, bumpers, teleporters, holes, goal
 function arrive(P, st, ev, dir, tau, depth = 0) {
   if (depth > 20) return;
-  const c = tileAt(P, st.x, st.y); pick(P, st, st.x, st.y, ev);
+  const c = tileAt(P, st.x, st.y); pickAt(P, st, st.x, st.y, ev);
   if (!solid(P, st, c, tau)) { st.fail = 'fall'; ev.push({ t: 'fall', x: st.x, y: st.y }); return; }
   if (c === 'G') { st.done = true; ev.push({ t: 'win', x: st.x, y: st.y }); return; }
   const [dx, dy] = DIRS[dir];
@@ -45,10 +45,10 @@ function arrive(P, st, ev, dir, tau, depth = 0) {
     st.x = nx; st.y = ny; ev.push({ t: 'belt', x: nx, y: ny, d: belt }); return arrive(P, st, ev, belt, tau, depth + 1); }
   if (c === 'o') { const nx = st.x + dx * 2, ny = st.y + dy * 2; if (!enterable(P, st, nx, ny, tau)) { ev.push({ t: 'boing', x: st.x, y: st.y }); return; }
     st.x = nx; st.y = ny; ev.push({ t: 'bounce', x: nx, y: ny, d: dir }); return arrive(P, st, ev, dir, tau, depth + 1); }
-  if ((c === 'T' || c === 'U') && depth < 19) { const o = P.tele[c === 'T' ? 'U' : 'T']; if (o) { st.x = o[0]; st.y = o[1]; ev.push({ t: 'tele', x: o[0], y: o[1], from: c }); pick(P, st, st.x, st.y, ev); if (tileAt(P, st.x, st.y) === 'G') { st.done = true; ev.push({ t: 'win', x: st.x, y: st.y }); } } }
+  if ((c === 'T' || c === 'U') && depth < 19) { const o = P.tele[c === 'T' ? 'U' : 'T']; if (o) { st.x = o[0]; st.y = o[1]; ev.push({ t: 'tele', x: o[0], y: o[1], from: c }); pickAt(P, st, st.x, st.y, ev); if (tileAt(P, st.x, st.y) === 'G') { st.done = true; ev.push({ t: 'win', x: st.x, y: st.y }); } } }
 }
 // run one command; returns list of events
-function step(P, st, cmd) {
+function doCmd(P, st, cmd) {
   const ev = []; if (st.done || st.fail) return ev;
   const tau = st.tau + 1, [dx, dy] = DIRS[st.d];
   if (cmd === 'L' || cmd === 'R') { st.d = (st.d + (cmd === 'R' ? 1 : 3)) % 4; ev.push({ t: 'turn', d: st.d, x: st.x, y: st.y }); }
@@ -160,11 +160,11 @@ function solveLevel(L, limit = 12) {
   const moves = []; for (const c of tools) moves.push({ seq: [c], cost: 1, p: [{ c }] }); if (rep) for (const c of tools) for (const n of [2, 3, 4]) moves.push({ seq: Array(n).fill(c), cost: 2, p: [{ c }, { c: 'X', n }] });
   let best = null, goal = null; const start = newState(P), buckets = [[{ s: start, path: [] }]], seen = new Map([[key(start), 0]]); let n = 0;
   for (let c = 0; c <= limit; c++) { for (const { s, path } of buckets[c] || []) { if (++n > 80000) return best || goal;
-      for (const m of moves) { const t = clone(s); for (const cmd of m.seq) { step(P, t, cmd); if (t.fail || t.done) break; }
+      for (const m of moves) { const t = clone(s); for (const cmd of m.seq) { doCmd(P, t, cmd); if (t.fail || t.done) break; }
         if (t.fail) continue; const nc = c + m.cost, np = path.concat(m.p);
         if (t.done) { if (!goal || nc < goal.length) goal = np; if (t.got.length === P.nuts.length && (!best || nc < best.length)) best = np; continue; }
         if (nc > limit) continue; const k = key(t); if (seen.has(k) && seen.get(k) <= nc) continue; seen.set(k, nc); (buckets[nc] = buckets[nc] || []).push({ s: t, path: np }); } }
     if (best) return best; }
   return best || goal;
 }
-if (typeof module !== 'undefined') module.exports = { LEVELS, parseLevel, newState, step, expand, DIRS, tileAt, CMD, solveLevel };
+if (typeof module !== 'undefined') module.exports = { LEVELS, parseLevel, newState, step: doCmd, expand, DIRS, tileAt, CMD, solveLevel };

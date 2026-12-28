@@ -1,6 +1,7 @@
 'use strict';
 /* Robo Wobble: Educational Game. Modelling helpers and the small things that several worlds use: made once, copied as often as needed. */
 const SPHx = G.sphere(34, 22), SPH = G.sphere(22, 14), SPHs = G.sphere(12, 7), SPHm = G.sphere(16, 10), SPHl = G.sphere(10, 7), SPHt = G.sphere(6, 4);
+{ const a = G.sphere(8, 6), b = G.sphere(22, 13), c = G.sphere(16, 9); G.sub.set(SPHx, b).set(SPH, c).set(SPHm, G.sphere(12, 7)).set(SPHs, a).set(SPHl, a); } // the same balls with fewer points, for scenery on a phone
 for (const [g, a, c] of [[SPHx, 14, 9], [SPH, 11, 7], [SPHm, 8, 5], [SPHs, 6, 4], [SPHl, 6, 4], [SPHt, 4, 3]]) g.big = () => { const q = G.q; G.q = 1; const l = G.sphere(a, c); G.q = q; return l; };
 const mulc = (c, k) => (typeof c === 'string' ? lin(c) : c).map(v => Math.min(1, v * k));
 /* ---------- modelling helpers ---------- */
@@ -31,7 +32,7 @@ const TREE = {
   palm: k => once('palm' + k, b => { const q = []; for (let j = 0; j <= 8; j++) q.push([Math.pow(j / 8, 2) * 1.3, j * .72, 0]); b.add(G.tube(q, u => .3 - u * .12, 9), T(), '#b98a58', MT.wood); for (let j = 0; j < 8; j++) b.add(G.torus(.29 - j * .013, .035, 0, TAU, 10, 5), T(Math.pow(j / 8, 2) * 1.3, j * .7 + .2, 0, Math.PI / 2, 0, 0), '#8f6538', MT.wood); for (let j = 0; j < 9; j++) { const a = j / 9 * TAU + k; b.add(G.sheet((u, v) => { const w = Math.sin(Math.PI * Math.min(1, u * 1.05 + .06)) * .48 * (1 - u * .45), y = Math.sin(u * 2.2) * .7 - u * u * 1.7; return [u * 2.7, y - Math.abs(v - .5) * .35 * w * 2, (v - .5) * 2 * w]; }, 9, 4, .03), X(T(1.3, 5.75, 0), T(0, 0, 0, 0, a, 0)), '#3fae4a', MT.leaf, { top: '#8fe05a', s: .35 }); } for (let j = 0; j < 4; j++) SP(b, 1.3 + Math.cos(j * 1.6) * .26, 5.55, Math.sin(j * 1.6) * .26, .2, '#7a4a28', MT.gloss, null, SPHs); }),
   bush: (k = 0, c = ['#4aa845', '#93dc5c']) => once('bush' + k + c[0], b => { [[0, .5, 0, .85], [.75, .38, .2, .6], [-.7, .4, -.15, .64], [.1, .35, -.62, .55], [.1, .4, .6, .55]].forEach(([x, y, z, q], j) => b.add(G.blob(k * 4 + j, .12, 12, 8), T(x, y, z, 0, j, 0, q, q * .85, q), c[0], MT.leaf, { top: c[1], ao: .35, s: .1 })); }),
 };
-const PL = {
+const PLA = {
   // a clump of real grass (its light comes from above, like the ground around it): many thin blades, light at the tips
   grass: (c = ['#3f8f34', '#a6e25c'], n = 13) => once('grass' + c.join('') + n, b => { const r = rng(n * 7 + 1); for (let k = 0; k < n; k++) { const a = k * 2.4, d = .44 * Math.sqrt((k + .5) / n), h = .26 + r() * .3; b.add(blade3, T(Math.cos(a) * d, -.02, Math.sin(a) * d, (r() - .5) * .9, r() * 6, (r() - .5) * .9, .062, h, .045), c[0], MT.blade, { top: c[1], s: .85, ao: .5 }); } }),
   fern: () => once('fern', b => { for (let k = 0; k < 8; k++) b.add(G.sheet((u, v) => { const w = Math.sin(Math.PI * Math.min(1, u + .08)) * .13 * (1 - u * .4) * (1 + .5 * Math.sin(u * 40)); return [u * .85, .06 + Math.sin(u * 2.3) * .4 - u * .1, (v - .5) * 2 * w]; }, 8, 2, .015), T(0, 0, 0, 0, k / 8 * TAU, 0), '#3d8f3a', MT.blade, { top: '#9be065', s: .5 }); }),

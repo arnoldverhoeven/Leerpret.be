@@ -50,7 +50,7 @@ const OLDM = [0, 6, 22, 16, 34, 1, 29, 25, 7, 48, 49], matN = m => m >= 64 ? m -
 
 /* ---------- shapes: {p, n, i, t} ---------- */
 const G = {
-  q: 1, low: new Map(),
+  q: 1, m: 1, low: new Map(), sub: new Map(),
   // extra points in a profile, so gentle bends become round; sharp corners stay sharp
   curve(pr) {
     const N = pr.length, S = [], out = [], tv = []; for (let k = 0; k < N - 1; k++) { const x = pr[k + 1][0] - pr[k][0], y = pr[k + 1][1] - pr[k][1], l = Math.hypot(x, y); S.push({ x, y, l, a: Math.atan2(y, x) }); }
@@ -60,7 +60,7 @@ const G = {
       const f0 = A ? T0 : V.norm([u[0] * 2 + T0[0], u[1] * 2 + T0[1], 0]), f1 = B ? T1 : V.norm([u[0] * 2 + T1[0], u[1] * 2 + T1[1], 0]); for (let j = 1; j < n; j++) { const f = j / n, g = f * f, h = g * f, a = 2 * h - 3 * g + 1, b = h - 2 * g + f, c = 3 * g - 2 * h, d = h - g; out.push([Math.max(0, a * pr[k][0] + b * e.l * f0[0] + c * pr[k + 1][0] + d * e.l * f1[0]), a * pr[k][1] + b * e.l * f0[1] + c * pr[k + 1][1] + d * e.l * f1[1]]); tv.push((k + f) / (N - 1)); } }
     out.push(pr[N - 1]); tv.push(1); return [out, tv];
   },
-  lathe(pr, seg = 20, a0 = 0, a1 = TAU, raw = false) { if (G.q < 1) seg = Math.max(4, Math.round(Math.min(seg, 32) * G.q));
+  lathe(pr, seg = 20, a0 = 0, a1 = TAU, raw = false) { if (G.q < 1) seg = Math.max(4, Math.round(Math.min(seg, 32) * G.q)); else if (G.m < 1 && seg > 8) seg = Math.max(8, Math.round(seg * G.m));
     let tv = null; if (!raw && G.q >= 1 && seg >= 12 && pr.length > 2 && pr.length < 24) [pr, tv] = G.curve(pr);
     const p = [], n = [], i = [], t = [], L = pr.length;
     const sn = k => { if (k < 0 || k >= L - 1) return [0, 0]; const dr = pr[k + 1][0] - pr[k][0], dy = pr[k + 1][1] - pr[k][1], l = Math.hypot(dr, dy); return l < 1e-6 ? [0, 0] : [dy / l, -dr / l]; };
@@ -69,18 +69,18 @@ const G = {
     for (let k = 0; k < L - 1; k++) for (let s = 0; s < seg; s++) { const a = k * (seg + 1) + s, b = a + seg + 1; i.push(a, b, a + 1, a + 1, b, b + 1); }
     return { p, n, i, t };
   },
-  sphere(seg = 20, ring = 12) { if (G.q < 1) ring = Math.max(3, Math.round(ring * G.q)); const pr = []; for (let k = 0; k <= ring; k++) { const t = -Math.PI / 2 + Math.PI * k / ring; pr.push([Math.max(Math.cos(t), 0), Math.sin(t)]); } const g = G.lathe(pr, seg, 0, TAU, true); g.n = g.p.slice(); return g; },
+  sphere(seg = 20, ring = 12) { if (G.q < 1) ring = Math.max(3, Math.round(ring * G.q)); else if (G.m < 1 && ring > 6) ring = Math.max(5, Math.round(ring * G.m)); const pr = []; for (let k = 0; k <= ring; k++) { const t = -Math.PI / 2 + Math.PI * k / ring; pr.push([Math.max(Math.cos(t), 0), Math.sin(t)]); } const g = G.lathe(pr, seg, 0, TAU, true); g.n = g.p.slice(); return g; },
   dome(seg = 20, ring = 7) { if (G.q < 1) ring = Math.max(2, Math.round(ring * G.q)); const pr = []; for (let k = 0; k <= ring; k++) { const t = Math.PI / 2 * k / ring; pr.push([Math.max(Math.cos(t), 0), Math.sin(t)]); } const g = G.lathe(pr, seg, 0, TAU, true); g.n = g.p.slice(); return g; },
-  capsule(r, len, seg = 14, q = 6) { if (G.q < 1) q = Math.max(2, Math.round(q * G.q)); const pr = [], h = len / 2; for (let k = 0; k <= q; k++) { const t = -Math.PI / 2 + Math.PI / 2 * k / q; pr.push([r * Math.cos(t), -h + r * Math.sin(t)]); } for (let k = 0; k <= q; k++) { const t = Math.PI / 2 * k / q; pr.push([r * Math.cos(t), h + r * Math.sin(t)]); } return G.lathe(pr, seg, 0, TAU, true); },
+  capsule(r, len, seg = 14, q = 6) { if (G.q < 1) q = Math.max(2, Math.round(q * G.q)); else if (G.m < 1) q = Math.max(3, Math.round(q * G.m)); const pr = [], h = len / 2; for (let k = 0; k <= q; k++) { const t = -Math.PI / 2 + Math.PI / 2 * k / q; pr.push([r * Math.cos(t), -h + r * Math.sin(t)]); } for (let k = 0; k <= q; k++) { const t = Math.PI / 2 * k / q; pr.push([r * Math.cos(t), h + r * Math.sin(t)]); } return G.lathe(pr, seg, 0, TAU, true); },
   cyl(r0, r1, h, seg = 20) { return G.lathe([[0, -h / 2], [r0, -h / 2], [r0, -h / 2], [r1, h / 2], [r1, h / 2], [0, h / 2]], seg, 0, TAU, true); },
   // cylinder with soft edges
-  puck(r, h, e = .08, seg = 24) { e = Math.min(e, h / 2, r); const pr = [[0, -h / 2]]; for (let k = 0; k <= 4; k++) { const a = -Math.PI / 2 + Math.PI / 2 * k / 4; pr.push([r - e + e * Math.cos(a), -h / 2 + e + e * Math.sin(a)]); } for (let k = 0; k <= 4; k++) { const a = Math.PI / 2 * k / 4; pr.push([r - e + e * Math.cos(a), h / 2 - e + e * Math.sin(a)]); } pr.push([0, h / 2]); return G.lathe(pr, seg, 0, TAU, true); },
+  puck(r, h, e = .08, seg = 24) { e = Math.min(e, h / 2, r); const pr = [[0, -h / 2]], N = G.m < 1 ? 2 : 4; for (let k = 0; k <= N; k++) { const a = -Math.PI / 2 + Math.PI / 2 * k / N; pr.push([r - e + e * Math.cos(a), -h / 2 + e + e * Math.sin(a)]); } for (let k = 0; k <= N; k++) { const a = Math.PI / 2 * k / N; pr.push([r - e + e * Math.cos(a), h / 2 - e + e * Math.sin(a)]); } pr.push([0, h / 2]); return G.lathe(pr, seg, 0, TAU, true); },
   disc(seg = 28) { return G.lathe([[1, 0], [0, 0]], seg, 0, TAU, true); }, ring(a, b, seg = 40) { return G.lathe([[b, 0], [a, 0]], seg, 0, TAU, true); },
-  torus(R, r, a0 = 0, a1 = TAU, seg = 24, tube = 8) { if (G.q < 1) { seg = Math.max(5, Math.round(Math.min(seg, 32) * G.q)); tube = Math.max(3, Math.round(tube * G.q)); }
+  torus(R, r, a0 = 0, a1 = TAU, seg = 24, tube = 8) { if (G.q < 1) { seg = Math.max(5, Math.round(Math.min(seg, 32) * G.q)); tube = Math.max(3, Math.round(tube * G.q)); } else if (G.m < 1) { if (seg > 10) seg = Math.max(10, Math.round(seg * G.m)); if (tube > 5) tube = Math.max(5, Math.round(tube * G.m)); }
     const p = [], n = [], i = [], t = []; for (let s = 0; s <= seg; s++) { const q = a0 + (a1 - a0) * s / seg, c = Math.cos(q), d = Math.sin(q); for (let k = 0; k <= tube; k++) { const u = k / tube * TAU, w = R + r * Math.cos(u); p.push(w * c, w * d, r * Math.sin(u)); n.push(Math.cos(u) * c, Math.cos(u) * d, Math.sin(u)); t.push(s / seg, k / tube); } }
     for (let s = 0; s < seg; s++) for (let k = 0; k < tube; k++) { const a = s * (tube + 1) + k, b = a + tube + 1; i.push(a, b, a + 1, a + 1, b, b + 1); } return { p, n, i, t };
   },
-  rbox(w, h, d, r = .05, s = 3) { if (G.q < 1) return G.box(w, h, d);
+  rbox(w, h, d, r = .05, s = 3) { if (G.q < 1) return G.box(w, h, d); if (G.m < 1) { if (r < .021 && Math.min(w, h, d) < .14) return G.box(w, h, d); s = Math.min(s, r > .13 ? 2 : 1); }
     r = Math.min(r, w / 2, h / 2, d / 2); const p = [], n = [], i = [], t = [], In = [w / 2 - r, h / 2 - r, d / 2 - r], us = [];
     for (let k = 0; k <= s; k++) us.push([-1 + k / s, -1]); for (let k = 0; k <= s; k++) us.push([k / s, 1]); const N = us.length;
     for (let ax = 0; ax < 3; ax++) for (const sg of [-1, 1]) { const base = p.length / 3;
@@ -100,7 +100,7 @@ const G = {
     return { p, n, i, t, two: two ? 1 : 0 };
   },
   // round tube along a list of points; r = number or function(u)
-  tube(pts, r = .1, tube = 8, caps = true, closed = false) { if (G.q < 1) { tube = Math.max(3, Math.round(tube * G.q)); caps = false; }
+  tube(pts, r = .1, tube = 8, caps = true, closed = false) { if (G.q < 1) { tube = Math.max(3, Math.round(tube * G.q)); caps = false; } else if (G.m < 1) tube = Math.max(5, Math.round(tube * G.m));
     const p = [], n = [], i = [], t = [], N = pts.length; let up = [0, 1, 0];
     const dir = k => V.norm(V.sub(pts[closed ? (k + 1) % N : Math.min(N - 1, k + 1)], pts[closed ? (k - 1 + N) % N : Math.max(0, k - 1)]));
     { const d = dir(0); if (Math.abs(d[1]) > .9) up = [1, 0, 0]; }
@@ -149,7 +149,7 @@ class Build {
   grow(k) { if (this.n + k <= this.cap) return; while (this.n + k > this.cap) this.cap *= 2; const f = new Float32Array(this.cap * 8), b = new Uint8Array(this.cap * 8); f.set(this.f); b.set(this.b); this.f = f; this.b = b; }
   /* o: { top: colour at the top, ao: darker towards the bottom (0..1), e: glow 0..1, s: sway 0..1, x: 0..255 extra, uv: [su, sv, u0, v0] } */
   add(g, m, col, mat = 0, o) {
-    if (G.q < 1 && g.big) { let l = G.low.get(g); if (!l) G.low.set(g, l = g.big()); g = l; } wind(g); const P = g.p, N = g.n, t = g.t, cnt = P.length / 3; this.grow(cnt); const F = this.f, B = this.b, base = this.n;
+    if (G.q < 1 && g.big) { let l = G.low.get(g); if (!l) G.low.set(g, l = g.big()); g = l; } else if (G.m < 1 && G.sub.has(g)) g = G.sub.get(g); wind(g); const P = g.p, N = g.n, t = g.t, cnt = P.length / 3; this.grow(cnt); const F = this.f, B = this.b, base = this.n;
     mat = matN(mat); const c = typeof col === 'string' ? hx(col) : col.map(v => Math.pow(clamp(v, 0, 1), 1 / 2.2) * 255), c2 = o && o.top ? hx(o.top) : null, ao = o && o.ao || 0, em = o && o.e ? Math.round(o.e * 255) : 0, sw = o && o.s ? Math.round(o.s * 255) : 0, ex = o && o.x || 0, uv = o && o.uv;
     const k0 = m[0] * m[0] + m[1] * m[1] + m[2] * m[2], k1 = m[4] * m[4] + m[5] * m[5] + m[6] * m[6], k2 = m[8] * m[8] + m[9] * m[9] + m[10] * m[10], h = 1 / ((g.y1 - g.y0) || 1);
     for (let j = 0, q = 0, v = base; j < cnt; j++, q += 3, v++) {
@@ -425,7 +425,7 @@ const fragOf = (mats, cau, group = 6) => {
 };
 
 // what is used where: karts, people and hats (all), and what each world adds. Anything missing is added while playing (see know)
-const WMAT = { all: '1 2 3 4 5 9 13 16 21 29 34 37 40 43 46 54 55 61 62', junk: '6 7 8 15 22 25 27 28 33 36 47 63', candy: '7 12 15 19 24 30 31 56 63 28', fridge: '8 12 15 31 33 44 47 49 28', pinball: '17 18 19 33 58', disco: '17 19 28 33 57 59 60',
+const WMAT = { all: '1 2 3 4 5 9 13 16 21 29 31 34 37 40 43 46 54 55 61 62', junk: '6 7 8 15 22 25 27 28 33 36 47 63', candy: '7 12 15 19 24 30 31 56 63 28', fridge: '8 12 15 31 33 44 47 49 28', pinball: '17 18 19 33 58', disco: '17 19 28 33 57 59 60',
   toy: '15 18 28 33 44 49 60', clock: '10 23 25 26 28 33 45 60 7', lava: '7 14 15 22 27 28 31 32 63', rocket: '14 15 17 18 33 36 59', rally: '6 15 17 18 27 28 33 36 39 41 47 r0 r8', shop: '28 33 36 44 60' };
 const matsOf = {}; for (const w in WMAT) matsOf[w] = new Set((WMAT.all + ' ' + WMAT[w]).split(' '));
 

@@ -4,7 +4,7 @@
 const TS = 1.3, TOPY = .56, TH = {}, YAW = [Math.PI, Math.PI / 2, 0, -Math.PI / 2];
 const gposP = (Q, x, y) => [Q.x + (x - (Q.P.w - 1) / 2) * TS, Q.z + (y - (Q.P.h - 1) / 2) * TS];
 /* ---------- tiles that are the same everywhere ---------- */
-const TILEB = G.rbox(TS * .955, .46, TS * .955, .075, 3), TB = (A, c, m = MT.gloss, o) => A(TILEB, T(0, .33, 0), c, m, o);
+const TILEB = G.rbox(TS * .955, .46, TS * .955, .075, 3); G.sub.set(TILEB, G.rbox(TS * .955, .46, TS * .955, .075, 1)); const TB = (A, c, m = MT.gloss, o) => A(TILEB, T(0, .33, 0), c, m, o);
 const beltB = A => { A(G.rbox(TS * .97, .4, TS * .97, .05, 2), T(0, .3, 0), '#2a3046', MT.gloss); A(G.rbox(TS * .72, .06, TS * .98, .02, 2), T(0, .52, 0), '#3b4258', MT.rubber); for (const s of [-1, 1]) { A(G.rbox(.12, .5, TS * .98, .04, 2), T(s * TS * .43, .33, 0), '#ffcc1f', MT.gloss); for (let k = 0; k < 3; k++) A(SPHt, T(s * TS * .485, .4, (k - 1) * .4, 0, 0, 0, .04), DK2, MT.metal); A(G.cyl(.05, .05, TS * .74, 10), T(0, .5, s * TS * .47, 0, 0, Math.PI / 2), CH, MT.metal); } };
 const STATIC = {
   G(A) { TB(A, '#f6f7fb', MT.gloss); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) A(G.rbox(TS * .22, .02, TS * .22, .006, 1), T((i - 1.5) * TS * .222, .565, (j - 1.5) * TS * .222), '#1b2036', MT.gloss); A(G.puck(.13, .1, .03, 18), T(TS * .33, .6, -TS * .33), YE, MT.brass); A(G.cyl(.035, .035, 1.9, 10), T(TS * .33, 1.5, -TS * .33), '#eef2f8', MT.gloss); A(SPHs, T(TS * .33, 2.48, -TS * .33, 0, 0, 0, .085), YE, MT.brass); A(G.sheet((u, v) => [u * .92, (v - .5) * .56 * (1 - u * .18), Math.sin(u * 5) * .05], 8, 4, .02), T(TS * .33 + .03, 2.1, -TS * .33), '#35c25a', MT.cloth, { s: .55 }); A(G.star(5, .16, .075, .05), T(TS * .33 + .4, 2.1, -TS * .33 + .05), '#ffffff', MT.gloss); },

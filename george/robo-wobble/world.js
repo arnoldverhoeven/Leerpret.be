@@ -50,7 +50,7 @@ function planner(D) {
     // a ramp from a to b (points [x, y, z]) of width w
     ramp(a, b, w, o = {}) { const dx = b[0] - a[0], dz = b[2] - a[2], L = Math.hypot(dx, dz), ry = Math.atan2(dx, dz); return deck({ x: (a[0] + b[0]) / 2, z: (a[2] + b[2]) / 2, ry, w, d: L + (o.over ?? .5), y: (p, q) => lerp(a[1], b[1], clamp(q / L + .5, 0, 1)), ...o }); },
     stairs(a, b, w, n, o = {}) { const dx = b[0] - a[0], dz = b[2] - a[2], L = Math.hypot(dx, dz), ry = Math.atan2(dx, dz); return deck({ x: (a[0] + b[0]) / 2, z: (a[2] + b[2]) / 2, ry, w, d: L + .3, y: (p, q) => lerp(a[1], b[1], clamp(Math.ceil(clamp(q / L + .5, 0, 1) * n) / n, 0, 1)), ...o }); },
-    info(x, z, r, name, fact, up = 4) { W.infos.push({ id: D.id + ':' + W.infos.length, x, z, rad: r, name, fact, up }); }, lamp(x, y, z, r, c = [1, .78, .45], o = {}) { W.lamps.push({ p: [x, gh(x, z) + y, z], r, c, ...o }); },
+    info(x, z, r) { const n = W.infos.length, f = FACTS[D.id][n]; W.infos.push({ id: D.id + ':' + n, x, z, rad: r, name: f[0], fact: f[1] }); } /* the next fact of this world, see data.js */, lamp(x, y, z, r, c = [1, .78, .45], o = {}) { W.lamps.push({ p: [x, gh(x, z) + y, z], r, c, ...o }); },
     word(x, y, z, ry, txt, w, h, o) { W.signs.push({ M: T(x, y, z, o && o.rx || 0, ry, 0, w, h, 1), txt, o: o || {} }); },
     bounce(x, z, r, pow, o = {}) { const y = o.y ?? gh(x, z), q = { x, z, r, pow, y, t: 9, c: o.c || '#38d6ff', kind: o.kind || 'spring' }; W.bounce.push(q); this.keep(x, z, r + 1); return q; }, wind(x, z, r, h, o = {}) { W.winds.push({ x, z, r, h, y: gh(x, z), ...o }); },
     // a belt that carries you along (sp metres per second, towards ry); y = height of the top at both ends
@@ -85,8 +85,8 @@ async function buildWorld(id, prog = () => {}, quick = 0) {
   const K = planner(D); W.K = K; for (const [x, z, r] of F) K.keep(x, z, r + .8); D.pads.forEach(([x, z], i) => padPlan(K, i, x, z)); npcPlan(K, D); portalPlan(K, D); D.plan(K); nutPlan(K, D); prog(.18); await br();
   const nC = HGN / 30; for (let j = 0; j < nC; j++) { for (let i = 0; i < nC; i++) { const x = (i + .5) * 30 * HGS - HALF, z = (j + .5) * 30 * HGS - HALF; if (Math.hypot(x, z) > (D.far || 92)) continue; E.stat.push(...groundMesh(D, i, j)); } prog(.18 + .22 * (j + 1) / nC); await br(); }
   // the shapes
-  const J = W.jobs; let n = 0, t0 = performance.now(); for (const j of J) { if (j[0] === '*') W.dec.put(j[1], j[2], { ...j[3], cell: 34 }); else { const [nm, M, a] = j, x = M[12], z = M[14]; BLD[nm](W.dec.b(x, z), M, ...a); } n++; if (performance.now() - t0 > 24) { prog(.4 + .4 * n / J.length); await br(); t0 = performance.now(); } } W.jobs = null;
+  G.m = E.q === 2 ? 1 : E.q ? .7 : .55; const J = W.jobs; let n = 0, t0 = performance.now(); for (const j of J) { if (j[0] === '*') W.dec.put(j[1], j[2], { cell: 34, ...j[3] }); else { const [nm, M, a] = j, x = M[12], z = M[14]; BLD[nm](W.dec.b(x, z), M, ...a); } n++; if (performance.now() - t0 > 24) { prog(.4 + .4 * n / J.length); await br(); t0 = performance.now(); } } W.jobs = null; G.m = 1;
   const L = W.dec.done(); for (const m of L) E.stat.push(m); W.dec = null; prog(.84); await br();
-  { const c = D.sky(ENV = { ...D.env }); E.setSky(c); } E.bake(ENV, D.box || [-62, -62, 62, 62], D.y0 ?? -6, D.y1 ?? 30); prog(.9); await br(); W.ready = true; return W;
+  { const c = D.sky(ENV = { ...D.env }); E.setSky(c); } while (!E.small()) await new Promise(r => setTimeout(r, 20)); E.bake(ENV, D.box || [-62, -62, 62, 62], D.y0 ?? -6, D.y1 ?? 30); prog(.9); await br(); W.ready = true; return W;
 }
 let ENV = { sun: [.5, .8, .4], sunC: [1.2, 1.1, .9], sky: [.5, .6, .8], gnd: [.3, .3, .3], fog: 0, fogMin: 90, fill: .8 };
