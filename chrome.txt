@@ -1,0 +1,68 @@
+d3d11 ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11) parallel 1
+CON Failed to load resource: the server responded with a status of 404 (Not Found)
+TITLE after 13555 ms q 2 s 1
+  program {"n":94,"inst":0,"ssr":0,"lite":0,"at":516,"ms":0,"done":2407}
+  program {"n":1533,"inst":0,"ssr":0,"lite":0,"at":516,"ms":0,"done":2407}
+  program {"n":1400,"inst":0,"ssr":0,"lite":0,"at":516,"ms":0,"done":2407}
+  program {"n":215,"inst":0,"ssr":0,"lite":0,"at":516,"ms":0,"done":2407}
+  program {"n":544,"inst":0,"ssr":0,"lite":0,"at":517,"ms":0,"done":2407}
+  program {"n":1209,"inst":0,"ssr":0,"lite":0,"at":517,"ms":0,"done":2407}
+  program {"n":268,"inst":0,"ssr":0,"lite":0,"at":517,"ms":0,"done":2407}
+  program {"n":557,"inst":0,"ssr":0,"lite":0,"at":517,"ms":0,"done":2407}
+  program {"n":1573,"inst":0,"ssr":0,"lite":0,"at":517,"ms":0,"done":2407}
+  program {"n":29814,"inst":0,"ssr":1,"lite":0,"at":518,"ms":0}
+  program {"n":29822,"inst":0,"ssr":1,"lite":0,"at":1831,"ms":0,"done":10103}
+  slow calls []
+shot TimeoutError: page.screenshot: Timeout 30000ms exceeded.
+Call log:
+[2m  - taking page screenshot[2
+65 s: page is busy
+71 s: page is busy
+76 s: page is busy
+88 s: page is busy
+94 s: page is busy
+103 s: page is busy
+109 s: page is busy
+114 s: page is busy
+122 s: page is busy
+AFTER 9 s q 0 s 0.42 2cheese38 ready: 2space39 (busy), 2cheese38, 0* (busy), 0cheese38 (busy)
+CON Failed to load resource: the server responded with a status of 404 (Not Found)
+start: loaded in 1200 ms, longest pause 1224 ms, 66 frames, 2cheese38, q 0 s 0.42, 276k
+walk: loaded in 0 ms, longest pause 321 ms, 66 frames, 0cheese38, q 0 s 0.42, 142k
+buggy: loaded in 0 ms, longest pause 248 ms, 69 frames, 0cheese38, q 0 s 0.42, 208k
+rally: loaded in 27 ms, longest pause 356 ms, 78 frames, 0cheese38, q 0 s 0.42, 161k
+space: loaded in 23229 ms, longest pause 326 ms, 1062 frames, 0space39, q 0 s 0.42, 206k
+jelly: loaded in 21641 ms, longest pause 696 ms, 752 frames, 0*, q 0 s 0.42, 235k
+tower: loaded in 118 ms, longest pause 258 ms, 76 frames, 0*, q 0 s 0.42, 181k
+fizz: loaded in 26919 ms, longest pause 467 ms, 847 frames, 0*, q 0 s 0.42, 195k
+float: loaded in 1 ms, longest pause 199 ms, 125 frames, 0*, q 0 s 0.42, 81k
+disco: loaded in 26027 ms, longest pause 756 ms, 851 frames, 0*, q 0 s 0.42, 240k
+party: loaded in 16 ms, longest pause 455 ms, 79 frames, 0*, q 0 s 0.42, 154k
+volcano: loaded in 27306 ms, longest pause 2153 ms, 822 frames, 0*, q 0 s 0.42, 176k
+fly: loaded in 68 ms, longest pause 327 ms, 82 frames, 0*, q 0 s 0.42, 127k
+icecream: loaded in 27224 ms, longest pause 1797 ms, 795 frames, 0*, q 0 s 0.42, 229k
+sled: loaded in 55 ms, longest pause 209 ms, 105 frames, 0*, q 0 s 0.42, 148k
+dino: loaded in 28118 ms, longest pause 5123 ms, 557 frames, 0*, q 0 s 0.42, 259k
+pirate: loaded in 31275 ms, longest pause 5134 ms, 538 frames, 0*, q 0 s 0.42, 287k
+sail: loaded in 25 ms, longest pause 605 ms, 46 frames, 0*, q 0 s 0.42, 302k
+toy: loaded in 32050 ms, longest pause 573 ms, 847 frames, 0*, q 0 s 0.42, 206k
+wagons: loaded in 2 ms, longest pause 330 ms, 62 frames, 0*, q 0 s 0.42, 186k
+rainbow: loaded in 28328 ms, longest pause 513 ms, 844 frames, 0*, q 0 s 0.42, 167k
+slide: loaded in 64 ms, longest pause 243 ms, 120 frames, 0*, q 0 s 0.42, 106k
+map: loaded in 914 ms, longest pause 1443 ms, 21 frames, 0rainbow42, q 0 s 0.42, 83k
+wardrobe: loaded in 307 ms, longest pause 872 ms, 48 frames, 0rainbow42, q 0 s 0.42, 83k
+  program {"n":29814,"inst":0,"ssr":1,"lite":0,"at":518,"ms":0}
+  program {"n":29822,"inst":0,"ssr":1,"lite":0,"at":1831,"ms":0,"done":10103}
+  program {"n":52392,"inst":0,"ssr":0,"lite":1,"at":17043,"ms":0,"done":267120}
+  program {"n":29823,"inst":0,"ssr":0,"lite":1,"at":17197,"ms":162,"done":151271}
+  program {"n":29815,"inst":0,"ssr":0,"lite":1,"at":230465,"ms":0,"done":245625}
+  program {"n":31417,"inst":0,"ssr":0,"lite":1,"at":255298,"ms":126}
+  program {"n":30444,"inst":0,"ssr":0,"lite":1,"at":324137,"ms":150}
+  program {"n":30462,"inst":0,"ssr":0,"lite":1,"at":418932,"ms":105}
+  program {"n":30206,"inst":0,"ssr":0,"lite":1,"at":484402,"ms":101}
+  program {"n":30722,"inst":0,"ssr":0,"lite":1,"at":557620,"ms":60}
+  program {"n":31418,"inst":0,"ssr":0,"lite":1,"at":604365,"ms":105}
+  program {"n":31273,"inst":0,"ssr":0,"lite":1,"at":653121,"ms":133}
+  program {"n":31383,"inst":0,"ssr":0,"lite":1,"at":729494,"ms":20,"done":788036}
+  program {"n":30869,"inst":0,"ssr":0,"lite":1,"at":795637,"ms":111,"done":845800}
+  slow calls ["drawElements 121 @416038"]
