@@ -1,6 +1,6 @@
 # Wacky Isle – de app
 
-De app is dezelfde game als op https://leerpret.be/wacky. Alle spelcode staat in `../wacky/`. Wat je daar aanpast, komt in de website én in de app. Deze map pakt het spel in als app voor Android en iOS (Capacitor), net zoals `../taco-time/` dat doet voor Taco Tijd.
+Alle spelcode staat in `../wacky/`. Wat je daar aanpast, komt in de website én in de app. Deze map pakt het spel in als app voor Android en iOS (Capacitor), net zoals `../taco-time/` dat doet voor Taco Tijd.
 
 - App-id (Android en iOS): `be.agvit.wackyisle`
 - Privacyverklaring: https://leerpret.be/wacky/privacy
@@ -38,7 +38,6 @@ De workflow gebruikt dezelfde GitHub-geheimen als Taco Tijd (`TACO_TIME_SECRETS`
 - Gratis: Coconut Cove, Mushroom Hollow en Bubblegum Bay (16 dieren), dagopdrachten, stickers, schatkisten en samen spelen.
 - Eenmalige aankoop (niet-verbruikbaar, `be.agvit.wackyisle.volledig`, €2,99): de 5 grote werelden (Jungle Jamboree, Frostbite Fjord, Sizzle Safari, Dino Volcano, Rainbow Cloud Kingdom) met 25 extra dieren.
 - Er is een knop **Aankoop herstellen** en een beoordelingscode voor de reviewers (zie `PRODUCT` en de code-check in `../wacky/game.js`).
-- Op leerpret.be/wacky is alles gratis.
 
 ## Winkelteksten
 

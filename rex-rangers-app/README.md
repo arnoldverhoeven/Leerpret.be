@@ -1,6 +1,6 @@
 # Rex Rangers – de app
 
-De app is hetzelfde spel als op https://leerpret.be/george/rex-rangers. Alle spelcode staat in `../george/rex-rangers/`. Wat je daar aanpast, komt in de website én in de app. Deze map pakt het spel in als app voor Android en iOS (Capacitor), net zoals `../football-fame-app/` dat doet voor Football Fame.
+Alle spelcode staat in `../george/rex-rangers/`. Wat je daar aanpast, komt in de website én in de app. Deze map pakt het spel in als app voor Android en iOS (Capacitor), net zoals `../football-fame-app/` dat doet voor Football Fame.
 
 - App-id (Android en iOS): `be.agvit.rexrangers`
 - Privacyverklaring: https://leerpret.be/rex-rangers/privacy

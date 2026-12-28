@@ -1,6 +1,6 @@
 # Turbo Tables – de app
 
-De app is hetzelfde spel als op https://leerpret.be/george/turbo-tables. Alle spelcode staat in `../george/turbo-tables/`. Wat je daar aanpast, komt in de website én in de app. Deze map pakt het spel in als app voor Android en iOS (Capacitor), net zoals `../rex-rangers-app/` dat doet voor Rex Rangers.
+Alle spelcode staat in `../george/turbo-tables/`. Wat je daar aanpast, komt in de website én in de app. Deze map pakt het spel in als app voor Android en iOS (Capacitor), net zoals `../rex-rangers-app/` dat doet voor Rex Rangers.
 
 - App-id (Android en iOS): `be.agvit.turbotables`
 - Privacyverklaring: https://leerpret.be/turbo-tables/privacy

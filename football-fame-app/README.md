@@ -1,6 +1,6 @@
 # Football Fame – de app
 
-De app is hetzelfde spel als op https://leerpret.be/george/football-fame. Alle spelcode staat in `../george/football-fame/`. Wat je daar aanpast, komt in de website én in de app. Deze map pakt het spel in als app voor Android en iOS (Capacitor), net zoals `../turbo-tables-app/` dat doet voor Turbo Tables.
+Alle spelcode staat in `../george/football-fame/`. Wat je daar aanpast, komt in de website én in de app. Deze map pakt het spel in als app voor Android en iOS (Capacitor), net zoals `../turbo-tables-app/` dat doet voor Turbo Tables.
 
 - App-id (Android en iOS): `be.agvit.footballfame`
 - Privacyverklaring: https://leerpret.be/football-fame/privacy

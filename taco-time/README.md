@@ -1,6 +1,6 @@
 # Taco Team (eerder Taco Tijd) – de app
 
-De app is dezelfde game als op https://leerpret.be/tacos. Alle spelcode staat in `../tacos/`: pas je daar iets aan, dan komt het in de website én in de app. Deze map pakt het spel in als app voor Android en iOS (Capacitor).
+Alle spelcode staat in `../tacos/`: pas je daar iets aan, dan komt het in de website én in de app. Deze map pakt het spel in als app voor Android en iOS (Capacitor).
 
 - App-id (Android en iOS): `be.agvit.tacotime`
 - Privacyverklaring: https://leerpret.be/tacos/privacy
@@ -48,7 +48,7 @@ Maandag en dinsdag zijn gratis. Woensdag tot vrijdag ontgrendel je met één een
 - Prijs: €2,99
 - Tik op **Ontgrendel**: meteen het aankoopvenster van Apple of Google (geen extra ouderslot in het spel). Er is ook een knop **Aankoop herstellen**.
 - **Ik heb een code**: met de beoordelingscode (zie de instructies voor de beoordelaars in Play Console en App Store Connect) wordt alles ontgrendeld zonder te betalen.
-- Samen spelen blijft gratis. Op leerpret.be/tacos is alles gratis.
+- Samen spelen blijft gratis.
 - Om geld te ontvangen moeten de *Overeenkomst voor betaalde apps* (Apple) en het *betalingsprofiel* (Google) in orde zijn.
 
 ## Winkelteksten (Engels, sinds 1.0.4 heet de app Taco Team)

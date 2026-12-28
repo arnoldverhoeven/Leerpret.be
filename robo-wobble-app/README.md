@@ -1,6 +1,6 @@
 # Robo Wobble – de app
 
-De app is hetzelfde spel als op https://leerpret.be/george/robo-wobble. Alle spelcode staat in `../george/robo-wobble/`. Wat je daar aanpast, komt in de website én in de app. Deze map pakt het spel in als app voor Android en iOS (Capacitor), net zoals `../rex-rangers-app/` dat doet voor Rex Rangers.
+Alle spelcode staat in `../george/robo-wobble/`. Wat je daar aanpast, komt in de website én in de app. Deze map pakt het spel in als app voor Android en iOS (Capacitor), net zoals `../rex-rangers-app/` dat doet voor Rex Rangers.
 
 - App-id (Android en iOS): `be.agvit.robowobble`
 - Privacyverklaring: https://leerpret.be/robo-wobble/privacy

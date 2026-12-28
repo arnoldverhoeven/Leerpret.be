@@ -1,6 +1,6 @@
 # Planet Hop – de app
 
-De app is dezelfde game als op https://leerpret.be/planet-hop. Alle spelcode staat in `../planet-hop/`. Wat je daar aanpast, komt in de website én in de app. Deze map pakt het spel in als app voor Android en iOS (Capacitor), net zoals `../wacky-isle/` dat doet voor Wacky Isle.
+Alle spelcode staat in `../planet-hop/`. Wat je daar aanpast, komt in de website én in de app. Deze map pakt het spel in als app voor Android en iOS (Capacitor), net zoals `../wacky-isle/` dat doet voor Wacky Isle.
 
 - App-id (Android en iOS): `be.agvit.planethop`
 - Privacyverklaring: https://leerpret.be/planet-hop/privacy
@@ -18,7 +18,6 @@ GitHub bouwt de app in de cloud (`.github/workflows/planet-hop.yml`).
 - Gratis: Cheese Moon, Jelly Planet en Fizz Planet (9 opdrachten), vliegen, ruimteschapen, kleerkast, piloten en samen spelen.
 - Eenmalige aankoop (niet-verbruikbaar, `be.agvit.planethop.galaxy`, €2,99): Disco, Volcano, Ice Cream, Dino, Pirate Cove, Toy en Rainbow Planet (27 opdrachten).
 - Knop **Restore purchase** en een beoordelingscode voor de reviewers: **58204617** (knop 🔑 Code in het ontgrendelscherm).
-- Op leerpret.be/planet-hop is alles gratis.
 
 ## Winkelteksten
 

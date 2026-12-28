@@ -1,6 +1,6 @@
 # Compass Kids – de app
 
-De app is hetzelfde spel als op https://leerpret.be/george/compass-kids. Alle spelcode staat in `../george/compass-kids/`. Wat je daar aanpast, komt in de website én in de app. Deze map pakt het spel in als app voor Android en iOS (Capacitor), net zoals `../sub-squad-app/` dat doet voor Sub Squad.
+Alle spelcode staat in `../george/compass-kids/`. Wat je daar aanpast, komt in de website én in de app. Deze map pakt het spel in als app voor Android en iOS (Capacitor), net zoals `../sub-squad-app/` dat doet voor Sub Squad.
 
 - App-id (Android en iOS): `be.agvit.compasskids`
 - Privacyverklaring: https://leerpret.be/compass-kids/privacy

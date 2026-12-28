@@ -1,6 +1,6 @@
 # Sub Squad – de app
 
-De app is hetzelfde spel als op https://leerpret.be/sub-squad. Alle spelcode staat in `../sub-squad/`. Wat je daar aanpast, komt in de website én in de app. Deze map pakt het spel in als app voor Android en iOS (Capacitor), net zoals `../planet-hop-app/` dat doet voor Planet Hop.
+Alle spelcode staat in `../sub-squad/`. Wat je daar aanpast, komt in de website én in de app. Deze map pakt het spel in als app voor Android en iOS (Capacitor), net zoals `../planet-hop-app/` dat doet voor Planet Hop.
 
 - App-id (Android en iOS): `be.agvit.subsquad`
 - Privacyverklaring: https://leerpret.be/sub-squad/privacy
@@ -19,7 +19,6 @@ GitHub bouwt de app in de cloud (`.github/workflows/sub-squad.yml`).
 - Gratis: Sunny Shallows, Kelp Forest en Coral Castle (9 opdrachten), zwemmen, de duikboot, schatkisten, ringen, schildpadjes, kleerkast en samen spelen.
 - Eenmalige aankoop (niet-verbruikbaar, `be.agvit.subsquad.ocean`, €2,99): Jelly Lagoon, Volcano Vents, Frosty Fjord, Treasure Trench, Shipwreck Bay, Lost City en Rainbow Reef (27 opdrachten).
 - Knop **Restore purchase** en een beoordelingscode voor de reviewers: **58204617** (knop 🔑 Code in het ontgrendelscherm).
-- Op leerpret.be/sub-squad is alles gratis.
 
 ## Winkelteksten
 
