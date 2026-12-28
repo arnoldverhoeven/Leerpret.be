@@ -39,7 +39,7 @@
       bommie(K, 40, -32, 2.6, { tints: TV, rock: [.6, .5, 1.1] }); bommie(K, -36, 36, 2.5, { tints: TV, rock: [.6, .5, 1.1] }); bommie(K, -44, -22, 2, { tints: TV, rock: [.6, .5, 1.1] }); bommie(K, 46, 26, 1.9, { tints: TV, rock: [.6, .5, 1.1] }); archAt(K, -30, -26, .8, 6.4, 4.6, 1.8, '#6a54a8', 3); archAt(K, 4, 42, 0, 7, 5, 1.9, '#6a54a8', 5); archAt(K, 44, -4, 1.4, 6, 4.4, 1.7, '#6a54a8', 1);
       for (const [sp, x, y, z, n, r, s] of [['anthias', 0, -25, -17, 18, 10, .42], ['chromis', 34, -24, 28, 16, 6, .45], ['neon' in FSP ? 'neon' : 'chromis', -28, -27, 8, 18, 5, .4]]) school((f, q, o) => K.copy(f, q[0], q[2], q[3], q[4], { kind: 5, lod: 20, sy: q[5] }, q[1]), sp, x, y, z, n, r, s, K.R);
       for (const [x, y, z] of [[-10, -25, 20], [34, -22, -14], [-34, -24, -8], [8, -20, 34]]) K.fish('jelly', x, y, z); K.fish('mane', -22, -19, 26); K.fish('mane', 32, -17, 34); K.fish('cuttle', 14, null, -4); K.fish('cuttle', -16, null, 24); for (const [x, z] of [[-8.6, 3], [9.4, 7], [-20, 16], [20, -20]]) K.fish('slug', x, null, z);
-      K.photo(-8.6, -4.6, 3, { at: [DF[0], Y + 3.6, DF[1]], eye: [-6.4, Y + 4.4, 1], fov: 1, me: [-1.4, -12.6, Y + .44] }); K.photo(14.6, -.6, 3, { at: [22, -24.6, 9], eye: [9.6, -27.2, -4], fov: 1, me: [16.4, 2.6] }); K.photo(GG[0] + 7.6, GG[1] - 1, 3, { at: [GG[0], K.y(GG[0], GG[1]) + 1, GG[1]] });
+      K.photo(-8.6, -4.6, 3, { at: [DF[0], Y + 3.6, DF[1]], eye: [-6.4, Y + 4.4, 1], fov: 1, me: [-1.4, -12.6, Y + .44] }); K.photo(14.6, -.6, 3, { at: [22, -24.6, 9], eye: [9.6, -27.2, -4], fov: 1, me: [13.4, .4, -28.6] }); K.photo(GG[0] + 7.6, GG[1] - 1, 3, { at: [GG[0], K.y(GG[0], GG[1]) + 1, GG[1]] });
     },
     tick(dt, t, P) { airTouch(P, dt); },
     draw(t, dt, P) {
