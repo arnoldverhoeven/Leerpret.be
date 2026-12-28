@@ -37,7 +37,7 @@ const paintOf = id => { const p = id && SHOP.paint.find(x => x.id === id); retur
 // o: { paint, look: who sits in it, hat, spin, open: is the claw open (0..1), lamp, wave }
 function drawSub(M, o = {}) {
   const g = { ol: .03, one: ++DGR }; E.draw(subHull(paintOf(o.paint)), M, g); for (const [x, y, z, s, d] of [[0, 0, -2.12, 1.15, 1], [1.28, -.02, -1.12, .5, 1], [-1.28, -.02, -1.12, .5, -1]]) E.draw(subProp, X(M, T(x, y, z, 0, 0, (o.spin || 0) * d, s)), { ol: .012 });
-  if (o.look) { drawKid(o.look, { M: X(M, T(0, .06, .3, 0, 0, 0, .9)), t: time, anim: o.anim || 'stuur', hat: o.hat || 'captain', talk: o.talk, mask: 0, mood: o.mood }); E.draw(subWheel, X(M, T(0, .86, .86, .5, 0, Math.sin(time * .9) * .2 - (o.turn || 0) * .8)), { ol: .01 }); } E.draw(subDome, M, { alpha: .3, noSh: true, z: -1 });
+  if (o.look) { drawKid(o.look, { M: X(M, T(0, .34, .24, 0, 0, 0, .9)), t: time, anim: o.anim || 'stuur', hat: o.hat || 'captain', talk: o.talk, mask: 0, mood: o.mood }); E.draw(subWheel, X(M, T(0, 1.02, .84, .5, 0, Math.sin(time * .9) * .2 - (o.turn || 0) * .8)), { ol: .01 }); } E.draw(subDome, M, { alpha: .3, noSh: true, z: -1 });
   const op = o.open ?? 0, C = X(M, T(0, -.86, 1.02, .22 + (o.reach || 0) * .3, 0, 0)); E.draw(clawArm, C, { ol: .012 }); for (const q of [0, 1, 2]) E.draw(clawF, X(C, X(T(0, 0, .98, 0, 0, q * TAU / 3), T(0, 0, 0, 0, .1 + op * .7, 0))), { ol: .01 });
 }
 const subMat = () => T(SUB.p[0], SUB.p[1], SUB.p[2], SUB.pit, SUB.yaw, SUB.roll);
