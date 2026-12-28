@@ -6,6 +6,7 @@ const KEY = 'compasskids-v1';
 const S = Object.assign({ stars: 0, sheep: [], visited: {}, quest: {}, secrets: [], unlocked: false, hat: null, paint: null, owned: [], best: {}, diver: 'george', shirt: null, divers: ['george'], days: [], chests: [], photos: [],
   roam: {}, score: {}, play: {}, sound: true, music: true, world: 'belgium', intro: false, souv: [], wow: [], geo: [], mail: 0, seen: [] }, SAVED); // new since 1.2: the second line
 const isId = id => WORLDS.some(w => w.id === id); if (!isId(S.world)) S.world = 'belgium'; if (typeof S.visited !== 'object' || !S.visited) S.visited = {}; S.visited.belgium = 1; for (const k of ['score', 'play', 'roam', 'best', 'quest']) if (typeof S[k] !== 'object' || !S[k] || Array.isArray(S[k])) S[k] = {}; for (const k of ['sheep', 'secrets', 'owned', 'divers', 'days', 'chests', 'photos', 'souv', 'wow', 'geo', 'seen']) if (!Array.isArray(S[k])) S[k] = [];
+for (const id of S.chests) if (isId(id) && !S.souv.includes(id)) S.souv.push(id); // a chest that was opened in the old version gives its souvenir too
 const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }; if (!S.days.includes(dayKey())) S.days.push(dayKey());
 let saveT = 0; const save = () => { saveT = .4; }, reallySave = () => { saveT = 0; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 addEventListener('lp-save', () => reallySave()); addEventListener('pagehide', () => reallySave()); // another language was chosen: save, the page starts again
