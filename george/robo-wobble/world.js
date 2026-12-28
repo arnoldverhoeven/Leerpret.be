@@ -1,138 +1,92 @@
 'use strict';
-/* The 10 robot worlds: colours, props, friends and roaming gimmicks. */
-const PR = {};
-function buildProps() {
-  // ---- junkyard ----
-  PR.tire = mk(b => { b.add(tor(.9, .38, 36, 16), ph(0, 0, 0, Math.PI / 2), '#26282f', 6); b.add(cylG(.55, .55, .2), ph(0, 0, 0), '#9aa3ad', 5); });
-  PR.tires = mk(b => { for (let k = 0; k < 3; k++) { b.add(tor(.9, .38, 36, 16), ph(Math.sin(k) * .15, .38 + k * .72, 0, 0, k, 0), '#26282f', 6); } });
-  PR.washer = mk(b => { b.add(BOX(2.2, 2.4, 2, .25), ph(0, 1.2, 0), '#f2f4f7', 5); b.add(tor(.62, .12, 32, 10), ph(0, 1.25, 1.02), '#9aa3ad', 5); b.add(SPH, ph(0, 1.25, .98, 0, 0, 0, .55, .55, .12), '#8fd3f4', 5); b.add(BOX(2.3, .35, 2.1, .1), ph(0, 2.5, 0), RED, 6); b.add(SPHs, ph(-.6, 2.1, 1.02, 0, 0, 0, .1), '#ffcc1f', 5); b.add(BOX(.6, 1, .05, .1), ph(.3, .55, 1.02), '#3a2418', 6); });
-  PR.screwTree = mk(b => { b.add(CY, ph(0, 1.8, 0, 0, 0, 0, .22, 3.6, .22), '#b8c0c8', 5); for (let k = 0; k < 9; k++) b.add(tor(.24, .05, 20, 6), ph(0, .3 + k * .38, 0, Math.PI / 2 + .25), '#9aa3ad', 5); b.add(cylG(.6, .6, .3, 6), ph(0, 3.7, 0), '#8a939d', 5);
-    for (const [x, y, z, s] of [[0, 4.4, 0, 1.2], [.9, 4.1, .3, .8], [-.8, 4.2, -.2, .85], [.2, 4.0, -.9, .75], [-.3, 4.1, .9, .8]]) b.add(SPH, ph(x, y, z, 0, 0, 0, s), '#4cb54a', 3); });
-  PR.drum = mk(b => { b.add(CY, ph(0, .7, 0, 0, 0, 0, .55, 1.4, .55), '#2f6fe0', 5); for (const y of [.3, 1.1]) b.add(tor(.56, .04), ph(0, y, 0, Math.PI / 2), '#1d3f8a', 5); });
-  PR.crane = mk(b => { b.add(BOX(.5, 7, .5, .05), ph(0, 3.5, 0), '#ff8a1f', 6); b.add(BOX(6, .45, .45, .05), ph(2.5, 7, 0), '#ff8a1f', 6); for (let k = 0; k < 7; k++) b.add(BOX(.08, .5, .6, .02), ph(0, .5 + k, 0, 0, 0, .6), '#c25f00', 6); });
-  PR.magnet = mk(b => { b.add(CY, ph(0, 1.4, 0, 0, 0, 0, .03, 2.8, .03), '#2a2f40', 5); b.add(lathe([[0, 0], [.9, 0], [.9, .35], [0, .35]]), ph(0, -.2, 0), RED, 5); b.add(BOX(.25, .5, .25, .04), ph(-.6, -.4, 0), CHROME, 5); b.add(BOX(.25, .5, .25, .04), ph(.6, -.4, 0), CHROME, 5); });
-  PR.gear = mk(b => { b.add(cylG(1, 1, .3), ph(0, 0, 0, Math.PI / 2), '#ffcc1f', 5); for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; b.add(BOX(.3, .3, .3, .05), ph(Math.cos(a) * 1.1, Math.sin(a) * 1.1, 0, 0, 0, a), '#ffcc1f', 5); } b.add(cylG(.3, .3, .34), ph(0, 0, 0, Math.PI / 2), '#8a6d00', 5); });
-  PR.nut = mk(b => { b.add(cylG(.35, .35, .16, 6), ph(0, 0, 0, Math.PI / 2), '#ffd34d', 5); b.add(cylG(.16, .16, .18), ph(0, 0, 0, Math.PI / 2), '#7a5d00', 5); });
-  PR.spring = mk(b => { b.add(cylG(.9, .9, .2), ph(0, .1, 0), '#3fa34d', 5); for (let k = 0; k < 4; k++) b.add(tor(.55, .07, 24, 8), ph(0, .3 + k * .14, 0, Math.PI / 2), CHROME, 5); b.add(cylG(.8, .8, .16), ph(0, .9, 0), '#ffcc1f', 5); });
-  // ---- candy ----
-  PR.lolly = mk(b => { b.add(CY, ph(0, 1.6, 0, 0, 0, 0, .09, 3.2, .09), '#fffdf5', 6); b.add(cylG(1, 1, .3, 36), ph(0, 3.6, 0, Math.PI / 2), '#ff5fa2', 5); for (let k = 0; k < 3; k++) b.add(tor(.3 + k * .22, .06, 30, 8), ph(0, 3.6, .16), k % 2 ? '#fff' : '#ffd34d', 5); });
-  PR.cupcake = mk(b => { b.add(cylG(.9, 1.15, 1.2, 20), ph(0, .6, 0), '#7fd3f7', 6); b.add(lathe([[0, 0], [1.25, 0], [1.1, .5], [.7, .95], [.25, 1.3], [0, 1.4]]), ph(0, 1.2, 0), '#ffb3d1', 5); b.add(SPH, ph(0, 2.75, 0, 0, 0, 0, .3), RED, 5); b.add(BOX(.5, .7, .1, .1), ph(0, .45, 1.07), '#3a2418', 6); for (let k = 0; k < 7; k++) b.add(BOX(.08, .08, .2, .04), ph(Math.sin(k * 2.4) * .8, 1.9 + (k % 3) * .2, Math.cos(k * 2.4) * .8, 0, k, .5), ['#ffcc1f', '#3fa34d', '#2f9be0'][k % 3], 6); });
-  PR.gumball = mk(b => { b.add(SPH, ph(0, 2.4, 0, 0, 0, 0, 1.1), '#d8f3ff', 5); for (let k = 0; k < 14; k++) b.add(SPHs, ph(Math.sin(k * 2.3) * .55, 2.1 + (k % 4) * .2, Math.cos(k * 1.7) * .55, 0, 0, 0, .22), ['#e5392f', '#ffcc1f', '#3fa34d', '#2f9be0', '#e85a9b'][k % 5], 5); b.add(cylG(.7, .9, 1.4, 24), ph(0, .7, 0), RED, 5); b.add(BOX(.4, .4, .2, .05), ph(0, .9, .85), CHROME, 5); });
-  PR.cane = mk(b => { for (let k = 0; k < 10; k++) b.add(CY, ph(0, .15 + k * .3, 0, 0, 0, 0, .14, .3, .14), k % 2 ? '#fff' : RED, 5); b.add(tor(.35, .14, 24, 10, 0, Math.PI), ph(.35, 3.1, 0), RED, 5); });
-  PR.donut = mk(b => { b.add(tor(.9, .45, 32, 14), ph(0, .5, 0, Math.PI / 2), '#d89a52', 6); b.add(tor(.9, .4, 32, 14, 0, TAU), ph(0, .62, 0, Math.PI / 2, 0, 0, 1, 1, .7), '#ff8fc8', 5); });
-  // ---- fridge ----
-  PR.iceBlock = mk(b => b.add(BOX(1.6, 1.6, 1.6, .2), ph(0, .8, 0), '#bfeaff', 5));
-  PR.milk = mk(b => { b.add(BOX(1.2, 2.2, 1.2, .08), ph(0, 1.1, 0), '#ffffff', 6); b.add(BOX(1.24, .9, 1.24, .05), ph(0, 1.1, 0), '#2f80e0', 6); b.add(BOX(.9, .5, 1.2, .05), ph(0, 2.4, 0, 0, 0, .78), '#ffffff', 6); });
-  PR.snowbot = mk(b => { b.add(SPH, ph(0, .9, 0, 0, 0, 0, .9), '#fff', 6); b.add(SPH, ph(0, 2.1, 0, 0, 0, 0, .6), '#fff', 6); b.add(CONE, ph(0, 2.1, .7, Math.PI / 2, 0, 0, .1, .4, .1), '#ff8a1f', 6); for (const s of [-1, 1]) b.add(SPHs, ph(s * .2, 2.3, .52, 0, 0, 0, .07), '#151826', 5); b.add(CY, ph(0, 2.75, 0, 0, 0, 0, .4, .5, .4), '#2a2f40', 6); });
-  PR.peas = mk(b => { b.add(BOX(1.4, 1.8, .5, .3), ph(0, .9, 0), '#3fa34d', 6); for (let k = 0; k < 3; k++) b.add(SPHs, ph(-.3 + k * .3, 1, .28, 0, 0, 0, .14), '#9be05a', 6); });
-  // ---- pinball ----
-  PR.bumper = mk(b => { b.add(cylG(1.1, 1.1, .5), ph(0, .25, 0), '#1b1f3a', 5); b.add(cylG(.9, .9, .9), ph(0, .9, 0), '#ff3fb4', 5); b.add(tor(1, .14), ph(0, .55, 0, Math.PI / 2), '#ffe14d', 4); b.add(cylG(.95, .95, .12), ph(0, 1.4, 0), '#fffdf5', 4); });
-  PR.flipper = mk(b => { b.add(lathe([[0, 0], [.6, 0], [.6, .4], [0, .4]]), ph(0, 0, 0), '#ffe14d', 4); b.add(BOX(4, .4, .7, .3), ph(1.9, .2, 0), '#ff3fb4', 5); });
-  PR.ball = mk(b => b.add(SPH, ph(0, 1.6, 0, 0, 0, 0, 1.6), '#e8eef5', 5));
-  PR.neon = mk(b => b.add(tor(2, .12, 48, 10), ph(0, 0, 0), '#39e6ff', 4));
-  PR.light = mk(b => b.add(SPHs, ph(0, 0, 0), '#ffe14d', 4));
-  // ---- disco ----
-  PR.discoBall = mk(b => { b.add(CY, ph(0, 5.5, 0, 0, 0, 0, .03, 3, .03), '#2a2f40', 5); b.add(SPH, ph(0, 3.6, 0, 0, 0, 0, 1.1), '#d8dde6', 5); for (let k = 0; k < 40; k++) { const a = k * 2.4, y = Math.sin(k * 1.7) * .9; b.add(BOX(.25, .25, .05, .02), ph(Math.cos(a) * Math.sqrt(1.2 - y * y) * 1.0, 3.6 + y, Math.sin(a) * Math.sqrt(1.2 - y * y) * 1.0, 0, -a + Math.PI / 2, 0), '#ffffff', 5); } });
-  PR.speaker = mk(b => { b.add(BOX(1.6, 2.6, 1.3, .1), ph(0, 1.3, 0), '#2a2f40', 6); for (const [y, r] of [[1.9, .45], [.8, .6]]) { b.add(cylG(r, r, .1), ph(0, y, .66, Math.PI / 2), '#7a4fd0', 5); b.add(cylG(r * .4, r * .4, .14), ph(0, y, .68, Math.PI / 2), '#151826', 5); } });
-  PR.tile = mk(b => b.add(BOX(1.9, .12, 1.9, .05), ph(0, .06, 0), '#ffffff', 4));
-  // ---- toy shop ----
-  PR.block = mk(b => b.add(BOX(1, 1, 1, .1), ph(0, .5, 0), '#ffffff', 6));
-  PR.teddy = mk(b => { const c = '#b77a45'; b.add(SPH, ph(0, .9, 0, 0, 0, 0, .8, .9, .7), c, 3); b.add(SPH, ph(0, 2.1, 0, 0, 0, 0, .6), c, 3); for (const s of [-1, 1]) { b.add(SPHm, ph(s * .45, 2.6, 0, 0, 0, 0, .22), c, 3); b.add(SPHm, ph(s * .7, 1.1, .2, 0, 0, 0, .25, .45, .25), c, 3); b.add(SPHm, ph(s * .4, .25, .4, 0, 0, 0, .3, .25, .35), c, 3); b.add(SPHs, ph(s * .2, 2.25, .52, 0, 0, 0, .07), '#151826', 5); } b.add(SPHm, ph(0, 1.95, .5, 0, 0, 0, .22, .16, .15), '#e8c79a', 6); b.add(SPHs, ph(0, 2.02, .62, 0, 0, 0, .07), '#151826', 5); b.add(BOX(.5, .2, .1, .05), ph(0, 1.55, .5), RED, 6); });
-  PR.train = mk(b => { b.add(BOX(1.6, 1.1, 1.1, .15), ph(0, .9, 0), RED, 6); b.add(BOX(.9, 1, 1.15, .1), ph(-.5, 1.8, 0), '#2f6fe0', 6); b.add(CY, ph(.5, 1.7, 0, 0, 0, 0, .2, .8, .2), '#2a2f40', 6); for (const x of [-.5, .5]) for (const z of [-.6, .6]) b.add(cylG(.32, .32, .12), ph(x, .32, z, Math.PI / 2), '#ffcc1f', 6); });
-  PR.top = mk(b => { b.add(lathe([[0, 0], [.2, .1], [1, .8], [.9, 1.1], [.2, 1.3], [.08, 1.8], [0, 1.8]], 32), ph(0, 0, 0), '#7a4fd0', 5); b.add(tor(.95, .08, 32, 8), ph(0, .9, 0, Math.PI / 2), '#ffcc1f', 5); });
-  // ---- clock ----
-  PR.clockTower = mk(b => { b.add(BOX(2.4, 7, 2.4, .15), ph(0, 3.5, 0), '#8a5a3c', 6); b.add(CONE, ph(0, 8, 0, 0, Math.PI / 4, 0, 2, 2, 2), '#3a4f8a', 6); b.add(cylG(1, 1, .2), ph(0, 5.6, 1.22, Math.PI / 2), '#fffdf5', 5); b.add(BOX(.08, .7, .05, .02), ph(0, 5.85, 1.34), '#151826', 6); b.add(BOX(.5, .08, .05, .02), ph(.2, 5.6, 1.34), '#151826', 6); });
-  PR.hourglass = mk(b => { b.add(cylG(.9, .9, .2), ph(0, .1, 0), '#8a5a3c', 6); b.add(cylG(.9, .9, .2), ph(0, 3, 0), '#8a5a3c', 6); b.add(lathe([[0, .2], [.75, .3], [.1, 1.55], [.75, 2.8], [0, 2.9]]), ph(0, 0, 0), '#cfefff', 4); b.add(CONE, ph(0, .55, 0, 0, 0, 0, .6, .6, .6), '#f2c36b', 6); });
-  // ---- lava lamp lagoon ----
-  PR.lamp = mk(b => { b.add(cylG(.9, .5, 1, 24), ph(0, .5, 0), '#c8d2dc', 5); b.add(lathe([[0, 1], [.5, 1], [.85, 2.6], [.45, 4], [0, 4]]), ph(0, 0, 0), '#ff7ab8', 4); b.add(cylG(.45, .2, .7, 24), ph(0, 4.35, 0), '#c8d2dc', 5); });
-  PR.blob = mk(b => b.add(SPH, ph(0, 0, 0, 0, 0, 0, .5, .6, .5), '#ffd34d', 4));
-  PR.palm = mk(b => { for (let k = 0; k < 7; k++) b.add(cylG(.28, .25, .6), ph(Math.sin(k * .3) * .3, .3 + k * .55, 0, 0, 0, -.05), '#8a5a3c', 6); for (let k = 0; k < 6; k++) b.add(SPH, ph(Math.cos(k) * 1.1, 4, Math.sin(k) * 1.1, 0, -k, .5, 1.3, .14, .45), '#26c281', 5); });
-  // ---- rocket garage ----
-  PR.rocket = mk(b => { b.add(CY, ph(0, 2.2, 0, 0, 0, 0, .8, 3, .8), '#fffdf5', 5); b.add(CONE, ph(0, 4.3, 0, 0, 0, 0, .8, 1.3, .8), RED, 5); for (let k = 0; k < 3; k++) { const a = k * TAU / 3; b.add(BOX(.1, 1.2, .9, .05), ph(Math.sin(a) * .8, 1, Math.cos(a) * .8, 0, a, 0), RED, 6); } b.add(cylG(.32, .32, .1), ph(0, 2.8, .78, Math.PI / 2), '#8fd3f4', 5); b.add(cylG(.6, .45, .5), ph(0, .45, 0), '#555d70', 5); });
-  PR.dish = mk(b => { b.add(CY, ph(0, 1, 0, 0, 0, 0, .15, 2, .15), '#9aa3ad', 5); b.add(lathe([[0, 0], [1.2, .5], [1.25, .55], [0, .08]]), ph(0, 2, 0, .6), '#e8eef5', 5); b.add(SPHs, ph(0, 2.5, .3, 0, 0, 0, .15), RED, 5); });
-  PR.tank = mk(b => { b.add(CY, ph(0, 1.2, 0, 0, 0, 0, .7, 2.4, .7), '#ffcc1f', 5); b.add(SPH, ph(0, 2.4, 0, 0, 0, 0, .7), '#ffcc1f', 5); b.add(BOX(.8, .3, .05, .02), ph(0, 1.4, .71), '#2a2f40', 6); });
-  // ---- rally ----
-  PR.cone = mk(b => { b.add(BOX(.9, .1, .9, .04), ph(0, .05, 0), '#ff7a1a', 6); b.add(CONE, ph(0, .6, 0, 0, 0, 0, .35, 1.1, .35), '#ff7a1a', 6); b.add(tor(.2, .05, 20, 6), ph(0, .7, 0, Math.PI / 2), '#fff', 6); });
-  PR.arch = mk(b => { for (const s of [-1, 1]) b.add(BOX(.6, 4, .6, .1), ph(s * 3.4, 2, 0), '#151826', 6); for (let k = 0; k < 14; k++) b.add(BOX(.5, .5, .5, .02), ph(-3.25 + k * .5, 4.2 + (k % 2) * 0, 0), k % 2 ? '#fff' : '#151826', 6); for (let k = 0; k < 14; k++) b.add(BOX(.5, .5, .5, .02), ph(-3.25 + k * .5, 3.7, 0), k % 2 ? '#151826' : '#fff', 6); });
-  PR.flag = mk(b => { b.add(CY, ph(0, 1.2, 0, 0, 0, 0, .05, 2.4, .05), '#2a2f40', 5); b.add(BOX(.8, .5, .04, .02), ph(.42, 2.15, 0), '#3fa34d', 6); });
-  // ---- shared ----
-  PR.pad = mk(b => { b.add(cylG(1.5, 1.6, .25, 6), ph(0, .12, 0), '#2a2f40', 5); b.add(cylG(1.25, 1.25, .28, 6), ph(0, .14, 0), '#39e6ff', 4); });
-  PR.portal = mk(b => { b.add(cylG(2.2, 2.3, .3, 40), ph(0, .15, 0), '#2a2f40', 5); b.add(tor(2, .25, 48, 12), ph(0, .35, 0, Math.PI / 2), '#7a4fd0', 5); for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; b.add(SPHs, ph(Math.cos(a) * 2.05, .62, Math.sin(a) * 2.05, 0, 0, 0, .14), '#ffd34d', 4); } });
-  PR.portalGlow = mk(b => b.add(cylG(1.9, 1.9, .05, 40), ph(0, 0, 0), '#b78cff', 4));
-  PR.bigNut = mk(b => { b.add(cylG(.45, .45, .22, 6), ph(0, 0, 0, Math.PI / 2), '#ffd34d', 5); b.add(cylG(.2, .2, .24), ph(0, 0, 0, Math.PI / 2), '#a07800', 5); });
-  PR.toastBig = mk(b => { b.add(BOX(.75, .9, .18, .15), ph(0, 0, 0), '#cf8a3e', 6); b.add(BOX(.64, .76, .19, .12), ph(0, 0, 0), '#f4d6a0', 6); });
-  PR.puff = mk(b => b.add(SPHm, ph(0, 0, 0), '#ffffff', 6));
-  PR.confetti = mk(b => b.add(BOX(.18, .18, .03, .01), ph(0, 0, 0), '#ffffff', 4));
+/* Robo Wobble: the ground, the walls and the floors of the world you are in. One world at a time: it is put together when you step through the portal.
+   x = to the right (east), z = towards you (south), 1 unit is about 1 metre. */
+const HALF = 84, HGS = .8, HGN = 210, HW = HGN + 1, HG = new Float32Array(HW * HW), WORLDS = [], WDEF = {}, BLD = {};
+const sstep = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
+const hash2 = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+const vnoise = (x, z) => { const i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j, u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz); return lerp(lerp(hash2(i, j), hash2(i + 1, j), u), lerp(hash2(i, j + 1), hash2(i + 1, j + 1), u), v); };
+const C3 = h => { const v = hx(h); return [v[0], v[1], v[2]]; }, mix3c = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+
+/* ---------- heights ---------- */
+function gh(x, z) { const fx = clamp((x + HALF) / HGS, 0, HGN - .001), fz = clamp((z + HALF) / HGS, 0, HGN - .001), i = Math.floor(fx), j = Math.floor(fz), u = fx - i, w = fz - j, k = j * HW + i; return u + w < 1 ? HG[k] + (HG[k + 1] - HG[k]) * u + (HG[k + HW] - HG[k]) * w : HG[k + HW + 1] + (HG[k + HW] - HG[k + HW + 1]) * (1 - u) + (HG[k + 1] - HG[k + HW + 1]) * (1 - w); }
+const gn = (x, z, e = 1) => V.norm([gh(x - e, z) - gh(x + e, z), 2 * e, gh(x, z - e) - gh(x, z + e)]), flatAt = (x, z, k = .8) => gn(x, z, 1.5)[1] > k, atG = (x, z, off = 0) => [x, gh(x, z) + off, z];
+/* ---------- the world itself: everything that belongs to the place where you are ---------- */
+let W = null; // { id, def, act, pads, bounce, belts, infos, nuts, gear, npc, start, portal, mov, lamps, signs, use, winds, hot }
+const DCELL = new Map(), WSOL = new Map(), dkey = (x, z) => Math.floor(x / 24) * 1000 + Math.floor(z / 24), wkey = (x, z) => Math.floor((x + HALF) / 12) * 200 + Math.floor((z + HALF) / 12);
+/* ---------- decks: floors, steps and roofs you can stand on. { x, z, ry, w, d, y: height or a function of the local place, r: round } ---------- */
+function deck(o) { o.c = Math.cos(o.ry || 0); o.s = Math.sin(o.ry || 0); const R = o.r || Math.hypot(o.w, o.d) / 2, seen = new Set(); for (let x = o.x - R - 1; x < o.x + R + 25; x += 12) for (let z = o.z - R - 1; z < o.z + R + 25; z += 12) { const k = dkey(Math.min(x, o.x + R + 1), Math.min(z, o.z + R + 1)); if (!seen.has(k)) { seen.add(k); if (!DCELL.has(k)) DCELL.set(k, []); DCELL.get(k).push(o); } } return o; }
+const inDeck = (o, x, z, m = 0) => { const dx = x - o.x, dz = z - o.z; if (o.r) return dx * dx + dz * dz <= (o.r + m) * (o.r + m); const a = dx * o.c - dz * o.s, b = dx * o.s + dz * o.c; return Math.abs(a) <= o.w / 2 + m && Math.abs(b) <= o.d / 2 + m; };
+// the floor under your feet, and what it is: a deck if you are on it (not when you walk underneath), something that moves, or the ground
+let FLR = null;
+function floorAt(x, z, y = 1e9) { let h = gh(x, z); FLR = null; const L = DCELL.get(dkey(x, z)); if (L) for (const o of L) { if (o.off || !inDeck(o, x, z)) continue; let t = o.y; if (typeof t === 'function') { const dx = x - o.x, dz = z - o.z; t = t(dx * o.c - dz * o.s, dx * o.s + dz * o.c); } if (t > h && t < y + 1.1) { h = t; FLR = o; } } if (W) for (const o of W.mov) { if (o.off || !inDeck(o, x, z)) continue; if (o.y > h && o.y < y + 1.1) { h = o.y; FLR = o; } } return h; }
+/* ---------- things you bump into: round { x, z, r } or square { x, z, ry, w, d }, h = height of the top, y0 = of the underside ---------- */
+function solidAdd(s) { const R = s.r || Math.hypot(s.w, s.d) / 2; if (!s.r) { s.c = Math.cos(s.ry || 0); s.s = Math.sin(s.ry || 0); } for (let i = Math.floor((s.x - R + HALF) / 12); i <= Math.floor((s.x + R + HALF) / 12); i++) for (let j = Math.floor((s.z - R + HALF) / 12); j <= Math.floor((s.z + R + HALF) / 12); j++) { const k = i * 200 + j; if (!WSOL.has(k)) WSOL.set(k, []); WSOL.get(k).push(s); } return s; }
+// pushes a round thing (p.x, p.z, radius) out of everything solid; y: height of the feet. Gives what you hit: { s, nx, nz }
+function pushOutOf(p, rad, y, tall = 1.7) {
+  let hit = null; const i0 = Math.floor((p.x + HALF) / 12), j0 = Math.floor((p.z + HALF) / 12);
+  for (let i = i0 - 1; i <= i0 + 1; i++) for (let j = j0 - 1; j <= j0 + 1; j++) { const L = WSOL.get(i * 200 + j); if (!L) continue;
+    for (const s of L) { if (s.off || y > s.h - .32 || s.y0 !== undefined && y + tall < s.y0) continue; const dx = p.x - s.x, dz = p.z - s.z;
+      if (s.r) { const q = s.r + rad, l2 = dx * dx + dz * dz; if (l2 >= q * q || l2 < 1e-8) continue; const l = Math.sqrt(l2); p.x = s.x + dx / l * q; p.z = s.z + dz / l * q; hit = { s, nx: dx / l, nz: dz / l }; continue; }
+      const a = dx * s.c - dz * s.s, b = dx * s.s + dz * s.c, ex = s.w / 2 + rad - Math.abs(a), ez = s.d / 2 + rad - Math.abs(b); if (ex <= 0 || ez <= 0) continue;
+      let na = 0, nb = 0; if (ex < ez) na = Math.sign(a) || 1; else nb = Math.sign(b) || 1; const m = Math.min(ex, ez), nx = na * s.c + nb * s.s, nz = -na * s.s + nb * s.c; p.x += nx * m; p.z += nz * m; hit = { s, nx, nz }; } }
+  return hit;
 }
 
-/* friendly world robots */
-function npcMesh(kind, c) {
-  return mk(b => {
-    if (kind === 'rusty') { b.add(BOX(1.1, 1.1, 1, .2), ph(0, 1, 0), c, 6); b.add(SPHm, ph(0, 2, 0, 0, 0, 0, .6), c, 6); b.add(cylG(.6, .6, .3, 24), ph(0, .3, 0), '#26282f', 6); }
-    else if (kind === 'blender') { b.add(cylG(.6, .7, .8), ph(0, .4, 0), c, 5); b.add(lathe([[0, .8], [.55, .8], [.7, 2.2], [0, 2.2]]), ph(0, 0, 0), '#cfefff', 4); b.add(cylG(.72, .72, .2), ph(0, 2.3, 0), c, 5); }
-    else if (kind === 'fridgebot') { b.add(BOX(1.3, 2.4, 1, .25), ph(0, 1.3, 0), '#f2f4f7', 5); b.add(BOX(1.32, .06, 1.02, .02), ph(0, 1.7, 0), '#9aa3ad', 5); b.add(BOX(.08, .5, .1, .03), ph(.5, 2.2, .52), c, 6); }
-    else { b.add(SPH, ph(0, 1.1, 0, 0, 0, 0, .9), c, 5); b.add(cylG(.5, .7, .4), ph(0, .2, 0), '#2a2f40', 5); }
-    for (const s of [-1, 1]) { b.add(SPHm, ph(s * .25, kind === 'fridgebot' ? 2.1 : kind === 'blender' ? 1.4 : 1.3, kind === 'fridgebot' ? .52 : kind === 'blender' ? .6 : .7, 0, 0, 0, .18, .2, .1), '#fff', 5); b.add(SPHs, ph(s * .25, kind === 'fridgebot' ? 2.1 : kind === 'blender' ? 1.4 : 1.3, kind === 'fridgebot' ? .6 : kind === 'blender' ? .68 : .78, 0, 0, 0, .09), '#151826', 5); }
-    b.add(CY, ph(0, kind === 'fridgebot' ? 2.75 : 2.6, 0, 0, 0, 0, .03, .6, .03), DARK, 5); b.add(SPHs, ph(0, kind === 'fridgebot' ? 3.05 : 2.9, 0, 0, 0, 0, .13), '#ffd34d', 4);
-  });
+/* ---------- plans: what stands where. Every world tells it with these words ---------- */
+function planner(D) {
+  const R = rng(D.seed || D.id.length * 977 + D.id.charCodeAt(1) * 13), Q = W.jobs = [], K = {
+    D, R, y: gh,
+    // a shape from BLD on the ground (or at height y)
+    put(nm, x, z, ry = 0, s = 1, ...a) { return this.putY(nm, x, z, gh(x, z), ry, s, ...a); },
+    putY(nm, x, z, y, ry = 0, s = 1, ...a) { if (typeof s !== 'number') { a = [s, ...a]; s = 1; } const M = T(x, y, z, 0, ry, 0, s); Q.push([nm, M, a]); return M; },
+    // copies of one mesh: [x, y, z, yaw, scale]
+    copy(m, x, z, ry = 0, s = 1, o = {}, y) { Q.push(['*', m, [x, y ?? gh(x, z) + (o.dy || 0), z, ry, s, o.sy ?? s, R() * 7, o.kind || 0, ...(o.tint || [1, 1, 1])], o]); },
+    solid(x, z, r, h = 9, y0) { const s = solidAdd({ x, z, r, h: gh(x, z) + h, ...(y0 !== undefined ? { y0: gh(x, z) + y0 } : {}) }); this.keep(x, z, r + 1.2); return s; },
+    box(x, z, ry, w, d, h = 9, y0) { const s = solidAdd({ x, z, ry, w, d, h: gh(x, z) + h, ...(y0 !== undefined ? { y0: gh(x, z) + y0 } : {}) }); this.keep(x, z, Math.hypot(w, d) / 2 + .5); return s; },
+    // a solid thing with a top you can stand on
+    block(x, z, ry, w, d, h, o = {}) { const y = o.y ?? gh(x, z); solidAdd({ x, z, ry, w, d, h: y + h, ...(o.y0 !== undefined ? { y0: y + o.y0 } : {}) }); deck({ x, z, ry, w, d, y: y + h }); if (!o.free) this.keep(x, z, Math.hypot(w, d) / 2 + .5); }, drum(x, z, r, h, o = {}) { const y = o.y ?? gh(x, z); solidAdd({ x, z, r, h: y + h, ...(o.y0 !== undefined ? { y0: y + o.y0 } : {}) }); deck({ x, z, r, y: y + h }); if (!o.free) this.keep(x, z, r + .8); },
+    keep(x, z, q) { W.used.push([x, z, q]); },
+    deck(x, z, ry, w, d, y, o = {}) { const g = o.abs ? 0 : gh(x, z); return deck({ x, z, ry, w, d, y: typeof y === 'function' ? (a, b) => g + y(a, b) : g + y, ...o }); },
+    // a ramp from a to b (points [x, y, z]) of width w
+    ramp(a, b, w, o = {}) { const dx = b[0] - a[0], dz = b[2] - a[2], L = Math.hypot(dx, dz), ry = Math.atan2(dx, dz); return deck({ x: (a[0] + b[0]) / 2, z: (a[2] + b[2]) / 2, ry, w, d: L + (o.over ?? .5), y: (p, q) => lerp(a[1], b[1], clamp(q / L + .5, 0, 1)), ...o }); },
+    stairs(a, b, w, n, o = {}) { const dx = b[0] - a[0], dz = b[2] - a[2], L = Math.hypot(dx, dz), ry = Math.atan2(dx, dz); return deck({ x: (a[0] + b[0]) / 2, z: (a[2] + b[2]) / 2, ry, w, d: L + .3, y: (p, q) => lerp(a[1], b[1], clamp(Math.ceil(clamp(q / L + .5, 0, 1) * n) / n, 0, 1)), ...o }); },
+    info(x, z, r, name, fact, up = 4) { W.infos.push({ id: D.id + ':' + W.infos.length, x, z, rad: r, name, fact, up }); }, lamp(x, y, z, r, c = [1, .78, .45], o = {}) { W.lamps.push({ p: [x, gh(x, z) + y, z], r, c, ...o }); },
+    word(x, y, z, ry, txt, w, h, o) { W.signs.push({ M: T(x, y, z, o && o.rx || 0, ry, 0, w, h, 1), txt, o: o || {} }); },
+    bounce(x, z, r, pow, o = {}) { const y = o.y ?? gh(x, z), q = { x, z, r, pow, y, t: 9, c: o.c || '#38d6ff', kind: o.kind || 'spring' }; W.bounce.push(q); this.keep(x, z, r + 1); return q; }, wind(x, z, r, h, o = {}) { W.winds.push({ x, z, r, h, y: gh(x, z), ...o }); },
+    // a belt that carries you along (sp metres per second, towards ry); y = height of the top at both ends
+    belt(x, z, ry, w, d, y0, y1 = y0, sp = 4, o = {}) { const q = deck({ x, z, ry, w, d, y: (a, b) => lerp(y0, y1, clamp(b / d + .5, 0, 1)), vx: Math.sin(ry) * sp, vz: Math.cos(ry) * sp, ...o }); W.belts.push({ x, z, ry, w, d, y0, y1, sp, ...o }); return q; },
+    // something that moves: { x, z, w, d | r, y, tick(o, dt, t), draw(o) }
+    mov(o) { o.c = Math.cos(o.ry || 0); o.s = Math.sin(o.ry || 0); W.mov.push(o); return o; }, act(o) { W.act.push(o); return o; }, use(o) { W.use.push(o); return o; },
+    // places without anything else, for things that lie around
+    sp(n, r0, r1, gap = 4, o = {}) { const out = []; let t = 0; while (out.length < n && t++ < 3000) { const a = R() * TAU, d = Math.sqrt(R() * (r1 * r1 - r0 * r0) + r0 * r0), x = (o.x || 0) + Math.cos(a) * d, z = (o.z || 0) + Math.sin(a) * d, f = t > 2000 ? .6 : 1; if (o.ok && !o.ok(x, z) || !flatAt(x, z, o.flat ?? .86) || W.used.some(u => Math.hypot(u[0] - x, u[1] - z) < u[2] + gap * .5 * f)) continue; out.push([x, z]); W.used.push([x, z, gap * .5]); } return out; },
+    scatter(m, n, r0, r1, gap, s0 = .8, s1 = 1.3, o = {}) { for (const [x, z] of this.sp(n, r0, r1, gap, o)) { const s = lerp(s0, s1, R()), q = Array.isArray(m) ? m[Math.floor(R() * m.length)] : m; this.copy(q, x, z, R() * TAU, s, { lod: 30, ...o, dy: -.05 * s }); if (o.r) solidAdd({ x, z, r: o.r * s, h: gh(x, z) + (o.h || 6) * s }); if (o.dk) deck({ x, z, r: o.r * s, y: gh(x, z) + o.h * s }); } }
+  }; return K;
 }
-
-const WORLDS = [
-  { id: 'junk', name: 'Junkyard Jungle', emo: '🔩', free: true, ground: '#8fd15f', gAux: 1, floor: ['#d9c9a3', '#cbb98f'], wall: '#7b8794', path: '#a2794a',
-    env: { sun: V.norm([.5, .85, .4]), sunC: [1.55, 1.48, 1.35], sky: [.55, .68, .9], gnd: [.36, .34, .28], fog: [.82, .9, .98], fogD: .010, top: [.3, .58, .95] },
-    props: [['screwTree', 7, 1], ['washer', 3, 1], ['tires', 4, .9], ['drum', 5, 1], ['crane', 1, 1], ['gear', 3, 1.2], ['spring', 2, 1]],
-    npc: { name: 'Rusty', kind: 'rusty', c: '#c26a35', lines: ['I am Rusty! I am not old, I am VINTAGE.', 'Why did the robot go to the doctor? It had a virus! 🤒', 'Squeak squeak… does anyone have some oil?', 'Code Bolt over the scrap – one tile at a time!'] } },
-  { id: 'candy', name: 'Candy Factory', emo: '🍬', free: true, ground: '#ffb8d9', gAux: 6, floor: ['#fff0f6', '#ffe0ee'], wall: '#ff5fa2', path: '#ffb3d1',
-    env: { sun: V.norm([-.4, .85, .45]), sunC: [1.6, 1.45, 1.45], sky: [.8, .62, .85], gnd: [.45, .3, .38], fog: [1, .86, .93], fogD: .010, top: [.98, .6, .82] },
-    props: [['lolly', 8, 1], ['cupcake', 3, 1.1], ['gumball', 3, 1], ['cane', 5, .9], ['donut', 4, 1], ['spring', 2, 1]],
-    npc: { name: 'Whizzy', kind: 'blender', c: '#ff5fa2', lines: ['I am Whizzy the blender! Bzzzzzzzt! 🍓', 'What is a robot\'s favourite snack? Micro-chips!', '🔁 Repeat makes your code short and sweet!', 'Careful – the belts push you around!'] } },
-  { id: 'fridge', name: 'Frozen Fridge', emo: '🧊', free: true, ground: '#9fdcf2', gAux: 6, floor: ['#f4fbff', '#e2f3fc'], wall: '#7fb6d9', path: '#bfeaff', ice: true,
-    env: { sun: V.norm([.3, .8, .5]), sunC: [1.4, 1.48, 1.58], sky: [.7, .82, .98], gnd: [.5, .55, .62], fog: [.86, .94, 1], fogD: .012, top: [.55, .78, 1] },
-    props: [['iceBlock', 7, 1], ['milk', 3, 1.2], ['snowbot', 3, 1], ['peas', 4, 1], ['spring', 2, 1]],
-    npc: { name: 'Frosty', kind: 'fridgebot', c: '#2f80e0', lines: ['Brrr! Close the door, it is cold in here! 🥶', 'Why is the fridge so smart? It is always COOL!', 'On ice you slide until something stops you!', 'Want a frozen pea? They make great snowballs.'] } },
-  { id: 'pinball', name: 'Pinball Palace', emo: '🎰', ground: '#3a1f80', gAux: 6, floor: ['#3b1f6e', '#4a2b86'], wall: '#ff3fb4', path: '#5a35a0', bumpers: true,
-    env: { sun: V.norm([.3, .9, .3]), sunC: [.95, .75, 1.25], sky: [.4, .25, .65], gnd: [.2, .1, .3], fog: [.2, .08, .32], fogD: .014, top: [.06, .02, .18] },
-    props: [['bumper', 8, 1.3], ['neon', 4, 1], ['ball', 2, 1], ['flipper', 2, 1], ['spring', 3, 1]],
-    npc: { name: 'Ping', kind: 'ball', c: '#ff3fb4', lines: ['TILT! Just kidding. I am Ping! 🎰', 'Bumpers bounce you two squares. BOING!', 'High score! …oh wait, that is my phone number.', 'Bounce on the big bumpers – wheee!'] } },
-  { id: 'disco', name: 'Robot Disco', emo: '🪩', ground: '#2f1f60', gAux: 6, floor: ['#2d2350', '#3a2d66'], wall: '#7a4fd0', path: '#3a2d66', disco: true,
-    env: { sun: V.norm([.2, .9, .4]), sunC: [1.1, .9, 1.3], sky: [.5, .35, .7], gnd: [.2, .12, .3], fog: [.18, .1, .3], fogD: .014, top: [.08, .04, .2] },
-    props: [['discoBall', 1, 1], ['speaker', 6, 1], ['neon', 4, .8], ['spring', 2, 1]],
-    npc: { name: 'DJ Bleep', kind: 'ball', c: '#7a4fd0', lines: ['Wicka-wicka-BLEEP! 🎧', 'Disco pads beam you to the other pad!', 'Do the robot! …oh, you already ARE a robot.', 'Dance on the floor tiles – they light up!'] } },
-  { id: 'toy', name: 'Toy Shop Tower', emo: '🧸', ground: '#ffd36b', gAux: 6, floor: ['#fff6dc', '#ffecc0'], wall: '#2f80e0', path: '#f2c36b',
-    env: { sun: V.norm([.45, .85, .35]), sunC: [1.6, 1.5, 1.35], sky: [.7, .7, .85], gnd: [.45, .4, .3], fog: [1, .95, .86], fogD: .010, top: [.5, .72, 1] },
-    props: [['teddy', 3, 1.1], ['block', 10, 1], ['top', 3, 1], ['train', 1, 1], ['spring', 2, 1]],
-    npc: { name: 'Teddy', kind: 'rusty', c: '#b77a45', lines: ['I am Teddy. I give the BEST robot hugs. 🧸', 'Grab the 🔑 key, then open the door.', 'Why was the toy robot tired? It had a short circuit!', 'Choo choo! The toy train never stops.'] } },
-  { id: 'clock', name: 'Clock Tower', emo: '🕰️', ground: '#f0b96a', gAux: 6, floor: ['#efe2c6', '#e2d2b0'], wall: '#8a5a3c', path: '#b39a6a',
-    env: { sun: V.norm([.5, .75, .4]), sunC: [1.6, 1.42, 1.2], sky: [.7, .65, .7], gnd: [.42, .35, .25], fog: [.98, .9, .78], fogD: .010, top: [.6, .65, .9] },
-    props: [['clockTower', 1, 1], ['gear', 8, 1.3], ['hourglass', 3, 1], ['spring', 2, 1]],
-    npc: { name: 'Tick', kind: 'ball', c: '#c9a227', lines: ['Tick… tock… tick… tock… I am Tick! ⏰', 'Gates open and close every step. ⏳ waits!', 'What time is it? Time to code!', 'Count the ticks. Then go!'] } },
-  { id: 'lava', name: 'Lava-Lamp Lagoon', emo: '🌋', ground: '#5a2a6e', gAux: 6, floor: ['#5a2f6e', '#6b3a80'], wall: '#ff7a1a', path: '#6b3a80', blobs: true,
-    env: { sun: V.norm([.3, .8, .5]), sunC: [1.5, 1.1, 1.2], sky: [.6, .35, .55], gnd: [.3, .15, .25], fog: [.42, .18, .38], fogD: .012, top: [.25, .08, .3] },
-    props: [['lamp', 7, 1.2], ['palm', 4, 1], ['spring', 2, 1]],
-    npc: { name: 'Blobby', kind: 'blender', c: '#ffd34d', lines: ['Bloop! Bloop! I am Blobby! 🫧', 'Blobs go up and down. Step on when they are UP!', 'Never stand still on a sinking blob!', 'Lava lamps are just very slow disco balls.'] } },
-  { id: 'rocket', name: 'Rocket Garage', emo: '🚀', ground: '#6f8fc0', gAux: 1, floor: ['#d7dde4', '#c8d0d9'], wall: '#2f80e0', path: '#7b8794',
-    env: { sun: V.norm([.4, .85, .4]), sunC: [1.5, 1.5, 1.45], sky: [.55, .65, .85], gnd: [.35, .36, .38], fog: [.8, .86, .95], fogD: .010, top: [.25, .45, .9] },
-    props: [['rocket', 4, 1], ['dish', 3, 1], ['tank', 4, 1], ['spring', 2, 1]],
-    npc: { name: 'Captain Cog', kind: 'rusty', c: '#2f80e0', lines: ['3… 2… 1… I am Captain Cog! 🚀', 'The 🧲 magnet pulls keys and nuts – even across gaps!', 'Why do robots love space? No rust in a vacuum!', 'Ready for lift-off?'] } },
-  { id: 'rally', name: 'Robo Rally', emo: '🏆', ground: '#62c24f', gAux: 1, floor: ['#e2e2e2', '#d0d0d0'], wall: '#151826', path: '#555d70',
-    env: { sun: V.norm([.5, .85, .35]), sunC: [1.6, 1.5, 1.35], sky: [.55, .68, .9], gnd: [.35, .34, .28], fog: [.82, .9, .98], fogD: .010, top: [.3, .58, .95] },
-    props: [['cone', 10, 1], ['tires', 4, .9], ['arch', 1, 1], ['flag', 4, 1], ['spring', 2, 1]],
-    npc: { name: 'Turbo', kind: 'ball', c: '#e5392f', lines: ['Vroom vroom! I am Turbo, the fastest Wobble-bot! 🏎️', 'Everything you learned – one last race!', 'I am fast, but YOU are smart.', 'The trophy is waiting, Bolt!'] } }
-];
-const WR = 30; // world radius
-// fixed puzzle pad spots and the portal in the middle
-const PADS = [[0, -11], [10, -5], [10, 8], [-9, 9], [-11, -5]];
-function layoutWorld(W) {
-  let seed = W.id.split('').reduce((a, c) => a + c.charCodeAt(0) * 7, 13); const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const items = [], free0 = (x, z, r) => Math.hypot(x, z) < WR - 2 && Math.hypot(x, z) > 4.5 && PADS.every(p => Math.hypot(x - p[0], z - p[1]) > 7.2 + r) && items.every(i => Math.hypot(x - i.x, z - i.z) > i.r + r + .8);
-  const deco = decoLayout(W, rnd, items, free0), free = (x, z, r) => free0(x, z, r) && deco.hills.every(h => Math.hypot(x - h.x, z - h.z) > h.R + r + .6);
-  const allProps = W.props.concat(DECO[W.id].extra), TN = DECO[W.id].tints || {};
-  for (const [kind, n, s] of allProps) for (let k = 0; k < n; k++) { const r = (PROP_R[kind] || { crane: 2.5, clockTower: 2, washer: 1.6, cupcake: 1.4, discoBall: 1, arch: 1, gumball: 1.3, bumper: 1.5 * s, ball: 1.7, speaker: 1.1, teddy: 1.2, train: 1.2, rocket: 1.2, lamp: 1.1, milk: 1, iceBlock: 1.2, tank: .9, palm: .6, spring: 1 }[kind] || .9) * s;
-      for (let t = 0; t < 80; t++) { const a = rnd() * TAU, d = (kind === 'discoBall' ? 0 : 7) + rnd() * (WR - 9), x = Math.cos(a) * d, z = Math.sin(a) * d; if (kind !== 'discoBall' && !free(x, z, r)) continue; items.push({ kind, x, z, r, s, yaw: rnd() * TAU, solid: !['neon', 'spring', 'tile'].includes(kind), tn: TN[kind] ? tint(TN[kind][items.length % TN[kind].length]) : null }); break; } }
-  // little props on top of the hills
-  const TOPK = DECO[W.id].top; deco.hills.forEach((h, k) => { const l = h.lv[h.lv.length - 1], kind = TOPK[k % TOPK.length]; if (l.r < 1.6) return; const a = rnd() * TAU, o = Math.min(l.r - 1.1, 1.2); items.push({ kind, x: h.x + Math.cos(a) * o, z: h.z + Math.sin(a) * o, y: l.h, r: (PROP_R[kind] || .8) * .8, s: .8, yaw: rnd() * TAU, solid: true, tn: TN[kind] ? tint(TN[kind][k % TN[kind].length]) : null }); });
-  const nuts = []; deco.hills.forEach(h => { const l = h.lv[h.lv.length - 1]; nuts.push([h.x, h.z, l.h + .9]); });
-  for (let k = nuts.length; k < 18; k++) for (let t = 0; t < 60; t++) { const a = rnd() * TAU, d = 5 + rnd() * (WR - 7), x = Math.cos(a) * d, z = Math.sin(a) * d; if (!free(x, z, .4)) continue; if (nuts.some(n => Math.hypot(n[0] - x, n[1] - z) < 2.5)) continue; nuts.push([x, z, rnd() < .25 ? 2.2 : .9]); break; }
-  let npc = null; for (let t = 0; t < 120; t++) { const x = (rnd() - .5) * 12, z = -4 - rnd() * 5; if (free(x, z, 1.2) && Math.abs(x) > 2.2) { npc = [x, z]; break; } }
-  return { items, nuts, npc: npc || [5, 5], ...deco };
+/* ---------- a strip that lies on the ground: roads, rivers of oil, rails. pts [[x, z], ...] ---------- */
+const spline = (P, n = 8, closed = false) => { const o = [], N = P.length, g = k => closed ? P[(k + N) % N] : P[clamp(k, 0, N - 1)]; for (let i = 0; i < (closed ? N : N - 1); i++) { const [a, b, c, d] = [g(i - 1), g(i), g(i + 1), g(i + 2)]; for (let k = 0; k < n; k++) { const t = k / n, t2 = t * t, t3 = t2 * t; o.push(b.map((_, j) => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t2 + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t3))); } } if (!closed) o.push(P[N - 1].slice()); return o; };
+const lineD = (P, x, z) => { let best = 1e9, bi = 0; for (let i = 0; i < P.length - 1; i++) { const [ax, az] = P[i], [bx, bz] = P[i + 1], vx = bx - ax, vz = bz - az, t = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1), 0, 1), d = Math.hypot(x - ax - vx * t, z - az - vz * t); if (d < best) { best = d; bi = i + t; } } return [best, bi]; };
+// o: { lift, x (extra), closed, y: fixed height or function(x, z), m2: colour of the edge, uk: metres per v }
+function strip(b, pts, w, col, mat, o = {}) { const n = o.seg || 4, c = C3(col), N = pts.length; let L = 0, prev = null; for (let i = 0; i < N; i++) { const a = pts[o.closed ? (i - 1 + N) % N : Math.max(0, i - 1)], d = pts[o.closed ? (i + 1) % N : Math.min(N - 1, i + 1)], dx = d[0] - a[0], dz = d[1] - a[1], l = Math.hypot(dx, dz) || 1, rx = dz / l, rz = -dx / l; if (i) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); const hw = typeof w === 'function' ? w(i / (N - 1)) : w, row = []; for (let k = 0; k <= n; k++) { const u = k / n * 2 - 1, x = pts[i][0] + rx * u * hw, z = pts[i][1] + rz * u * hw, y = o.y === undefined ? gh(x, z) + (o.lift ?? .05) : typeof o.y === 'function' ? o.y(x, z) : o.y, nn = o.y === undefined ? gn(x, z, .8) : [0, 1, 0]; row.push(b.vert(x, y, z, ...nn, c[0], c[1], c[2], 255, mat, 0, o.s || 0, o.x || 0, k / n, L)); } if (prev) for (let k = 0; k < n; k++) b.I.push(prev[k], row[k + 1], row[k], prev[k], prev[k + 1], row[k + 1]); prev = row; } return b; }
+/* ---------- the ground in squares. D.ground(x, z, y, ny, m) gives { m: material, c: [r, g, b], x, u, v } ---------- */
+function groundMesh(D, ci, cj, n = 30) {
+  const B = new Map(), i0 = ci * n, j0 = cj * n, st = E.q === 0 ? 2 : 1, hA = (i, j) => HG[clamp(j, 0, HGN) * HW + clamp(i, 0, HGN)], N_ = (i, j) => V.norm([hA(i - 1, j) - hA(i + 1, j), 2 * HGS, hA(i, j - 1) - hA(i, j + 1)]);
+  const vert = (i, j, m) => { let q = B.get(m); if (!q) B.set(m, q = { b: new Build(), v: new Map() }); const k = j * 4096 + i; let v = q.v.get(k); if (v !== undefined) return [q.b, v]; const x = i * HGS - HALF, z = j * HGS - HALF, y = hA(i, j), nn = N_(i, j), g = D.ground(x, z, y, nn[1], m), cv = (hA(i - 3, j) + hA(i + 3, j) + hA(i, j - 3) + hA(i, j + 3)) / 4 - y, ao = 255 * clamp(1 - Math.max(0, cv) * .34, .5, 1), c = g.c; v = q.b.vert(x, y, z, ...nn, clamp(c[0], 0, 255), clamp(c[1], 0, 255), clamp(c[2], 0, 255), ao, m, 0, 0, g.x || 0, g.u ?? x, g.v ?? z); q.v.set(k, v); return [q.b, v]; };
+  for (let j = j0; j < Math.min(HGN, j0 + n); j += st) for (let i = i0; i < Math.min(HGN, i0 + n); i += st) { const x = (i + st / 2) * HGS - HALF, z = (j + st / 2) * HGS - HALF; if (D.hole && D.hole(x, z)) continue; const y = gh(x, z), nn = gn(x, z, .8), m = D.ground(x, z, y, nn[1]).m, a = vert(i, j, m), c = vert(i, j + st, m), d = vert(i + st, j, m), f = vert(i + st, j + st, m); a[0].I.push(a[1], c[1], d[1], d[1], c[1], f[1]); }
+  const out = []; for (const { b } of B.values()) { if (!b.I.length) continue; const m = E.mesh(b); m.key = 'ground'; if (E.q < 2) m.thin = E.thin(m, b, .9); out.push(m); } return out;
 }
+/* ---------- loading: a few steps at a time, so the swirl of the portal keeps turning ---------- */
+const FLAT0 = 6.4;
+async function buildWorld(id, prog = () => {}, quick = 0) {
+  const D = WDEF[id], br = quick ? async () => {} : () => new Promise(r => setTimeout(r, 0)); for (const m of E.stat) E.free(m); E.stat = []; E.unbake(); DCELL.clear(); WSOL.clear(); PT.clear(); E.plan(id); E.lights.length = 0;
+  W = { id, def: D, i: WORLDS.findIndex(w => w.id === id), act: [], pads: [], bounce: [], belts: [], infos: [], nuts: [], gear: null, npc: null, mov: [], lamps: [], signs: [], use: [], winds: [], used: [], jobs: [], dec: new Decor(26), t: 0 };
+  // heights: first the shape of the land, then everything that must stand flat
+  const F = D.pads.map(([x, z], i) => { const P = parseLevel(LEVELS[id][i]); return [x, z, Math.hypot(P.w, P.h) * TS * .5 + 1.1]; }).concat([[...D.npc, 3], [...D.portal, 5.5]], D.flat || []).map(f => [...f, f[3] ?? D.H(f[0], f[1])]);
+  for (let j = 0, k = 0; j < HW; j++) { const z = j * HGS - HALF; for (let i = 0; i < HW; i++, k++) { const x = i * HGS - HALF; let h = D.H(x, z); for (const [fx, fz, fr, fh, sw] of F) { const d = Math.hypot(x - fx, z - fz), q = sw || 5; if (d < fr + q) h = lerp(h, fh, sstep(fr + q, fr, d)); } HG[k] = h; } if (j % 40 === 39) { prog(.1 * j / HW); await br(); } }
+  const K = planner(D); W.K = K; for (const [x, z, r] of F) K.keep(x, z, r + .8); D.pads.forEach(([x, z], i) => padPlan(K, i, x, z)); npcPlan(K, D); portalPlan(K, D); D.plan(K); nutPlan(K, D); prog(.18); await br();
+  const nC = HGN / 30; for (let j = 0; j < nC; j++) { for (let i = 0; i < nC; i++) { const x = (i + .5) * 30 * HGS - HALF, z = (j + .5) * 30 * HGS - HALF; if (Math.hypot(x, z) > (D.far || 92)) continue; E.stat.push(...groundMesh(D, i, j)); } prog(.18 + .22 * (j + 1) / nC); await br(); }
+  // the shapes
+  const J = W.jobs; let n = 0, t0 = performance.now(); for (const j of J) { if (j[0] === '*') W.dec.put(j[1], j[2], { ...j[3], cell: 34 }); else { const [nm, M, a] = j, x = M[12], z = M[14]; BLD[nm](W.dec.b(x, z), M, ...a); } n++; if (performance.now() - t0 > 24) { prog(.4 + .4 * n / J.length); await br(); t0 = performance.now(); } } W.jobs = null;
+  const L = W.dec.done(); for (const m of L) E.stat.push(m); W.dec = null; prog(.84); await br();
+  { const c = D.sky(ENV = { ...D.env }); E.setSky(c); } E.bake(ENV, D.box || [-62, -62, 62, 62], D.y0 ?? -6, D.y1 ?? 30); prog(.9); await br(); W.ready = true; return W;
+}
+let ENV = { sun: [.5, .8, .4], sunC: [1.2, 1.1, .9], sky: [.5, .6, .8], gnd: [.3, .3, .3], fog: 0, fogMin: 90, fill: .8 };
