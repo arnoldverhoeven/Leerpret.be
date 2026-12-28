@@ -81,7 +81,7 @@ function groundMesh(D, ci, cj, n = 30) {
 /* ---------- loading: a few steps at a time, so the clouds keep moving ---------- */
 const FLAT0 = 6.4;
 async function buildWorld(id, prog = () => {}, quick = 0) {
-  const D = WDEF[id], br = quick ? async () => {} : () => new Promise(r => setTimeout(r, 0)); for (const m of E.stat) E.free(m); E.stat = []; E.unbake(); GLOBE = null; DCELL.clear(); WSOL.clear(); PT.clear(); E.plan(id); E.lights.length = 0;
+  const D = WDEF[id], br = quick ? async () => {} : () => new Promise(r => setTimeout(r, 0)); for (const m of E.stat) E.free(m); E.stat = []; E.unbake(); GLOBE = null; EVE = null; DCELL.clear(); WSOL.clear(); PT.clear(); E.plan(id); E.lights.length = 0;
   W = { id, def: D, i: WORLDS.findIndex(w => w.id === id), act: [], bounce: [], belts: [], infos: [], stars: [], stamp: null, chest: null, flags: [], little: [], npc: null, mov: [], lamps: [], signs: [], use: [], winds: [], used: [], jobs: [], dec: new Decor(26), t: 0 };
   // heights: first the shape of the land, then everything that must stand flat
   const F = [[...D.npc, 3], [...D.land, 6.4], ...(D.flat || [])].map(f => [...f, f[3] ?? D.H(f[0], f[1])]);
