@@ -106,14 +106,15 @@ async function shown() { camera(.016); makeLow(1); drawAll(.001); await E.drawn(
 // to the road (you come out of the gate of the place where you were) or to a place
 let going = 0;
 async function reis(id) {
-  if (BUSY || going) return; const w = plaatsVan(id); if (!w) return; going = 1; const from = W && W.id; SND.engine(0); landB.hidden = true; WAGEN.aan = 0; SND.arrive(); await gateIn(w.em, TRX(w.name), TRX(pick(TIPS))); try { await goTo(id); } catch (e) { console.error(e); } MODE = 'roam'; if (id === 'road') opWeg(from); else aankomst(); going = 0; $('#kijk').hidden = true; mcK = ''; missionCard(); await shown(); gateOut(); if (id === 'road') { banner('🛣️ ' + TRX('Taco Road'), ''); if (!S.road1) { S.road1 = 1; save(); setTimeout(() => { if (onRoad()) hint('Drive through a gate to visit a place · 🔥 turbo · 🗺️ map', 6); }, 1500); setTimeout(() => { if (onRoad()) say('Look! A runaway pepper! Let\'s catch them all!', 'me', 4); }, 9000); } } else banner(`${w.em} ${w.name}`, !S.visited[id] && paidOK(w) ? 'New place!' : '');
+  if (BUSY || going) return; const w = plaatsVan(id); if (!w) return; going = 1; const from = W && W.id; SND.engine(0); landB.hidden = true; WAGEN.aan = 0; SND.arrive(); await gateIn(w.em, TRX(w.name), TRX(pick(TIPS))); try { await goTo(id); } catch (e) { console.error(e); } MODE = 'roam'; if (id === 'road') opWeg(from); else aankomst(); going = 0; peekT = 30; $('#kijk').hidden = true; mcK = ''; missionCard(); await shown(); gateOut(); if (id === 'road') { banner('🛣️ ' + TRX('Taco Road'), ''); if (!S.road1) { S.road1 = 1; save(); setTimeout(() => { if (onRoad()) hint('Drive through a gate to visit a place · 🔥 turbo · 🗺️ map', 6); }, 1500); setTimeout(() => { if (onRoad()) say('Look! A runaway pepper! Let\'s catch them all!', 'me', 4); }, 9000); } } else banner(`${w.em} ${w.name}`, !S.visited[id] && paidOK(w) ? 'New place!' : '');
 }
 // you are in a place: what happens then
 function arrived() {
   const P = W, w = wOf(P.id); if (!w) return; const paid = paidOK(w), first = !S.visited[w.id]; questItems(P); mcK = ''; missionCard(); $('#kijk').hidden = paid; if (!paid) peekT = 30; if (paid) S.at = w.id;
   if (first && paid) { S.visited[w.id] = 1; save(); hud(); setTimeout(() => { starsUp(10, hereP()); }, 700); setTimeout(() => { if (W === P && MODE === 'roam' && sayT <= 0 && mDist(P.npc.x, P.npc.z) < 40) say(w.npc.lines[0], 'npc', 5); }, 2600); } save(); music();
 }
-function peekTick(dt) { if (!W || W.id === 'road' || paidOK(W.id) || MODE !== 'roam' || anyOpen() || PL.ride && PL.ride.hideMe) return; peekT -= dt; $('#kijkN').textContent = `0:${String(Math.max(0, Math.ceil(peekT))).padStart(2, '0')}`; if (peekT <= 0) { peekT = 30; openSlot(TRX(`Do you want to stay in ${wOf(W.id).name}?`)); } }
+// the look counts from the moment you stand in the place, not while the truck still arrives
+function peekTick(dt) { if (!W || W.id === 'road' || paidOK(W.id) || MODE !== 'roam' || $('#kijk').hidden || anyOpen() || PL.ride && PL.ride.hideMe) return; peekT -= dt; $('#kijkN').textContent = `0:${String(Math.max(0, Math.ceil(peekT))).padStart(2, '0')}`; if (peekT <= 0) { peekT = 30; openSlot(TRX(`Do you want to stay in ${wOf(W.id).name}?`)); } }
 // back to a free place, after a look around
 function backHome() { reis(S.at && paidOK(S.at) && S.at !== W.id ? S.at : 'school'); }
 function goPlace(id) { if (W && W.id === id || BUSY) return; if (MINI) { MINI.quit = 1; endMini(); } if (MODE === 'roam' && W && W.pad && !PL.ride && mDist(W.pad.x, W.pad.z) < 12) vertrek(id); else { PL.ride = null; reis(id); } }
