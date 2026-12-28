@@ -1,359 +1,164 @@
 'use strict';
-/* Compass Kids: the balloon, the landmarks, the animal friends of every country and the things you collect.
-   Everything the player sees is in English. */
-const cone = (b, x, y, z, r, h, col, aux = 6, seg = 12) => b.add(G.cyl(r, 0, h, seg), T(x, y + h / 2, z), col, aux);
-const leg = (b, x, z, h, r, col, y0 = 0) => b.add(G.cyl(r, r * .9, h, 10), T(x, y0 + h / 2, z), col, 6);
-const beak = (b, x, y, z, r, l, col, rx = Math.PI / 2) => b.add(G.cyl(r, 0, l, 10), T(x, y, z, rx), col, 5);
+/* Compass Kids: flying over the round earth. Your balloon stays in the middle and the globe turns underneath it, so there is always an "up", also at
+   the poles. Real coast lines, mountains and borders; on it small versions of the famous things, trees, clouds, ships, whales and surprises.
+   On the globe: x = 90 degrees east, y = north pole, z = the meridian of Greenwich. */
+const RG = 100, FL = { R: null, yaw: 0, v: 0, y: 8, idle: 0, turbo: 0, h: 8, goal: null, trail: [] }, geoV = (lat, lon, r = 1) => { const a = lat * RAD, b = lon * RAD; return [Math.cos(a) * Math.sin(b) * r, Math.sin(a) * r, Math.cos(a) * Math.cos(b) * r]; };
+// turns the globe so that this place is on top and the north points to -z
+const orient = (lat, lon) => { const u = geoV(lat, lon), e = Math.abs(lat) > 89.9 ? [1, 0, 0] : V.norm([Math.cos(lon * RAD), 0, -Math.sin(lon * RAD)]), s = V.cross(e, u); return new Float32Array([e[0], u[0], s[0], 0, e[1], u[1], s[1], 0, e[2], u[2], s[2], 0, 0, 0, 0, 1]); };
+const rotAx = (a, t) => { const [x, y, z] = a, c = Math.cos(t), s = Math.sin(t), q = 1 - c; return new Float32Array([q * x * x + c, q * x * y + s * z, q * x * z - s * y, 0, q * x * y - s * z, q * y * y + c, q * y * z + s * x, 0, q * x * z + s * y, q * y * z - s * x, q * z * z + c, 0, 0, 0, 0, 1]); };
+const toW = v => { const R = FL.R; return [R[0] * v[0] + R[4] * v[1] + R[8] * v[2], R[1] * v[0] + R[5] * v[1] + R[9] * v[2], R[2] * v[0] + R[6] * v[1] + R[10] * v[2]]; }, toE = v => { const R = FL.R; return [R[0] * v[0] + R[1] * v[1] + R[2] * v[2], R[4] * v[0] + R[5] * v[1] + R[6] * v[2], R[8] * v[0] + R[9] * v[1] + R[10] * v[2]]; };
+const here = () => { const u = toE([0, 1, 0]); return { lat: Math.asin(clamp(u[1], -1, 1)) / RAD, lon: Math.atan2(u[0], u[2]) / RAD }; }, northYaw = () => Math.atan2(FL.R[4], FL.R[6]);
+// a place on the globe: lat, lon, height above the ground, which way it looks (0 = south), size
+const atGl = (lat, lon, h = 0, yaw = 0, s = 1, sy = s) => { const u = geoV(lat, lon), e = Math.abs(lat) > 89.9 ? [1, 0, 0] : V.norm([Math.cos(lon * RAD), 0, -Math.sin(lon * RAD)]), z = V.cross(e, u), r = RG + h, M = new Float32Array([e[0], e[1], e[2], 0, u[0], u[1], u[2], 0, z[0], z[1], z[2], 0, u[0] * r, u[1] * r, u[2] * r, 1]); return X(M, T(0, 0, 0, 0, yaw, 0, s, sy, s)); };
 
-/* ---------- the hot-air balloon (local +Y up, basket at the origin) ---------- */
-const BALLOON_C = ['#ff4a4a', '#ffd21f', '#38b6ff', '#4fdc6a', '#ff8a2a', '#b46bff'];
-const envelopeM = mk(b => {
-  const prof = [[0, 0], [.55, .15], [1.5, 1.2], [2.6, 3], [3.05, 4.6], [2.95, 5.9], [2.4, 7.0], [1.4, 7.7], [0, 7.95]];
-  const g = G.lathe(prof, 36); const P = g.p, N = g.n, I = g.i;
-  // split the lathe into vertical stripes of colour
-  for (let s = 0; s < 12; s++) {
-    const idx = [], map = new Map(), p = [], n = [];
-    for (let t = 0; t < I.length; t += 3) {
-      const col = Math.min(I[t] % 37, I[t + 1] % 37, I[t + 2] % 37); if (Math.floor(col / 3) !== s) continue;
-      for (let q = 0; q < 3; q++) { const v = I[t + q]; if (!map.has(v)) { map.set(v, p.length / 3); p.push(P[v * 3], P[v * 3 + 1], P[v * 3 + 2]); n.push(N[v * 3], N[v * 3 + 1], N[v * 3 + 2]); } idx.push(map.get(v)); }
-    }
-    b.add({ p, n, i: idx }, T(0, 2.2, 0), BALLOON_C[s % BALLOON_C.length], 5);
-  }
-  b.add(G.torus(.55, .06, 0, TAU, 24, 6), T(0, 2.25, 0, Math.PI / 2), '#8a5a2a', 6);
-});
-const basketM = mk(b => {
-  b.add(G.cyl(.85, .75, .9, 20), T(0, .45, 0), '#c9933f', 7);
-  b.add(G.torus(.85, .08, 0, TAU, 24, 6), T(0, .9, 0, Math.PI / 2), '#8a5a2a', 6);
-  for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + .78; b.add(G.cyl(.025, .025, 1.5, 6), T(Math.cos(a) * .7, 1.65, Math.sin(a) * .7, Math.sin(a) * .1, 0, -Math.cos(a) * .1), '#5a3a1a', 6); }
-  b.add(G.rbox(.5, .3, .3, .06), T(0, 2.3, 0), '#5a5a6a', 5);
-  b.add(G.rbox(.7, .12, .08, .03), T(0, .55, .85), '#ffffff', 5);
-});
-const burnerM = mk(b => { sph(b, 0, 0, 0, .25, '#ffd21f', 4, .45, .25); sph(b, 0, .12, 0, .16, '#ff7a2a', 4, .3, .16); });
-
-/* ---------- landmarks ---------- */
-const STONE = '#d9cdb2', BRONZE = '#6a7a5a';
-const braboM = mk(b => { // Brabo fountain on the Grote Markt: a wide basin, a rocky mountain of bronze creatures, the hero on top
-  b.add(G.cyl(5.2, 5.5, .9, 40), T(0, .45, 0), '#bfb6a6', 8); b.add(G.torus(5.25, .28, 0, TAU, 40, 8), T(0, .92, 0, Math.PI / 2), '#d8cfbe', 7);
-  b.add(G.cyl(4.95, 4.95, .2, 40), T(0, .82, 0), '#4ab0e8', 5);
-  for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; b.add(G.rbox(.5, .5, .5, .12), T(Math.cos(a) * 5.25, 1.05, Math.sin(a) * 5.25, 0, -a, 0), '#a89e8c', 8); }
-  // the rocky mountain, layered and craggy
-  for (let k = 0; k < 11; k++) { const a = k / 11 * TAU + (k % 2) * .3, rr = 1.9 - (k % 3) * .35; b.add(rockGeo(k), T(Math.cos(a) * rr, 1.3 + (k % 3) * .55, Math.sin(a) * rr, 0, a, 0, 1.1, 1.2, 1.1), k % 2 ? '#5f6f52' : '#6f7f5f', 8); }
-  for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + .5; b.add(rockGeo(k + 20), T(Math.cos(a) * 1.05, 2.9 + (k % 2) * .4, Math.sin(a) * 1.05, 0, a, 0, .8, 1, .8), '#5f6f52', 8); }
-  b.add(G.cyl(.95, 1.25, 2.8, 14), T(0, 3.2, 0), '#66765a', 8);
-  // little bronze sea creatures peeking out of the rocks (water spouts)
-  for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + .4, x = Math.cos(a) * 2.35, z = Math.sin(a) * 2.35; sph(b, x, 1.85, z, .38, BRONZE, 5, .3, .38); sph(b, x + Math.cos(a) * .3, 1.95, z + Math.sin(a) * .3, .13, BRONZE, 5);
-    sph(b, x + Math.cos(a) * .2 - Math.sin(a) * .18, 2.12, z + Math.sin(a) * .2 + Math.cos(a) * .18, .07, '#1a1a1a', 6); sph(b, x + Math.cos(a) * .2 + Math.sin(a) * .18, 2.12, z + Math.sin(a) * .2 - Math.cos(a) * .18, .07, '#1a1a1a', 6); }
-  // the bronze hero, cape flying, arm thrown high to the sky
-  const y0 = 4.55;
-  for (const s of [-1, 1]) { b.add(G.capsule(.17, .95, 10), T(s * .24, y0 + .6, 0, s * .08, 0, 0), BRONZE, 5); b.add(G.rbox(.3, .2, .5, .08), T(s * .24, y0 + .1, .1), BRONZE, 5); }
-  b.add(G.capsule(.42, .85, 14), T(0, y0 + 1.75, 0, .08), BRONZE, 5); b.add(G.rbox(.95, .16, .55, .06), T(0, y0 + 1.35, 0), '#56664a', 5);
-  b.add(G.rbox(1.0, 1.7, .08, .06), T(0, y0 + 1.65, -.42, -.35), '#56664a', 5);
-  sph(b, 0, y0 + 2.75, 0, .34, BRONZE, 5); b.add(G.cyl(.36, .3, .3, 14), T(0, y0 + 2.98, 0), '#56664a', 5); cone(b, 0, y0 + 3.1, 0, .12, .45, '#56664a', 5, 8);
-  b.add(G.capsule(.13, 1.05, 8), T(.5, y0 + 2.75, 0, 0, 0, -.45), BRONZE, 5); sph(b, .9, y0 + 3.3, 0, .17, BRONZE, 5);
-  b.add(G.capsule(.13, .85, 8), T(-.5, y0 + 1.85, .15, .5, 0, .45), BRONZE, 5);
-  b.add(G.cyl(.06, .06, 1.8, 6), T(-.75, y0 + 1.3, .45, .2, 0, .15), '#4a5a3e', 5);
-});
-const dropM = mk(b => b.add(G.sphere(8, 6), T(0, 0, 0, 0, 0, 0, .12, .18, .12), '#cfefff', 4));
-const cathedralM = mk(b => { // Cathedral of Our Lady: a tall lacy tower and a long hall
-  b.add(G.rbox(7, 7, 16, .2), T(0, 3.5, -9), '#e8e0cc', 7); b.add(G.cyl(4.8, 0, 3.4, 4), T(0, 8.7, -9, 0, Math.PI / 4, 0, 1, 1, 2.2), '#5a6a7a', 6);
-  const st = [[5, 9, 0], [4.2, 6, 9], [3.4, 5, 15], [2.6, 4, 20]];
-  for (const [w, h, y] of st) { b.add(G.rbox(w, h, w, .15), T(0, y + h / 2, 0), '#ece4d0', 7);
-    for (const s of [-1, 1]) for (const z of [-1, 1]) cone(b, s * w * .45, y + h, z * w * .45, .3, 1.4, '#d8ceb8', 6, 6);
-    for (const s of [-1, 1]) b.add(G.rbox(.6, h * .55, .1, .1), T(s * w * .22, y + h * .55, w / 2 + .02), '#5a7aa8', 5); }
-  b.add(G.cyl(1.8, .2, 9, 8), T(0, 28.5, 0), '#ece4d0', 7); sph(b, 0, 33.2, 0, .3, '#ffcf3a', 5);
-  b.add(G.cyl(1.1, 1.1, .1, 20), T(0, 17.5, 1.75, Math.PI / 2), '#ffffff', 5); b.add(G.rbox(.08, .8, .05, .02), T(0, 17.8, 1.82), '#22223a', 5);
-});
-const masM = mk(b => { // MAS museum: red stone boxes stacked with a little twist, glass waves between
-  for (let k = 0; k < 7; k++) { const y = k * 3, a = k * .4;
-    b.add(G.rbox(7, 2.2, 7, .1), T(0, y + 1.1, 0, 0, a, 0), '#a8432f', 7);
-    b.add(G.rbox(7.4, .8, 7.4, .3), T(0, y + 2.6, 0, 0, a + .2, 0), '#8fd0ff', 5); }
-  b.add(G.rbox(7, .3, 7, .05), T(0, 21.2, 0, 0, 2.8, 0), '#8a2f20', 6);
-});
-const atomiumM = mk(b => { // the Atomium: nine silver balls standing on one corner
-  const pts = []; for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) pts.push([x, y, z]); pts.push([0, 0, 0]);
-  const R = T(0, 0, 0, Math.atan(Math.SQRT1_2), 0, Math.PI / 4), s = 5.2, up = 9.1, P = pts.map(p => { const q = M4.pt(R, p); return [q[0] * s, q[1] * s + up, q[2] * s]; });
-  for (const p of P) sph(b, ...p, 1.6, '#d8e2ee', 5);
-  const tube = (a, c) => { const d = V.sub(c, a), l = len(d); b.add(G.cyl(.38, .38, l, 10), basis(mix3(a, c, .5), d, [1, 0, 0]), '#c2ccd8', 5); };
-  for (let i = 0; i < 8; i++) { tube(P[i], P[8]); for (let j = i + 1; j < 8; j++) { const a = pts[i], c = pts[j]; if (Math.abs(a[0] - c[0]) + Math.abs(a[1] - c[1]) + Math.abs(a[2] - c[2]) === 2) tube(P[i], P[j]); } }
-  const low = P.reduce((m, p) => p[1] < m[1] ? p : m, P[0]); for (const k of [0, 1, 2]) { const a = k / 3 * TAU; b.add(G.cyl(.35, .35, low[1] + 2, 8), T(low[0] + Math.cos(a) * 2.6, (low[1]) / 2, low[2] + Math.sin(a) * 2.6, Math.sin(a) * .25, 0, -Math.cos(a) * .25), '#a8b2be', 5); }
-});
-const gableM = mk(b => { // a row of guild houses with stepped gables
-  const cols = ['#e8c98a', '#d98a6a', '#f2e6c8', '#b8c8a0', '#e8a890'];
-  for (let k = 0; k < 5; k++) { const x = (k - 2) * 3.2, h = 6 + (k % 2) * 1.5, c = cols[k];
-    b.add(G.rbox(3, h, 3, .05), T(x, h / 2, 0), c, 7);
-    for (let s = 0; s < 3; s++) b.add(G.rbox(3 - s * .9, 1, 3, .05), T(x, h + .5 + s, 0), c, 7);
-    for (const y of [2, 4]) for (const dx of [-.7, .7]) b.add(G.rbox(.6, .9, .1, .05), T(x + dx, y, 1.52), '#4a6a9a', 5);
-    b.add(G.rbox(.9, 1.6, .1, .05), T(x, .8, 1.52), '#6a3a2a', 6);
-    b.add(G.rbox(3.2, .18, .25, .05), T(x, h - .1, 1.55), '#ffffff', 6);
-    sph(b, x, h + 3.35, 0, .28, '#ffcf3a', 4); b.add(G.cyl(.04, .04, .6, 6), T(x, h + 3.1, 0), '#ffcf3a', 4); }
-  b.add(G.rbox(16.4, .4, 4, .05), T(0, .2, .6), '#a89e8c', 8);
-});
-const boatM = mk(b => { b.add(G.rbox(1.6, .8, 4.5, .35), T(0, .4, 0), '#ffffff', 5); b.add(G.rbox(1.62, .25, 4.52, .1), T(0, .2, 0), '#e8332a', 5); b.add(G.rbox(1.1, .8, 1.6, .15), T(0, 1.1, -.4), '#38b6ff', 5); b.add(G.cyl(.15, .15, .7, 10), T(0, 1.6, -1), '#ffd21f', 5); });
-const friesM = mk(b => { b.add(G.cyl(.32, .2, .6, 12), T(0, .3, 0), '#ff4a4a', 6); for (let k = 0; k < 9; k++) b.add(G.rbox(.07, .55, .07, .02), T(Math.cos(k * 2.4) * .16, .7, Math.sin(k * 2.4) * .16, Math.sin(k) * .2, 0, Math.cos(k) * .2), '#ffd84a', 6); });
-const waffleM = mk(b => { b.add(G.rbox(.9, .14, .6, .06), T(0, .1, 0), '#e8a84a', 6); for (let i = -2; i <= 2; i++) b.add(G.rbox(.05, .05, .6, .01), T(i * .18, .2, 0), '#c9802a', 6); for (let j = -1; j <= 1; j++) b.add(G.rbox(.9, .05, .05, .01), T(0, .2, j * .18), '#c9802a', 6); sph(b, .1, .24, 0, .14, '#ffffff', 6, .06, .14); });
-const pralineM = mk(b => { sph(b, 0, .25, 0, .28, '#5a2e1a', 5, .22, .28); b.add(G.torus(.15, .03, 0, TAU, 14, 5), T(0, .45, 0, Math.PI / 2), '#e8c98a', 5); });
-
-const eiffelM = mk(b => {
-  for (const s of [-1, 1]) for (const z of [-1, 1]) b.add(G.cyl(.9, .5, 12, 6), T(s * 4, 5.8, z * 4, z * -.32, 0, s * .32), '#8a5a3a', 6);
-  b.add(G.rbox(8, .8, 8, .1), T(0, 11, 0), '#8a5a3a', 6); b.add(G.torus(3.2, .35, 0, Math.PI, 16, 6), T(0, 7.5, 4.2, 0, 0, 0), '#8a5a3a', 6);
-  b.add(G.cyl(3, 1.4, 9, 4), T(0, 15.8, 0, 0, Math.PI / 4, 0), '#8a5a3a', 6); b.add(G.rbox(3.4, .6, 3.4, .1), T(0, 20.4, 0), '#8a5a3a', 6);
-  b.add(G.cyl(1.3, .25, 12, 4), T(0, 26.8, 0, 0, Math.PI / 4, 0), '#8a5a3a', 6); b.add(G.cyl(.12, .12, 2.5, 6), T(0, 33.8, 0), '#8a5a3a', 6);
-});
-const croissantM = mk(b => { b.add(G.torus(.42, .2, Math.PI * .1, Math.PI * .9, 12, 8), T(0, .25, 0, Math.PI / 2), '#e8a84a', 6); });
-const colosseumM = mk(b => {
-  b.add(G.lathe([[10, 0], [10, 9], [8.6, 9], [8.6, 0]], 40), T(), STONE, 7);
-  for (let k = 0; k < 32; k++) { const a = k / 32 * TAU; for (const y of [2, 5.2]) b.add(G.rbox(1.1, 2, .4, .3), T(Math.cos(a) * 10.05, y, Math.sin(a) * 10.05, 0, -a + Math.PI / 2, 0), '#6a5a4a', 6); }
-});
-const pisaM = mk(b => { const m = T(0, 0, 0, 0, 0, .09);
-  for (let k = 0; k < 7; k++) { b.add(G.cyl(2, 2, 2.6, 24), X(m, T(0, 1.3 + k * 2.6, 0)), '#f6f2e6', 7); b.add(G.cyl(2.3, 2.3, .3, 24), X(m, T(0, 2.6 + k * 2.6, 0)), '#e8e0cc', 6); }
-  b.add(G.cyl(1.5, 1.5, 2, 20), X(m, T(0, 19.2, 0)), '#f6f2e6', 7); });
-const pizzaM = mk(b => { b.add(G.cyl(.6, .6, .08, 3), T(0, .1, 0, 0, 0, 0, 1, 1, 1), '#f2c86a', 6); for (let k = 0; k < 3; k++) sph(b, Math.cos(k * 2) * .18, .16, Math.sin(k * 2) * .18, .1, '#d0322a', 6, .03, .1); });
-const gelatoM = mk(b => { b.add(G.cyl(0, .18, .5, 12), T(0, .25, 0), '#d99a4a', 6); sph(b, 0, .55, 0, .2, '#8fe3a0', 6); sph(b, 0, .75, 0, .16, '#ffb3c8', 6); });
-
-const pyramidM = mk(b => { b.add(G.cyl(14, 0, 13, 4), T(0, 6.5, 0, 0, Math.PI / 4, 0), '#e2c27a', 7); });
-const sphinxM = mk(b => { b.add(G.rbox(4, 2.4, 9, .8), T(0, 1.2, 0), '#d9b46a', 8); b.add(G.rbox(2.6, 3, 2.6, .6), T(0, 3.6, 3.4), '#d9b46a', 8); for (const s of [-1, 1]) b.add(G.rbox(.6, 2.6, 2, .2), T(s * 1.5, 3.3, 3.2), '#3a6ab8', 6); b.add(G.rbox(1.2, 1.2, 4, .4), T(0, .6, 5.6), '#d9b46a', 8); });
-const palmM = mk(b => { for (let k = 0; k < 6; k++) b.add(G.cyl(.32 - k * .03, .3 - k * .03, 1.3, 8), T(Math.sin(k * .5) * .2, .65 + k * 1.25, 0, 0, 0, .05), '#9a7a4a', 8);
-  for (let k = 0; k < 7; k++) { const a = k / 7 * TAU; sph(b, Math.cos(a) * 1.4, 7.8 - .3, Math.sin(a) * 1.4, 1.6, '#3f9a3a', 3, .18, .5); }
-  for (let k = 0; k < 3; k++) sph(b, Math.cos(k * 2) * .35, 7.3, Math.sin(k * 2) * .35, .25, '#6a4a2a', 6); });
-const scrollM = mk(b => { b.add(G.rbox(.9, .02, .6, .01), T(0, .15, 0), '#f2e2b0', 6); for (const s of [-1, 1]) b.add(G.cyl(.08, .08, .7, 8), T(s * .45, .15, 0, Math.PI / 2), '#b88a4a', 6); });
-const scarabM = mk(b => { sph(b, 0, .2, 0, .3, '#2a8ab8', 5, .18, .4); sph(b, 0, .2, .38, .14, '#1a5a7a', 5); b.add(G.rbox(.02, .02, .7, .01), T(0, .38, 0), '#ffd21f', 5); });
-
-const acaciaM = mk(b => { b.add(G.cyl(.35, .25, 5, 8), T(0, 2.5, 0, 0, 0, .1), '#7a5a3a', 8); for (const s of [-1, 1]) b.add(G.cyl(.15, .1, 2.5, 6), T(s * .8, 4.8, 0, 0, 0, -s * .7), '#7a5a3a', 8); sph(b, 0, 6, 0, 4, '#6a9a3a', 3, .9, 3.2); });
-const zebraStripeM = mk(b => b.add(G.rbox(1, 1, 1, .05), T(), '#ffffff', 6));
-const feathersM = mk(b => { for (const [c, a] of [['#e8332a', -.4], ['#ffd21f', 0], ['#38b6ff', .4]]) sph(b, Math.sin(a) * .2, .45, 0, .12, c, 6, .08, .42); });
-
-const fujiM = mk(b => { b.add(G.lathe([[22, 0], [16, 4], [8, 12], [3.5, 18], [2.4, 19], [0, 19]], 36), T(), '#7a8ab0', 8); b.add(G.lathe([[5.2, 15.2], [3.5, 18], [2.4, 19.05], [0, 19.05]], 36), T(), '#ffffff', 6); });
-const blossomM = mk(b => { b.add(G.cyl(.35, .25, 3.4, 8), T(0, 1.7, 0), '#6a4a3a', 8); for (let k = 0; k < 6; k++) { const a = k * 1.1; sph(b, Math.cos(a) * 1.3, 3.8 + Math.sin(k) * .5, Math.sin(a) * 1.3, 1.6, k % 2 ? '#ffc0d8' : '#ffd8e8', 3); } });
-const craneM = mk(b => { // origami paper crane
-  b.add(G.cyl(.3, 0, .6, 4), T(0, .3, 0, Math.PI / 2, Math.PI / 4, 0), '#ff6a8a', 6); for (const s of [-1, 1]) b.add(G.cyl(.25, 0, .8, 3), T(s * .4, .4, 0, 0, 0, s * 1.2), '#ff8aa8', 6);
-  b.add(G.cyl(.06, 0, .7, 4), T(0, .65, .45, -.6), '#ff6a8a', 6); b.add(G.cyl(.06, 0, .6, 4), T(0, .55, -.45, .8), '#ff6a8a', 6); });
-const onsenM = mk(b => { b.add(G.cyl(4, 4.2, .6, 24), T(0, .3, 0), '#6a6a72', 8); b.add(G.cyl(3.6, 3.6, .1, 24), T(0, .62, 0), '#9fe0e8', 5); for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; b.add(rockGeo(k + 40), T(Math.cos(a) * 4, .8, Math.sin(a) * 4, 0, a, 0, .9), '#5a5a62', 8); } });
-
-const wallM = mk(b => { // a long curvy piece of the Great Wall
-  for (let k = 0; k < 26; k++) { const t = k / 25, x = (t - .5) * 46, z = Math.sin(t * 5) * 6, y = Math.sin(t * 3.2) * 3 + 3, a = Math.atan2(Math.cos(t * 5) * 30, 46);
-    b.add(G.rbox(2.2, 5 + y, 3.2, .1), T(x, (5 + y) / 2 - 1, z, 0, -a, 0), '#b8a48a', 7);
-    for (const s of [-1, 1]) b.add(G.rbox(.7, .7, .3, .05), T(x, 4.3 + y, z + s * 1.5, 0, -a, 0), '#a8947a', 7);
-    if (k % 6 === 0) { b.add(G.rbox(4.5, 8 + y, 4.5, .1), T(x, (8 + y) / 2 - 1, z), '#a8947a', 7); b.add(G.cyl(3.4, 0, 2, 4), T(x, 8 + y, z, 0, Math.PI / 4, 0), '#8a3a2a', 6); } }
-});
-const bambooM = mk(b => { for (let k = 0; k < 5; k++) { const x = Math.cos(k * 2.4) * .8, z = Math.sin(k * 2.4) * .8, h = 6 + (k % 3) * 1.5; for (let j = 0; j < h; j += 1.2) b.add(G.cyl(.14, .14, 1.15, 8), T(x, j + .6, z), '#7ac84a', 5); sph(b, x + .3, h, z, .6, '#5ab83a', 3, .15, .5); } });
-const lanternM2 = mk(b => { sph(b, 0, .5, 0, .4, '#e8332a', 5, .45, .4); b.add(G.cyl(.18, .18, .1, 12), T(0, .97, 0), '#ffd21f', 5); b.add(G.cyl(.18, .18, .1, 12), T(0, .05, 0), '#ffd21f', 5); for (let k = 0; k < 4; k++) b.add(G.cyl(.015, .015, .3, 4), T(Math.cos(k) * .1, -.15, Math.sin(k) * .1), '#ffd21f', 5); });
-const kiteM = mk(b => { b.add(G.cyl(.55, 0, .02, 4), T(0, .6, 0, Math.PI / 2, Math.PI / 4, 0, 1, 1, 1.5), '#ffd21f', 6); b.add(G.cyl(.4, 0, .025, 4), T(0, .6, .02, Math.PI / 2, Math.PI / 4, 0, 1, 1, 1.4), '#e8332a', 6); for (let k = 0; k < 4; k++) sph(b, 0, .0 - k * .22, 0, .07, ['#38b6ff', '#4fdc6a'][k % 2], 6); });
-
-const tajM = mk(b => {
-  b.add(G.rbox(24, 1.2, 24, .1), T(0, .6, 0), '#f6f2ea', 6);
-  b.add(G.rbox(12, 9, 12, .3), T(0, 5.7, 0), '#fbf8f2', 6); for (const s of [-1, 1]) for (const z of [-1, 1]) b.add(G.rbox(3.2, 4, .1, .05), T(s * 3, 6, z * 6.02), '#d8d0c4', 6);
-  b.add(G.lathe([[0, 0], [4.2, 0], [5.2, 2.4], [5, 4.6], [3.6, 6.4], [1.6, 7.6], [.3, 8.6], [0, 9.6]], 32), T(0, 10, 0), '#fbf8f2', 6);
-  for (const s of [-1, 1]) for (const z of [-1, 1]) { b.add(G.cyl(.7, .55, 14, 12), T(s * 10.5, 8, z * 10.5), '#f6f2ea', 6); sph(b, s * 10.5, 15.4, z * 10.5, .9, '#f6f2ea', 6); }
-  b.add(G.rbox(4, .1, 20, .02), T(0, 1.25, 22), '#5ab8e8', 5);
-});
-const spiceM = mk(b => { b.add(G.cyl(.35, .3, .4, 14), T(0, .2, 0), '#c9933f', 6); sph(b, 0, .42, 0, .3, ['#ff8a1a', '#e8332a', '#ffd21f'][0], 3, .14, .3); });
-
-const pineM = mk(b => { b.add(G.cyl(.3, .25, 1.6, 8), T(0, .8, 0), '#6a4a3a', 8); for (let k = 0; k < 4; k++) cone(b, 0, 1.2 + k * 1.6, 0, 2.6 - k * .55, 2.6, '#2f7a4a', 3, 10); });
-const mapleM = mk(b => { b.add(G.cyl(.35, .25, 3, 8), T(0, 1.5, 0), '#6a4a3a', 8); for (let k = 0; k < 5; k++) { const a = k * 1.3; sph(b, Math.cos(a) * 1.1, 3.6 + Math.sin(k) * .4, Math.sin(a) * 1.1, 1.5, k % 2 ? '#e8432a' : '#ff8a2a', 3); } });
-const mapleLeafM = mk(b => { for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + (k - 2) * .55; sph(b, Math.cos(a) * .25, .4 + Math.sin(-a) * .25, 0, .2, '#e8332a', 6, .2, .05); } b.add(G.cyl(.02, .02, .4, 5), T(0, .1, 0), '#8a2a1a', 6); });
-const cnTowerM = mk(b => { // CN Tower, Toronto: a slim concrete needle with a round pod and a tall antenna
-  b.add(G.rbox(5, 1, 5, .3), T(0, .5, 0), '#b8b0a0', 8);
-  for (let k = 0; k < 3; k++) { const a = k / 3 * TAU; b.add(G.cyl(.9, .35, 22, 8), T(Math.cos(a) * .7, 11, Math.sin(a) * .7), '#d8d2c6', 7); }
-  b.add(G.cyl(1.2, .6, 26, 12), T(0, 13, 0), '#e2ddd2', 7);
-  b.add(G.cyl(2.4, 2.8, 1.2, 24), T(0, 25, 0), '#d8d2c6', 7); b.add(G.cyl(3, 3, 1.4, 24), T(0, 26.3, 0), '#4a6a9a', 5); b.add(G.cyl(2.8, 2.2, 1.2, 24), T(0, 27.6, 0), '#d8d2c6', 7);
-  b.add(G.cyl(1.4, 1.4, .8, 16), T(0, 32, 0), '#4a6a9a', 5); b.add(G.cyl(.5, .3, 6, 10), T(0, 30, 0), '#e2ddd2', 7);
-  b.add(G.cyl(.25, .08, 9, 8), T(0, 37, 0), '#c9c2b4', 6); sph(b, 0, 41.6, 0, .25, '#ff4040', 4); });
-const mountainM = mk(b => { b.add(G.lathe([[9, 0], [6, 5], [2.5, 11], [0, 13]], 9), T(), '#7a8090', 8); b.add(G.lathe([[3.6, 9], [2.5, 11], [0, 13.05]], 9), T(), '#ffffff', 6); });
-
-const libertyM = mk(b => {
-  b.add(G.rbox(7, 7, 7, .2), T(0, 3.5, 0), '#c9b89a', 7); b.add(G.rbox(5, 5, 5, .2), T(0, 9.5, 0), '#d8c8aa', 7);
-  b.add(G.cyl(1.6, 1.1, 7, 14), T(0, 15.5, 0), '#6fb8a0', 6); sph(b, 0, 19.6, 0, 1, '#6fb8a0', 6);
-  for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (k - 3) * .4; b.add(G.cyl(.15, 0, 1, 5), T(Math.cos(a) * 1.1, 20.6, -Math.sin(a) * .4, 0, 0, a + Math.PI / 2), '#6fb8a0', 6); }
-  b.add(G.capsule(.3, 3, 8), T(1.2, 20.5, 0, 0, 0, -.15), '#6fb8a0', 6); b.add(G.cyl(.35, .25, .8, 10), T(1.5, 22.5, 0), '#6fb8a0', 6); sph(b, 1.5, 23.2, 0, .45, '#ffb02e', 4);
-  b.add(G.rbox(1.2, 1.6, .3, .05), T(-1.3, 15.5, .9, 0, 0, .3), '#6fb8a0', 6);
-});
-const towerM = mk(b => { const cols = ['#9fb8d8', '#c8d0dc', '#8aa0c0', '#b0c4dc'];
-  for (let k = 0; k < 6; k++) { const x = (k % 3 - 1) * 7, z = Math.floor(k / 3) * 7, h = 14 + ((k * 7) % 5) * 4; b.add(G.rbox(5, h, 5, .1), T(x, h / 2, z), cols[k % 4], 5);
-    for (let y = 2; y < h; y += 2.2) b.add(G.rbox(5.05, .35, 5.05, .02), T(x, y, z), '#5a6a8a', 5); } });
-const starItemM = mk(b => b.add(starGeo(.5, .22, .14), T(0, .5, 0), '#ffd21f', 5));
-
-const stepPyrM = mk(b => { for (let k = 0; k < 7; k++) b.add(G.rbox(20 - k * 2.6, 1.8, 20 - k * 2.6, .1), T(0, .9 + k * 1.8, 0), '#c9b07a', 7);
-  b.add(G.rbox(4, 3, 4, .1), T(0, 14, 0), '#b8a06a', 7); b.add(G.rbox(3, 13, .4, .05), T(0, 6.5, 10.3 - 6.5 * .18, -.7), '#a8905a', 7); });
-const cactusM = mk(b => { b.add(G.capsule(.5, 4, 10), T(0, 2.2, 0), '#4f9a4a', 3); for (const s of [-1, 1]) { b.add(G.capsule(.32, 1.2, 8), T(s * .9, 2.4 + s * .3, 0, 0, 0, s * Math.PI / 2), '#4f9a4a', 3); b.add(G.capsule(.32, 1.6, 8), T(s * 1.45, 3.2 + s * .3, 0), '#4f9a4a', 3); } sph(b, 0, 4.5, 0, .25, '#ff5fa8', 6); });
-const maracaM = mk(b => { sph(b, 0, .55, 0, .3, '#ff5fa8', 5, .35, .3); b.add(G.cyl(.06, .06, .5, 8), T(0, .15, 0), '#c9933f', 6); for (let k = 0; k < 3; k++) b.add(G.torus(.3, .03, 0, TAU, 14, 4), T(0, .45 + k * .1, 0, Math.PI / 2), ['#ffd21f', '#38b6ff', '#4fdc6a'][k], 5); });
-
-const waxPalmM = mk(b => { for (let k = 0; k < 14; k++) b.add(G.cyl(.25, .23, 1.3, 8), T(0, .65 + k * 1.25, 0), '#d8d0c0', 8);
-  for (let k = 0; k < 7; k++) { const a = k / 7 * TAU; sph(b, Math.cos(a) * 1.2, 17.6, Math.sin(a) * 1.2, 1.4, '#3f8a3a', 3, .15, .45); } });
-const coffeeM = mk(b => { for (let k = 0; k < 4; k++) sph(b, Math.cos(k * 1.6) * .5, 1 + (k % 2) * .4, Math.sin(k * 1.6) * .5, .8, '#2f7a3a', 3); for (let k = 0; k < 8; k++) sph(b, Math.cos(k * 2.3) * .9, .9 + (k % 3) * .3, Math.sin(k * 2.3) * .9, .1, '#d0322a', 5); });
-const beanM = mk(b => { sph(b, 0, .25, 0, .25, '#6a3a1a', 5, .2, .32); b.add(G.rbox(.02, .02, .45, .01), T(0, .45, 0), '#3a1a0a', 6); });
-const casitaM = mk(b => { const cols = ['#ffd21f', '#38b6ff', '#ff5fa8', '#4fdc6a', '#ff8a2a'];
-  for (let k = 0; k < 5; k++) { const x = (k - 2) * 3.4; b.add(G.rbox(3.2, 3.4, 3.2, .05), T(x, 1.7, 0), cols[k], 7); b.add(G.rbox(3.6, .3, 3.8, .05), T(x, 3.55, 0), '#b8502a', 6); b.add(G.rbox(.9, 1.6, .1, .03), T(x, .8, 1.62), '#6a3a2a', 6); b.add(G.rbox(.4, .2, .5, .03), T(x + 1, 2.3, 1.75), '#ff4a6a', 6); } });
-
-const machuM = mk(b => { for (let k = 0; k < 6; k++) b.add(G.rbox(22 - k * 3, 1.4, 12 - k, .1), T(0, .7 + k * 1.4, -k * .6), k % 2 ? '#7ab85a' : '#6aa84a', 2);
-  for (let k = 0; k < 6; k++) b.add(G.rbox(2.4, 2, 2.4, .05), T((k % 3 - 1) * 4, 9.4, -4 + Math.floor(k / 3) * 3), '#b8b0a0', 7);
-  b.add(G.lathe([[7, 0], [5, 6], [2.5, 14], [1, 19], [0, 20]], 9), T(4, 0, -14), '#5a7a4a', 8); });
-const llamaWoolM = yarnM;
-
-const sugarloafM = mk(b => { b.add(G.lathe([[8, 0], [8.4, 4], [7.2, 10], [5, 15], [2, 18], [0, 18.6]], 18), T(0, 0, 0, 0, 0, 0, 1, 1, .8), '#7a7a6a', 8); for (let k = 0; k < 10; k++) sph(b, Math.cos(k) * 7, 2 + (k % 3), Math.sin(k) * 5.6, 2.2, '#3f8a3a', 3); });
-const jungleM = mk(b => { b.add(G.cyl(.5, .4, 8, 8), T(0, 4, 0), '#6a4a3a', 8); for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; sph(b, Math.cos(a) * 1.8, 8 + Math.sin(k) * .6, Math.sin(a) * 1.8, 2.4, k % 2 ? '#2f8a3a' : '#3fa04a', 3); } });
-const bananaM = mk(b => { b.add(G.torus(.4, .1, .4, 2.4, 12, 6), T(0, .4, 0), '#ffd21f', 6); b.add(G.cyl(.03, .03, .12, 5), T(.12, .78, 0), '#6a4a2a', 6); });
-
-const operaM = mk(b => { b.add(G.rbox(20, 2, 12, .2), T(0, 1, 0), '#d8b89a', 7);
-  for (const [x, s, r] of [[-6, 1, 0], [-1.5, .85, 0], [2.6, .7, 0], [6.4, .55, 0], [-5, .7, Math.PI], [-1, .6, Math.PI], [3, .5, Math.PI]])
-    b.add(G.lathe([[0, 0], [3.5, 0], [3.2, 3], [2.3, 5.6], [1, 7.5], [0, 8]], 18), X(T(x, 2, r ? -2.5 : 1.5, 0, r, 0, s * .9, s * 1.3, s * 1.2), T(0, 0, 0, -.5, 0, 0, 1, 1, .5)), '#fbfbf6', 5); });
-const uluruM = mk(b => { b.add(rockGeo(99), T(0, 2, 0, 0, 0, 0, 16, 7, 8), '#c8582a', 8); });
-const gumM = mk(b => { b.add(G.cyl(.35, .25, 5, 8), T(0, 2.5, 0, 0, 0, .1), '#e0dcd0', 8); for (let k = 0; k < 4; k++) sph(b, Math.cos(k * 1.6) * 1.2, 5.6 + Math.sin(k) * .6, Math.sin(k * 1.6) * 1.2, 1.7, '#8aa86a', 3); });
-const kiwiFruitM = mk(b => { sph(b, 0, .3, 0, .3, '#8a6a3a', 3, .28, .34); sph(b, 0, .3, .3, .25, '#8fc83a', 5, .22, .05); sph(b, 0, .3, .33, .07, '#fffbe0', 5, .07, .02); });
-
-const iglooM = mk(b => { b.add(G.sphere(24, 12), T(0, 0, 0, 0, 0, 0, 4, 3.2, 4), '#f2f8ff', 6); b.add(G.cyl(1.4, 1.4, 2.6, 16), T(0, 1.2, 3.8, Math.PI / 2), '#f2f8ff', 6); b.add(G.cyl(1, 1, 2.7, 16), T(0, 1.2, 3.85, Math.PI / 2), '#2a3a5a', 6); });
-const stationM = mk(b => { b.add(G.rbox(10, 3.6, 5, .3), T(0, 3.2, 0), '#e8432a', 5); for (const s of [-1, 1]) for (const z of [-1, 1]) b.add(G.cyl(.2, .2, 1.5, 8), T(s * 4, .75, z * 2), '#5a5a6a', 5); for (let k = 0; k < 4; k++) b.add(G.rbox(1.2, .8, .1, .05), T(-3 + k * 2, 3.6, 2.52), '#8fd0ff', 5); b.add(flagGeo(), T(6, 0, 0), '#ffffff', 5); });
-function flagGeo() { const g = G.cyl(.06, .06, 6, 6); for (let j = 1; j < g.p.length; j += 3) g.p[j] += 3; return g; }
-const fishItemM = mk(b => { sph(b, 0, .3, 0, .28, '#7ab8e8', 5, .2, .45); b.add(G.cyl(.2, 0, .3, 3), T(0, .3, -.5, -Math.PI / 2, 0, Math.PI / 2), '#7ab8e8', 5); });
-
-const postcardM = mk(b => { b.add(G.rbox(1, .04, .7, .02), T(0, .1, 0), '#fff8e8', 6); b.add(G.rbox(.4, .05, .3, .01), T(.22, .13, .12), '#38b6ff', 5); b.add(G.rbox(.4, .05, .05, .01), T(-.2, .13, -.15), '#ff7a2f', 5); });
-const suitcaseM = mk(b => { b.add(G.rbox(1.4, 1, .6, .12), T(0, .5, 0), '#ff7a2f', 6); b.add(G.torus(.2, .05, 0, Math.PI, 10, 5), T(0, 1, 0), '#3a3a4a', 6); for (const s of [-1, 1]) b.add(G.rbox(.12, 1.02, .62, .02), T(s * .4, .5, 0), '#8a4a1a', 6); b.add(starGeo(.16, .07, .03), T(0, .55, .32), '#ffd21f', 5); });
-const stampM = mk(b => { b.add(G.rbox(1, 1, .06, .05), T(), '#ffffff', 5); b.add(G.rbox(.8, .8, .07, .02), T(), '#ff7a2f', 5); b.add(starGeo(.25, .11, .04), T(0, 0, .05), '#ffd21f', 5); });
-const cloudM2 = mk(b => { for (const [x, y, z, r] of [[0, 0, 0, 3], [2.6, -.4, .4, 2.3], [-2.6, -.3, -.2, 2.4], [1, 1.2, -.6, 2.2], [-1, .9, .8, 2]]) sph(b, x, y, z, r, '#ffffff', 6); });
-const seagullM = mk(b => { sph(b, 0, 0, 0, .3, '#ffffff', 6, .25, .5); for (const s of [-1, 1]) b.add(G.rbox(1.1, .05, .35, .04), T(s * .6, .05, 0, 0, 0, s * .25), '#ffffff', 6); b.add(G.cyl(.06, 0, .2, 6), T(0, 0, .55, Math.PI / 2), '#ffb02e', 5); });
-const signM = mk(b => { b.add(G.cyl(.12, .12, 3, 8), T(0, 1.5, 0), '#8a5a3a', 6); b.add(G.rbox(2.2, .6, .1, .05), T(.9, 2.6, 0), '#fff3d0', 6); b.add(G.cyl(.4, 0, .2, 3), T(2.15, 2.6, 0, 0, 0, -Math.PI / 2), '#fff3d0', 6); });
-const gasM = mk(b => { // the hot-air station: a little burner hut with a flag
-  b.add(G.rbox(2.4, 2.2, 2, .25), T(0, 1.1, 0), '#ffd21f', 5); b.add(G.cyl(1.9, 0, 1.2, 4), T(0, 2.8, 0, 0, Math.PI / 4, 0), '#ff7a2f', 6);
-  b.add(G.rbox(1.6, .9, .1, .05), T(0, 1.4, 1.02), '#fff3d0', 6); b.add(G.cyl(.4, .4, 1.6, 14), T(1.6, .8, 0), '#e8332a', 5); sph(b, 1.6, 1.7, 0, .4, '#e8332a', 5); });
-
-/* ---------- the animal friends ---------- */
-const mkA = f => mk(f);
-// Pieter the Pigeon (Belgium)
-const pigeonBody = mkA(b => { sph(b, 0, 1, 0, .62, '#8a96b0', 6, .58, .72); sph(b, 0, 1.15, .32, .42, '#6a8a8a', 5, .4, .36); sph(b, 0, .9, .38, .36, '#b8c0d4', 6);
-  for (const s of [-1, 1]) { sph(b, s * .55, 1.05, -.1, .2, '#7a86a0', 6, .4, .55); leg(b, s * .2, .1, .45, .05, '#ff7a5a', .02); sph(b, s * .2, .04, .2, .1, '#ff7a5a', 6, .06, .16); }
-  sph(b, 0, 1.05, -.75, .25, '#5a6680', 6, .1, .35); b.add(G.torus(.36, .07, 0, TAU, 18, 6), T(0, 1.45, .18, Math.PI / 2 - .3), '#e8332a', 6); b.add(G.rbox(.16, .4, .06, .03), T(.2, 1.2, .48, .2, 0, .2), '#e8332a', 6); });
-const pigeonHead = mkA(b => { sph(b, 0, 0, 0, .34, '#8a96b0', 6); eyes(b, .14, .08, .24, .09); beak(b, 0, -.02, .44, .07, .22, '#ffb02e'); sph(b, 0, .05, .32, .06, '#ffffff', 6); });
-// Coco the Rooster (France)
-const roosterBody = mkA(b => { sph(b, 0, 1, 0, .6, '#f2e6c8', 6, .62, .7); for (const [c, a] of [['#3a5ad8', -.5], ['#ffffff', 0], ['#e8332a', .5]]) sph(b, Math.sin(a) * .25, 1.5, -.7, .14, c, 6, .14, .6);
-  for (const s of [-1, 1]) { sph(b, s * .55, 1.05, 0, .18, '#e8c88a', 6, .38, .5); leg(b, s * .2, .05, .5, .05, '#ffb02e'); } });
-const roosterHead = mkA(b => { sph(b, 0, 0, 0, .3, '#f2e6c8', 6); for (let k = 0; k < 3; k++) sph(b, 0, .3 + Math.sin(k) * .02, -.12 + k * .12, .1, '#e8332a', 6); eyes(b, .12, .06, .22, .08); beak(b, 0, -.04, .38, .06, .18, '#ffb02e'); sph(b, 0, -.2, .25, .07, '#e8332a', 6, .06, .12); });
-// Pippo the Hedgehog (Italy), a pizza chef
-const hedgeBody = mkA(b => { sph(b, 0, .75, 0, .62, '#e8c8a0', 6, .7, .62); for (let k = 0; k < 60; k++) { const n = randDir(); if (n[2] > .35 || n[1] < -.3) continue; b.add(G.cyl(.06, 0, .45, 5), basis(add([0, .75, 0], mul(n, .62)), n, [0, 0, 1]), '#6a4a3a', 6); }
-  b.add(G.rbox(.8, .5, .1, .08), T(0, .55, .6), '#ffffff', 6); for (const s of [-1, 1]) { sph(b, s * .25, .08, .2, .13, '#c89a70', 6, .1, .18); sph(b, s * .55, .7, .3, .12, '#e8c8a0', 6); } });
-const hedgeHead = mkA(b => { sph(b, 0, 0, 0, .32, '#e8c8a0', 6, .3, .34); b.add(G.cyl(.15, .06, .25, 10), T(0, -.04, .38, Math.PI / 2), '#e8c8a0', 6); sph(b, 0, -.04, .52, .07, '#2a1a1a', 5); eyes(b, .13, .1, .24, .08);
-  b.add(G.cyl(.28, .28, .25, 16), T(0, .38, -.02), '#ffffff', 6); for (const [x, z] of [[0, 0], [.12, .1], [-.12, .1], [.1, -.12], [-.1, -.12]]) sph(b, x, .58, z, .16, '#ffffff', 6); });
-// Kamal the Camel (Egypt)
-const camelBody = mkA(b => { sph(b, 0, 1.6, 0, .7, '#d9a85a', 6, .55, .95); sph(b, 0, 2.25, -.1, .45, '#d9a85a', 6, .45, .4);
-  for (const s of [-1, 1]) for (const z of [-1, 1]) { leg(b, s * .3, z * .55, 1.35, .1, '#d9a85a'); sph(b, s * .3, .05, z * .55 + .05, .14, '#c89048', 6, .06, .16); }
-  b.add(G.cyl(.18, .14, 1, 10), T(0, 2.1, .9, -.7), '#d9a85a', 6); b.add(G.rbox(1, .12, .8, .05), T(0, 2.62, -.1), '#e8332a', 6); sph(b, 0, 1.6, -.95, .08, '#a87a3a', 6); });
-const camelHead = mkA(b => { sph(b, 0, 0, 0, .28, '#d9a85a', 6, .26, .34); b.add(G.cyl(.18, .16, .4, 10), T(0, -.08, .3, Math.PI / 2), '#d9a85a', 6); sph(b, 0, -.08, .52, .18, '#e8c080', 6, .17, .1);
-  for (const s of [-1, 1]) { sph(b, s * .07, -.05, .6, .03, '#5a3a1a', 6); sph(b, s * .22, .22, -.1, .07, '#c89048', 6, .05, .1); } eyes(b, .14, .12, .16, .08); });
-// Twiga the Giraffe (Kenya)
-const giraffeBody = mkA(b => { sph(b, 0, 2.1, 0, .6, '#f2c060', 6, .55, .85); for (const s of [-1, 1]) for (const z of [-1, 1]) leg(b, s * .26, z * .5, 1.9, .09, '#f2c060');
-  b.add(G.cyl(.2, .15, 2.4, 10), T(0, 3.3, .55, .3), '#f2c060', 6); for (let k = 0; k < 14; k++) { const n = randDir(); if (n[1] < -.2) continue; sph(b, n[0] * .56, 2.1 + n[1] * .52, n[2] * .82, .13, '#a8642a', 6, .13, .04); } });
-const giraffeHead = mkA(b => { sph(b, 0, 0, 0, .26, '#f2c060', 6, .24, .3); b.add(G.cyl(.16, .14, .36, 10), T(0, -.06, .28, Math.PI / 2), '#f2c060', 6);
-  for (const s of [-1, 1]) { b.add(G.cyl(.04, .04, .3, 6), T(s * .1, .3, -.06), '#a8642a', 6); sph(b, s * .1, .46, -.06, .06, '#a8642a', 6); sph(b, s * .26, .1, -.08, .06, '#f2c060', 6, .05, .12); } eyes(b, .13, .1, .16, .08); });
-// Momo the Snow Monkey (Japan), always in the hot spring
-const monkeyBody = mkA(b => { sph(b, 0, .8, 0, .55, '#c8b8a8', 3, .55, .5); for (const s of [-1, 1]) { sph(b, s * .5, .75, .15, .15, '#c8b8a8', 3, .15, .35); sph(b, s * .25, .25, .25, .16, '#c8b8a8', 3); } });
-const monkeyHead = mkA(b => { sph(b, 0, 0, 0, .38, '#c8b8a8', 3); sph(b, 0, -.03, .2, .26, '#ff8a8a', 6, .22, .2); eyes(b, .1, .04, .38, .07); for (const s of [-1, 1]) sph(b, s * .34, 0, 0, .1, '#ff8a8a', 6); b.add(G.rbox(.4, .1, .3, .04), T(0, .38, 0), '#ffffff', 6); });
-// Bao the Panda (China), who falls asleep all the time
-const pandaBody = mkA(b => { sph(b, 0, .85, 0, .7, '#ffffff', 6, .72, .62); b.add(G.torus(.55, .2, 0, TAU, 20, 8), T(0, 1.2, 0, Math.PI / 2), '#22222a', 6);
-  for (const s of [-1, 1]) { sph(b, s * .62, 1.0, .25, .22, '#22222a', 6, .2, .4); sph(b, s * .38, .2, .35, .25, '#22222a', 6); } b.add(G.cyl(.06, .06, 1.2, 8), T(.65, 1, .45, .3, 0, .2), '#7ac84a', 5); });
-const pandaHead = mkA(b => { sph(b, 0, 0, 0, .45, '#ffffff', 6); for (const s of [-1, 1]) { sph(b, s * .36, .34, -.05, .15, '#22222a', 6); sph(b, s * .16, .06, .36, .12, '#22222a', 6, .1, .14, .06); } eyes(b, .16, .08, .4, .06); sph(b, 0, -.1, .44, .07, '#22222a', 6); });
-// Tara the Elephant (India)
-const elephantBody = mkA(b => { sph(b, 0, 1.5, 0, .85, '#9aa0b0', 6, .8, 1); for (const s of [-1, 1]) for (const z of [-1, 1]) leg(b, s * .4, z * .55, 1.1, .22, '#9aa0b0');
-  b.add(G.rbox(1.1, .1, 1, .04), T(0, 2.3, 0), '#ff5fa8', 6); b.add(G.rbox(1.12, .06, 1.02, .02), T(0, 2.24, 0), '#ffd21f', 5); b.add(G.cyl(.05, .02, .5, 6), T(0, 1.4, -1, .6), '#9aa0b0', 6); });
-const elephantHead = mkA(b => { sph(b, 0, 0, 0, .55, '#9aa0b0', 6); for (const s of [-1, 1]) { sph(b, s * .6, .05, -.1, .5, '#b0b6c4', 6, .08, .55); b.add(G.cyl(.06, .02, .4, 8), T(s * .25, -.25, .45, 1.3), '#fffaf0', 5); }
-  for (let k = 0; k < 6; k++) b.add(G.cyl(.15 - k * .015, .14 - k * .015, .25, 10), T(0, -.2 - k * .2, .5 + Math.sin(k * .4) * .15, .3 - k * .12), '#9aa0b0', 6); eyes(b, .22, .15, .45, .08); });
-// Maple the Moose (Canada)
-const mooseBody = mkA(b => { sph(b, 0, 1.6, 0, .75, '#7a4a2a', 6, .7, .95); for (const s of [-1, 1]) for (const z of [-1, 1]) leg(b, s * .32, z * .55, 1.3, .1, '#5a3a1a');
-  b.add(G.torus(.42, .08, 0, TAU, 18, 6), T(0, 2.1, .6, Math.PI / 2 - .6), '#e8332a', 6); for (let k = 0; k < 5; k++) b.add(G.rbox(.84, .04, .02, .01), T(0, 2.1, .6, 0, 0, 0, 1, 1, 1), '#ffffff', 5); });
-const mooseHead = mkA(b => { sph(b, 0, 0, 0, .34, '#7a4a2a', 6); b.add(G.cyl(.22, .26, .55, 10), T(0, -.1, .38, Math.PI / 2), '#7a4a2a', 6); sph(b, 0, -.12, .66, .24, '#8a5a3a', 6);
-  for (const s of [-1, 1]) { sph(b, s * .08, -.08, .88, .04, '#2a1a0a', 6); const m = T(s * .3, .3, -.05, 0, 0, s * -.4); b.add(G.rbox(.7, .08, .4, .1), X(m, T(s * .35, .1, 0)), '#e8d8b0', 6); for (let k = 0; k < 4; k++) b.add(G.cyl(.04, 0, .3, 5), X(m, T(s * (.1 + k * .18), .3, 0)), '#e8d8b0', 6); }
-  eyes(b, .16, .12, .25, .08); });
-// Ace the Eagle (USA)
-const eagleBody = mkA(b => { sph(b, 0, 1, 0, .58, '#5a3a2a', 6, .65, .7); for (const s of [-1, 1]) { sph(b, s * .6, 1.05, -.05, .22, '#4a2a1a', 6, .45, .62); leg(b, s * .2, .05, .4, .06, '#ffb02e'); } sph(b, 0, .95, -.7, .2, '#ffffff', 6, .1, .35); });
-const eagleHead = mkA(b => { sph(b, 0, 0, 0, .34, '#ffffff', 6); b.add(G.cyl(.1, 0, .3, 10), T(0, -.06, .42, Math.PI / 2 + .4), '#ffb02e', 5); eyes(b, .14, .08, .25, .08); b.add(G.rbox(.4, .06, .12, .02), T(0, .2, .26, -.3), '#5a3a2a', 6); });
-// Axel the Axolotl (Mexico)
-const axoBody = mkA(b => { sph(b, 0, .5, 0, .48, '#ffb3c8', 5, .4, .7); b.add(G.cyl(.25, .02, .9, 10), T(0, .5, -.95, -Math.PI / 2), '#ffb3c8', 5); for (const s of [-1, 1]) for (const z of [-1, 1]) sph(b, s * .45, .15, z * .35, .1, '#ffb3c8', 5, .2, .08); });
-const axoHead = mkA(b => { sph(b, 0, 0, 0, .45, '#ffb3c8', 5, .55, .38); eyes(b, .28, .1, .25, .08); smile(b, -.1, .35, '#c84a6a', .2);
-  for (const s of [-1, 1]) for (let k = 0; k < 3; k++) sph(b, s * (.5 + k * .03), .25 - k * .18, -.05, .14, '#ff5f8a', 5, .25, .06); b.add(G.rbox(.6, .2, .1, .05), T(0, .38, .05), '#4fdc6a', 6); });
-// Kiki the Hummingbird (Colombia), never stops buzzing
-const hummerBody = mkA(b => { sph(b, 0, 0, 0, .32, '#2fd0a0', 5, .3, .55); sph(b, 0, -.05, .2, .22, '#e8332a', 5); b.add(G.cyl(.08, 0, .4, 8), T(0, 0, -.6, -Math.PI / 2), '#2f8a7a', 5); });
-const hummerHead = mkA(b => { sph(b, 0, 0, 0, .22, '#2fd0a0', 5); eyes(b, .09, .04, .16, .06); b.add(G.cyl(.025, .01, .5, 6), T(0, -.03, .42, Math.PI / 2), '#2a2a2a', 5); });
-const hummerWing = mkA(b => sph(b, .35, 0, 0, .35, '#8ff0d8', 5, .03, .14));
-// Lola the Llama (Peru)
-const llamaBody = mkA(b => { sph(b, 0, 1.3, 0, .55, '#fbf3e6', 3, .5, .8); for (const s of [-1, 1]) for (const z of [-1, 1]) leg(b, s * .22, z * .45, 1.1, .09, '#fbf3e6');
-  b.add(G.cyl(.22, .18, 1.1, 10), T(0, 2, .5, .2), '#fbf3e6', 3); b.add(G.rbox(.9, .15, .8, .06), T(0, 1.82, 0), '#e8332a', 6); for (let k = 0; k < 4; k++) b.add(G.rbox(.92, .04, .82, .02), T(0, 1.76 - k * .06, 0), ['#ffd21f', '#38b6ff', '#4fdc6a', '#ff5fa8'][k], 6); });
-const llamaHead = mkA(b => { sph(b, 0, 0, 0, .26, '#fbf3e6', 3); b.add(G.cyl(.14, .13, .3, 10), T(0, -.08, .25, Math.PI / 2), '#f2e6d4', 6); for (const s of [-1, 1]) { b.add(G.cyl(.06, .02, .35, 6), T(s * .14, .3, -.05, 0, 0, s * -.3), '#fbf3e6', 3); sph(b, s * .14, .5, -.05, .05, '#ff5fa8', 6); } eyes(b, .12, .1, .16, .08); });
-// Tuca the Toucan (Brazil)
-const toucanBody = mkA(b => { sph(b, 0, 1, 0, .5, '#22222a', 6, .62, .5); sph(b, 0, 1.15, .32, .3, '#ffffff', 6, .3, .2); for (const s of [-1, 1]) { sph(b, s * .45, 1, -.05, .18, '#22222a', 6, .4, .45); leg(b, s * .15, 0, .45, .05, '#38b6ff'); } sph(b, 0, .9, -.55, .16, '#e8332a', 6, .1, .3); });
-const toucanHead = mkA(b => { sph(b, 0, 0, 0, .3, '#22222a', 6); for (const s of [-1, 1]) sph(b, s * .22, .03, .1, .12, '#38b6ff', 6, .02, .1); eyes(b, .18, .06, .2, .07);
-  b.add(G.lathe([[0, 0], [.18, .05], [.2, .3], [.14, .6], [0, .78]], 14), T(0, -.04, .22, Math.PI / 2, 0, 0, 1, 1, .9), '#ff8a1a', 5); b.add(G.cyl(.04, 0, .2, 6), T(0, -.04, .95, Math.PI / 2), '#e8332a', 5); });
-// Skip the Kangaroo (Australia)
-const roo_Body = mkA(b => { sph(b, 0, 1.1, 0, .55, '#c87a4a', 6, .7, .55); sph(b, 0, .95, .3, .3, '#e8b088', 6, .4, .2); for (const s of [-1, 1]) { sph(b, s * .3, .45, 0, .25, '#c87a4a', 6, .3, .45); sph(b, s * .3, .07, .25, .12, '#a85a3a', 6, .07, .32); sph(b, s * .3, 1.4, .35, .08, '#c87a4a', 6, .2, .08); }
-  b.add(G.cyl(.18, .05, 1.4, 10), T(0, .6, -.9, -1.1), '#c87a4a', 6); sph(b, 0, .95, .45, .16, '#ffd21f', 6, .12, .06); });
-const roo_Head = mkA(b => { sph(b, 0, 0, 0, .28, '#c87a4a', 6); b.add(G.cyl(.14, .1, .35, 10), T(0, -.06, .3, Math.PI / 2), '#c87a4a', 6); sph(b, 0, -.05, .48, .06, '#2a1a1a', 6); for (const s of [-1, 1]) b.add(G.cyl(.08, .02, .45, 8), T(s * .14, .38, -.05, -.2, 0, s * -.25), '#c87a4a', 6); eyes(b, .13, .1, .2, .08); });
-// Kiri the Kiwi (New Zealand)
-const kiwiBody = mkA(b => { sph(b, 0, .65, 0, .6, '#8a6a4a', 3, .55, .65); for (const s of [-1, 1]) { leg(b, s * .2, .05, .3, .06, '#e8c88a'); sph(b, s * .2, .04, .15, .08, '#e8c88a', 6, .05, .15); } });
-const kiwiHead = mkA(b => { sph(b, 0, 0, 0, .25, '#8a6a4a', 3); b.add(G.cyl(.04, .015, .75, 6), T(0, -.2, .45, 2.1), '#e8c88a', 5); eyes(b, .1, .06, .18, .06); });
-
-function makeRes(id, def) {
-  const { name, snd, body, head, hp, sc = 1, greet, good, bad, trick = 'hop', wing } = def;
-  return { name, snd, greet, good, bad, trick,
-    draw(W, t, act) {
-      let y = 0, spin = 0, flip = 0, nod = Math.sin(t * 2) * .08, sx = 1, sy = 1, shake = 0;
-      if (act >= 0) {
-        if (trick === 'hop') { y = Math.sin(Math.PI * act) * 2.4; sy = 1 + Math.sin(act * TAU) * .1; }
-        if (trick === 'spin') { spin = TAU * ease(act); y = Math.sin(Math.PI * act) * .6; }
-        if (trick === 'flip') { y = Math.sin(Math.PI * act) * 2; flip = -TAU * ease(act); }
-        if (trick === 'sneeze') { shake = act < .5 ? Math.sin(act * 70) * .05 : 0; nod = act < .4 ? -.5 * act / .4 : act < .5 ? .6 : .6 * (1 - (act - .5) * 2); }
-        if (trick === 'stretch') { sy = 1 + Math.sin(Math.PI * act) * .35; sx = 1 - Math.sin(Math.PI * act) * .1; }
-        if (trick === 'sleep') { y = 0; nod = Math.sin(Math.PI * act) * .7; spin = Math.sin(act * TAU) * .3; }
-      }
-      const B = X(W, X(T(shake, y + hp[1] * .0, 0, flip, spin, 0, sc * sx, sc * sy, sc * sx), T(0, 0, 0)));
-      const pose = id === 'colombia' ? T(0, 1.6 + Math.sin(t * 3) * .2, 0) : T();
-      part(X(B, pose), body); part(X(B, pose), head, T(hp[0], hp[1], hp[2], nod, Math.sin(t * .7) * .3, 0));
-      if (wing) for (const s of [-1, 1]) part(X(B, pose), wing, T(s * .2, .05, 0, 0, 0, s * (Math.sin(t * 60) * .9)), { ...OL, alpha: .6 });
-    } };
+/* ---------- the map data: colours, how far the coast is, and heights ---------- */
+let GEO = null; const HW_ = 1024, HH_ = 512;
+const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+async function geoLoad() {
+  if (GEO) return GEO; const [a, s, h] = await Promise.all([loadImg('earth.jpg'), loadImg('earths.png'), loadImg('earthh.png')]), W_ = 2048, H_ = 1024, c = document.createElement('canvas'); c.width = W_; c.height = H_; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(s, 0, 0, W_, H_); const S_ = g.getImageData(0, 0, W_, H_).data; g.drawImage(a, 0, 0, W_, H_); const D = g.getImageData(0, 0, W_, H_), d = D.data;
+  // the see-through channel holds the distance to the coast, so the shader can draw a sharp beach
+  for (let k = 0; k < d.length; k += 4) d[k + 3] = Math.round(255 * (.35 + .65 * S_[k] / 255)); const tex = E.texture(D); E.gl.bindTexture(E.gl.TEXTURE_2D, tex); E.gl.texParameteri(E.gl.TEXTURE_2D, E.gl.TEXTURE_WRAP_S, E.gl.REPEAT); const small = document.createElement('canvas'); small.width = HW_; small.height = HH_; const q = small.getContext('2d', { willReadFrequently: true }); q.drawImage(h, 0, 0, HW_, HH_); const e = q.getImageData(0, 0, HW_, HH_).data, H = new Float32Array(HW_ * HH_), C = new Uint8Array(HW_ * HH_ * 4); for (let k = 0; k < H.length; k++) H[k] = e[k * 4] / 255 * 12 - 2;
+  for (let y = 0; y < HH_; y++) for (let x = 0; x < HW_; x++) { const o = (y * 2 * W_ + x * 2) * 4, k = (y * HW_ + x) * 4; C[k] = d[o]; C[k + 1] = d[o + 1]; C[k + 2] = d[o + 2]; C[k + 3] = S_[o]; } return GEO = { tex, H, C, img: a, sdf: s };
 }
-Object.assign(CH, {
-  belgium: makeRes('belgium', { name: 'Pieter the Pigeon', snd: 'coo', body: pigeonBody, head: pigeonHead, hp: [0, 1.75, .3], trick: 'hop',
-    greet: ['Coo-coo! Welcome to Antwerp! I\'m Pieter. I know EVERY square in this city.', 'Hello, explorer! Did you bring fries? Pigeons LOVE fries.'],
-    good: ['Coo-rrect!', 'Frit-tastic!', 'Waffle-licious!', 'That\'s a ten out of ten, coo!'], bad: ['Coo-ps! Try again.', 'Hmm, not quite. Have another peck at it!'] }),
-  france: makeRes('france', { name: 'Coco the Rooster', snd: 'crow', body: roosterBody, head: roosterHead, hp: [0, 1.75, .35], trick: 'flip',
-    greet: ['Cock-a-doodle-BONJOUR! I\'m Coco. Welcome to France!', 'Bonjour, mon ami! Have you seen the big iron tower?'],
-    good: ['Magnifique!', 'Cock-a-doodle-YES!', 'Formidable!', 'Très bien!'], bad: ['Oh là là, not quite!', 'Non, non! Try again, mon ami.'] }),
-  italy: makeRes('italy', { name: 'Pippo the Hedgehog', snd: 'squeak', body: hedgeBody, head: hedgeHead, hp: [0, 1.45, .3], trick: 'spin',
-    greet: ['Ciao! I\'m Pippo, the spikiest pizza chef in Italy!', 'Ciao, ciao! Mind my spikes and grab a slice!'],
-    good: ['Perfetto!', 'Bravissimo!', 'Mamma mia, that\'s right!', 'Delizioso!'], bad: ['Ouch, not quite! Try again.', 'Almost! Another go?'] }),
-  egypt: makeRes('egypt', { name: 'Kamal the Camel', snd: 'achoo', body: camelBody, head: camelHead, hp: [0, 2.65, 1.25], trick: 'sneeze',
-    greet: ['Ahlan! Welcome to Egypt! I\'m Kamal. Sorry if I sneeze, it\'s the sand... AH-CHOO!', 'Hello, traveller! Want a ride past the pyramids?'],
-    good: ['Ahlan wa sahlan, that\'s right!', 'Hump-tastic!', 'Pyramid-perfect!', 'Splendid!'], bad: ['AH-CHOO! Oops, try again.', 'Not quite! Sandy guess.'] }),
-  kenya: makeRes('kenya', { name: 'Twiga the Giraffe', snd: 'squeak', body: giraffeBody, head: giraffeHead, hp: [0, 4.65, 1.05], trick: 'stretch',
-    greet: ['Jambo! I\'m Twiga. That means giraffe in Swahili!', 'Jambo, jambo! From up here I can see the whole savanna!'],
-    good: ['Sawa sawa! That\'s right!', 'Head and shoulders above the rest!', 'Tall-ented!', 'Asante! Brilliant!'], bad: ['Hmm, not quite. Look again!', 'Almost! Try another one.'] }),
-  japan: makeRes('japan', { name: 'Momo the Snow Monkey', snd: 'squeak', body: monkeyBody, head: monkeyHead, hp: [0, 1.5, .1], trick: 'spin',
-    greet: ['Konnichiwa! I\'m Momo. I live in the warm hot spring. So cosy!', 'Konnichiwa! Have you seen Mount Fuji? It wears a snow hat!'],
-    good: ['Sugoi! That\'s right!', 'Super-duper!', 'Toasty correct!', 'Banzai!'], bad: ['Ooh, not quite. Try again!', 'Almost! Take a deep breath and try again.'] }),
-  china: makeRes('china', { name: 'Bao the Panda', snd: 'brr', body: pandaBody, head: pandaHead, hp: [0, 1.85, .1], trick: 'sleep',
-    greet: ['Nǐ hǎo! I\'m Bao... *yawn*... welcome to China... zzz...', 'Nǐ hǎo! Oops, I fell asleep again. Bamboo makes me sleepy.'],
-    good: ['Hǎo! Very good!', 'Bam-boo-tiful!', 'Panda-tastic!', 'Wow, that woke me up!'], bad: ['Zzz... oh! Not quite.', 'Hmm, try again!'] }),
-  india: makeRes('india', { name: 'Tara the Elephant', snd: 'trumpet', body: elephantBody, head: elephantHead, hp: [0, 2.35, 1.05], trick: 'hop',
-    greet: ['Namaste! I\'m Tara. Elephants never forget, so I\'ll remember you!', 'Namaste! Welcome to India! Shall we have a splash?'],
-    good: ['Bahut accha! Very good!', 'Trunk-tastic!', 'Ele-fantastic!', 'Wonderful!'], bad: ['Toot! Not quite.', 'Almost! Try again, friend.'] }),
-  canada: makeRes('canada', { name: 'Maple the Moose', snd: 'moo', body: mooseBody, head: mooseHead, hp: [0, 2.45, 1.05], trick: 'sneeze',
-    greet: ['Hello, bonjour! I\'m Maple. Welcome to Canada, eh!', 'Hey there! Careful, my antlers get stuck in trees ALL the time.'],
-    good: ['Awesome, eh!', 'Moose-tastic!', 'Sweet as maple syrup!', 'Correct-o-moose!'], bad: ['Sorry, not quite!', 'Oops! Try again, eh.'] }),
-  usa: makeRes('usa', { name: 'Ace the Eagle', snd: 'squawk', body: eagleBody, head: eagleHead, hp: [0, 1.85, .3], trick: 'flip',
-    greet: ['Howdy! I\'m Ace. Welcome to the USA!', 'Hello there! From the sky I can see the big green statue!'],
-    good: ['Awesome!', 'Soaring high!', 'Totally right!', 'Eagle-eyed!'], bad: ['Whoops, not quite!', 'Try again, buddy!'] }),
-  mexico: makeRes('mexico', { name: 'Axel the Axolotl', snd: 'blub', body: axoBody, head: axoHead, hp: [0, .9, .6], trick: 'spin',
-    greet: ['¡Hola! I\'m Axel the axolotl. I always smile!', '¡Hola, amigo! Welcome to Mexico!'],
-    good: ['¡Muy bien!', '¡Fantástico!', 'Smile-tastic!', '¡Olé!'], bad: ['Oops, not quite. Smile and try again!', '¡Casi! Almost!'] }),
-  colombia: makeRes('colombia', { name: 'Kiki the Hummingbird', snd: 'squeak', body: hummerBody, head: hummerHead, hp: [0, .2, .4], trick: 'spin', wing: hummerWing, sc: 1.4,
-    greet: ['¡Hola! I\'m Kiki! Bzzzz! Colombia has more kinds of birds than anywhere!', '¡Hola! Bzz! Want to see the coffee hills?'],
-    good: ['¡Chévere!', 'Bzz-tastic!', 'Super fast and super right!', '¡Excelente!'], bad: ['Bzz! Not quite.', 'Try again! Zoom zoom!'] }),
-  peru: makeRes('peru', { name: 'Lola the Llama', snd: 'hic', body: llamaBody, head: llamaHead, hp: [0, 2.6, .7], trick: 'hop',
-    greet: ['¡Hola! Allillanchu! I\'m Lola the llama. Welcome to the mountains of Peru!', 'Hello! My wool is the fluffiest in the Andes!'],
-    good: ['Llama-zing!', '¡Excelente!', 'No pro-blama!', 'Fluff-tastic!'], bad: ['Not quite, llama think...', 'Try again!'] }),
-  brazil: makeRes('brazil', { name: 'Tuca the Toucan', snd: 'squawk', body: toucanBody, head: toucanHead, hp: [0, 1.6, .2], trick: 'flip',
-    greet: ['Olá! I\'m Tuca! Look at my beak! It\'s bigger than my head!', 'Olá, amigo! Welcome to the rainforest of Brazil!'],
-    good: ['Muito bem!', 'Beak-tastic!', 'Que legal!', 'Fantástico!'], bad: ['Ops, not quite!', 'Try again, amigo!'] }),
-  australia: makeRes('australia', { name: 'Skip the Kangaroo', snd: 'boing', body: roo_Body, head: roo_Head, hp: [0, 1.75, .4], trick: 'hop',
-    greet: ['G\'day, mate! I\'m Skip. I can\'t stop hopping!', 'G\'day! Welcome down under!'],
-    good: ['Ripper!', 'Bonzer, mate!', 'Hop-tastic!', 'Fair dinkum, that\'s right!'], bad: ['Crikey, not quite!', 'Have another go, mate!'] }),
-  newzealand: makeRes('newzealand', { name: 'Kiri the Kiwi', snd: 'squeak', body: kiwiBody, head: kiwiHead, hp: [0, 1.1, .45], trick: 'spin',
-    greet: ['Kia ora! I\'m Kiri. I\'m a kiwi bird, and I can\'t fly!', 'Kia ora! That means hello in Māori.'],
-    good: ['Sweet as!', 'Choice!', 'Kiwi-tastic!', 'Ka pai! Well done!'], bad: ['Not quite! Try again.', 'Almost there!'] })
-});
-CH.antarctica = { ...CH.penny, name: 'Penny the Penguin', greet: ['Brrr-ello! I\'m Penny, the ice-cream chef of the South Pole!', 'Welcome to Antarctica! The coldest place on Earth!'] };
+const uvOf = v => [Math.atan2(v[0], v[2]) / TAU + .5, .5 - Math.asin(clamp(v[1], -1, 1)) / Math.PI], hAt = v => { const [u, w] = uvOf(v), x = u * HW_ - .5, y = clamp(w * HH_ - .5, 0, HH_ - 1.01), i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, a = (i + HW_) % HW_, b = (i + 1) % HW_, H = GEO.H, k = j * HW_, l = k + HW_; return (H[k + a] * (1 - f) + H[k + b] * f) * (1 - g) + (H[l + a] * (1 - f) + H[l + b] * f) * g; };
+const groundG = v => Math.max(0, hAt(v)), colAt = v => { const [u, w] = uvOf(v), k = (Math.min(HH_ - 1, Math.floor(w * HH_)) * HW_ + Math.floor(u * HW_) % HW_) * 4, C = GEO.C; return [C[k], C[k + 1], C[k + 2], C[k + 3] / 255 * 6 - 3]; };
+
+/* ---------- the globe in 864 pieces, made when you come near ---------- */
+const NPA = 12, PATCH = new Map(), faceV = (f, a, b) => { const x = Math.tan(a * Math.PI / 4), y = Math.tan(b * Math.PI / 4), q = [[1, y, -x], [-1, y, x], [x, 1, -y], [x, -1, y], [x, y, 1], [-x, y, -1]][f]; return V.norm(q); }, PCEN = []; for (let f = 0; f < 6; f++) for (let j = 0; j < NPA; j++) for (let i = 0; i < NPA; i++) PCEN.push({ f, i, j, k: PCEN.length, c: faceV(f, (i + .5) / NPA * 2 - 1, (j + .5) / NPA * 2 - 1) });
+function patchMake(P) {
+  const n = E.q === 2 ? 18 : E.q ? 13 : 9, b = new Build(), at = (i, j) => faceV(P.f, (P.i + i / n) / NPA * 2 - 1, (P.j + j / n) / NPA * 2 - 1), u0 = uvOf(P.c)[0]; const pt = v => V.mul(v, RG + groundG(v)), row = [];
+  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const v = at(i, j), p = pt(v), e = .011, x = V.norm(V.cross([0, 1, .001], v)), y = V.cross(v, x), a = pt(V.norm(V.add(v, V.mul(x, e)))), c = pt(V.norm(V.add(v, V.mul(x, -e)))), d = pt(V.norm(V.add(v, V.mul(y, e)))), f = pt(V.norm(V.add(v, V.mul(y, -e)))), N = V.norm(V.cross(V.sub(a, c), V.sub(d, f))); let [u, w] = uvOf(v); if (u - u0 > .5) u -= 1; else if (u - u0 < -.5) u += 1; b.vert(...p, ...N, 255, 255, 255, 255, MT.earth, 0, 0, 0, u, w); }
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * (n + 1) + i, A = at(i, j), B = at(i + 1, j), D = at(i, j + 1), f = V.dot(V.cross(V.sub(B, A), V.sub(D, A)), A) > 0; f ? b.I.push(k, k + 1, k + n + 1, k + 1, k + n + 2, k + n + 1) : b.I.push(k, k + n + 1, k + 1, k + 1, k + n + 1, k + n + 2); }
+  const m = E.mesh(b), d = new Build(), r = rng(P.k * 77 + 5); let cnt = 0; // trees where it is green, cactuses and rocks where it is dry
+  if (E.q) for (let t = 0; t < (E.q === 2 ? 74 : 40); t++) { const v = at(r() * n, r() * n), c = colAt(v); if (c[3] < .55) continue; const h = hAt(v), g = c[1] - c[0], wh = Math.min(c[0], c[1], c[2]) > 205; if (wh || h > 4.4) continue; if (LANDSPOT.some(q => V.dot(q.v, v) > q.k)) continue; const lat = Math.abs(Math.asin(v[1]) / RAD), M = X(basis(V.mul(v, RG + h - .03), v, [.3, .1, 1]), T(0, 0, 0, 0, r() * 6, 0, .8 + r() * .5)); if (g > 14) d.add(lat > 47 ? TINY.pine : lat < 21 ? (r() < .5 ? TINY.palm : TINY.round) : TINY.round, M, ...(lat > 47 ? ['#3f8a4a', MT.leaf, { top: '#8fc872' }] : ['#4a9c3c', MT.leaf, { top: '#b2de62' }])); else if (r() < .16) d.add(TINY.rock, M, '#c9986a', MT.rock); else continue; cnt++; }
+  return { m, d: cnt ? E.mesh(d) : null };
+}
+const TINY = (() => { const join = L => { const o = { p: [], n: [], i: [], t: null }; for (const [g, m] of L) { const b = o.p.length / 3; for (let k = 0; k < g.p.length; k += 3) { const q = M4.pt(m, [g.p[k], g.p[k + 1], g.p[k + 2]]); o.p.push(q[0], q[1], q[2]); o.n.push(g.n[k], g.n[k + 1], g.n[k + 2]); } for (const i of g.i) o.i.push(i + b); } return o; }; return { pine: join([[G.lathe([[.17, .08], [0, .42]], 6), T()], [G.lathe([[.13, .26], [0, .58]], 6), T()]]), round: join([[G.sphere(6, 4), T(0, .27, 0, 0, 0, 0, .2, .18, .2)], [G.sphere(5, 3), T(.12, .18, .05, 0, 0, 0, .13)]]), palm: join([[G.cyl(.02, .02, .34, 3), T(0, .17, 0)], ...[0, 1, 2, 3, 4].map(k => [G.sphere(4, 3), T(Math.cos(k * 1.256) * .13, .33, Math.sin(k * 1.256) * .13, 0, -k * 1.256, -.35, .15, .02, .05)])]), rock: G.blob(3, .2, 6, 4) }; })(); { const g = TINY.rock; TINY.rock = { p: g.p.map(v => v * .17), n: g.n, i: g.i, t: null }; }
+const patchGet = P => { let q = PATCH.get(P.k); if (!q) PATCH.set(P.k, q = patchMake(P)); return q; };
+const globeFree = () => { for (const q of PATCH.values()) { E.free(q.m); if (q.d) E.free(q.d); } PATCH.clear(); };
+
+/* ---------- small versions of what stands in every country ---------- */
+const TOYS = {
+  belgium: b => { SOUVF.atomium({ add: (g, m, c, mt, o) => b.add(g, X(T(0, 1.75, 0, 0, 0, 0, 2.6), m), c, mt, o) }); b.add(G.puck(1.1, .16, .05, 20), T(0, .1, 0), '#d8cfba', MT.stone); for (const s of [-1, 1]) { b.add(G.box(.5, .8, .4), T(s * 1.5, .4, .5), s > 0 ? '#c9553a' : '#e8b45a', MT.paint); b.add(G.tri(.5, .42, .4), T(s * 1.5, .8, .5), '#fff6e4', MT.paint); } },
+  egypt: b => { for (const [x, z, s] of [[0, 0, 1.5], [1.9, .7, .95], [-1.6, 1.1, .75]]) for (let k = 0; k < 7; k++) { const u = 1 - k / 7; b.add(G.box(s * 1.7 * u, s * .19, s * 1.7 * u), T(x, s * .19 * (k + .5), z), k === 6 ? '#ffe9a8' : '#e2bb72', MT.sand); } },
+  japan: b => { const c = '#e2402c'; for (const s of [-1, 1]) b.add(G.cyl(.12, .14, 1.9, 9), T(s * .75, .95, 0), c, MT.gloss); b.add(G.box(2.4, .16, .22), T(0, 1.9, 0), c, MT.gloss); b.add(G.box(2.7, .12, .28), T(0, 2.04, 0), '#2b2b38', MT.gloss); b.add(G.box(1.9, .12, .16), T(0, 1.5, 0), c, MT.gloss); for (const [x, z] of [[-1.7, .3], [1.75, -.2]]) { b.add(G.cyl(.07, .09, .6, 6), T(x, .3, z), '#5a3b34', MT.wood); b.add(G.blob(2, .15, 10, 7), T(x, .95, z, 0, 0, 0, .55, .45, .55), '#ff9ac8', MT.leaf, { top: '#fff0f7' }); } },
+  canada: b => { b.add(G.lathe([[.34, 0], [.14, .7], [.09, 2.2], [0, 2.2]], 10), T(), '#d8dde6', MT.conc); b.add(G.lathe([[.1, 0], [.42, .12], [.46, .26], [.2, .42], [0, .44]], 16), T(0, 2.1, 0), '#ffffff', MT.gloss); b.add(G.cyl(.02, .05, 1.0, 6), T(0, 3.0, 0), '#e2362c', MT.gloss); for (const [x, z, c] of [[-1.1, .5, '#e0402a'], [1.0, .6, '#ff8a2a'], [1.4, -.3, '#e0402a']]) { b.add(G.cyl(.05, .06, .4, 5), T(x, .2, z), '#6b4a36', MT.wood); b.add(G.blob(1, .15, 9, 6), T(x, .68, z, 0, 0, 0, .4), c, MT.leaf, { top: '#ffc05a' }); } },
+  brazil: b => { b.add(G.warp(G.lathe([[1.0, 0], [.8, .7], [.42, 1.3], [0, 1.45]], 14), (x, y, z) => [x * 1.1, y, z * .9]), T(), '#5a8a4a', MT.rock, { top: '#8ab86a' }); const w = '#f2f2ea'; b.add(G.lathe([[.16, 0], [.12, .5], [.13, .78], [0, .84]], 9), T(0, 1.4, 0), w, MT.marble); b.add(G.box(1.35, .13, .14), T(0, 2.08, 0), w, MT.marble); b.add(SPHl, T(0, 2.34, 0, 0, 0, 0, .1), w, MT.marble); },
+  australia: b => { b.add(G.puck(1.3, .16, .05, 20), T(0, .1, 0), '#d8b48a', MT.stone); for (const [x, z, s, r] of [[-.5, .1, 1, .2], [.05, .05, 1.25, .1], [.6, 0, .95, 0], [-.35, -.55, .7, .1], [.35, -.55, .75, 0]]) for (const e of [-1, 1]) b.add(G.sheet((u, v) => { const a = u * Math.PI / 2; return [e * v * .34 * Math.cos(a) * s, Math.sin(a) * 1.05 * s, (.5 - u * u) * .55 * s - v * v * .3 * s]; }, 7, 4, .03), T(x, .16, z, 0, r, 0), '#fffdf4', MT.gloss); },
+  antarctica: b => { b.add(G.dome(18, 7), T(0, 0, 0, 0, 0, 0, .95), '#ffffff', MT.stone); b.add(G.torus(.36, .16, 0, Math.PI, 12, 6), T(0, 0, .95), '#ffffff', MT.snow); b.add(G.dome(10, 4), T(0, .02, .86, 0, 0, 0, .3), '#2a3a5a', MT.matte); for (const [x, z] of [[1.3, .5], [1.6, .1], [-1.35, .55]]) { b.add(SPHl, T(x, .24, z, 0, 0, 0, .17, .25, .16), '#23262f', MT.gloss); b.add(SPHl, T(x, .22, z + .05, 0, 0, 0, .13, .2, .13), '#ffffff', MT.gloss); CONE(b, [x, .36, z + .14], [x, .35, z + .26], .04, '#ff9a2a', MT.gloss, 5); } },
+  france: b => SOUVF.tower({ add: (g, m, c, mt, o) => b.add(g, X(T(0, 1.36, 0, 0, 0, 0, 2.3), m), '#a8764a', mt, o) }),
+  italy: b => { const M = T(0, 0, 0, 0, 0, -.11); for (let k = 0; k < 7; k++) { b.add(G.cyl(.34, .34, .34, 14), X(M, T(0, .2 + k * .37, 0)), '#f6efe0', MT.marble); b.add(G.torus(.4, .04, 0, TAU, 16, 5), X(M, T(0, .38 + k * .37, 0, Math.PI / 2)), '#ffffff', MT.marble); if (k) for (let j = 0; j < 8; j++) b.add(G.cyl(.022, .022, .3, 4), X(M, T(Math.cos(j * .785) * .41, .2 + k * .37, Math.sin(j * .785) * .41)), '#ffffff', MT.marble); } b.add(G.cyl(.26, .26, .32, 12), X(M, T(0, 2.78, 0)), '#f6efe0', MT.marble); for (const [x, z] of [[1.2, .3], [-1.2, .4], [1.5, -.3]]) b.add(G.lathe([[.1, 0], [.16, .3], [0, 1.1]], 7), T(x, 0, z), '#3a7a3e', MT.leaf, { top: '#6aa84e' }); },
+  kenya: b => { SOUVF.mask2({ add: (g, m, c, mt, o) => b.add(g, X(T(.35, 1.0, 0, 0, .6, 0, 1.45), m), c, MT.gloss, o) }); b.add(G.cyl(.06, .1, 1.1, 6), T(-.95, .55, 0), '#8f6a48', MT.wood); b.add(G.blob(3, .1, 11, 6), T(-.95, 1.2, 0, 0, 0, 0, .95, .22, .8), '#7aa63e', MT.leaf, { top: '#c8dc5e' }); },
+  india: b => { const w = '#fffaf2', m = MT.marble; b.add(G.box(2.5, .22, 2.0), T(0, .11, 0), w, m); b.add(G.box(1.3, .85, 1.1), T(0, .64, 0), w, m); b.add(G.box(.42, .62, .05), T(0, .55, .57), '#c8bfae', m); for (const s of [-1, 1]) b.add(G.box(.2, .42, .04), T(s * .44, .5, .57), '#c8bfae', m); b.add(G.lathe([[.3, 0], [.4, .22], [.33, .5], [.1, .78], [0, .95]], 16), T(0, 1.06, 0), w, m); b.add(SPHt, T(0, 2.05, 0, 0, 0, 0, .05), '#ffc21a', MT.metal); for (const x of [-1, 1]) for (const z of [-1, 1]) { b.add(G.cyl(.05, .08, 1.5, 7), T(x * 1.1, .95, z * .85), w, m); b.add(G.dome(7, 3), T(x * 1.1, 1.7, z * .85, 0, 0, 0, .1, .15, .1), w, m); if (z > 0) b.add(G.dome(8, 3), T(x * .45, 1.06, .3, 0, 0, 0, .13, .2, .13), w, m); } },
+  china: b => { const c = '#c8b896'; for (let k = 0; k < 8; k++) { const a = k / 7, x = -2.1 + a * 4.2, y = Math.sin(a * 5) * .28 + .3; b.add(G.box(.64, .6, .42), T(x, y, Math.sin(a * 4) * .5, 0, -Math.cos(a * 4) * .4, 0), c, MT.stone); for (const s of [-1, 1]) b.add(G.box(.2, .12, .08), T(x, y + .35, Math.sin(a * 4) * .5 + s * .17), shade(c, -.1), MT.stone); } for (const [x, z] of [[-.75, .47], [1.45, -.2]]) { b.add(G.box(.75, 1.15, .75), T(x, .72, z), shade(c, .05), MT.stone); b.add(G.box(.95, .1, .95), T(x, 1.32, z), shade(c, -.15), MT.stone); b.add(G.lathe([[.72, 0], [.35, .2], [0, .36]], 4, Math.PI / 4, TAU + Math.PI / 4), T(x, 1.4, z), '#a83a2a', MT.gloss); } },
+  usa: b => { const c = '#5fb49a', m = MT.metal; b.add(G.box(1.1, .3, 1.1), T(0, .15, 0), '#d8c8a8', MT.stone); b.add(G.box(.62, .75, .62), T(0, .65, 0), '#e2d4b6', MT.stone); b.add(G.lathe([[.28, 0], [.2, .6], [.17, .95], [.1, 1.08], [0, 1.1]], 12), T(0, 1.02, 0), c, MT.matte); b.add(SPHl, T(0, 2.2, 0, 0, 0, 0, .13, .15, .13), c, MT.matte); for (let k = 0; k < 7; k++) { const a = (k - 3) * .36; CONE(b, [Math.sin(a) * .1, 2.29 + Math.cos(a) * .03, 0], [Math.sin(a) * .33, 2.3 + Math.cos(a) * .26, 0], .03, c, MT.matte, 4); } PIPE(b, [[.12, 1.95, 0], [.3, 2.2, .05], [.32, 2.62, .05]], .06, c, MT.matte, 6); b.add(SPHt, T(.32, 2.78, .05, 0, 0, 0, .09, .14, .09), '#ffc21a', MT.metal); PIPE(b, [[-.12, 1.9, 0], [-.27, 1.7, .1], [-.2, 1.62, .2]], .055, c, MT.matte, 6); },
+  mexico: b => { const c = '#dcc8a0'; for (let k = 0; k < 7; k++) { const u = 1 - k * .115; b.add(G.box(2.2 * u, .22, 2.2 * u), T(0, .11 + k * .22, 0), k % 2 ? c : shade(c, -.07), MT.stone); } b.add(G.box(.62, .42, .52), T(0, 1.75, 0), c, MT.stone); b.add(G.box(.2, .3, .06), T(0, 1.7, .27), '#5a4a34', MT.matte); for (let r = 0; r < 4; r++) b.add(G.box(.42, .1, 1.75), X(T(0, 0, 0, 0, r * Math.PI / 2, 0), T(0, .82, .74, .78 + .0, 0, 0)), '#efe0bc', MT.stone); PIPE(b, [[1.6, 0, .6], [1.6, .8, .6]], .1, '#5a9a4a', MT.leaf, 7); PIPE(b, [[1.6, .35, .6], [1.85, .38, .6], [1.88, .65, .6]], .065, '#5a9a4a', MT.leaf, 6); },
+  colombia: b => { for (const [x, z, h] of [[0, 0, 2.7], [.75, .35, 2.2], [-.7, .3, 2.35], [.35, -.55, 2.0]]) { b.add(G.cyl(.03, .05, h, 6), T(x, h / 2, z), '#e2dcca', MT.gloss); for (let k = 0; k < 8; k++) b.add(G.sphere(6, 3), T(x + Math.cos(k * .785) * .24, h + .02, z + Math.sin(k * .785) * .24, 0, -k * .785, -.35, .3, .03, .08), '#3f8a46', MT.leaf, { top: '#9ad06a' }); } for (const [x, c] of [[-1.5, '#ff8a4a'], [1.5, '#38a8e0']]) { b.add(G.box(.6, .5, .5), T(x, .25, .4), c, MT.paint); b.add(G.tri(.76, .28, .6), T(x, .5, .4), '#b5503a', MT.paint); } },
+  peru: b => { for (let k = 0; k < 6; k++) b.add(G.warp(G.puck(1.7 - k * .25, .3, .05, 16), (x, y, z) => [x * 1.15, y, z * .85]), T(-.1 * k, .15 + k * .29, -k * .08), k % 2 ? '#7fae4a' : '#a8a08c', k % 2 ? MT.leaf : MT.stone); b.add(G.lathe([[.6, 0], [.28, .7], [.06, 1.25], [0, 1.3]], 9), T(-.7, 1.6, -.65), '#5f7f4a', MT.rock, { top: '#9ab07a' }); for (const [x, z] of [[.3, .15], [.55, -.2], [-.1, .2]]) { b.add(G.box(.26, .22, .22), T(x, 1.85, z), '#c0b69c', MT.stone); b.add(G.tri(.28, .2, .24), T(x, 1.96, z), '#c0b69c', MT.stone); } },
+  newzealand: b => { b.add(G.lathe([[1.35, 0], [.75, .75], [.32, 1.55], [.1, 1.95], [0, 1.95]], 16), T(0, -.05, -.4), '#4f8a56', MT.rock, { top: '#a8b8a8' }); b.add(G.lathe([[.5, 0], [.32, .4], [.1, .72], [0, .72]], 14), T(0, 1.2, -.4), '#ffffff', MT.snow); for (const [x, z, r] of [[1.0, .6, .5], [-.9, .75, 2], [.1, 1.15, 1]]) { b.add(G.blob(2, .1, 10, 7), T(x, .27, z, 0, r, 0, .28, .21, .2), '#ffffff', MT.foam); b.add(SPHl, X(T(x, .33, z, 0, r, 0), T(.27, 0, 0, 0, 0, 0, .09, .1, .08)), '#2b2b30', MT.soft); } }
+};
+/* ---------- surprises to fly over: famous places without a landing place ---------- */
+const WOWS = [
+  { id: 'windmill', n: 'Windmills', lat: 53.4, lon: 6.4, f: 'In the Netherlands, windmills pumped the water away. That is how people made new land from the sea!' }, { id: 'stones', n: 'Stonehenge', lat: 51.6, lon: -2.4, f: 'People put these giant stones in a circle about 4,500 years ago. Nobody knows exactly why!' },
+  { id: 'nessie', n: 'Loch Ness', lat: 58, lon: -4.6, f: 'People say that a monster lives in this lake in Scotland. Nobody has ever caught it. Or… look over there!' }, { id: 'horn', n: 'Matterhorn', lat: 46.2, lon: 8.6, f: 'This mountain in the Alps looks like a pyramid. It is 4,478 metres high.' },
+  { id: 'pole', n: 'North Pole', lat: 89, lon: 0, f: 'There is no land here, only ice that floats on the sea. From here, every direction is SOUTH!' }, { id: 'everest', n: 'Mount Everest', lat: 28.4, lon: 86.8, f: 'The highest mountain in the world: 8,849 metres! The air up there is so thin that climbers take bottles of air with them.' },
+  { id: 'hawaii', n: 'Hawaii', lat: 19.8, lon: -155.5, f: 'The islands of Hawaii are the tops of volcanoes that grew up from the bottom of the ocean.' }, { id: 'turtle', n: 'Galápagos Islands', lat: -.8, lon: -91.5, f: 'Giant tortoises live here. They can become more than 100 years old!' },
+  { id: 'iceland', n: 'Iceland', lat: 65, lon: -18.6, f: 'Iceland is the land of ice and fire: there are glaciers and volcanoes right next to each other.' }, { id: 'bear', n: 'Greenland', lat: 72, lon: -40, f: 'Greenland is the biggest island in the world. Almost all of it is covered with thick ice.' },
+  { id: 'table', n: 'Table Mountain', lat: -33, lon: 19.6, f: 'At the bottom of Africa stands a mountain as flat as a table. There are even penguins on the beach nearby!' }, { id: 'lemur', n: 'Madagascar', lat: -19.5, lon: 46.6, f: 'Most of the animals on this big island live nowhere else in the world. Like the lemur with its striped tail!' },
+  { id: 'burj', n: 'Burj Khalifa', lat: 24.4, lon: 54.6, f: 'The tallest building in the world stands in Dubai: 828 metres! The lift takes one minute to the top.' }, { id: 'baikal', n: 'Lake Baikal', lat: 53.8, lon: 108, f: 'The deepest lake in the world: more than one and a half kilometres deep! Seals live there, far away from the sea.' },
+  { id: 'komodo', n: 'Komodo dragon', lat: -8.6, lon: 121, f: 'The biggest lizard in the world lives on a few small islands in Indonesia. It can grow 3 metres long!' }, { id: 'moai', n: 'Easter Island', lat: -27.1, lon: -109.4, f: 'About 900 giant stone statues stand on this little island, far away in the ocean. The people here call them moai.' }
+];
+const isle = (b, r = 1.1, c = '#7fbf5a') => { b.add(G.lathe([[r * 1.3, -.1], [r * 1.05, .1], [0, .16]], 18), T(), '#f2dfa6', MT.sand); b.add(G.lathe([[r * .95, .08], [r * .6, .22], [0, .28]], 16), T(), c, MT.grass); };
+const WOWM = {
+  windmill: b => { for (const [x, z, s] of [[0, 0, 1], [1.15, .5, .7]]) { b.add(G.lathe([[.42, 0], [.27, 1.1], [0, 1.1]], 8), T(x, 0, z, 0, 0, 0, s), '#8a4a34', MT.brick); b.add(G.lathe([[.3, 0], [.22, .22], [0, .34]], 8), T(x, 1.1 * s, z, 0, 0, 0, s), '#3a3f52', MT.gloss); } for (let k = 0; k < 7; k++) b.add(SPHt, T(-1 + k * .22, .08, .9, 0, 0, 0, .09), CF[k % 6], MT.leaf); },
+  stones: b => { for (let k = 0; k < 9; k++) { const a = k / 9 * TAU, x = Math.cos(a) * .95, z = Math.sin(a) * .95; b.add(G.rbox(.24, .78, .18, .05, 1), T(x, .39, z, 0, -a + 1.57, 0), '#a8a49a', MT.rock); if (k % 3 !== 2) b.add(G.rbox(.78, .16, .2, .05, 1), T(Math.cos(a + .35) * .92, .84, Math.sin(a + .35) * .92, 0, -a - .35 + 1.57, 0), '#b2aea4', MT.rock); } },
+  nessie: b => { b.add(G.warp(G.puck(1.2, .04, .01, 22), (x, y, z) => [x * 1.3, y, z * .7]), T(0, .05, 0), '#2f7ab0', MT.gloss); const c = '#4f9a6a'; b.add(G.tube([[-.5, -.1, 0], [-.42, .55, 0], [-.6, .86, 0], [-.85, .84, 0]], u => .14 - u * .04, 9), T(), c, MT.gloss); b.add(G.sphere(10, 7), T(-.92, .85, 0, 0, 0, 0, .19, .12, .13), c, MT.gloss); for (const s of [-1, 1]) b.add(SPHt, T(-.92, .94, s * .08, 0, 0, 0, .04), '#ffffff', MT.gloss); for (const [x, r] of [[.05, .26], [.55, .2], [.95, .12]]) b.add(G.torus(r, r * .5, 0, Math.PI, 14, 8), T(x, .02, 0), c, MT.gloss); },
+  horn: b => { b.add(G.warp(G.lathe([[1.25, 0], [.8, .75], [.38, 1.7], [.05, 2.6], [0, 2.62]], 4, .5, TAU + .5), (x, y, z) => [x + y * y * .05, y, z]), T(), '#7d828e', MT.rock); b.add(G.warp(G.lathe([[.62, 1.2], [.39, 1.72], [.06, 2.63], [0, 2.65]], 4, .5, TAU + .5), (x, y, z) => [x + y * y * .05, y, z]), T(0, .02, 0, 0, .08, 0), '#ffffff', MT.snow); },
+  pole: b => { for (let k = 0; k < 9; k++) b.add(G.cyl(.09, .09, .22, 10), T(0, .11 + k * .22, 0), k % 2 ? '#e2362c' : '#ffffff', MT.gloss); b.add(SPHs, T(0, 2.1, 0, 0, 0, 0, .19), '#ffd21f', MT.metal); b.add(G.box(1.1, .7, .8), T(1.35, .35, -.3), '#b5402e', MT.plank); b.add(G.tri(1.4, .6, 1.0), T(1.35, .7, -.3), '#ffffff', MT.snow); b.add(G.box(.26, .42, .05), T(1.35, .21, .12), '#5a3018', MT.wood); for (const s of [-1, 1]) b.add(G.box(.2, .2, .04), T(1.35 + s * .35, .42, .12), '#ffe08a', MT.lamp); b.add(G.box(.2, .5, .2), T(1.65, 1.2, -.4), '#8a8078', MT.brick); for (let k = 0; k < 3; k++) { b.add(G.rbox(.24, .24, .24, .03, 1), T(.5 + k * .26, .12, .5 + (k % 2) * .16, 0, k, 0), CF[k], MT.gloss); } },
+  everest: b => { for (const [x, z, s] of [[0, 0, 1], [-1.1, .3, .66], [1.05, .4, .7]]) { b.add(G.lathe([[1.1 * s, 0], [.6 * s, 1.0 * s], [.05, 2.5 * s], [0, 2.52 * s]], 7), T(x, 0, z, 0, x, 0), '#8a90a0', MT.rock); b.add(G.lathe([[.63 * s, .95 * s], [.3 * s, 1.7 * s], [.06, 2.54 * s], [0, 2.56 * s]], 7), T(x, .02, z, 0, x + .1, 0), '#ffffff', MT.snow); } b.add(G.cyl(.015, .015, .5, 4), T(0, 2.75, 0), '#ffffff', MT.gloss); b.add(G.box(.3, .18, .02), T(.16, 2.9, 0), '#ff4a3a', MT.gloss); },
+  hawaii: b => { isle(b, 1.35); b.add(G.lathe([[.95, .15], [.5, .85], [.26, 1.25], [.16, 1.15], [0, 1.1]], 14), T(), '#5a4038', MT.rock); b.add(G.puck(.17, .06, .01, 12), T(0, 1.14, 0), '#ff7a1a', MT.lava); for (const [x, z] of [[1.1, .5], [-1.05, .6]]) { PIPE(b, [[x, .1, z], [x * 1.1, .8, z]], .04, '#a5784a', MT.wood, 5); for (let k = 0; k < 6; k++) b.add(G.sphere(5, 3), T(x * 1.1 + Math.cos(k * 1.05) * .22, .8, z + Math.sin(k * 1.05) * .22, 0, -k * 1.05, -.4, .25, .02, .08), '#3f9a3c', MT.leaf, { top: '#a4e05e' }); } },
+  turtle: b => { isle(b, 1.2, '#a8b85a'); b.add(G.warp(G.sphere(16, 10), (x, y, z) => [x, Math.max(y, -.2), z]), T(0, .5, 0, 0, 0, 0, .62, .5, .52), '#7a6a3a', MT.stone); PIPE(b, [[.5, .42, 0], [.78, .55, 0], [.86, .8, 0]], .11, '#9aa05a', MT.soft, 8); b.add(SPHs, T(.95, .86, 0, 0, 0, 0, .17, .13, .13), '#9aa05a', MT.soft); for (const s of [-1, 1]) { b.add(SPHt, T(1.0, .92, s * .09, 0, 0, 0, .035), '#1d1512', MT.gloss); for (const x of [-.35, .35]) b.add(G.cyl(.12, .13, .34, 8), T(x, .33, s * .35), '#9aa05a', MT.soft); } },
+  iceland: b => { b.add(G.lathe([[1.0, 0], [.5, .6], [.24, .85], [.14, .78], [0, .76]], 12), T(-.5, 0, 0), '#4a4650', MT.rock); b.add(G.puck(.16, .05, .01, 10), T(-.5, .79, 0), '#ff6a1a', MT.lava); b.add(G.blob(4, .2, 12, 8), T(.8, .12, .1, 0, 0, 0, .8, .4, .65), '#eaf6ff', MT.ice); b.add(G.lathe([[.14, 0], [.05, .5], [.12, .95], [0, 1.1]], 9), T(.2, .1, .9), '#ffffff', MT.foam); },
+  bear: b => { const c = '#fffdf6'; b.add(G.blob(1, .06, 14, 9), T(0, .62, 0, 0, 0, 0, .72, .42, .4), c, MT.fur); b.add(G.sphere(12, 8), T(.72, .78, 0, 0, 0, 0, .3, .27, .27), c, MT.fur); b.add(G.sphere(8, 6), T(.98, .7, 0, 0, 0, 0, .15, .12, .13), c, MT.fur); b.add(SPHt, T(1.12, .72, 0, 0, 0, 0, .05), '#1d1512', MT.gloss); for (const s of [-1, 1]) { b.add(SPHt, T(.92, .88, s * .13, 0, 0, 0, .035), '#1d1512', MT.gloss); b.add(SPHt, T(.66, 1.03, s * .19, 0, 0, 0, .08), c, MT.fur); for (const x of [-.42, .42]) b.add(G.cyl(.15, .16, .5, 9), T(x, .25, s * .2), c, MT.fur); } },
+  table: b => { b.add(G.warp(G.lathe([[1.3, 0], [1.05, .35], [.92, .95], [.85, 1.0], [0, 1.0]], 16), (x, y, z) => [x * 1.25, y, z * .8]), T(0, 0, -.2), '#8a8a7a', MT.mesa, { top: '#7fae5a' }); b.add(G.blob(2, .12, 12, 6), T(0, 1.05, -.2, 0, 0, 0, 1.1, .1, .65), '#ffffff', MT.foam); for (const x of [-.4, 0, .35]) { b.add(SPHl, T(x, .2, 1.0, 0, 0, 0, .12, .19, .11), '#23262f', MT.gloss); b.add(SPHl, T(x, .18, 1.04, 0, 0, 0, .09, .15, .09), '#ffffff', MT.gloss); } },
+  lemur: b => { b.add(G.lathe([[.34, 0], [.27, .8], [.2, 1.3], [0, 1.35]], 12), T(-.5, 0, 0), '#b59a80', MT.bark); for (let k = 0; k < 6; k++) { const a = k * 1.05; PIPE(b, [[-.5, 1.25, 0], [-.5 + Math.cos(a) * .4, 1.55, Math.sin(a) * .4]], .05, '#b59a80', MT.bark, 5); b.add(SPHl, T(-.5 + Math.cos(a) * .45, 1.62, Math.sin(a) * .45, 0, 0, 0, .19, .1, .19), '#6fa83e', MT.leaf); } const c = '#a8a8b2'; b.add(SPHl, T(.45, .36, .2, 0, 0, 0, .2, .28, .18), c, MT.fur); b.add(SPHl, T(.45, .76, .24, 0, 0, 0, .19, .17, .17), '#ffffff', MT.fur); for (const s of [-1, 1]) { b.add(SPHt, T(.45 + s * .08, .78, .39, 0, 0, 0, .055), '#23262f', MT.gloss); b.add(SPHt, T(.45 + s * .08, .78, .425, 0, 0, 0, .03), '#ffb02a', MT.gloss); b.add(SPHt, T(.45 + s * .16, .92, .2, 0, 0, 0, .07), c, MT.fur); } for (let k = 0; k < 9; k++) b.add(SPHl, T(.72 + Math.sin(k * .3) * .24, .2 + k * .15, -.05, 0, 0, 0, .085), k % 2 ? '#23262f' : '#ffffff', MT.fur); },
+  burj: b => { for (let k = 0; k < 9; k++) { const r = .5 - k * .052; for (let j = 0; j < 3; j++) { const a = j / 3 * TAU + .5; b.add(G.cyl(r * .5, r * .5, .42, 10), T(Math.cos(a) * r * .55, .2 + k * .36 - j * .1, Math.sin(a) * r * .55), k % 2 ? '#b8d4e8' : '#d8e6f0', MT.metal); } } b.add(G.cyl(.01, .06, 1.0, 6), T(0, 3.6, 0), '#e8f0f8', MT.metal); b.add(G.puck(1.0, .08, .02, 22), T(0, .02, 0), '#e8d8b0', MT.stone); },
+  baikal: b => { b.add(G.warp(G.puck(1.5, .05, .01, 26), (x, y, z) => [x * .55 + z * .35, y, z]), T(0, .06, 0), '#1f5f9f', MT.gloss); const c = '#8a94a4'; b.add(G.warp(G.sphere(14, 9), (x, y, z) => [x, y + x * x * .35, z]), T(.1, .3, .1, 0, .6, 0, .55, .2, .2), c, MT.gloss); b.add(SPHl, T(.5, .55, -.18, 0, 0, 0, .19), c, MT.gloss); for (const s of [-1, 1]) b.add(SPHt, T(.62, .6, -.18 + s * .09, 0, 0, 0, .035), '#1d1512', MT.gloss); },
+  komodo: b => { isle(b, 1.3, '#9ab04a'); const c = '#7a7a5a'; b.add(G.tube([[-1.3, .3, .3], [-.7, .42, .05], [0, .52, 0], [.55, .55, 0], [.95, .62, .05]], u => .06 + Math.sin(Math.min(1, u * 1.25) * Math.PI * .72) * .2, 11), T(), c, MT.stone); b.add(G.sphere(10, 7), T(1.1, .64, .06, 0, 0, 0, .27, .13, .15), c, MT.stone); b.add(G.box(.3, .015, .04), T(1.45, .6, .06), '#ff5f8a', MT.gloss); for (const s of [-1, 1]) { b.add(SPHt, T(1.12, .74, .06 + s * .09, 0, 0, 0, .035), '#ffd21f', MT.gloss); for (const x of [-.25, .5]) PIPE(b, [[x, .45, s * .16], [x + .08, .38, s * .42], [x + .12, .2, s * .44]], .07, c, MT.stone, 6); } },
+  moai: b => { isle(b, 1.3, '#8ab85a'); for (const [x, s, r] of [[-.75, .85, .1], [.05, 1.08, -.05], [.85, .8, .12]]) { const M = T(x, .2, 0, 0, r, 0, s); b.add(G.rbox(.42, .72, .34, .09, 2), X(M, T(0, .3, 0)), '#8f8a80', MT.rock); b.add(G.warp(G.rbox(.42, .8, .38, .1, 2), (X_, y, z) => [X_ * (1 - y * .12), y, z]), X(M, T(0, .98, .02)), '#99948a', MT.rock); b.add(G.box(.46, .1, .16), X(M, T(0, 1.16, .16)), '#8a857b', MT.rock); b.add(G.rbox(.12, .34, .16, .03, 1), X(M, T(0, .98, .24, .1)), '#a09b91', MT.rock); b.add(G.box(.2, .04, .06), X(M, T(0, .74, .21)), '#6f6a62', MT.rock); } }
+};
+/* ---------- what floats, sails and flies up there ---------- */
+const SUITS = [[44, -28], [30, -52], [8, -30], [-14, -12], [-38, -20], [-30, 70], [-4, 72], [14, 62], [34, 150], [10, 160], [44, 178], [28, -140], [2, -128], [-30, -140], [62, -2], [-58, 40]], QBALL = [[48, -14], [38, -40], [18, -45], [4, -16], [-24, 2], [-20, 78], [6, 86], [20, 122], [24, 168], [2, 178], [36, -150], [10, -112], [-12, -110], [-46, -70], [-52, 100], [72, 10], [58, -38], [-6, 105]];
+const SEAS = [['Atlantic Ocean', 33, -42], ['Atlantic Ocean', -20, -16], ['Pacific Ocean', 24, -168], ['Pacific Ocean', -14, -132], ['Pacific Ocean', 22, 156], ['Indian Ocean', -18, 78], ['Arctic Ocean', 79, 150], ['Southern Ocean', -61, 70], ['Mediterranean Sea', 35.2, 18.5], ['Caribbean Sea', 15, -75], ['North Sea', 56.4, 3], ['equator', 1.6, -28], ['equator', 1.6, 66], ['equator', 1.6, -120], ['equator', 1.6, 168]], CONTS = [['EUROPE', 52, 22], ['AFRICA', 8, 20], ['ASIA', 48, 88], ['NORTH AMERICA', 46, -104], ['SOUTH AMERICA', -17, -58], ['OCEANIA', -20, 128], ['ANTARCTICA', -76, 60]];
+const ROUTES = [['belgium', 'egypt'], ['egypt', 'kenya'], ['belgium', 'canada'], ['canada', 'usa'], ['mexico', 'colombia'], ['colombia', 'brazil'], ['brazil', 'antarctica'], ['japan', 'australia'], ['india', 'china'], ['china', 'japan'], ['egypt', 'india'], ['newzealand', 'antarctica'], ['peru', 'newzealand'], ['usa', 'france']];
+const cloudM = k => once('gcloud' + k, b => { const r = rng(k * 13 + 3); for (let j = 0; j < 7; j++) b.add(G.blob(j + k, .1, 11, 7), T((j - 3) * .62 + r() * .3, r() * .3 + (3 - Math.abs(j - 3)) * .13, r() * .8 - .4, 0, j, 0, .5 + r() * .34 + (3 - Math.abs(j - 3)) * .1, .42 + (3 - Math.abs(j - 3)) * .08, .5 + r() * .2), '#e6eefa', MT.foam, { top: '#ffffff' }); }), qballM = once('qball', b => { b.add(G.lathe([[0, -.9], [.1, -.86], [.5, -.4], [.68, .12], [.6, .55], [.34, .82], [0, .9]], 22), T(), '#ff5fa8', MT.candy); b.add(G.torus(.09, .035, 0, TAU, 10, 5), T(0, -.93, 0, Math.PI / 2), '#ff5fa8', MT.candy); PIPE(b, [[0, -.95, 0], [.08, -1.3, 0], [-.06, -1.7, 0]], .015, '#ffffff', MT.cloth, 4); for (const s of [-1, 1]) { b.add(G.torus(.2, .062, -.9, Math.PI * 1.02, 16, 7), T(0, .22, s * .62, 0, s < 0 ? Math.PI : 0, 0), '#ffffff', MT.gloss); b.add(G.rbox(.12, .2, .1, .04, 1), T(0, -.05, s * .66), '#ffffff', MT.gloss); b.add(SPHs, T(0, -.26, s * .63, 0, 0, 0, .075), '#ffffff', MT.gloss); } }), suitM = once('suit', b => { b.add(G.rbox(.86, .58, .3, .08, 2), T(0, 0, 0), '#b5642e', MT.cloth); for (const s of [-1, 1]) b.add(G.box(.08, .6, .32), T(s * .25, 0, 0), '#7a3f1a', MT.cloth); b.add(G.torus(.13, .035, 0, Math.PI, 12, 5), T(0, .3, 0), '#7a3f1a', MT.gloss); for (const [x, y, c] of [[-.05, .08, '#ffd21f'], [.08, -.12, '#38b6ff']]) b.add(G.puck(.1, .03, .01, 14), T(x, y, .15, Math.PI / 2), c, MT.paint); for (let k = 0; k < 8; k++) b.add(G.lathe([[.95, 0], [.8, .32], [.45, .56], [0, .64]], 3, k / 8 * TAU, (k + 1) / 8 * TAU), T(0, 1.25, 0), k % 2 ? '#ffffff' : '#ff7f2a', MT.cloth); for (const s of [-1, 1]) for (const z of [-1, 1]) PIPE(b, [[s * .3, .28, z * .1], [s * .66, 1.26, z * .62]], .012, '#ffffff', MT.cloth, 3); });
+const shipM = k => once('gship' + k, b => { const c = ['#2f6fb0', '#c0392b', '#2f8a5a'][k]; b.add(LOFT([[-1.5, .32, -.08, .42, 4], [-1.3, .4, -.12, .42, 4], [1.0, .4, -.12, .44, 3.4], [1.6, .06, .05, .56, 2]], 14, 2), T(), c, MT.gloss); if (k < 2) { for (let j = 0; j < 4; j++) for (let e = 0; e < 2; e++) b.add(G.box(.62, .22, .38), T(0, .54 + e * .23, -.45 + j * .42), CF[(j * 2 + e + k) % 6], MT.paint); b.add(G.box(.6, .62, .34), T(0, .74, -1.12), '#ffffff', MT.gloss); b.add(G.box(.62, .1, .1), T(0, .94, -.94), '#3a4a6a', MT.gloss); b.add(G.cyl(.09, .09, .3, 8), T(0, 1.18, -1.2), '#ff7f2a', MT.gloss); } else { b.add(G.cyl(.035, .035, 1.9, 6), T(0, 1.2, 0), '#8a5c38', MT.wood); b.add(G.sheet((u, v) => [.02 + Math.sin(u * Math.PI) * .16 * (1 - v), .45 + v * 1.55, -.95 + u * .95 * (1 - v) + v * .92], 7, 7, .02), T(), '#ffffff', MT.cloth); b.add(G.sheet((u, v) => [.02 + Math.sin(u * Math.PI) * .12 * (1 - v), .45 + v * 1.25, .1 + u * 1.2 * (1 - v)], 6, 6, .02), T(), '#ff7f2a', MT.cloth); } }), planeG = once('gplane', b => { b.add(LOFT([[-1.2, .04, .1, .24], [-.8, .13, -.04, .24], [.6, .17, -.16, .18], [1.05, .1, -.1, .08], [1.2, .02, -.04, .0]], 14, 3), T(), '#ffffff', MT.gloss); b.add(G.warp(G.box(2.6, .04, .44), (x, y, z) => [x, y + Math.abs(x) * .05, z - Math.abs(x) * .34]), T(0, -.02, .25), '#e8eef6', MT.gloss); b.add(G.box(.9, .03, .24), T(0, .16, -.98), '#e8eef6', MT.gloss); b.add(G.box(.04, .42, .3), T(0, .34, -.98, -.3), '#ff7f2a', MT.gloss); for (const s of [-1, 1]) b.add(G.cyl(.08, .07, .3, 9), T(s * .55, -.1, .2, Math.PI / 2), '#ff7f2a', MT.gloss); }), whaleG = once('gwhale', b => { b.add(LOFT([[-1.35, .05, .12, .2], [-.8, .22, -.05, .28], [0, .5, -.4, .42], [.7, .5, -.42, .42], [1.1, .3, -.3, .25], [1.25, .05, -.1, .08]], 18, 3), T(), '#3a6a9a', MT.gloss); b.add(G.sphere(14, 8), T(0, -.2, .45, 0, 0, 0, .4, .22, .72), '#dce8f4', MT.gloss); for (const s of [-1, 1]) { b.add(G.sphere(8, 5), T(s * .36, .2, -1.4, 0, s * .5, 0, .36, .05, .18), '#3a6a9a', MT.gloss); b.add(G.sphere(8, 5), T(s * .58, -.22, .35, 0, s * -.5, s * -.4, .32, .05, .15), '#3a6a9a', MT.gloss); b.add(SPHt, T(s * .4, .02, .82, 0, 0, 0, .05), '#101828', MT.gloss); } }), ringG = once('gring', b => b.add(G.torus(1, .05, 0, TAU, 48, 6), T(0, 0, 0, Math.PI / 2), '#ffffff', MT.glow));
+const LANDSPOT = [...WORLDS.map(w => ({ v: geoV(w.lat, w.lon), k: Math.cos(3.4 / RG) })), ...WOWS.map(w => ({ v: geoV(w.lat, w.lon), k: Math.cos(2.3 / RG) }))];
+
+/* ---------- starting to fly ---------- */
+async function buildGlobe(id, prog) {
+  await geoLoad(); prog(.3); for (const m of E.stat) E.free(m); E.stat = []; E.unbake(); DCELL.clear(); WSOL.clear(); PT.clear(); E.plan('globe'); E.lights.length = 0; HG.fill(-999); if (GLOBE && GLOBE.q !== E.q) globeFree(); const w = wOf(id) || WORLDS[0];
+  W = { id: 'globe', def: { R: 1e9, view: 260 }, act: [], bounce: [], infos: [], stars: [], flags: [], little: [], npc: null, mov: [], lamps: [], signs: [], use: [], winds: [], t: 0, ready: true }; FL.R = orient(w.lat, w.lon); FL.yaw = Math.PI; FL.v = 0; FL.y = 2; FL.h = 8; FL.idle = 0; FL.ph = 0; FL.near = null; FL.said = 0; PL.ride = null; RACE = null; const zf = (lat, lon, h) => { const v = geoV(lat, lon); return { lat, lon, v, h }; };
+  // stars along some of the ways
+  const ST_ = []; for (const [a, b] of ROUTES) { const A = wOf(a), B = wOf(b), p = geoV(A.lat, A.lon), q = geoV(B.lat, B.lon), th = Math.acos(clamp(V.dot(p, q), -1, 1)), n = Math.floor(th * RG / 5.5); for (let k = 2; k < n - 1; k++) { const u = k / n, s = Math.sin(th), v = V.norm(V.add(V.mul(p, Math.sin((1 - u) * th) / s), V.mul(q, Math.sin(u * th) / s))); ST_.push({ v, h: 0, got: 0 }); } }
+  const cl = [], r = rng(41); for (let k = 0; k < 64; k++) { const z = r() * 2 - 1, a = r() * TAU, s = Math.sqrt(1 - z * z); cl.push({ v: [Math.cos(a) * s, z, Math.sin(a) * s], k: k % 4, s: .9 + r() * .9, yaw: r() * 6, h: 5.4 + r() * 2.2 }); }
+  GLOBE = { q: E.q, stars: ST_, clouds: cl, suits: SUITS.map(([a, b], i) => ({ i, ...zf(a, b, 7.4) })), qs: QBALL.map(([a, b], i) => ({ i, ...zf(a, b, 7.2), t: 0 })), wows: WOWS.map(w => ({ w, ...zf(w.lat, w.lon) })), lands: WORLDS.map(w => ({ w, ...zf(w.lat, w.lon) })), traffic: [0, 1, 2, 3, 4, 5, 6, 7].map(k => ({ k, a: rng(k + 60)() * TAU, ax: V.norm([[.2, .95, .1], [.7, .5, .3], [-.5, .8, .2], [.1, .7, -.7], [.9, .3, .1], [-.2, .9, .4], [.4, -.8, .4], [.6, .1, .8]][k]) })) };
+  // sea ways of the ships: little circles on the oceans
+  GLOBE.ships = [[40, -36, 9, 0], [22, -46, 8, 1], [-16, -18, 9, 2], [-24, 78, 10, 0], [4, 82, 5, 2], [32, 172, 11, 1], [6, -150, 11, 0], [-26, -118, 9, 2], [54.6, 3.6, 1.2, 2], [36, 16, 2, 1]].map(([lat, lon, r, k]) => ({ lat, lon, r, k })); GLOBE.whales = [[50, -30], [-34, -36], [-40, 60], [-30, 100], [30, -132], [44, 160], [-55, -20], [66, -4]].map(([lat, lon], k) => ({ ...zf(lat, lon), k }));
+  for (const L of GLOBE.lands) { L.g = groundG(L.v); L.M = atGl(L.lat, L.lon, L.g - .05, 0, 1); } for (const L of GLOBE.wows) { L.g = Math.max(0, groundG(L.v) - .1); L.M = atGl(L.lat, L.lon, L.g, .2, 1); }
+  prog(.45); const L = PCEN.filter(P => toW(P.c)[1] > .72); for (let k = 0; k < L.length; k++) { patchGet(L[k]); if (k % 12 === 11) { prog(.45 + .4 * k / L.length); await new Promise(r => setTimeout(r, 0)); } }
+  ENV = { sun: [.42, .8, .36], sunC: [1.16, 1.06, .9], sky: [.46, .57, .78], gnd: [.32, .36, .4], fog: .021, fogMin: 34, fill: .62, disc: 0, stars: .5 }; E.setSky(globeSky()); while (!E.small()) await new Promise(r => setTimeout(r, 20)); prog(.9);
+}
+const globeSky = () => SKY.make([[-20, '#a8daf8'], [-6, '#a4d6f8'], [2, '#7cc0f4'], [14, '#4a9cec'], [34, '#2468c4'], [60, '#143f8c'], [90, '#0c2558']], g => { SKY.glow(g, skyX(ENV.sun), 46, 360, 'rgba(255,240,200,.75)', .7); const r = rng(9); for (let k = 0; k < 420; k++) { const y = r() * SKY.y(26); g.fillStyle = `rgba(255,255,255,${.25 + r() * .65})`; g.fillRect(r() * SKY.W, y, 1.6, 1.6); } });
+const flyGoal = () => { if (S.post && isId(S.post)) return wOf(S.post); if (FL.goal && isId(FL.goal)) return wOf(FL.goal); return WORLDS.find(w => w.free && !S.visited[w.id]) || WORLDS.find(w => paidOK(w) && !S.visited[w.id]) || WORLDS.find(w => paidOK(w) && w.id !== S.world && curQ(w.id)) || null; }, kmLeft = w => { const h = here(); return Math.max(0, Math.round(arcOf(h, w) * 6371 / 50) * 50); };
+
+/* ---------- flying ---------- */
+function flyTick(dt) {
+  const G_ = GLOBE, fz = paused || QZ || BUSY, [sx, sy] = fz ? [0, 0] : stickXY(), m = Math.min(1, Math.hypot(sx, sy)), g = flyGoal(); let th = 0, want = FL.yaw; const tb = (holding() || FL.turbo > 0) && !fz; FL.turbo = Math.max(0, FL.turbo - dt);
+  if (m > .1) { FL.idle = 0; want = Math.atan2(Math.sin(camYaw) * -sy - Math.cos(camYaw) * sx, Math.cos(camYaw) * -sy + Math.sin(camYaw) * sx); th = m; } else FL.idle += dt; FL.auto = 0;
+  if (m <= .1 && g && !fz && (FL.idle > 1.8 || tb)) { const q = toW(geoV(g.lat, g.lon)), a = Math.acos(clamp(q[1], -1, 1)) * RG; if (a > 2.2) { want = Math.atan2(q[0], q[2]); th = Math.min(1, a / 9) * (tb ? 1 : .8); FL.auto = 1; } } // the wind takes you there by itself
+  if (th > .05) FL.yaw += clamp(angDiff(want, FL.yaw), -2.6 * dt, 2.6 * dt) + angDiff(want, FL.yaw) * (1 - Math.exp(-dt * 2.6)) * .6; const sp = th * (tb ? 24 : 12.5); FL.v = lerp(FL.v, sp, 1 - Math.exp(-dt * (sp > FL.v ? 1.7 : 1.2))); FL.fire = lerp(FL.fire || 0, tb && th > 0 ? 1 : Math.sin(time * .9) > .86 ? .7 : 0, 1 - Math.exp(-dt * 9)); if (tb && th > 0 && Math.random() < .3) SND.burner();
+  if (FL.v > .02) { const d = [Math.sin(FL.yaw), 0, Math.cos(FL.yaw)], R = X(rotAx(V.cross(d, [0, 1, 0]), FL.v * dt / RG), FL.R); // keep it a clean rotation
+    let a = V.norm([R[0], R[1], R[2]]), b = [R[4], R[5], R[6]]; b = V.norm(V.sub(b, V.mul(a, V.dot(a, b)))); const c = V.cross(a, b); FL.R = new Float32Array([...a, 0, ...b, 0, ...c, 0, 0, 0, 0, 1]); }
+  camYaw += angDiff(FL.yaw, camYaw) * (1 - Math.exp(-dt * (m > .1 && Math.cos(angDiff(want, camYaw)) < -.5 ? .25 : 1.3)));
+  // high enough over the mountains, also over the ones in front of you
+  let h = 0; for (const r of [0, 4, 9]) h = Math.max(h, groundG(toE(V.norm([Math.sin(FL.yaw) * r, RG, Math.cos(FL.yaw) * r]))) - r * .12); FL.h = lerp(FL.h, h + 6.6, 1 - Math.exp(-dt * .9)); FL.y = lerp(FL.y, FL.h + Math.sin(time * .8) * .18, 1 - Math.exp(-dt * 1.4)); PL.x = PL.z = 0; PL.y = FL.y; PL.yaw = FL.yaw;
+  flyTouch(dt); flyChoose();
+}
+// how far is something? (over the ground, in metres of the globe)
+const arcD = v => Math.acos(clamp(toW(v)[1], -1, 1)) * RG;
+function flyTouch(dt) {
+  const G_ = GLOBE, up = [0, FL.y + .9, 0]; for (const s of G_.stars) if (!s.got && arcD(s.v) < 2.1) { s.got = 1; starsUp(1, up); SND.nut(); }
+  for (const s of G_.suits) if (!S.sheep.includes(s.i) && !s.got && arcD(s.v) < 3) { s.got = 1; S.sheep.push(s.i); starsUp(2, up); hud(); pop($('#koffers')); SND.pick(); burst(up, 20); say(suitN() >= 16 ? 'ALL the lost suitcases are found! What a hero!' : pick(['A lost suitcase! +2 ⭐', 'Got it! Someone will be so happy!', 'Suitcase rescued! +2 ⭐']), 'me', 2.2); checkDivers(); }
+  for (const q of G_.qs) { if (q.t > 0) { q.t -= dt; continue; } if (!QZ && !paused && arcD(q.v) < 2.8) { q.t = 95; FL.v *= .2; SND.pop(); burst(up, 14, [1, .45, .7]); const been = REAL().filter(w => S.visited[w.id]), Q = Math.random() < .5 || !been.length ? pick(AIRQ)() : geoQ(pick(been).id); ask(Q, first => { starsUp(first ? 3 : 1, up); FL.turbo = first ? 5 : 2; SND.whoosh(); if (first) hint('Right! The wind blows you forward! 💨', 2.4); }, { title: 'Question balloon' }); } }
+  for (const L of G_.wows) { const d = arcD(L.v); if (d < 5.2 && FL.wow !== L) { FL.wow = L; const n = !S.wow.includes(L.w.id); if (n) { S.wow.push(L.w.id); starsUp(3, up); SND.good(); } save(); showFact({ name: L.w.n, fact: L.w.f, id: null }); if (n) banner(`${L.w.n}!`, `Surprise ${S.wow.length} of ${WOWS.length} · +3 ⭐`); } else if (d > 8.5 && FL.wow === L) { FL.wow = null; hideFact(); } }
+  // crossing the equator, the date line, reaching the poles
+  const h = here(), o = FL.old; FL.old = h; if (o) { const mark = (k, t, s) => { if (FL[k] > time) return; FL[k] = time + 20; if (!S.geo.includes(k)) { S.geo.push(k); starsUp(5, up); SND.win(); } banner(t, s); }; if (o.lat * h.lat < 0 && Math.abs(h.lat) < 3) mark('eq', 'The equator!', h.lat < 0 ? 'Now you are in the southern half of the world' : 'Now you are in the northern half of the world'); if (Math.abs(o.lon) > 170 && o.lon * h.lon < 0 && Math.abs(h.lat) < 75) mark('dl', 'The date line!', o.lon > 0 ? 'On this side it is still yesterday!' : 'On this side it is already tomorrow!'); if (h.lat < -88.6) mark('sp', 'The South Pole!', 'Every direction is NORTH now'); if (h.lat > 88) mark('np', 'The North Pole!', 'Every direction is SOUTH now'); }
+}
+function flyChoose() {
+  use = null; if (QZ || paused || BUSY) { landB.hidden = true; return; } let best = null; for (const L of GLOBE.lands) { const d = arcD(L.v), g = flyGoal() === L.w; if (d < 6.2 && (!best || d - (g ? 3 : 0) < best.d)) best = { d: d - (g ? 3 : 0), L }; }
+  if (best) { const w = best.L.w; use = { label: paidOK(w) ? `🎈 Land in ${w.name}` : `👀 Look around in ${w.name}`, go: () => landIn(w.id) }; if (landB._t !== use.label) { landB._t = use.label; landB.textContent = use.label; } landB.hidden = false; } else landB.hidden = true;
+}
+/* ---------- drawing the globe ---------- */
+function drawGlobe(dt) {
+  const GM = X(T(0, -RG, 0), FL.R), t = time, G_ = GLOBE; let made = 0; FL.GM = GM; const tex = { tex: GEO.tex, noSh: true }, hid = { noSh: E.q < 2 };
+  for (const P of PCEN) { const y = toW(P.c)[1]; if (y < .6) continue; let q = PATCH.get(P.k); if (!q) { if (made >= 3) continue; made++; q = patchGet(P); } E.draw(q.m, GM, tex); if (q.d && y > .78) E.draw(q.d, GM, hid); }
+  if (PATCH.size > 520) for (const [k, q] of PATCH) if (toW(PCEN[k].c)[1] < .1) { E.free(q.m); if (q.d) E.free(q.d); PATCH.delete(k); if (PATCH.size < 420) break; }
+  const vis = (v, k = .74) => toW(v)[1] > k; for (const L of G_.lands) if (vis(L.v)) { const M = X(GM, L.M), near = flyGoal() === L.w; E.draw(once('toy_' + L.w.id, TOYS[L.w.id]), M, OL); E.draw(ringG, X(M, T(0, .16, 0, 0, 0, 0, 2.9 + (near ? Math.sin(t * 3) * .18 : 0))), { tint: near ? [1, .5, .12] : S.visited[L.w.id] ? [.35, .9, .5] : [1, 1, 1], alpha: near ? .95 : .5, noSh: true }); drawFlag(L.w.id, X(M, T(2.5, 2.3, .3, 0, .2, 0, 1.0))); E.draw(once('gpole', b => { b.add(G.cyl(.03, .04, 2.9, 5), T(0, 1.45, 0), '#ffffff', MT.metal); }), X(M, T(2.5, 0, .3)), OL); }
+  for (const L of G_.wows) if (vis(L.v)) { const M = X(GM, L.M); E.draw(once('wow_' + L.w.id, WOWM[L.w.id]), M, OL); if (L.w.id === 'windmill') for (const [x, z, s] of [[0, 0, 1], [1.15, .5, .7]]) E.draw(once('gsail', b => { for (let k = 0; k < 4; k++) { const q = T(0, 0, 0, 0, 0, k * Math.PI / 2); b.add(G.box(.03, .95, .03), X(q, T(0, .48, 0)), '#ffffff', MT.paint); b.add(G.box(.2, .72, .015), X(q, T(.1, .56, 0)), '#fff6e4', MT.cloth); } }), X(M, T(x, 1.22 * s, z + .36 * s, 0, 0, t * 1.1 + x, s)), OL); if ((L.w.id === 'hawaii' || L.w.id === 'iceland') && Math.random() < .3) { const p = M4.pt(M, L.w.id === 'hawaii' ? [0, 1.3, 0] : [-.5, .9, 0]); PT.add({ p, v: [rr(-.2, .2), rr(.8, 1.5), rr(-.2, .2)], k: 0, c: [.8, .8, .84], a: .5, s0: .12, s1: .6, life: 1.6 }); } }
+  for (const s of G_.stars) if (!s.got && vis(s.v, .8)) { const w = toW(s.v), h = RG + Math.max(6.9, groundG(s.v) + 5.6); E.draw(starM, X(basis(V.add(V.mul(w, h), [0, -RG, 0]), w, [0, 0, 1]), T(0, Math.sin(t * 2 + s.v[0] * 40) * .15, 0, 0, t * 1.7 + s.v[1] * 30, 0, .95)), OL); }
+  for (const s of G_.suits) if (!S.sheep.includes(s.i) && vis(s.v, .8)) { const w = toW(s.v); E.draw(suitM, X(basis(V.add(V.mul(w, RG + 6.6 + Math.sin(t * 1.1 + s.i) * .3), [0, -RG, 0]), w, [0, 0, 1]), T(0, 0, 0, Math.sin(t * 1.3 + s.i) * .12, t * .5, Math.sin(t * 1.7) * .1, 1.05)), OL); }
+  for (const s of G_.qs) if (s.t <= 0 && vis(s.v, .8)) { const w = toW(s.v); E.draw(qballM, X(basis(V.add(V.mul(w, RG + 7.6 + Math.sin(t * 1.4 + s.i) * .3), [0, -RG, 0]), w, [0, 0, 1]), T(0, 0, 0, 0, t * .8 + s.i, 0, 1.15)), OL); }
+  for (const c of G_.clouds) if (vis(c.v, .72)) { const w = toW(c.v); if (w[1] > .9965 - .001) continue; E.draw(cloudM(c.k), X(basis(V.add(V.mul(w, RG + c.h), [0, -RG, 0]), w, [0, 0, 1]), T(0, 0, 0, 0, c.yaw + t * .01, 0, c.s)), hid); }
+  for (const s of G_.ships) { const a = t * .5 / s.r + s.k, la = s.lat + Math.sin(a) * s.r * .7, lo = s.lon + Math.cos(a) * s.r / Math.max(.3, Math.cos(s.lat * RAD)), v = geoV(la, lo); if (!vis(v, .78)) continue; const M = X(GM, atGl(la, lo, .02 + Math.sin(t * 1.4 + s.k) * .04, Math.atan2(-Math.sin(a), -Math.cos(a) * .7), .8)); E.draw(shipM(s.k), M, OL); if (Math.random() < .2) { const p = M4.pt(M, [rr(-.3, .3), .05, -1.6]); PT.add({ p, k: 8, c: [1, 1, 1], a: .35, s0: .1, s1: .6, life: 1.3 }); } }
+  for (const w of G_.whales) if (vis(w.v, .8)) { const u = (t * .13 + w.k * .37) % 1, M = X(GM, atGl(w.lat, w.lon, 0, w.k)); if (u < .3) { const a = u / .3 * Math.PI; E.draw(whaleG, X(M, T(0, Math.sin(a) * 1.9 - .7, Math.cos(a) * -2.2, -Math.cos(a) * 1.0, 0, 0, 1.0)), OL); if ((u < .03 || u > .27) && Math.random() < .6) splash(M4.pt(M, [0, .1, Math.cos(a) * -2.2]), 5, 1.1); } }
+  for (const p of G_.traffic) { const a = p.a + t * .035 * (p.k % 2 ? 1 : -1), ax = p.ax, x0 = V.norm(V.cross(ax, [.3, .1, .9])), y0 = V.cross(ax, x0), v = V.add(V.mul(x0, Math.cos(a)), V.mul(y0, Math.sin(a))); if (!vis(v, .74)) continue; const w = toW(v), d = toW(V.mul(V.cross(ax, v), p.k % 2 ? 1 : -1)); E.draw(planeG, X(basis(V.add(V.mul(w, RG + 11.5 + p.k % 3), [0, -RG, 0]), w, [1, 0, 0]), T()), null) || 0; }
+  // you, in the basket
+  const lean = clamp(FL.v / 24, 0, 1) * .16, M = T(0, FL.y, 0, lean, FL.yaw, Math.sin(t * 1.1) * .03, .5); drawBalloon(M, { paint: S.paint, fire: FL.fire > .08 ? FL.fire : 0 }); drawKid(myLook(), { M: X(M, T(0, .1, .06, 0, 0, 0, .98)), t, anim: use ? 'zwaai' : FL.fire > .5 ? 'juich' : 'kijk', hat: S.hat, talk: sayWho === 'me' && sayT > .4 }); if (FL.v > 15 && Math.random() < .7) { const a = FL.yaw + rr(-.6, .6), r = rr(3, 6); PT.add({ p: [Math.sin(a) * r, FL.y + rr(-1, 3), Math.cos(a) * r], v: [-Math.sin(FL.yaw) * 20, 0, -Math.cos(FL.yaw) * 20], k: 0, c: [1, 1, 1], a: .4, s0: .05, s1: .12, life: .5 }); }
+}
+const flyCam = () => { const tall = innerWidth < innerHeight, b = (tall ? 9.4 : 7.8) + FL.v * .07, y = FL.y + (tall ? 4.6 : 3.5), e = [-Math.sin(camYaw) * b, y, -Math.cos(camYaw) * b], p = tall ? -.44 : -.33; return [e, [e[0] + Math.sin(camYaw) * Math.cos(p) * 12, y + Math.sin(p) * 12, e[2] + Math.cos(camYaw) * Math.cos(p) * 12], tall ? 1.05 : .98, 7]; };
+function flyMarkers() {
+  const me = [0, FL.y, 0], g = flyGoal(), P = (v, h) => V.add(V.mul(toW(v), RG + h), [0, -RG, 0]); for (const L of GLOBE.lands) { const y = toW(L.v)[1], go = g === L.w, seen = y > .83; if (!seen && !go) continue; const q = curQ(L.w.id), st = !paidOK(L.w) ? '🔒 ' : !S.visited[L.w.id] ? '✨ ' : q ? '' : '✔ '; if (seen) place(poolEl(`<b>${st}${L.w.name}</b>`, go ? 'doel' : S.visited[L.w.id] ? '' : 'nieuw'), P(L.v, L.g + 4.1), true, null, go); else { const w = toW(L.v), l = Math.hypot(w[0], w[2]) || 1; place(poolEl(`<b>${L.w.name}</b><small></small>`, 'doel'), [w[0] / l * 60, -18, w[2] / l * 60], true, kmLeft(L.w) + ' km'); } }
+  for (const [n, la, lo] of SEAS) { const v = geoV(la, lo); if (toW(v)[1] > .87) place(poolEl(`<em>${n}</em>`, 'zee'), P(v, .4), true, null, false); } for (const [n, la, lo] of CONTS) { const v = geoV(la, lo); if (toW(v)[1] > .87) place(poolEl(`<em>${n}</em>`, 'cont'), P(v, groundG(v) + 1), true, null, false); }
+  for (const L of GLOBE.wows) if (S.wow.includes(L.w.id) && toW(L.v)[1] > .93) place(poolEl(`<b>${L.w.n}</b>`, 'klaar'), P(L.v, L.g + 3.2), true, null, false);
+}
