@@ -111,10 +111,11 @@ function perf(raw) {
 
 
 /* ---------- where are you? ---------- */
-let whereT = 0; const dToZ = (P, p) => Math.hypot(p[0] - P.c[0], p[2] - P.c[1]);
+let whereT = 0; // how far from the middle of a place: 1 = on its edge (m = extra metres). A place can have more circles, like the island of the volcano
+const dToZ = (P, p, m = 0) => { let d = Math.hypot(p[0] - P.c[0], p[2] - P.c[1]) / (P.r + m); if (P.def.more) for (const [x, z, r] of P.def.more) d = Math.min(d, Math.hypot(p[0] - x, p[2] - z) / (r + m)); return d; };
 function whereTick(dt, now) {
-  if (!now && (whereT -= dt) > 0) return; whereT = .25; const p = MODE === 'title' ? camA : hereP(), e = camE; ACT.length = 0; ACT.push(SEA); for (const id in PLACES) { const P = PLACES[id]; if (Math.hypot(e[0] - P.c[0], e[2] - P.c[1]) < P.r + 120 || Math.hypot(p[0] - P.c[0], p[2] - P.c[1]) < P.r + 90) ACT.push(P); }
-  let b = null, bd = 1e9; for (const id in PLACES) { const d = dToZ(PLACES[id], p) / PLACES[id].r; if (d < bd) { bd = d; b = PLACES[id]; } } const was = NEAR, w0 = W; if (!MINI && !QZ && !SHOT && !QBUSY && !(RACE && bd > 1 && W === b)) { NEAR = bd < (NEAR && W === b ? 1.3 : 1.12); if (b !== W && (NEAR || !W)) { W = b; } else if (!W) W = b; } if (MODE === 'title') return; if (NEAR && (!was || w0 !== W)) entered(W, w0); if (was && !NEAR) left(w0); setSky(skyWant(e[0], e[2]));
+  if (!now && (whereT -= dt) > 0) return; whereT = .25; const p = MODE === 'title' ? camA : hereP(), e = camE; ACT.length = 0; ACT.push(SEA); for (const id in PLACES) { const P = PLACES[id]; if (dToZ(P, e, 120) < 1 || dToZ(P, p, 90) < 1) ACT.push(P); }
+  let b = null, bd = 1e9; for (const id in PLACES) { const d = dToZ(PLACES[id], p); if (d < bd) { bd = d; b = PLACES[id]; } } const was = NEAR, w0 = W; if (!MINI && !QZ && !SHOT && !QBUSY && !(RACE && bd > 1 && W === b)) { NEAR = bd < (NEAR && W === b ? 1.3 : 1.12); if (b !== W && (NEAR || !W)) { W = b; } else if (!W) W = b; } if (MODE === 'title') return; if (NEAR && (!was || w0 !== W)) entered(W, w0); if (was && !NEAR) left(w0); setSky(skyWant(e[0], e[2]));
 }
 function entered(P) {
   const w = wOf(P.id), paid = paidOK(w), first = !S.visited[w.id]; questItems(P); mcK = ''; missionCard(); if (!SUB.auto || SUB.auto.end - SUB.auto.s < 90) { banner(`${w.em} ${w.name}`, first && paid ? 'New place!' : ''); SND.arrive(); } $('#kijk').hidden = paid; if (!paid) peekT = 30; if (paid) S.at = w.id;
