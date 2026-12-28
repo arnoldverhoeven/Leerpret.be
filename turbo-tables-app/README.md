@@ -22,7 +22,6 @@ GitHub bouwt de app in de cloud (`.github/workflows/turbo-tables.yml`).
 - Eenmalige aankoop (niet-verbruikbaar, `be.agvit.turbotables.full`, €2,99): Candy Canyon, Lava Loop, Penguin Peak, Spooky Castle en Cosmic Coaster, met de Volcano Cup en de Moon Cup.
 - In betalende werelden kan je telkens 30 seconden rondrijden, daarna komt het ontgrendelscherm.
 - Knop **Restore purchase** en een beoordelingscode voor de reviewers: **61937284** (knop 🔑 Code in het ontgrendelscherm).
-- Op leerpret.be is alles gratis.
 
 ## Winkelteksten
 

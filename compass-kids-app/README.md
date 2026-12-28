@@ -31,7 +31,6 @@ GitHub bouwt de app in de cloud (`.github/workflows/compass-kids.yml`).
 - Eenmalige aankoop (niet-verbruikbaar, `be.agvit.compasskids.world`, €2,99): Frankrijk, Italië, Kenia, India, China, VS, Mexico, Colombia, Peru en Nieuw-Zeeland (50 opdrachten).
 - In betalende landen kan je 30 seconden rondkijken, daarna komt het ontgrendelscherm.
 - Knop **Restore purchase** en een beoordelingscode voor de reviewers: **58204617** (knop 🔑 Code in het ontgrendelscherm).
-- Op leerpret.be is alles gratis.
 
 ## Winkelteksten
 

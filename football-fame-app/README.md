@@ -27,7 +27,6 @@ GitHub bouwt de app in de cloud (`.github/workflows/football-fame.yml`).
 - Eenmalige aankoop (niet-verbruikbaar, `be.agvit.footballfame.allclubs`, €2,99): Royal Diamonds, Atlético Sol, London Lightning en World Stars, de villa en het kasteel, de raceauto en de helikopter, de papegaai en alle leuke tenues.
 - Tenues en hoeden kan je telkens 30 seconden uitproberen.
 - Knop **Restore purchase** en een beoordelingscode voor de reviewers: **58204617** (knop 🔑 Code in het ontgrendelscherm).
-- Op leerpret.be is alles gratis.
 
 ## Winkelteksten
 

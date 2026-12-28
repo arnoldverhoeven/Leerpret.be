@@ -30,7 +30,6 @@ GitHub bouwt de app in de cloud (`.github/workflows/robo-wobble.yml`).
 - Eenmalige aankoop (niet-verbruikbaar, `be.agvit.robowobble.allworlds`, €2,99): Pinball Palace, Robot Disco, Toy Shop Tower, Clock Tower, Lava-Lamp Lagoon, Rocket Garage en Robo Rally (35 puzzels en 21 klusjes).
 - In betalende werelden kan je 30 seconden rondkijken, daarna komt het ontgrendelscherm.
 - Knop **Restore purchase** en een beoordelingscode voor de reviewers: **58204617** (knop 🔑 Code in het ontgrendelscherm).
-- Op leerpret.be is alles gratis.
 
 ## Winkelteksten
 

@@ -29,7 +29,6 @@ GitHub bouwt de app in de cloud (`.github/workflows/rex-rangers.yml`).
 - Eenmalige aankoop (niet-verbruikbaar, `be.agvit.rexrangers.full`, €2,99): T-Rex Volcano, Raptor Canyon, Long Neck Lake, Three Horn Plains, Spino Swamp, Pterosaur Peaks, Turtle Bay, Boulder Garden, Honk Valley en Mammoth Glacier (30 opdrachten en tien rijdieren).
 - In betalende plekken kan je telkens 30 seconden rondkijken ("proeven"), daarna komt het ontgrendelscherm.
 - Knop **Restore purchase** en een beoordelingscode voor de reviewers: **61937284** (knop 🔑 Code in het ontgrendelscherm).
-- Op leerpret.be is alles gratis.
 
 ## Winkelteksten
 
