@@ -77,7 +77,7 @@ MINIS.slide = () => {
     body(M, t, Q) { tekenW(X(M, T(0, .42, .5, 1.36 + (Q.air ? -.3 : 0), 0, Math.sin(t * 9) * .03)), w, t, { k: 1.35, up: 1.0, vl: Q.air ? 1 : 0, act: Q.stun > 0 ? 'schud' : null, at: t, look: 0 }); if (!Q.air) for (let k = 0; k < 2; k++) PT.add({ p: P3(M, [rr(-.5, .5), .1, -.8]), v: [rr(-1.4, 1.4), rr(.8, 2.4), rr(-1.4, 1.4)], k: 0, c: [1, 1, 1], a: .8, s0: .12, s1: .5, life: .6, gr: 5 }); }, cam: [7.8, 4.9, 1.1], land: () => SND.thud() });
 };
 /* ---------- mini game: which animal eats what? Pairs under blocks of ice ---------- */
-const MEMOP = [['panda', '🎋'], ['aap', '🍌'], ['konijn', '🥕'], ['ijsbeer', '🐟'], ['leeuw', '🥩'], ['eekhoorn', '🌰'], ['bij', '🌼'], ['giraf', '🍃'], ['uil', '🐭'], ['kikker', '🪰']];
+const MEMOP = [['panda', '🎋'], ['aap', '🍌'], ['konijn', '🥕'], ['ijsbeer', '🐟'], ['leeuw', '🥩'], ['eekhoorn', '🌰'], ['bij', '🌼'], ['giraf', '🍃'], ['uil', '🐭'], ['kikker', '🦟']];
 MINIS.memory = () => {
   const P = W, B = T(LX(IJSM[0]), gl_(IJSM[0], IJSM[1]) + .02, LZ(IJSM[1]), 0, Math.PI / 2, 0), NP = 6, L = shuffleA(shuffleA(MEMOP).slice(0, NP).flatMap(([d, e], i) => [{ i, d }, { i, e }])).map(q => ({ ...q, u: 0, open: 0, dn: 0, ph: Math.random() * 6 })), C_ = () => innerWidth < innerHeight ? 3 : 4, pt = i => { const c = C_(), r = Math.ceil(12 / c); return [((i % c) - (c - 1) / 2) * 3.0, 0, (Math.floor(i / c) - (r - 1) / 2) * 2.9]; }; let a = -1, w = 0, beurt = 0, ok = 0, two = null;
   const m = { t: '🧊 Igloo memory', u: 'Find the animal and its food', tune: 'kraam', noNpc: 1, noKamp: 1, leeg: 1, noCar: 1, hideMe: 1, size: 16, n: () => `${ok}/${NP} · 👆 ${beurt}`, L_: () => ({ L, w: i => P3(B, pt(i)) }),

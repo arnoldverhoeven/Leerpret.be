@@ -33,7 +33,7 @@ const rankOf = n => RANKS.reduce((r, x) => n >= x[0] ? x : r, RANKS[0]);
 /* ---------- state ---------- */
 let QBUSY = 0, RACE = null, time = 0, MODE = 'title', shake = 0, paused = false, peekT = 0, MINI = null, camYaw = Math.PI, bakeNow = 1, camE = [0, 6, 12], camA = [0, 1, 0], use = null;
 const PL = { x: 0, z: 0, y: 0, vy: 0, yaw: 0, vel: [0, 0], air: false, mv: 0, ph: 0, frozen: false, anim: 'sta', ride: null, dizzy: 0, happy: 0, idle: 0, s: 1, pit: 0, jp: 1, jet: 0, car: 0 }, KIDS_ = 1.2; // jp: how long your buddy can keep flying, car: are you riding (your buddy, or Wally the whale)?
-const CAR = { x: 0, y: 0, z: 0, yaw: 0, v: 0, pit: 0, roll: 0, st: 0, wet: 0, vy: 0, air: 0 };
+const CAR = { x: 0, y: 0, z: 0, yaw: 0, v: 0, vx: 0, vz: 0, pit: 0, roll: 0, st: 0, wet: 0, vy: 0, air: 0, ph: 0, act: null, at: 0, vl: 0, klim: 0, fl: 1, on: 0, truck: 0, gr: 1, kant: 1, stuk: 0, rt: 0 };
 const mePos = () => [PL.x, PL.y, PL.z];
 
 /* ---------- speech, tips, counters ---------- */
@@ -74,11 +74,13 @@ function questDone(q, id) { const st = qs(id), w = wOf(id); QBUSY = 0; if (!st.d
 let QZ = null; const quizEl = $('#quiz'); const quizOp = v => { quizEl.hidden = !v; document.body.classList.toggle('vraagop', !!v); };
 function ask(Q, done, o = {}) {
   const box = $('#antw'), num = Q.a !== undefined, st = Q.step || 1; let L; if (num) { const s = new Set([Q.a]); let k = 0; while (s.size < 4 && k++ < 60) { const v = Q.a + pick([-3, -2, -1, 1, 2, 3]) * st; if (v >= 0) s.add(v); } for (let j = 1; s.size < 4; j++) s.add(Q.a + j * st); L = [...s].sort((a, b) => a - b).map(v => [String(v), v === Q.a]); } else L = shuffleA([[Q.right, true], ...Q.wrong.map(w => [w, false])]); if (num && Q.fmt) L = L.map(([v, ok]) => [Q.fmt(+v), ok]);
-  QZ = { t: 0, tries: 0 }; PL.vel = [0, 0]; stickEnd(); $('#qTitel').textContent = o.title || (o.who === 'npc' && W && wOf(W.id) ? wOf(W.id).npc.name : 'Question'); $('#qTeller').innerHTML = ''; const v = $('#vraag'); v.textContent = Q.q; v.classList.toggle('lang', String(TRX(Q.q)).length > 60); box.innerHTML = '';
+  const z = QZ = { t: 0, tries: 0 }; PL.vel = [0, 0]; stickEnd(); $('#qTitel').textContent = o.title || (o.who === 'npc' && W && wOf(W.id) ? wOf(W.id).npc.name : 'Question'); $('#qTeller').innerHTML = ''; const v = $('#vraag'); v.textContent = Q.q; v.classList.toggle('lang', String(TRX(Q.q)).length > 60); box.innerHTML = '';
   for (const [t, ok] of L) { const b = document.createElement('button'); b.textContent = t; { const n = String(TRX(t)).length; if (n > 22) b.className = 'mini'; else if (n > 11) b.className = 'klein'; }
-    b.onclick = () => { if (!QZ || QZ.ok) return; if (!ok) { QZ.tries++; b.classList.add('fout'); b.disabled = true; SND.bad(); return; } QZ.ok = 1; b.classList.add('goed'); SND.good(); const tr = QZ.tries; setTimeout(() => { quizOp(0); QZ = null; done(tr === 0, tr); }, 750); }; box.append(b); }
+    b.onclick = () => { if (!QZ || QZ.ok) return; if (!ok) { QZ.tries++; b.classList.add('fout'); b.disabled = true; SND.bad(); return; } QZ.ok = 1; b.classList.add('goed'); SND.good(); const tr = QZ.tries; setTimeout(() => { if (QZ !== z) return; askStop(); done(tr === 0, tr); }, 750); }; box.append(b); }
   quizOp(1); landB.hidden = true; SND.pop(); return QZ;
 }
+// a question goes away when you stop the mini game or leave for another place
+function askStop() { if (!QZ) return; QZ = null; quizOp(0); }
 
 /* ---------- controls: the joystick appears wherever you touch the game ---------- */
 const input = { x: 0, y: 0, hold: false, down: false, keys: {}, jumpHit: false };
