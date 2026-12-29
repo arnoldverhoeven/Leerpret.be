@@ -62,7 +62,9 @@ function missionCard() {
   const k = ik + t + x; if (k === mcK) return; mcK = k; $('#mIk').textContent = ik; $('#mTitel').textContent = t; $('#mTekst').textContent = x;
 }
 /* ---------- missions of the friends ---------- */
-function questEv(e, n = 1) { if (!W) return; const q = curQ(), st = qs(W.id); if (!q || !st.on || q.ev !== e) return; st.n = q.big ? Math.max(st.n, n) : st.n + n; save(); missionCard(); pop(missie); if (st.n >= q.need) questReady(q); }
+function questEv(e, n = 1, key) { if (!W) return; const q = curQ(), st = qs(W.id); if (!q || !st.on || q.ev !== e) return; if (key) { if (st.got.includes(key)) return; st.got.push(key); } st.n = q.big ? Math.max(st.n, n) : st.n + n; save(); missionCard(); pop(missie); if (st.n >= q.need) questReady(q); }
+// an animal that still counts for the mission of now (a photo, or lunch)
+const telNog = (e, id) => { const q = W && curQ(), st = q && qs(W.id); return !!q && !!st.on && q.ev === e && !st.got.includes(id); };
 // everything found or done: first one little question, then the reward
 function questReady(q) { const st = qs(W.id), id = W.id; if (QBUSY) return; QBUSY = 1; const go = () => { if (!W || W.id !== id) { QBUSY = 0; return; } if (MODE !== 'roam' || PL.ride || anyOpen() || QZ) { setTimeout(go, 500); return; } if (q.ask) ask(q.ask(), () => questDone(q, id), { who: 'npc' }); else questDone(q, id); }; setTimeout(go, q.ask ? 1200 : 900); }
 function questDone(q, id) { const st = qs(id), w = wOf(id); QBUSY = 0; if (!st.d.includes(q.k)) st.d.push(q.k); st.i = st.d.length; st.n = 0; st.on = 0; st.got = []; const n = doneIn(id), plus = 6 + n * 2; save(); SND.win(); banner('Mission complete!', plusEur(plus)); starsUp(plus, mePos()); burst(add(mePos(), [0, 1.4, 0]), 34); PL.happy = 2.4; if (NETS) NETS.kamer.stuur({ t: 'done', id: ME.id, title: q.title }); hud();

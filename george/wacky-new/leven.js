@@ -30,10 +30,10 @@ function drawPets(dt) {
 }
 const HARTEN = [], harten = (p, n = 4) => { for (let k = 0; k < n; k++) HARTEN.push({ p: [p[0] + rr(-.7, .7), p[1] + rr(0, .4), p[2] + rr(-.4, .4)], t: -k * .16, i: k, s: rr(.7, 1.1) }); };
 /* ---------- feeding: do you know what this animal eats? One time a day for every animal ---------- */
-const voerKan = F => F && S.voer[F.w.a] !== dayKey();
+const voerKan = F => F && (S.voer[F.w.a] !== dayKey() || telNog('voer', F.w.a));
 function voerDier(F) {
   if (!F || F.hold) return; const d = F.w.a, id = W.id; if (PL.car) carOut(); PL.vel = [0, 0]; PL.yaw = angTo(F.p[0], F.p[2]); F.hold = 1; F.to = null; F.act = null; F.yaw = angDiff(angTo(F.p[0], F.p[2]) + Math.PI, 0); SND.dier(d);
-  ask(eetVr(d), first => { F.hold = 0; if (!W || W.id !== id) return; S.voer[d] = dayKey(); F.act = 'eet'; F.at = 0; F.dur = 3; F.eet = 2; const B = petBox(F), p = [F.p[0], F.p[1] + B.h, F.p[2]]; harten(p, first ? 6 : 3); starsUp(first ? 3 : 1, p); pop1(first ? '+🐚3' : '+🐚1', p); SND.hap(); setTimeout(() => SND.hap(1), 260); setTimeout(() => SND.dier(d), 700); save(); questEv('voer'); showFact({ id: d, name: DIER[d].n, fact: DIER[d].f2 }); setTimeout(() => { if (!F.hold) { F.act = 'blij'; F.at = 0; F.dur = 2; } }, 2900); }, { title: DIER[d].n });
+  ask(eetVr(d), first => { F.hold = 0; if (!W || W.id !== id) return; S.voer[d] = dayKey(); F.act = 'eet'; F.at = 0; F.dur = 3; F.eet = 2; const B = petBox(F), p = [F.p[0], F.p[1] + B.h, F.p[2]]; harten(p, first ? 6 : 3); starsUp(first ? 3 : 1, p); pop1(first ? '+🐚3' : '+🐚1', p); SND.hap(); setTimeout(() => SND.hap(1), 260); setTimeout(() => SND.dier(d), 700); save(); questEv('voer', 1, d); showFact({ id: d, name: DIER[d].n, fact: DIER[d].f2 }); setTimeout(() => { if (!F.hold) { F.act = 'blij'; F.at = 0; F.dur = 2; } }, 2900); }, { title: DIER[d].n });
 }
 // the animal that you can do something with: close by, in front of you
 function dierBij() { let b = null, bd = 1e9; const p = hereP(); for (const F of FLIVE) { if (F.zoo) continue; const B = petBox(F), d = Math.hypot(wx(F.p[0] - p[0]), wx(F.p[2] - p[2])) - B.r; if (d < 2.6 && Math.abs(F.p[1] - p[1]) < 3.4 && d < bd) { bd = d; b = F; } } return b; }
