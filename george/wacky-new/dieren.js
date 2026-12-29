@@ -61,8 +61,8 @@ const DIER = {
 };
 const DIEREN = Object.keys(DIER);
 const ETEN = { vlees: ['🍖', 'meat'], vis: ['🐟', 'fish'], insect: ['🐛', 'insects'], garnaal: ['🦐', 'tiny shrimp'], plant: ['🌿', 'plants'], fruit: ['🍎', 'fruit'], blad: ['🍃', 'leaves'], bamboe: ['🎋', 'bamboo'], schelp: ['🐚', 'shellfish'], muis: ['🐭', 'mice'], gras: ['🌾', 'grass'], nectar: ['🌸', 'nectar from flowers'], noten: ['🌰', 'nuts'] };
-const HUIS = { rivier: ['🏞️', 'in a river'], zee: ['🌊', 'in the sea'], vijver: ['🪷', 'in a pond'], meer: ['💧', 'by a lake'], jungle: ['🌴', 'in the jungle'], savanne: ['🌅', 'on the savanna'], bos: ['🌲', 'in the forest'], ijs: ['🧊', 'on the ice'], tuin: ['🌻', 'in the garden'], weide: ['🌼', 'in a meadow'], strand: ['🏖️', 'on the beach'], woestijn: ['🏜️', 'in the desert'], boerderij: ['🚜', 'on the farm'] };
-const KAN = { zwem: ['🏊', 'swim'], vlieg: ['🪽', 'fly'], klim: ['🧗', 'climb'], spring: ['🦘', 'jump far'], graaf: ['🕳️', 'dig burrows'] };
+const HUIS = { rivier: ['🏞️', 'in a river'], zee: ['🌊', 'in the sea'], vijver: ['🌿', 'in a pond'], meer: ['💧', 'by a lake'], jungle: ['🌴', 'in the jungle'], savanne: ['🌅', 'on the savanna'], bos: ['🌲', 'in the forest'], ijs: ['🧊', 'on the ice'], tuin: ['🌻', 'in the garden'], weide: ['🌼', 'in a meadow'], strand: ['🏖️', 'on the beach'], woestijn: ['🏜️', 'in the desert'], boerderij: ['🚜', 'on the farm'] };
+const KAN = { zwem: ['🏊', 'swim'], vlieg: ['🕊️', 'fly'], klim: ['🧗', 'climb'], spring: ['🦘', 'jump far'], graaf: ['🕳️', 'dig burrows'] };
 /* ---------- a critter ---------- */
 const SLOTS = ['h', 'f', 'n', 'l', 'v'], ZELD = [['Common', '#8a93a6'], ['Rare', '#2f9a45'], ['Epic', '#7a4fd0'], ['Legendary', '#e6a100']];
 const schaalW = w => { const g = DIER[w.a].kg; return .88 + Math.min(.42, Math.log10(Math.max(1, g)) * .11); }, puur = d => ({ a: d, b: d, c: 0, g: {} });

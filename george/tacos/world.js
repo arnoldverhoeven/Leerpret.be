@@ -24,7 +24,7 @@ function mapAt(P, dx, dz) { const L = P.L, u = dx / L + .5, v = dz / L + .5; ret
   // how far from a way through the hills [x, y, z] and how high that way is there: to lay a flat road, a river or a ski run in the ground
   bed(P3_) { let b = 1e9, y = 0; for (let k = 0; k < P3_.length - 1; k++) { const p = P3_[k], q = P3_[k + 1], ax = wrapD(dx - p[0], L), az = wrapD(dz - p[2], L); if (b < 60 && Math.abs(ax) + Math.abs(az) > b * 1.5 + 30) continue; const vx = q[0] - p[0], vz = q[2] - p[2], t = clamp((ax * vx + az * vz) / (vx * vx + vz * vz || 1), 0, 1), d = Math.hypot(ax - vx * t, az - vz * t); if (d < b) { b = d; y = p[1] + (q[1] - p[1]) * t; } } return [b, y]; } }; }
 function makeHeights(P) {
-  const D = P.def, n = P.n = Math.round(P.L / HGS), hg = P.hg = new Float32Array(n * n), h2 = P.L / 2; for (let j = 0, k = 0; j < n; j++) for (let i = 0; i < n; i++, k++) hg[k] = D.H ? D.H(mapAt(P, i * HGS - h2, j * HGS - h2)) : 0;
+  const D = P.def, n = P.n = Math.round(P.L / HGS), hg = P.hg = new Float32Array(n * n), h2 = P.L / 2; for (let j = 0, k = 0; j < n; j++) for (let i = 0; i < n; i++, k++) { const v = D.H ? D.H(mapAt(P, i * HGS - h2, j * HGS - h2)) : 0; hg[k] = v === v ? v : 0; }
   for (const [x, z, r, h, e = 5] of [...(D.pad ? [[D.pad[0], D.pad[1], 5.6, null, 5]] : []), ...(D.flats || [])]) { const R = r + e, H = h ?? gh(x + P.c[0], z + P.c[1]); for (let j = Math.floor((z - R + h2) / HGS); j <= (z + R + h2) / HGS; j++) for (let i = Math.floor((x - R + h2) / HGS); i <= (x + R + h2) / HGS; i++) { const d = Math.hypot(i * HGS - h2 - x, j * HGS - h2 - z); if (d < R) { const q = mod(j, n) * n + mod(i, n); hg[q] = lerp(hg[q], H, sstep(R, r, d)); } } }
 }
 
