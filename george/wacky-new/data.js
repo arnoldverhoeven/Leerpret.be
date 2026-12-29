@@ -15,7 +15,7 @@ function dierVraag(d, k = R_(0, 4)) {
 }
 // host: who lives there: a critter with its clothes
 const WORLDS = [
-  { id: 'coconut', name: 'Coconut Cove', em: '🥥', free: 1, tafel: 2, ei: 8, kl: ['#ffb02a', '#38b8d8'], host: { a: 'aap', b: 'aap', g: { n: 'lei', h: 'ananas' } }, hostN: 'Coco',
+  { id: 'coconut', name: 'Coconut Cove', em: '🥥', free: 1, tafel: 2, ei: 8, kl: ['#ffb02a', '#38b8d8'], host: { a: 'aap', b: 'aap', g: { h: 'propeller', f: 'bril' } }, hostN: 'Coco',
     lines: ['Aloha! Welcome to Wacky Isle!', 'My palm tree gives 50 coconuts a year. One of them always lands on my head!', 'The crocodile here is very kind. He only bites his toothbrush.', 'Did you know that critters love a ride? Hop on!'],
     jokes: [['What do you call a monkey in the snow?', 'Lost!'], ['Why did the coconut go to the doctor?', 'It had a crack in its head!'], ['What is a monkey\'s favourite month?', 'Ape-ril!']],
     quests: [
