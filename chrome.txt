@@ -1,0 +1,57 @@
+d3d11 ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11) parallel 1
+TITLE after 20666 ms q 2 s 1
+  program {"n":94,"inst":0,"ssr":0,"lite":0,"at":363,"ms":0,"done":1796}
+  program {"n":1533,"inst":0,"ssr":0,"lite":0,"at":363,"ms":0,"done":1796}
+  program {"n":1400,"inst":0,"ssr":0,"lite":0,"at":363,"ms":0,"done":1796}
+  program {"n":215,"inst":0,"ssr":0,"lite":0,"at":363,"ms":0,"done":1796}
+  program {"n":544,"inst":0,"ssr":0,"lite":0,"at":363,"ms":0,"done":1796}
+  program {"n":1209,"inst":0,"ssr":0,"lite":0,"at":363,"ms":0,"done":1796}
+  program {"n":268,"inst":0,"ssr":0,"lite":0,"at":363,"ms":0,"done":1797}
+  program {"n":557,"inst":0,"ssr":0,"lite":0,"at":363,"ms":0,"done":1797}
+  program {"n":1573,"inst":0,"ssr":0,"lite":0,"at":363,"ms":0,"done":1797}
+  program {"n":43256,"inst":0,"ssr":1,"lite":0,"at":364,"ms":0,"done":17341}
+  program {"n":54761,"inst":0,"ssr":0,"lite":1,"at":10824,"ms":0}
+  slow calls []
+33 s: page is busy
+AFTER 9 s q 0 s 0.42 2school62 ready: 2school62, 0* (busy), 0school62 (busy)
+start: loaded in 1386 ms, longest pause 1482 ms, 43 frames, 2school62, q 0 s 0.42, 416k
+walk: loaded in 0 ms, longest pause 351 ms, 51 frames, 2school62, q 0 s 0.42, 334k
+stand: loaded in 8 ms, longest pause 634 ms, 30 frames, 2school62, q 0 s 0.42, 501k
+leaves: loaded in 16 ms, longest pause 751 ms, 47 frames, 2school62, q 0 s 0.42, 380k
+farm: loaded in 18131 ms, longest pause 725 ms, 687 frames, 0*, q 0 s 0.42, 398k
+tractor: loaded in 2 ms, longest pause 405 ms, 80 frames, 0*, q 0 s 0.42, 143k
+market: loaded in 16917 ms, longest pause 584 ms, 693 frames, 0*, q 0 s 0.42, 382k
+bike: loaded in 1 ms, longest pause 386 ms, 68 frames, 0*, q 0 s 0.42, 248k
+beach: loaded in 16981 ms, longest pause 561 ms, 686 frames, 0*, q 0 s 0.42, 246k
+surf: loaded in 40 ms, longest pause 653 ms, 107 frames, 0*, q 0 s 0.42, 148k
+fair: loaded in 17654 ms, longest pause 477 ms, 670 frames, 0*, q 0 s 0.42, 337k
+coaster: loaded in 5 ms, longest pause 202 ms, 89 frames, 0*, q 0 s 0.42, 236k
+snow: loaded in 17925 ms, longest pause 1124 ms, 672 frames, 0*, q 0 s 0.42, 317k
+ski: loaded in 1 ms, longest pause 356 ms, 118 frames, 0*, q 0 s 0.42, 186k
+desert: loaded in 18923 ms, longest pause 1606 ms, 695 frames, 0*, q 0 s 0.42, 350k
+mine: loaded in 7 ms, longest pause 255 ms, 90 frames, 0*, q 0 s 0.42, 130k
+jungle: loaded in 8683 ms, longest pause 683 ms, 133 frames, 0jungle57, q 0 s 0.42, 384k
+raft: loaded in 1 ms, longest pause 384 ms, 90 frames, 0jungle57, q 0 s 0.42, 223k
+spooky: loaded in 16406 ms, longest pause 434 ms, 687 frames, 0*, q 0 s 0.42, 260k
+soup: loaded in 2 ms, longest pause 583 ms, 104 frames, 0*, q 0 s 0.42, 142k
+stadium: loaded in 17129 ms, longest pause 395 ms, 686 frames, 0*, q 0 s 0.42, 459k
+cannon: loaded in 5 ms, longest pause 352 ms, 74 frames, 0*, q 0 s 0.42, 277k
+road: loaded in 14030 ms, longest pause 1201 ms, 655 frames, 0*, q 0 s 0.42, 149k
+race: loaded in 14 ms, longest pause 380 ms, 54 frames, 0*, q 0 s 0.42, 355k
+lab: loaded in 45 ms, longest pause 984 ms, 67 frames, 0*, q 0 s 0.42, 146k
+map: loaded in 724 ms, longest pause 1106 ms, 24 frames, 0*, q 0 s 0.42, 155k
+wardrobe: loaded in 509 ms, longest pause 749 ms, 51 frames, 0*, q 0 s 0.42, 156k
+  program {"n":43256,"inst":0,"ssr":1,"lite":0,"at":364,"ms":0,"done":17341}
+  program {"n":54761,"inst":0,"ssr":0,"lite":1,"at":10824,"ms":0,"done":200817}
+  program {"n":43257,"inst":0,"ssr":0,"lite":1,"at":26883,"ms":140}
+  program {"n":41157,"inst":0,"ssr":0,"lite":1,"at":190412,"ms":153}
+  program {"n":40001,"inst":0,"ssr":0,"lite":1,"at":241879,"ms":24}
+  program {"n":41272,"inst":0,"ssr":0,"lite":1,"at":287694,"ms":7}
+  program {"n":40258,"inst":0,"ssr":0,"lite":1,"at":328676,"ms":42}
+  program {"n":39577,"inst":0,"ssr":0,"lite":1,"at":390885,"ms":83}
+  program {"n":39258,"inst":0,"ssr":0,"lite":1,"at":458357,"ms":82}
+  program {"n":41157,"inst":0,"ssr":0,"lite":1,"at":533274,"ms":0,"done":535094}
+  program {"n":40068,"inst":0,"ssr":0,"lite":1,"at":584267,"ms":97}
+  program {"n":39598,"inst":0,"ssr":0,"lite":1,"at":634498,"ms":97}
+  program {"n":41916,"inst":0,"ssr":0,"lite":1,"at":715246,"ms":344}
+  slow calls ["drawElements 76 @50185","drawElements 62 @403036","drawElements 61 @653729","drawElementsInstanced 80 @671364"]
