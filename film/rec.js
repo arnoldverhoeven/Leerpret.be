@@ -1,0 +1,11 @@
+// one film frame at a time. SHOT={f:fn per frame(t,i), z:zoom}. TT = seconds within the shot
+window.FDT=1/30; window.ZM=1; if(!M4.z_){ const p0=M4.persp; M4.z_=1; M4.persp=(f,...a)=>p0.call(M4,2*Math.atan(Math.tan(f/2)*window.ZM),...a); }
+window.FRAME=(cap)=>{ if(window.FRAME2) return FRAME2(cap); const dt=FDT; KLOK+=dt; if(window.BOTF) BOTF(KLOK,FI_=(window.FI_||0)+1); if(window.PRE_) PRE_(KLOK); if(window.STAT){ time+=dt; PT.step(dt); } else gameTick(dt); if(!window.CUT_) window.CUT_=0; camera(dt); if(typeof lightTick==='function') lightTick(dt); if(window.HPOK&&E.q&&typeof carpetTick==='function') carpetTick(window.CAMF?camA:mePos(),9); if(typeof bakeNow!=='undefined'&&bakeNow){ bakeNow=0; if(typeof bakePlace==='function') bakePlace(); else if(typeof bakeSea==='function') bakeSea(); } if(!cap){ const od=E.draw,orr=E.render,ob=E.bake; E.draw=()=>{}; E.render=function(v){ v.forEach(q=>this.prep(q)); this.list&&(this.list.length=0); this.lights&&(this.lights.length=0); }; E.bake=()=>{}; try{ drawAll(dt); } finally{ E.draw=od; E.render=orr; E.bake=ob; } } else drawAll(dt); if(cap===2) markers(); if(typeof hintT!=='undefined'&&hintT>0) hintT-=dt; return cap===1?document.querySelector('canvas').toDataURL('image/jpeg',.93).slice(23):0; };
+// robot of a mini game: gives only its frame function
+window.PLAYBOT=(id,o={})=>{ const s0=window.SIM; let cb=null; window.SIM=(m,f)=>{ cb=f; return ''; }; try{ SOLVE(id,{...o,stay:1,keep:1,max:999}); } finally{ window.SIM=s0; } window.BOTF=cb; return MINI?MINI.id:'none'; };
+// any robot that plays through SIM(max,f): keeps only its frame function
+window.GETBOT=fn=>{ const s0=window.SIM; let cb=null; window.SIM=(m,f)=>{ cb=f; return ''; }; try{ fn(); } finally{ window.SIM=s0; } window.BOTF=cb; return cb?'bot':'NO BOT'; };
+window.RUNB=sec=>SIM(sec,(t,i)=>window.BOTF?BOTF(t,i):0);
+window.KLOK=0; window.LERP=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u); window.EASE=u=>u<0?0:u>1?1:u*u*(3-2*u);
+// slow camera move for a fixed scene: dolly by k (share of the distance) and swing by a radians in d seconds
+window.DOLLY=(k=.12,a=.12,d=3,up=0)=>{ const c0=window.CAMF; if(!c0) return; window.CAMF=()=>{ const [e,b,f]=c0(), u=KLOK/d-.5, q=1-k*u, an=a*u, x=(e[0]-b[0])*q, z=(e[2]-b[2])*q, y=(e[1]-b[1])*q+up*u; return [[b[0]+x*Math.cos(an)-z*Math.sin(an),b[1]+y,b[2]+x*Math.sin(an)+z*Math.cos(an)],b,f]; }; };

@@ -1,0 +1,7 @@
+const rq=window.requestAnimationFrame.bind(window); window.requestAnimationFrame=f=>f===mainFrame?0:rq(f); S.q_=2; E.setQ(2); E.scale=1; E.resize=()=>{ const W=innerWidth, H=innerHeight; if(E.w!==W||E.h!==H){ E.cv.width=E.w=W; E.cv.height=E.h=H; } }; E.resize();
+Object.assign(S,{introDone:1,matches:1,offerSeen:9,stars:148,coins:2650,saved:0,goals:9}); const d=new Date(); S.lastDay=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+window.__run=(s,f=30)=>{ for(let q=0;q<s*f;q++){ step(1/f); camera(1/f); if(hintT>0&&(hintT-=1/f)<=0) melding.hidden=true; bubble(1/f); } };
+window.UNT=async(c,max=60)=>{const t0=performance.now();while(!c()&&performance.now()-t0<max*1000){__run(.12);await new Promise(r=>setTimeout(r,25));}return c()}; window.ANS=ok=>{const B=[...document.querySelectorAll('#mgA button')],a=MG.Q.a,t=window.TR?TR(a):a;const g=B.find(b=>b.textContent===t||b.textContent===a)||B[0];(ok?g:B.find(b=>b!==g)).click()};
+window.KICK=(ev,w,o,cl)=>{ S.club=cl; S.kit=CLUBS[cl].kit; clubTex(); MATCH=null; startMatch(); MATCH.opp=o; document.querySelector('#vraagIn [data-i]').click(); MATCH.ev=ev; MATCH.wt=w; setWeather(w); setScene(1); sayT=0; }; document.querySelector('#start').click();
+window.OFF=()=>{ window.CAMF=null; }; window.HUSH=()=>{}; let n_=0; while(makeLow(20)&&n_++<200);
+window.FRAME2=cap=>{ const dt=FDT; KLOK+=dt; if(window.PRE_) PRE_(KLOK); for(let i=0;i<20&&PICQ.length;i++) picTick(); step(dt); camera(dt); bubble(dt); if(cap) drawAll(dt); return cap===1?document.querySelector('canvas').toDataURL('image/jpeg',.93).slice(23):0; };

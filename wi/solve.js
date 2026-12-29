@@ -1,0 +1,27 @@
+// SOLVE(id, o): starts a mini game and plays it to the end through its real buttons and taps. o.wrong: also wrong answers now and then
+window.SOLVE=(id,o={})=>{ HUSH(); PL.ride=null; window.CAMF=null; const st0=S.stars; setO(W); startMini(id,o.o); setO(null); const m=MINI; if(!m) return id+' did not start'; const t0=time; let n=0, wr=0; const max=o.max||300, every=k=>(n=(n+1)%k)===0, wrong=(p=.22)=>o.wrong&&wr<4&&Math.random()<p?++wr:0;
+ const V=(f)=>[...document.querySelectorAll('#miniP button')].find(b=>b.offsetParent!==null&&f(b)), tap=p=>{ PAINT0(); const r=E.project(VIEW,p); if(!r.ok) return 'off'; if(r.x<0||r.x>innerWidth||r.y<0||r.y>innerHeight) out.push('tap outside '+Math.round(r.x)+','+Math.round(r.y)); m.tap(r.x,r.y); }, out=[]; const PAINT0=()=>{ camera(.016); };
+ const to=(x,z)=>{ const c=Math.sin(camYaw),s=Math.cos(camYaw),l=Math.hypot(x,z)||1; x/=l; z/=l; input.x=-s*x+c*z; input.y=-c*x-s*z; }; const drive=(tx,tz)=>{ const Q=m.Q, a=Math.atan2(wx(tx-Q.x),wx(tz-Q.z)); to(Math.sin(a),Math.cos(a)); };
+ const deel=(L,doel,v)=>{ for(let q=1;q<1<<L.length;q++) if(L.reduce((a,x,i)=>a+(q>>i&1?v(x):0),0)===doel) return q; return 0; };
+ const F={
+  dentist:()=>{ if(!every(12)||m.goed===undefined) return; const i=wrong()?[...Array(TAND.length).keys()].find(k=>k!==m.goed):m.goed; tap(P3(krokM(W),add(TAND[i],[0,.5,0]))); },
+  coco:()=>{ const q=m.T_(), g=q.L.filter(k=>q.ok(k.n)).sort((a,b)=>b.u-a.u)[0], b=q.L.find(k=>!q.ok(k.n)&&k.u>.6&&Math.abs(k.tx-q.x)<1.5); let x=g?g.tx:q.x; if(b&&(!g||g.u<b.u)) x=b.tx+(q.x>b.tx?2:-2); input.x=clamp((x-q.x)*1.2,-1,1); },
+  hop:()=>{ const s=m.S_(); if(s.j||!every(6)) return; tap(add(s.wp(s.i,wrong()?(s.rij[s.i].ok+1)%3:s.rij[s.i].ok),[0,.8,0])); },
+  who:()=>{ if(!every(30)) return; const t=m.T_(); tap(add(m.pt(wrong()?(t+1)%4:t),[0,1.1,0])); },
+  clock:()=>{ const q=m.T_(); if(q.w>0||!every(4)) return; if(wrong(.08)) return V(b=>b.dataset.v==='0').click(); const d=mod(q.g.h*60+q.g.m-q.u+360,720)-360, v=d===0?0:Math.abs(d)>=60?Math.sign(d)*60:Math.sign(d)*5; V(b=>+b.dataset.v===v).click(); },
+  pop:()=>{ if(!every(9)) return; const L=m.L_(), q=wrong(.05)?L.find(q=>!q.ok):L.filter(q=>q.ok).sort((a,b)=>b.p[1]-a.p[1])[0]; if(q) tap(q.p); },
+  seesaw:()=>{ if(!every(20)) return; const {L,T:t,pos}=m.L_(), B=deel(L,t,x=>x.v), i=L.findIndex((x,i)=>(B>>i&1)!==x.op); if(i>=0) tap(add(pos(L[i],i),[0,.8,0])); },
+  dance:()=>{ const s=m.S_(); if(s.fase!=='doe'||!every(14)) return; tap(add(s.pt(wrong(.05)?(s.S[s.i]+1)%4:s.S[s.i]),[0,1,0])); },
+  shower:()=>{ if(!every(8)) return; const q=m.R_(), d=q.a-q.v; if(wrong(.06)) return V(b=>b.dataset.v==='s').click(); const v=d===0?'s':d<0?'0':d>=10?'10':d>=5?'5':'1'; V(b=>b.dataset.v===v).click(); },
+  measure:()=>{ if(!every(20)) return; const q=m.V_(); if(q.fin){ const b=V(b=>TRX(DIER.olifant.n)===b.textContent); if(b) b.click(); return; } const b=wrong()?V(b=>+b.dataset.v!==q.q.l&&!b.disabled):V(b=>+b.dataset.v===q.q.l); if(b) b.click(); },
+  memory:()=>{ if(!every(12)) return; const {L,w}=m.L_(), op=L.findIndex(q=>q.open&&!q.dn); let i; if(op<0) i=L.findIndex(q=>!q.dn); else if(L.filter(q=>q.open&&!q.dn).length===1) i=wrong()?L.findIndex((q,k)=>!q.dn&&k!==op&&q.i!==L[op].i):L.findIndex((q,k)=>k!==op&&q.i===L[op].i); if(i>=0) tap(add(w(i),[0,.7,0])); },
+  fish:()=>{ if(!every(24)) return; const {L,doel,pos}=m.L_(), B=deel(L,doel,x=>x.v), i=L.findIndex((x,i)=>(B>>i&1)!==x.op); if(i>=0&&(L[i].u===0||L[i].u===1)) tap(pos(L[i])); },
+  meerkat:()=>{ if(!every(9)) return; const L=m.H_().filter(Boolean), q=wrong(.05)?L.find(q=>!q.ok):L.find(q=>q.ok); if(q) tap(q.p); },
+  feed:()=>{ if(!every(12)) return; const q=m.D_(); if(!q.vrij) return; const b=[...document.querySelectorAll('.voer button')], w=wrong()?b.findIndex((x,i)=>i!==q.ok&&!x.disabled):q.ok; b[w].click(); },
+  dig:()=>{ if(!every(12)) return; const q=m.D_(); if(q.w0>0||!q.q) return; tap(q.w(wrong()?[(q.q[0]+1)%6,q.q[1]]:q.q)); },
+  fly:()=>{ const q=m.L.filter(q=>!q.got).sort((a,b)=>a.v-b.v)[0]; if(!q){ input.x=input.y=0; return; } drive(q.x,q.z); input.hold=m.Q.y<q.y+.3; },
+  harp:()=>{ const {L,t,p}=m.L_(), q=L.find(q=>!q.st&&Math.abs(q.t-t)<.05); if(q) tap(p(wrong(.05)?(q.k+1)%7:q.k)); },
+  bees:()=>{ if(!every(12)) return; const v=m.V_(); if(!v.vrij||v.ok<0) return; tap(v.p(wrong()?(v.ok+1)%11:v.ok)); } }; F.lava=F.hop;
+ const run=()=>{ const Q=m.Q, g=m.G_.find(g=>!g.dn), L=m.o.lanes||[-2.6,0,2.6]; let x=0; if(g&&g.s-Q.s<24){ if(g.w_===undefined) g.w_=wrong(.25)?(g.ok+1)%g.L.length:g.ok; x=L[g.w_]; } else { const ob=m.OB.find(q=>!q.dn&&q.s>Q.s&&q.s<Q.s+16&&!(m.o.jump&&!q.low&&(q.h||.8)<2)&&!q.low), c=m.MU.find(q=>!q.dn&&q.s>Q.s+1&&q.s<Q.s+14); x=ob?(ob.x>0?ob.x-3:ob.x+3):c?c.x:g?L[g.ok]*.4:0; } input.x=clamp((x-Q.x)*1.4,-1,1); const o2=m.OB.find(q=>!q.dn&&q.s>Q.s&&q.s<Q.s+Math.max(2.2,Q.v*.34)&&Math.abs((q.x||0)-Q.x)<(q.r||1)+.6); if(o2&&m.o.jump&&!o2.low&&(o2.h||.8)<2) input.jumpHit=true; };
+ const f=F[id]||(m.G_?run:null); if(!f) return id+' NO ROBOT'; SIM(max,()=>{ if(MINI!==m) return false; if(m.dn){ input.x=input.y=0; return; } f(); }); input.x=input.y=0; input.hold=input.down=false; const r=id+' '+(MINI===m?'NOT FINISHED ':'finished ')+(time-t0).toFixed(0)+'s '+(m.goed!==undefined&&m.G_?'good '+m.goed+' ':'')+(m.plek?'place '+m.plek()+' ':'')+'miss '+(m.mis||m.miss||0)+' shells +'+(S.stars-st0)+(out.length?' '+out.slice(0,3).join('; '):''); if(MINI===m&&!o.stay){ MINI.quit=1; endMini(); } return r; };
+return 1;

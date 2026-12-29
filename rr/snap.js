@@ -1,0 +1,5 @@
+window.PAINT=()=>{ bakeNow=1; if(!window.KEEP) camCut=1; camera(.001); scenery(.001); PT.step(.001); drawAll(.001); markers(); bubble(.001); compassTick(); const dbg=$('#fps'); if(dbg) dbg.hidden=true; return (E.cntT/1000|0)+'k '+E.cntD; };
+window.HUSH=()=>{ $('#banner').hidden=true; $('#melding').hidden=true; hintT=0; sayT=0; praat.hidden=true; $('#feit').hidden=true; $('#flits').hidden=true; };
+window.NOHUD=(v=true)=>{ let e=document.getElementById('nohud'); if(!e){ e=document.createElement('style'); e.id='nohud'; document.head.append(e); } e.textContent=v?'body>*:not(canvas):not(script){visibility:hidden!important}':''; };
+window.RIDEV=(id,a=70,d=7,h=2.6,run=1)=>{ window.CAMF=null; if(PLY.mount) hopOff(0); const R=RIDE.find(r=>r.who===id); PLY.mount=null; RR.tp(R.x+1,R.z+2,R.yaw); hopOn(R); SIM(run,()=>RR.step(0,-1)); if(R.fl!==undefined&&R.def.fly){ for(let k=0;k<5;k++){ RR.jump(); SIM(.4,()=>RR.step(0,-1)); } } HUSH(); const w=PLY.yaw+a*Math.PI/180, q=R.def.jeep?1:FH[id][0]*R.def.s; window.CAMF=()=>[[PLY.x+Math.sin(w)*d*q/3,PLY.y+h*q/3,PLY.z+Math.cos(w)*d*q/3],[PLY.x,PLY.y+q*.55,PLY.z],.8]; };
+return 1;
