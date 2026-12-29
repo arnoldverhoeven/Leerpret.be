@@ -56,10 +56,14 @@ function place(el, wp, show, label, edge = true) {
 }
 
 // what you can do here, and where you can take a photo
-function useMarks(near) { for (const I of W.infos) { const y = I.y ?? gh(I.x, I.z), d = near(I.x, y, I.z); if (d < 22 && d > 2.4) place(poolEl('<i>📸</i>', S.photos.includes(I.id) ? 'oud' : 'nieuw'), [I.x, y + 2.4, I.z], true, null, false); } for (const u of W.use) if (u.icon && (!u.off || !u.off())) { const p = u.pos ? u.pos() : [u.x, u.yy ?? gh(u.x, u.z), u.z], d = near(...p); if (d < (u.far || 22) && d > u.r * .9) place(poolEl(`<i>${u.icon}</i>`, 'nieuw'), [p[0], p[1] + (u.up || 2.6), p[2]], true, null, false); } }
+function useMarks(near) { for (const I of W.infos) { const y = I.y ?? gh(I.x, I.z), d = near(I.x, y, I.z); if (d < 22 && d > 2.4) place(poolEl('<i>📸</i>', S.photos.includes(I.id) ? 'oud' : 'nieuw'), [I.x, y + 2.4, I.z], true, null, false); } const cq = curQ(), ev = cq && qs(W.id).on ? cq.ev : null; for (const u of W.use) if (u.icon && !(ev && u.ev === ev) && (!u.off || !u.off())) { const p = u.pos ? u.pos() : [u.x, u.yy ?? gh(u.x, u.z), u.z], d = near(...p); if (d < (u.far || 22) && d > u.r * .9) place(poolEl(`<i>${u.icon}</i>`, 'nieuw'), [p[0], p[1] + (u.up || 2.6), p[2]], true, null, false); } }
 // on the road: the gates of the places, and the peppers that ran away
 function roadMarks(near) { const g = goalZ(); for (const w of WORLDS) { const p = W.poort && W.poort[w.id]; if (!p) continue; const d = near(p.x, p.y, p.z); if (w === g) place(poolEl(`<i>${w.em}</i><b>${w.name}</b><small></small>`, 'doel'), [p.x, p.y + 7.5, p.z], d > 9, Math.round(d / 10) * 10 + ' m'); else if (d < 60 && d > 9) place(poolEl(`<b>${w.em} ${TRX(w.name)}</b>`, ''), [p.x, p.y + 7.5, p.z], true, null, false); } useMarks(near); if (W.def.mark) W.def.mark(place, poolEl, near); }
-const EV_ = q => W.evAt && W.evAt[q.ev] ? W.evAt[q.ev]() : null;
+// where do you have to be for this mission? The thing you need, your own critter, or the nearest animal that still counts
+const EV_ = q => {
+  const u = W.use.find(u => u.ev === q.ev && (!u.off || !u.off())); if (u) return u.pos ? u.pos() : [u.x, u.yy ?? gh(u.x, u.z), u.z]; if (q.ev === 'rit') return !PL.car && CAR.on ? [CAR.x, CAR.y, CAR.z] : null;
+  if (q.ev === 'voer' || q.ev === 'foto') { let b = null, bd = 1e9; const p = hereP(); for (const F of W.fish) { if (F.zoo || !(q.ev === 'voer' ? voerKan(F) && telNog('voer', F.w.a) : telNog('foto', F.w.a))) continue; const d = Math.hypot(wx(F.p[0] - p[0]), wx(F.p[2] - p[2])) - (F === EV_.f ? 4 : 0); if (d < bd) { bd = d; b = F; } } EV_.f = b; return b && [b.p[0], b.p[1] + petBox(b).h - 1.6, b.p[2]]; }
+  if (q.ev === 'goud') { const L = W.goud.filter(g => !S.goud.includes(g.id)).map(g => [g.x, g.y, g.z]), p = hereP(); return L.sort((a, b) => mDist(a[0], a[2], p) - mDist(b[0], b[2], p))[0] || null; } return null; };
 function markers() {
   poolN = 0; const go = MODE === 'roam';
   if (go && !PL.ride && !anyOpen() && !SHOT && !QZ) {
