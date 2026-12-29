@@ -1,0 +1,59 @@
+d3d11 ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11) parallel 1
+TITLE after 9380 ms q 2 s 1
+  program {"n":94,"inst":0,"ssr":0,"lite":0,"at":643,"ms":0,"done":1787}
+  program {"n":1533,"inst":0,"ssr":0,"lite":0,"at":644,"ms":0,"done":1787}
+  program {"n":1507,"inst":0,"ssr":0,"lite":0,"at":644,"ms":0,"done":1787}
+  program {"n":215,"inst":0,"ssr":0,"lite":0,"at":644,"ms":0,"done":1787}
+  program {"n":544,"inst":0,"ssr":0,"lite":0,"at":644,"ms":0,"done":1787}
+  program {"n":1209,"inst":0,"ssr":0,"lite":0,"at":644,"ms":0,"done":1787}
+  program {"n":268,"inst":0,"ssr":0,"lite":0,"at":644,"ms":0,"done":1787}
+  program {"n":557,"inst":0,"ssr":0,"lite":0,"at":644,"ms":0,"done":1787}
+  program {"n":1573,"inst":0,"ssr":0,"lite":0,"at":644,"ms":0,"done":1787}
+  program {"n":42231,"inst":0,"ssr":1,"lite":0,"at":644,"ms":0,"done":8217}
+  slow calls []
+21 s: page is busy
+26 s: page is busy
+36 s: page is busy
+42 s: page is busy
+53 s: page is busy
+58 s: page is busy
+64 s: page is busy
+75 s: page is busy
+80 s: page is busy
+87 s: page is busy
+AFTER 9 s q 0 s 0.42 2coconut59 ready: 2coconut59, 0* (busy), 0coconut59 (busy)
+start: loaded in 294 ms, longest pause 385 ms, 93 frames, 2coconut59, q 0 s 0.42, 252k
+walk: loaded in 0 ms, longest pause 136 ms, 93 frames, 2coconut59, q 0 s 0.42, 238k
+ei: loaded in 5 ms, longest pause 242 ms, 96 frames, 2coconut59, q 0 s 0.42, 199k
+mix: loaded in 23 ms, longest pause 176 ms, 122 frames, 0coconut59, q 0 s 0.42, 204k
+dentist: loaded in 20 ms, longest pause 210 ms, 105 frames, 0coconut59, q 0 s 0.42, 227k
+surf: loaded in 58 ms, longest pause 264 ms, 119 frames, 0coconut59, q 0 s 0.42, 201k
+mushroom: loaded in 15123 ms, longest pause 531 ms, 832 frames, 0mushroom59, q 0 s 0.42, 115k
+hop: loaded in 1 ms, longest pause 174 ms, 140 frames, 0mushroom59, q 0 s 0.42, 140k
+bubble: loaded in 11986 ms, longest pause 329 ms, 662 frames, 0bubble59, q 0 s 0.42, 179k
+dance: loaded in 1 ms, longest pause 240 ms, 97 frames, 0bubble59, q 0 s 0.42, 218k
+jungle: loaded in 12183 ms, longest pause 352 ms, 665 frames, 0jungle57, q 0 s 0.42, 181k
+glide: loaded in 6 ms, longest pause 219 ms, 93 frames, 0jungle57, q 0 s 0.42, 233k
+frost: loaded in 13416 ms, longest pause 306 ms, 756 frames, 0frost58, q 0 s 0.42, 136k
+slide: loaded in 1 ms, longest pause 156 ms, 158 frames, 0frost58, q 0 s 0.42, 179k
+safari: loaded in 12113 ms, longest pause 322 ms, 665 frames, 0safari59, q 0 s 0.42, 137k
+race: loaded in 12 ms, longest pause 174 ms, 126 frames, 0safari59, q 0 s 0.42, 183k
+dino: loaded in 13949 ms, longest pause 407 ms, 788 frames, 0dino59, q 0 s 0.42, 98k
+lava: loaded in 1 ms, longest pause 222 ms, 135 frames, 0dino59, q 0 s 0.42, 150k
+rainbow: loaded in 13628 ms, longest pause 324 ms, 626 frames, 0rainbow58, q 0 s 0.42, 281k
+slide2: loaded in 40 ms, longest pause 163 ms, 126 frames, 0rainbow58, q 0 s 0.42, 248k
+sea: loaded in 1477 ms, longest pause 369 ms, 158 frames, 0sea58, q 0 s 0.42, 170k
+map: loaded in 246 ms, longest pause 424 ms, 66 frames, 0sea58, q 0 s 0.42, 176k
+book: loaded in 111 ms, longest pause 359 ms, 92 frames, 0sea58, q 0 s 0.42, 175k
+  program {"n":42231,"inst":0,"ssr":1,"lite":0,"at":644,"ms":0,"done":8217}
+  program {"n":54810,"inst":0,"ssr":0,"lite":1,"at":15042,"ms":0,"done":313120}
+  program {"n":42232,"inst":0,"ssr":0,"lite":1,"at":15768,"ms":515,"done":265018}
+  program {"n":42395,"inst":0,"ssr":0,"lite":1,"at":303723,"ms":0,"done":313848}
+  program {"n":41314,"inst":0,"ssr":0,"lite":1,"at":333933,"ms":0,"done":340892}
+  program {"n":41206,"inst":0,"ssr":0,"lite":1,"at":359490,"ms":0,"done":366765}
+  program {"n":39626,"inst":0,"ssr":0,"lite":1,"at":384989,"ms":0,"done":393484}
+  program {"n":39307,"inst":0,"ssr":0,"lite":1,"at":411525,"ms":0,"done":418749}
+  program {"n":41894,"inst":0,"ssr":0,"lite":1,"at":437493,"ms":0,"done":446491}
+  program {"n":40307,"inst":0,"ssr":0,"lite":1,"at":466343,"ms":0,"done":473762}
+  program {"n":41206,"inst":0,"ssr":0,"lite":1,"at":493147,"ms":0,"done":493651}
+  slow calls ["drawElements 67 @180380"]
