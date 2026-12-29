@@ -38,7 +38,7 @@ $('#kaartB').addEventListener('click', () => { SND.tap(); openMap(); }); $('#kaa
 /* ---------- Bolt's workshop ---------- */
 let kastTab = 'head'; const openKast = () => { openCard('#kast'); drawKast(); }, KL = { head: HEADS, paint: PAINTS, feet: FEET, back: BACKS, pet: PETS, trail: TRAILS };
 const own = (k, it) => k === 'trail' ? S.gears.length >= it.need : it.id === 'dusty' ? S.dog : !it.cost || S.owned.includes(k === 'head' || k === 'paint' ? it.id : k + ':' + it.id);
-const TRICO = { none: '—', spark: '✨', heart: '💖', bubble: '🫧', star: '⭐', rainbow: '🌈' };
+const TRICO = { none: '—', spark: '✨', heart: '💖', bubble: '💧', star: '⭐', rainbow: '🌈' };
 function drawKast() {
   const n = totalStars(), rk = rankOf(n), nx = RANKS.find(x => x[0] > n); $('#kastN').textContent = `🔩 ${S.nuts}`; $('#rang').innerHTML = `Robot rank<b>🎖️ ${rk[1]}</b>${n} of 150 stars${nx ? ` · ${nx[0] - n} more to become <u>${nx[1]}</u>` : ' · you are a legend!'}<i style="--w:${Math.round(n / 1.5)}%"></i>`;
   document.querySelectorAll('#kast .tab').forEach(b => b.classList.toggle('aan', b.dataset.t === kastTab)); const G_ = $('#kastGrid'), y = $('#kast').scrollTop; G_.innerHTML = '';

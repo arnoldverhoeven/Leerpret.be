@@ -90,7 +90,7 @@ function choose() {
   if (NEAR) { const w = wOf(W.id), paid = paidOK(w), N = W.npc; o(N.x, N.p[1], N.z, (W.def.npcTalk || 3.2) + (FRR[W.id] || 1.2) * .6, `💬 Talk to ${w.npc.name}`, talkNpc); for (const q of W.little || []) if (!q.got) o(q.x, q.y, q.z, 2.6, '💬 Help the little one', () => { hopIfSub(); talkLittle(q); }); for (const I of W.infos) o(I.x, I.y ?? gh(I.x, I.z), I.z, 2.4, '📸 Take a photo', () => { hopIfSub(); takePhoto(I); });
     for (const u of W.use) if (!u.off || !u.off()) { const q = u.pos ? u.pos() : [u.x, u.y ?? gh(u.x, u.z), u.z]; o(q[0], q[1], q[2], u.r, typeof u.label === 'function' ? u.label() : u.label, () => { if (paid || u.free) { hopIfSub(); u.go(u); } else openSlot(w.name); }, u.w || 1); } }
   for (const u of SEA.use) if (!u.off || !u.off()) { const q = u.pos ? u.pos() : [u.x, u.y ?? gh(u.x, u.z), u.z]; o(q[0], q[1], q[2], u.r, typeof u.label === 'function' ? u.label() : u.label, () => { hopIfSub(); u.go(u); }, u.w || 1); }
-  if (!sub && !SUB.call) o(SUB.p[0], SUB.p[1] - .8, SUB.p[2], 4.4, '🫧 Hop in the submarine', hopIn, .9);
+  if (!sub && !SUB.call) o(SUB.p[0], SUB.p[1] - .8, SUB.p[2], 4.4, '🌊 Hop in the submarine', hopIn, .9);
   if (!L.length && (camFish = fishInView())) L.push({ d: .5, label: '📸 Take a photo', go: () => fishPhoto(camFish || fishInView()) }); if (sub && !L.length) L.push({ d: 1, label: '🤿 Go diving', go: hopOut });
   for (const x of L) if (!use || x.d < use.d) use = x; if (use) { landB.hidden = false; if (landB._t !== use.label) { landB._t = use.label; landB.textContent = use.label; } } else landB.hidden = true;
 }
@@ -101,7 +101,7 @@ const hopIfSub = () => { if (MODE === 'sub') hopOut(1); };
 function airTick(dt) {
   const el = $('#lucht'), low = AIRV < 55 || W && NEAR && Math.random() < 0; if (swimNow() && PL.y < SURF - .35 && !QZ && !SHOT) AIRV = Math.max(0, AIRV - dt * 100 / AIR_SEC); else if (!PL.wet || MODE === 'sub' || PL.top) AIRV = Math.min(100, AIRV + dt * 45);
   if (el.hidden === low) el.hidden = !low; if (low) { el.querySelector('i').style.width = AIRV + '%'; el.classList.toggle('laag', AIRV < 15); }
-  if (AIRV < 30 && airW >= 30 && MODE === 'roam') { SND.beep(); say('My air tank is getting low! Let\'s find an air bubble, or swim up.', 'me', 3.5); hint('🫧 Fill your tank at an air bubble, in the submarine or above the water', 4.5); } airW = AIRV; if (AIRV <= 0 && MODE === 'roam') { AIRV = 40; airW = 40; SND.call(); say('The submarine is here with fresh air!', 'me', 3); SUB.call = 0; const q = head(); SUB.p = [q[0], q[1], q[2]]; SUB.yaw = PL.yaw; bubs(q, 26, 1.4, .3); hopIn(); }
+  if (AIRV < 30 && airW >= 30 && MODE === 'roam') { SND.beep(); say('My air tank is getting low! Let\'s find an air bubble, or swim up.', 'me', 3.5); hint('💨 Fill your tank at an air bubble, in the submarine or above the water', 4.5); } airW = AIRV; if (AIRV <= 0 && MODE === 'roam') { AIRV = 40; airW = 40; SND.call(); say('The submarine is here with fresh air!', 'me', 3); SUB.call = 0; const q = head(); SUB.p = [q[0], q[1], q[2]]; SUB.yaw = PL.yaw; bubs(q, 26, 1.4, .3); hopIn(); }
 }
 function roamEnd(dt) {
   choose(); PL.top = PL.wet ? PL.y > SURF - (PL.top ? .8 : .12) : 1; if (RACE && !paused) { RACE.t -= dt; if (Math.ceil(RACE.t) !== RACE.s) { RACE.s = Math.ceil(RACE.t); missionCard(); if (RACE.s < 10) SND.beep(); } if (RACE.t <= 0) raceEnd(0); }

@@ -266,7 +266,7 @@ function openBoard() { if (busy()) return; questInit();
 let SWING = null, RUN = null, PANNA = null, DELIV = null, SKATE = { cd: 0 }, QUIZ = null, WISHCD = 0, FLOWER = 0;
 function swingStart(i) { SWING = { i, t: 0, x: i ? -39.5 : -42.5 }; PLY.frozen = true; if (S.ride) S.ride = null; SND.good(); say(pick(['Wheee! Higher!', 'I can almost touch the sky!', 'Swing swing swing! 🎵']), 'me', 2); stick('swing'); }
 function seesawStart() { SWING = { i: 2, t: 0 }; PLY.frozen = true; if (S.ride) S.ride = null; say('Up and down! 🎢', 'me', 2); }
-function pslideStart() { SWING = { i: 3, t: 0 }; PLY.frozen = true; if (S.ride) S.ride = null; SND.slide(); say('Wheeee! 🛝', 'me', 1.6); }
+function pslideStart() { SWING = { i: 3, t: 0 }; PLY.frozen = true; if (S.ride) S.ride = null; SND.slide(); say('Wheeee! 🎢', 'me', 1.6); }
 function swingTick(dt) { const w = SWING; w.t += dt;
   if (w.i < 2) { const a = Math.sin(w.t * 2.4) * Math.min(1, w.t * .4) * .9; PLY.x = w.x; PLY.z = 57 + Math.sin(a) * 2.4; PLY.h = 3 - Math.cos(a) * 2.4 - .55; PLY.yaw = 0; PLY.anim = 'zit'; if (w.t > 7) swingEnd(); }
   else if (w.i === 2) { const a = Math.sin(w.t * 3) * .3; PLY.x = -39 + 1.8 * Math.cos(a); PLY.z = 66; PLY.h = .2 + Math.sin(a) * 1.8 * -1 + .3; PLY.yaw = -Math.PI / 2; PLY.anim = 'zit'; if (w.t > 6) swingEnd(); }
@@ -348,7 +348,7 @@ function hoodOpts(L) {
   L.push({ p: HSPOT.board, label: '📋 Missions', go: openBoard, r: 2.4 });
   L.push({ p: HSPOT.school, label: '🏫 Miss Lotte\'s quiz', go: quizStart, r: 2.4 });
   if (!SWING) { L.push({ p: [-42.5, 0, 58.6], label: '🎠 Swing!', go: () => swingStart(0), r: 1.3 }); L.push({ p: [-39.5, 0, 58.6], label: '🎠 Swing!', go: () => swingStart(1), r: 1.3 });
-    L.push({ p: [-37.3, 0, 66], label: '🎢 See-saw', go: seesawStart, r: 1.3 }); L.push({ p: [-44.5, 0, 68.2], label: '🛝 Slide down', go: pslideStart, r: 1.3 }); }
+    L.push({ p: [-37.3, 0, 66], label: '🎢 See-saw', go: seesawStart, r: 1.3 }); L.push({ p: [-44.5, 0, 68.2], label: '🎢 Slide down', go: pslideStart, r: 1.3 }); }
   L.push({ p: HSPOT.fountain, label: '🪙 Make a wish (1 coin)', go: wish, r: 1.8 });
   L.push({ p: [-19.3, 0, 60], label: '🍌 Banana · 1 coin', go: buyBanana, r: 1.6 });
   L.push({ p: [-19.3, 0, 66], label: '💐 Flowers · 2 coins', go: buyFlowers, r: 1.6 });

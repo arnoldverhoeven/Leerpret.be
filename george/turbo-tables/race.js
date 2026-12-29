@@ -5,8 +5,8 @@ const SPEED = [{ v: 25, ai: .9, ok: .5 }, { v: 30, ai: .965, ok: .68 }, { v: 35,
 const FLAME = [[1, .85, .25], [1, .55, .12], [.3, .62, 1], [.72, .36, 1], [1, .35, .75]];
 const rainbow = t => { const f = n => { const k = (n + t * 6) % 6; return clamp(Math.min(k, 4 - k), 0, 1); }; return [f(5), f(3), f(1)].map(v => .25 + .75 * v); };
 const POWERS = {
-  rocket: { em: '🚀', name: 'Rocket!' }, mega: { em: '🐘', name: 'MEGA kart!' }, chicken: { em: '🐔', name: 'Chicken spell!' }, disco: { em: '🪩', name: 'Disco!' },
-  magnet: { em: '🧲', name: 'Star magnet!' }, cream: { em: '🥧', name: 'Cream pie!' }, bubble: { em: '🫧', name: 'Bubble ride!' }, snail: { em: '🐌', name: 'Snail time!' }
+  rocket: { em: '🚀', name: 'Rocket!' }, mega: { em: '🐘', name: 'MEGA kart!' }, chicken: { em: '🐔', name: 'Chicken spell!' }, disco: { em: '🕺', name: 'Disco!' },
+  magnet: { em: '🧲', name: 'Star magnet!' }, cream: { em: '🥧', name: 'Cream pie!' }, bubble: { em: '🔵', name: 'Bubble ride!' }, snail: { em: '🐌', name: 'Snail time!' }
 };
 const AIS = [['rexy', 'toilet'], ['bolt', 'bed'], ['blip', 'cheese'], ['moo', 'bath'], ['sock', 'piano'], ['hovey', 'sneaker'], ['pieter', 'fries'], ['scimmi', 'snail']];
 

@@ -10,7 +10,7 @@ const STICK = [
   ['crossbar', '🔔', 'Crossbar ding', 'Hit the crossbar', 'm'], ['sprinkler', '💦', 'Splash!', 'Run through a sprinkler', 'm'], ['tramp', '🤸', 'Backflip', 'Jump on the trampoline', 'm'],
   ['fox', '🦊', 'Dance-off', 'Dance next to Hovey', 'm'], ['icecream', '🍦', 'Brain freeze', 'Get an ice cream from Mr. Scoop', 'm'], ['waffle', '🧇', 'Waffle time', 'Eat a waffle', 'm'],
   ['piggy', '🐷', 'Smart saver', 'Feed the piggy in the bank', 'm'], ['vault', '💰', 'The golden vault', 'Open the vault', 'm'], ['homework', '📚', 'Homework hero', 'Do your homework', 'm'],
-  ['nap', '😴', 'Power nap', 'Take a nap in your bed', 'm'], ['tv', '📺', 'Couch coach', 'Watch football on TV', 'm'], ['slide', '🛝', 'Pool slide', 'Slide into your pool', 'm'], ['five', '✋', 'High five', 'High-five a friend', 'm'],
+  ['nap', '😴', 'Power nap', 'Take a nap in your bed', 'm'], ['tv', '📺', 'Couch coach', 'Watch football on TV', 'm'], ['slide', '🎢', 'Pool slide', 'Slide into your pool', 'm'], ['five', '✋', 'High five', 'High-five a friend', 'm'],
   // the neighbourhood
   ['quest', '📋', 'Mission done', 'Finish a mission from the board', 'm'], ['quest10', '🏅', 'Hove hero', 'Finish 10 missions', 'm'], ['panna', '🥷', 'Street legend', 'Beat Panna Pete in the cage', 'm'],
   ['numrun', '🏁', 'Number runner', 'Finish the Number Run', 'm'], ['quiz', '🏫', 'Top of the class', 'Get 3 of 3 in Miss Lotte\'s quiz', 'm'], ['deliver', '📦', 'Waffle courier', 'Deliver waffles to a house', 'm'],

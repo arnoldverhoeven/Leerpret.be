@@ -4,8 +4,8 @@ const MKT = [
   ['.', '⬜', 'Floor', 'Bolt can walk here.'], ['_', '🕳️', 'Hole', 'Jump over it, or splash!'], ['#', '🧱', 'Wall', 'Nobody gets through. Go around it!'], ['x', '📦', 'Box', 'Too high to walk, but you can jump over it.'],
   ['S', '🤖', 'Start', 'Bolt starts here. Tap again to turn him.'], ['G', '🏁', 'Flag', 'This is where Bolt has to go.'], ['n', '🔩', 'Golden nut', 'Grab it on the way for an extra star.'], ['i', '🧊', 'Ice', 'Bolt slides until the ice stops.'],
   ['>', '➡️', 'Belt', 'It carries Bolt along. Tap again to turn it.'], ['o', '🔴', 'Bumper', 'Boing! Bolt flies two tiles further.'], ['T', '🌀', 'Teleporter', 'Put down two: Bolt jumps from one to the other.'], ['k', '🔑', 'Key', 'You need it to open a door.'],
-  ['D', '🚪', 'Door', 'It only opens with the key.'], ['c', '🚦', 'Gate', 'Open, closed, open, closed… Tap again to swap it.'], ['l', '🫧', 'Blob', 'Up, down, up, down… Tap again to swap it.']
-], MKE = { '.': '', _: '🕳️', '#': '🧱', x: '📦', G: '🏁', n: '🔩', i: '🧊', '>': '➡️', '<': '⬅️', '^': '⬆️', v: '⬇️', o: '🔴', T: '🌀', U: '🌀', k: '🔑', D: '🚪', c: '🚦', C: '🚥', l: '🫧', L: '🟣' }, MKD = ['⬆️', '➡️', '⬇️', '⬅️'], MKN = 6;
+  ['D', '🚪', 'Door', 'It only opens with the key.'], ['c', '🚦', 'Gate', 'Open, closed, open, closed… Tap again to swap it.'], ['l', '🟢', 'Blob', 'Up, down, up, down… Tap again to swap it.']
+], MKE = { '.': '', _: '🕳️', '#': '🧱', x: '📦', G: '🏁', n: '🔩', i: '🧊', '>': '➡️', '<': '⬅️', '^': '⬆️', v: '⬇️', o: '🔴', T: '🌀', U: '🌀', k: '🔑', D: '🚪', c: '🚦', C: '🚥', l: '🟢', L: '🟣' }, MKD = ['⬆️', '➡️', '⬇️', '⬅️'], MKN = 6;
 const mkS = () => { if (!S.mk || !Array.isArray(S.mk.L)) S.mk = { cur: 0, L: [] }; for (let k = S.mk.L.length; k < MKN; k++) S.mk.L.push({ g: ['..G..', '.....', '.....', '.....', '..S..'], d: 0, st: 0 }); return S.mk; }, mkCur = () => { const m = mkS(); return m.L[m.cur]; };
 let mkTool = '_', mkT = 0, mkSol = null;
 function openMaak() { openCard('#maak'); drawMaak(); mkCheck(); }

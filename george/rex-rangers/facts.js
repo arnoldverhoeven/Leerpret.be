@@ -20,7 +20,7 @@ const DINO = {
   lake: { em: '🦕', dino: 'Brachiosaurus', animal: 'baby long-neck', eats: 'plants', era: 'Jurassic', len: 22, wt: 40, mya: 150, call: 'Mmmmwoooo!' },
   plains: { em: '🌾', dino: 'Triceratops', animal: 'baby three-horn', eats: 'plants', era: 'Cretaceous', len: 9, wt: 9, mya: 67, call: 'Hrrumph!' },
   swamp: { em: '🐟', dino: 'Spinosaurus', animal: 'little spino', eats: 'fish', era: 'Cretaceous', len: 15, wt: 7, mya: 97, call: 'Splish splash!' },
-  cliffs: { em: '🪽', dino: 'Pteranodon', animal: 'pterosaur chick', eats: 'fish', era: 'Cretaceous', len: 2, wt: 0.03, mya: 85, call: 'Kraa-kraa!' },
+  cliffs: { em: '🦅', dino: 'Pteranodon', animal: 'pterosaur chick', eats: 'fish', era: 'Cretaceous', len: 2, wt: 0.03, mya: 85, call: 'Kraa-kraa!' },
   bay: { em: '🐢', dino: 'Archelon', animal: 'baby turtle', eats: 'jellyfish', era: 'Cretaceous', len: 4, wt: 2, mya: 75, call: 'Bloop!' },
   rocks: { em: '🪨', dino: 'Ankylosaurus', animal: 'baby tank', eats: 'plants', era: 'Cretaceous', len: 7, wt: 6, mya: 67, call: 'Bonk bonk!' },
   honk: { em: '🎺', dino: 'Parasaurolophus', animal: 'little honker', eats: 'plants', era: 'Cretaceous', len: 10, wt: 3, mya: 75, call: 'HOOONK!' },

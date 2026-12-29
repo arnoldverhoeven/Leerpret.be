@@ -20,7 +20,7 @@ function shopRoom() {
       { p: [-1.6, -2.6], label: '🔔 Ring the bell', r: 1.6, go: () => { SND.ring(); ROOM.bell = 1; npcSay(pick(['Ding ding! Yes, I\'m here! 😄', 'Did someone order a race car?', 'Ding! That bell is older than my grandma!'])); } },
       { p: [3.2, -2.7], label: '🏠 Look at the homes', go: () => openShop('home') },
       { p: [4.4, -.6], label: '🚲 Look at the rides', r: 2.4, go: () => openShop('ride') },
-      { p: [6, 4.5], label: '🫧 Bubble gum · 1 coin', r: 1.3, go: gumball },
+      { p: [6, 4.5], label: '🍬 Bubble gum · 1 coin', r: 1.3, go: gumball },
       { p: [-4.1, .9], label: '🐶 Pet the puppy', go: () => { ROOM.pet = 1.5; SND.bark(); say(pick(['Aww, he licked my nose! 🐶', 'Good boy!', 'Can I take him home?']), 'me', 2); setTimeout(() => SND.meow(), 600); } }],
     npc: { p: [-4.5, -4.6], look: { huid: 3, haar: 'krullen', hk: 0, kit: 'npc_shop' }, name: 'SUNNY' } };
 }
@@ -200,7 +200,7 @@ function drawRoom() {
 // a gum bubble that grows… and pops
 const GUM = { t: 0, n: 2.4 };
 function gumball() { if (S.coins < 1) { SND.bad(); say('I need 1 coin…', 'me', 2); return; } if (GUM.t > 0) return; S.coins--; save(); hud(); SND.coin(); GUM.t = GUM.n; setTimeout(() => SND.blub(), 500); }
-XTICK_.push(dt => { if (GUM.t > 0 && (GUM.t -= dt) <= 0) { SND.pop(); const p = MEHEAD ? [MEHEAD[12], MEHEAD[13] + .3, MEHEAD[14] + .3] : mePos(); for (let k = 0; k < 16; k++) PT.add({ p, v: [rr(-2, 2), rr(-.5, 2.4), rr(-2, 2)], k: 1, c: [1, .45, .7], s0: .05, life: .6, gr: 6 }); say(pick(['POP! 🫧', 'Oops… it\'s in my hair! 😅', 'World record bubble!']), 'me', 2); } });
+XTICK_.push(dt => { if (GUM.t > 0 && (GUM.t -= dt) <= 0) { SND.pop(); const p = MEHEAD ? [MEHEAD[12], MEHEAD[13] + .3, MEHEAD[14] + .3] : mePos(); for (let k = 0; k < 16; k++) PT.add({ p, v: [rr(-2, 2), rr(-.5, 2.4), rr(-2, 2)], k: 1, c: [1, .45, .7], s0: .05, life: .6, gr: 6 }); say(pick(['POP! 🍬', 'Oops… it\'s in my hair! 😅', 'World record bubble!']), 'me', 2); } });
 function kicker() { const Q = mathQ(lvl()); SND.tap(); let n = 0; const t = setInterval(() => { SND.tap(); if (++n > 5) clearInterval(t); }, 170);
   vraagQ('<h3>⚽ Table football</h3><p>Answer fast and score!</p>', Q, ok => { closeCard('#vraagK'); if (ok) { SND.cheer(); gain(1, 0, mePos()); burst(mePos(), 24); PLY.dance = 2; say(pick(['Tock… GOAL! ⚽', 'Unbeatable at the table!', 'Did you see that spin?!']), 'me', 2); } }); }
 const TUNES = [[659, 587, 523, 587, 659, 659, 659], [523, 523, 784, 784, 880, 880, 784], [659, 659, 698, 784, 784, 698, 659, 587, 523]];

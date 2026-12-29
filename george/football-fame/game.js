@@ -283,7 +283,7 @@ function useOpts() {
   L.push({ p: SPOT.waffle, label: '🚪 Go into Waffle World', go: () => enterRoom('waffle'), r: 2.6 });
   L.push({ p: [TRUCK.x, 0, TRUCK.z + (PLY.z > TRUCK.z ? 1.8 : -1.8)], label: '🍦 Ice cream!', go: iceCream, r: 2.6 });
   L.push({ p: SPOT.mascot, label: '🦊 High five Hovey', go: foxFive, r: 2.6 });
-  if (S.home === 'villa' || S.home === 'castle') L.push({ p: [HX + 7, 0, HZ + 1.8], label: '🛝 Slide into the pool!', go: startSlide, r: 2.6 });
+  if (S.home === 'villa' || S.home === 'castle') L.push({ p: [HX + 7, 0, HZ + 1.8], label: '🎢 Slide into the pool!', go: startSlide, r: 2.6 });
   L.push({ p: add(HOMEDOOR[S.home], [0, 0, -1.1]), label: `🚪 Go into my ${HOMES.find(h => h.id === S.home).name.toLowerCase()}`, go: () => enterRoom('home'), r: 2 });
   hoodOpts(L); toyOpts(L);
   return L;
@@ -296,10 +296,10 @@ function iceCream() { stick('icecream'); TRUCK.stop = Math.max(TRUCK.stop, 5); S
   if (iceCD <= time) { iceCD = time + 90; setTimeout(() => gain(0, 1, mePos()), 900); } }
 function foxFive() { FOX.party = 2; SND.good(); say(pick(['Hovey: High five! 🦊✋', 'Hovey: Go Hove, go!', 'Hovey: Score one for me!', 'Hovey: Dance with me! Tap 🕺']), [FOX.p[0], 3.2, FOX.p[2]], 2.2); PLY.dance = 1.4; PLY.danceK = 0; }
 function homeTalk() { const H = HOMES.find(h => h.id === S.home); PLY.dance = 1.6; PLY.danceK = 0;
-  say(pick(H.id === 'flat' ? ['Home sweet home! One day I\'ll buy a real house.', 'My tiny flat with my big poster! 🏢'] : H.id === 'house' ? ['My own garden! 🏡', 'I love my house!'] : ['Welcome to my villa! Try the slide! 🛝', 'Pool party! 🏊']), 'me', 2.6); hint('🏠 Buy a bigger home in the Dream Shop', 3); }
+  say(pick(H.id === 'flat' ? ['Home sweet home! One day I\'ll buy a real house.', 'My tiny flat with my big poster! 🏢'] : H.id === 'house' ? ['My own garden! 🏡', 'I love my house!'] : ['Welcome to my villa! Try the slide! 🎢', 'Pool party! 🏊']), 'me', 2.6); hint('🏠 Buy a bigger home in the Dream Shop', 3); }
 // the roof slide at the villa and the castle
 const slideP = u => add(slideAt(u), [0, -.1, 0]);
-function startSlide() { stick('slide'); if (S.ride) S.ride = null; PLY.slide = 0; PLY.frozen = true; SND.slide(); say('WHEEEEE! 🛝', 'me', 2); }
+function startSlide() { stick('slide'); if (S.ride) S.ride = null; PLY.slide = 0; PLY.frozen = true; SND.slide(); say('WHEEEEE! 🎢', 'me', 2); }
 function slideStep(dt) {
   PLY.slide += dt / (PLY.slide < .15 ? 1.4 : 2.2);
   if (PLY.slide < .15) { const u = PLY.slide / .15; PLY.x = HX + 6.4; PLY.z = HZ + 2.2; PLY.h = u * 7.6; PLY.yaw = Math.PI; PLY.anim = 'loop'; PLY.ph += dt * 8; return; }
