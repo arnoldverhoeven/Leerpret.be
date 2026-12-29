@@ -23,7 +23,7 @@ let saveT = 0; const save = () => { saveT = .4; }, reallySave = () => { saveT = 
 addEventListener('lp-save', () => reallySave()); addEventListener('pagehide', () => reallySave()); // another language was chosen: save, the page starts again
 const IN_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const APPV = IN_APP || /[?&]app=1/.test(location.search); if (!APPV) S.unlocked = true; // in the app five islands are a one-time purchase (?app=1 shows the app version)
-const TRX = t => window.TR ? window.TR(t) : t, roept = t => window.LP_LANG === 'es' ? `¡${t}!` : window.LP_LANG === 'fr' ? `${t}\u00a0!` : `${t}!`, wOf = id => WORLDS.find(w => w.id === id), paidOK = w => { const o = typeof w === 'string' ? wOf(w) : w; return !o || o.free || S.unlocked; };
+const TRX = t => window.TR ? window.TR(t) : t, getal = v => window.LP_LANG && window.LP_LANG !== 'en' ? String(v).replace('.', ',') : String(v), KMU = () => window.LP_LANG === 'nl' ? 'km/u' : 'km/h', roept = t => window.LP_LANG === 'es' ? `¡${t}!` : window.LP_LANG === 'fr' ? `${t}\u00a0!` : `${t}!`, wOf = id => WORLDS.find(w => w.id === id), paidOK = w => { const o = typeof w === 'string' ? wOf(w) : w; return !o || o.free || S.unlocked; };
 // missions: which ones are done (d), the one you are doing (on), how far you are (n) and what you already picked up (got)
 const qs = id => { let q = S.quest[id]; if (!isObj(q)) q = S.quest[id] = {}; if (!Array.isArray(q.d)) { q.d = []; q.on = 0; q.n = 0; } if (!Array.isArray(q.got)) q.got = []; return q; };
 for (const w of WORLDS) qs(w.id);
