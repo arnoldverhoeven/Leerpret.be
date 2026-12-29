@@ -160,6 +160,7 @@ body:has(#duik[hidden]) #turbo{width:104px;height:104px}
 @media (max-width:640px){#feit{top:auto;bottom:calc(262px + env(safe-area-inset-bottom));transform:translate(-125%,0) rotate(-2deg)}#feit.in{transform:translate(0,0) rotate(-1deg)}}
 @media (max-height:540px){#samenIn .lijst{display:grid;grid-template-columns:1fr 1fr;gap:6px}}
 @media (orientation:landscape) and (max-height:540px){#rang{display:flex;align-items:center;gap:9px;margin:0 0 7px;padding:0;font-size:13px;white-space:nowrap;overflow:hidden}#rang b{font-size:16px;margin:0}#rang i{flex:1;min-width:40px;margin:0;height:9px}.kaart .tab{padding-top:5px;padding-bottom:5px;min-height:34px}}
+@media (orientation:portrait){body.speelt #feit{top:calc(92px + env(safe-area-inset-top));bottom:auto;transform:translate(-125%,0) rotate(-2deg)}body.speelt #feit.in{transform:translate(0,0) rotate(-1deg)}}
 @media (orientation:landscape) and (max-height:540px){#feit{width:min(230px,32vw);padding:7px 11px}#feit b{font-size:14.5px}#feit p{font-size:12.5px}}
 #flits{position:fixed;inset:0;z-index:11;background:#fff;pointer-events:none;animation:flits .6s ease-out forwards}@keyframes flits{from{opacity:.9}to{opacity:0}}
 /* together */
