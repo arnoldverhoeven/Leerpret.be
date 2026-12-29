@@ -1,5 +1,5 @@
 'use strict';
-/* Taco Team: helpers for sculpted animals (see sculpt.js): eyes that blink, mouths, clothes that lie on a body. Everybody faces +Z and stands on y = 0. */
+/* Wacky Isle: helpers for sculpted animals (see sculpt.js): eyes that blink, mouths, clothes that lie on a body. Everybody faces +Z and stands on y = 0. */
 /* ---------- sculpted figures: small files with half an animal, the other half is its mirror image ---------- */
 const MIRX = T(0, 0, 0, 0, 0, 0, -1, 1, 1), SCG = {};
 function scGeo(name, low) {

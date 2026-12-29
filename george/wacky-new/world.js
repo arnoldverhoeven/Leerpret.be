@@ -1,5 +1,5 @@
 'use strict';
-/* Taco Team: the places. Every place is a little round world: a flat map that starts again at its edge (L by L metres). The picture is bent around a ball
+/* Wacky Isle: the places. Every place is a little round world: a flat map that starts again at its edge (L by L metres). The picture is bent around a ball
    (see bend in engine.js), so you can walk all the way round it. x = east, z = south, y = 0 is the ground, 1 unit is about 1 metre. */
 const SUN = V.norm([.46, .74, .42]), HGS = 1, WDEF = {}, BLD = {};
 const sstep = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); }, mod = (a, n) => (a % n + n) % n;
@@ -10,7 +10,7 @@ const pn = (u, v, n, s = 0) => { const X = mod(u, 1) * n, Z = mod(v, 1) * n, i =
 const C3 = h => { const v = hx(h); return [v[0], v[1], v[2]]; }, mix3c = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 
 /* ---------- the ten places and the road between them. L: once around the map, sr: how big the little globe above its gate is ---------- */
-const ZONES = [{ id: 'school', L: 160 }, { id: 'farm', L: 192 }, { id: 'market', L: 160 }, { id: 'beach', L: 192 }, { id: 'fair', L: 160 }, { id: 'snow', L: 192 }, { id: 'desert', L: 192 }, { id: 'jungle', L: 192 }, { id: 'spooky', L: 160 }, { id: 'stadium', L: 160 }, { id: 'road', L: 320 }].map((Z, i) => ({ grav: .95, sr: 4.4, ...Z, c: [4000 + i % 4 * 600, Math.floor(i / 4) * 600], R: Z.L / Math.PI }));
+const ZONES = [{ id: 'coconut', L: 176 }, { id: 'mushroom', L: 160 }, { id: 'bubble', L: 160 }, { id: 'jungle', L: 192 }, { id: 'frost', L: 192 }, { id: 'safari', L: 192 }, { id: 'dino', L: 176 }, { id: 'rainbow', L: 160, grav: .62 }, { id: 'sea', L: 320 }].map((Z, i) => ({ grav: .95, sr: 4.4, ...Z, c: [4000 + i % 4 * 600, Math.floor(i / 4) * 600], R: Z.L / Math.PI }));
 const zoneOf = id => ZONES.find(Z => Z.id === id);
 
 /* ---------- heights ---------- */
@@ -65,7 +65,7 @@ function pushOutOf(p, rad, y, tall = 1.7) {
 // the underside of something above your head: you cannot swim through a roof
 function ceilAt(x, z, y) { let c = 1e9; const L = WSOL.get(wkey(x, z)); if (L) for (const s of L) { if (s.off || s.y0 === undefined || s.y0 < y - .2) continue; const dx = x - s.x, dz = z - s.z; if (s.r ? dx * dx + dz * dz < s.r * s.r : Math.abs(dx * s.c - dz * s.s) < s.w / 2 && Math.abs(dx * s.s + dz * s.c) < s.d / 2) c = Math.min(c, s.y0); } return c; }
 
-/* ---------- places. Each one has its own lists; P = one of the ten places or the road. Only one of them is there at a time ---------- */
+/* ---------- places. Each one has its own lists; P = one of the eight islands or the sea. Only one of them is there at a time ---------- */
 const mkPlace = (id, D, c, L) => ({ id, def: D, c, L, r: L / 2, ground: [], act: [], bounce: [], infos: [], stars: [], stamp: null, chest: null, little: [], qi: [], lucht: null, npc: null, mov: [], lamps: [], signs: [], flags: [], use: [], winds: [], used: [], fish: [], t: 0 });
 const PLACES = {}; let SEA = null, W = null, ACT = [], OX = 0, OZ = 0, NEAR = false; // W: the place you are in (or the closest one), NEAR: are you really in it?
 const setO = P => { OX = P ? P.c[0] : 0; OZ = P ? P.c[1] : 0; }, TL = (x, y, z, ...a) => T(x + OX, y, z + OZ, ...a), gl_ = (x, z) => gh(x + OX, z + OZ), LX = x => x + OX, LZ = z => z + OZ; // a place counts from its own middle

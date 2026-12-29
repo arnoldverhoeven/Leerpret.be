@@ -1,11 +1,11 @@
 'use strict';
-/* Taco Team: Educational Game. Small helpers shared by all the other files. */
+/* Wacky Isle: Educational Game. Small helpers shared by all the other files. */
 const $ = s => document.querySelector(s);
 const cv = $('#c'), DEBUG = /[?&]debug=1/.test(location.search);
 const coarse = matchMedia('(pointer:coarse)').matches, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 // picture quality: 0 light, 1 normal, 2 everything. 'auto' starts high and goes down when the device cannot follow (see perf in draw.js)
-const SAVED = (() => { try { return JSON.parse(localStorage.getItem('tacoteam-v2')) || {}; } catch (e) { return {}; } })();
-E.q = typeof SAVED.q_ === 'number' ? SAVED.q_ : SAVED.qa ?? (coarse ? 1 : 2); E.id = 'school';
+const SAVED = (() => { try { return JSON.parse(localStorage.getItem('wackyisle-v3')) || {}; } catch (e) { return {}; } })();
+E.q = typeof SAVED.q_ === 'number' ? SAVED.q_ : SAVED.qa ?? (coarse ? 1 : 2); E.id = 'coconut';
 if (!E.init(cv)) { document.body.innerHTML = '<p style="color:#fff;padding:30px;font:20px sans-serif">Sorry! This device can\'t show 3D graphics (WebGL2).</p>'; throw new Error('no webgl2'); }
 E.resize(); addEventListener('resize', () => E.resize());
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];

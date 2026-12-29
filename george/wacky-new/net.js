@@ -13,7 +13,7 @@ const NET = (() => {
   async function check(id, secret) { await load(); const { data, error } = await db().rpc('wacky_naam_check', { p_id: id, p_geheim: secret }); if (error) throw error; return data === true; }
   // one room per 4-letter code, up to 4 players
   function room(code, id, on, info) {
-    const ch = db().channel('tacoteam-' + code, { config: { broadcast: { self: false }, presence: { key: id } } });
+    const ch = db().channel('wackyisle3-' + code, { config: { broadcast: { self: false }, presence: { key: id } } });
     ch.on('broadcast', { event: 'm' }, ({ payload }) => { if (payload && typeof payload.t === 'string') on.msg(payload); });
     ch.on('presence', { event: 'sync' }, () => on.members(ch.presenceState()));
     ch.subscribe(async s => { if (s === 'SUBSCRIBED') { try { await ch.track(info()); } catch {} on.ready(); } else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') on.fail(s); });
