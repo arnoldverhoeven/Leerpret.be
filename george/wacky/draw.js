@@ -21,7 +21,7 @@ const inMini = f => { setO(MINI.P); const r = f(); setO(null); return r; };
 const topAt = () => MODE === 'title' ? [camA[0], camA[2]] : MINI && MINI.top ? inMini(MINI.top) : [PL.x, PL.z];
 
 // on the back of your critter: the point moves towards the camera, so that the critter and you stay whole
-const rijVrij = () => { const w = maatW(); if (!w) return null; const k = MAATK * schaalW(w), p = [CAR.x, CAR.y + 1.4 * k, CAR.z], d = V.sub(camE, p), l = V.len(d) || 1, m = Math.min(l - 2.4, 1.6 + 2.1 * k); return m <= 0 ? null : [p[0] + d[0] / l * m, p[1] + d[1] / l * m, p[2] + d[2] / l * m, 1.7]; };
+const rijVrij = () => { const w = maatW(); if (!w) return null; const k = maatS(w), p = [CAR.x, CAR.y + 1.4 * k, CAR.z], d = V.sub(camE, p), l = V.len(d) || 1, m = Math.min(l - 2.4, 1.6 + 2.1 * k); return m <= 0 ? null : [p[0] + d[0] / l * m, p[1] + d[1] / l * m, p[2] + d[2] / l * m, 1.7]; };
 function drawAll(dt) {
   if (HP) { const t = topAt(); E.bd = { x: t[0], z: t[1], R: HP.R, L: HP.L }; } else E.bd = null;
   if (MODE === 'title') drawTitle(); for (const P of ACT) { setO(P); drawCommon(P, dt); if (P.def.draw) P.def.draw(time, dt, P); } setO(null); if (HP) { drawPets(dt); drawLucht(HP, time); } if (!(MINI && MINI.noWagen)) drawWagen(); if (HP && CAR.on && !(SHOT && SHOT.hide) && !(MINI && MINI.noCar) && MODE !== 'title') drawMaat(dt); drawFriends(); drawMe(dt); if (MINI && MINI.draw) { setO(MINI.P); MINI.draw(dt); setO(null); } if (RACE) for (const s of RACE.L) if (!s.got) E.draw(COLM.ster(), T(s.x, s.y - .2 + Math.sin(time * 3 + s.x) * .2, s.z, 0, time * 2, 0, 1.7), { ...OL, em: .3 }); drawTiles();
