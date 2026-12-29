@@ -535,7 +535,7 @@ const fragOf = (mats, cau, group = 6) => {
 };
 
 // what is used where: karts, people and hats (all), and what each world adds. Anything missing is added while playing (see know)
-const WMAT = { all: '1 2 3 4 5 6 7 9 10 40 12 13 14 16 20 22 25 26 27 28 29 33 34 43 45 46 47 48 49 50 53 54 55 57 59 60 61 62 64 66 67 23 24 32 41 52 8 58 51 31 36 44 19', sea: '15 21 42 38 65', coconut: '15 21 65 42 38', mushroom: '15 21 42 65 37', bubble: '17 18 37 39 15', jungle: '15 21 65 42', frost: '11 15 21 56 38', safari: '30 38 15 21 37 42', dino: '30 38 15 21 37 65', rainbow: '17 18 37 39 15' };
+const WMAT = { all: '1 2 3 4 5 6 7 9 10 40 12 13 14 16 20 22 25 26 27 28 29 33 34 43 45 46 47 48 49 50 53 54 55 57 59 60 61 62 64 66 67 23 24 32 41 52 8 58 51 31 36 44 19', sea: '15 21 42 38 65', coconut: '15 21 65 42 38 56', mushroom: '15 21 42 65 37 56', bubble: '17 18 37 39 15 56', jungle: '15 21 65 42', frost: '11 15 21 56 38', safari: '30 38 15 21 37 42', dino: '30 38 15 21 37 65', rainbow: '17 18 37 39 15' };
 const matsOf = {}; for (const w in WMAT) matsOf[w] = new Set((WMAT.all + ' ' + WMAT[w]).split(' '));
 
 const E = {

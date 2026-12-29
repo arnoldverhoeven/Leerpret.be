@@ -131,6 +131,8 @@ const AU = (() => {
 })();
 const tone = (f0, f1, dur, type = 'sine', vol = .15, delay = 0, vib = 0) => AU.o(type, f0, f1, dur, vol, delay, vib ? { vib: f0 * .06, vr: vib } : undefined), noise = (dur, vol = .2, f0 = 900, f1 = 1400, delay = 0, q = .7) => AU.n(dur, vol, f0, f1, delay, { q });
 const SND = {
+  clap() { AU.n(.05, .55, 1900, 1500); AU.n(.09, .3, 3200, 1400); },
+  rustle() { AU.n(.22, .34, 5200, 1800); AU.n(.16, .22, 3000, 900); },
   clack() { AU.o('square', 900, 300, .05, .16, 0, { bp: 900, q: 2 }); AU.o('sine', 160, 60, .16, .4); AU.n(.06, .3, 2600, 900); }, flap() { AU.n(.12, .16, 900, 420, 0, { q: .7, a: .03 }); }, walvis() { AU.o('sine', 170, 330, .7, .26, 0, { vib: 10, vr: 5, a: .1, s: .1 }); AU.o('sine', 330, 150, .9, .24, .7, { vib: 14, vr: 6, a: .06, s: .1 }); AU.o('triangle', 340, 660, .7, .05, 0, { a: .1 }); AU.n(.6, .1, 1800, 3600, 1.3, { q: .5, a: .1 }); }, dier(d) { AU.k = .8; const [v, k] = DIERS[d] || ['kid', 1]; (VOICES[v] || VOICES.kid)(k); AU.k = 1; },
   star() { AU.o('sine', 988, 0, .1, .16); AU.o('sine', 1319, 0, .3, .16, .07); }, pick() { AU.o('triangle', 660, 990, .1, .2); AU.o('sine', 990, 1480, .16, .15, .06); AU.o('sine', 2960, 0, .16, .05, .08); }, nut() { AU.o('triangle', 1175, 0, .07, .16); AU.o('sine', 1760, 0, .2, .13, .05); AU.o('sine', 3520, 0, .12, .04, .05); },
   good() { [523, 659, 784, 1046].forEach((f, i) => { AU.o('triangle', f, 0, .24, .2, i * .06); AU.o('sine', f * 2, 0, .2, .07, i * .06); }); }, bad() { AU.o('square', 190, 150, .16, .11, 0, { lp: 900 }); AU.o('square', 150, 120, .2, .11, .13, { lp: 900 }); },
