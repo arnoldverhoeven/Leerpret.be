@@ -2,7 +2,7 @@
 /* Wacky Isle: walking, jumping and floating down under a leaf on a round world, talking, taking photos, everything you touch on your way,
    and Wally the whale who flies you from island to island. */
 let stepT = 0, bonkCD = 0, warnCD = 0, SHOT = null, starRow = 0, camPet = null;
-const REACH = .42, head = () => [PL.x, PL.y + .95, PL.z], wx = d => HP ? wrapD(d, HP.L) : d, gravNow = () => 24 * (HP ? HP.Z.grav : 1), waterY = () => W && W.def.water !== undefined ? W.def.water : -999;
+const REACH = .42, head = () => [PL.x, PL.y + .95, PL.z], wx = d => HP ? wrapD(d, HP.L) : d, gravNow = () => 24 * (HP ? HP.Z.grav : 1), waterY = (x = PL.x, z = PL.z) => { if (!W) return -999; const D = W.def, y = D.water !== undefined ? D.water : -999; if (!D.rivier) return y; const q = mapAt(W, wx(x - W.c[0]), wx(z - W.c[1])).bed(D.rivier[0]); return q[0] < D.rivier[1] ? Math.max(y, q[1]) : y; }; // the sea, or the river that comes down the hill
 // the stick as a direction in the world: [x, z, how far]
 function want(fz) { const [sx, sy] = fz ? [0, 0] : stickXY(), c = Math.sin(camYaw), s = Math.cos(camYaw), x = c * -sy - s * sx, z = s * -sy + c * sx, l = Math.hypot(x, z); return l > .08 ? [x / l, z / l, Math.min(1, l)] : [0, 0, 0]; }
 // once around the world: when you walk over the edge of the map, everything that moves along jumps to the other side. You don't see that
@@ -11,7 +11,7 @@ function wrapMe(q = PL) { if (!HP) return; const h = HP.L / 2, x = q.x - HP.c[0]
 const splash = (p, n = 10, s = 1, c = [.86, .95, 1]) => { for (let k = 0; k < n; k++) { const a = Math.random() * TAU; PT.add({ p: [p[0] + Math.cos(a) * .3 * s, p[1] + .05, p[2] + Math.sin(a) * .3 * s], v: [Math.cos(a) * 1.8 * s, rr(2, 4.6) * s, Math.sin(a) * 1.8 * s], k: 1, c, a: .85, s0: .1 * s, s1: .03, life: .7, gr: 9 }); } PT.add({ p: [p[0], p[1] + .05, p[2]], k: 8, c: [1, 1, 1], a: .55, s0: .25 * s, s1: 1.7 * s, life: .9 }); };
 
 // the floor for your feet: in water you float with your head above it
-const footAt = (x, z, y) => { const f = floorAt(x, z, y), w = waterY() - .82; return f < w && y < waterY() + .6 ? w : f; };
+const footAt = (x, z, y) => { const f = floorAt(x, z, y), wy = waterY(x, z), w = wy - .82; return f < w && y < wy + .6 ? w : f; };
 
 /* ---------- on foot ---------- */
 // while you talk to somebody the camera moves a bit to the side, so you can see each other
