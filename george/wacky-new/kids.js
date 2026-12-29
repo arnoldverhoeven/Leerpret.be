@@ -6,18 +6,18 @@ const HAARKLEUR = ['#2a1b14', '#4a2d1c', '#7b4a26', '#b9812f', '#e8c063', '#b845
 const TRUI = ['#e5392f', '#ff8a1f', '#f7c21b', '#3fa34d', '#17a2a8', '#2f6fe0', '#7a4fd0', '#e85a9b'];
 const TRUINAAM = ['Red', 'Orange', 'Yellow', 'Green', 'Teal', 'Blue', 'Purple', 'Pink'];
 const HAARNAAM = { kuif: 'Quiff', kort: 'Short', stekels: 'Spiky', krullen: 'Curly', afro: 'Big curls', pet: 'Cap', lang: 'Long', bob: 'Bob', paard: 'Ponytail', knotjes: 'Buns', vlechten: 'Braids' };
-// talent: what somebody is good at. loop: in the world, kraam: at the taco stand
-const LOOPT = { snel: ['Super fast', 'Runs faster'], magneet: ['Magnet', 'Pulls shells closer'], geluk: ['Lucky', 'Finds more pearl shells'] }, KRAAMT = { geduld: ['Friendly', 'Customers wait longer'], fooi: ['Tip champion', '€1 tip per customer'], hulp: ['Math whiz', 'Gets a math tip'] };
+// talent: what somebody is good at
+const LOOPT = { snel: ['Super fast', 'Runs faster'], magneet: ['Magnet', 'Pulls shells closer'], geluk: ['Lucky', 'Finds more pearl shells'] };
 const KIDS = [
-  { id: 'george', name: 'George', huid: 0, haar: 'kuif', hk: 2, trui: 5, loop: 'snel', kraam: 'geduld' },
-  { id: 'alvin', name: 'Alvin', huid: 2, haar: 'stekels', hk: 0, trui: 3, loop: 'magneet', kraam: 'fooi' },
-  { id: 'yunus', name: 'Yunus Emre', huid: 1, haar: 'kort', hk: 1, trui: 0, loop: 'geluk', kraam: 'hulp' },
-  { id: 'mamin', name: 'Mohammed-Amin', huid: 1, haar: 'krullen', hk: 0, trui: 1, loop: 'snel', kraam: 'fooi' },
-  { id: 'mohamed', name: 'Mohamed', huid: 2, haar: 'pet', hk: 0, trui: 4, loop: 'magneet', kraam: 'hulp' },
-  { id: 'salomao', name: 'Salomao', huid: 3, haar: 'kort', hk: 0, trui: 2, loop: 'geluk', kraam: 'geduld' },
-  { id: 'amal', name: 'Amal', huid: 1, haar: 'paard', hk: 1, trui: 6, loop: 'snel', kraam: 'hulp' },
-  { id: 'rania', name: 'Rania', huid: 2, haar: 'lang', hk: 0, trui: 7, loop: 'magneet', kraam: 'geduld' },
-  { id: 'laila', name: 'Laila', huid: 1, haar: 'vlechten', hk: 2, trui: 4, loop: 'geluk', kraam: 'fooi' }
+  { id: 'george', name: 'George', huid: 0, haar: 'kuif', hk: 2, trui: 5, loop: 'snel' },
+  { id: 'alvin', name: 'Alvin', huid: 2, haar: 'stekels', hk: 0, trui: 3, loop: 'magneet' },
+  { id: 'yunus', name: 'Yunus Emre', huid: 1, haar: 'kort', hk: 1, trui: 0, loop: 'geluk' },
+  { id: 'mamin', name: 'Mohammed-Amin', huid: 1, haar: 'krullen', hk: 0, trui: 1, loop: 'snel' },
+  { id: 'mohamed', name: 'Mohamed', huid: 2, haar: 'pet', hk: 0, trui: 4, loop: 'magneet' },
+  { id: 'salomao', name: 'Salomao', huid: 3, haar: 'kort', hk: 0, trui: 2, loop: 'geluk' },
+  { id: 'amal', name: 'Amal', huid: 1, haar: 'paard', hk: 1, trui: 6, loop: 'snel' },
+  { id: 'rania', name: 'Rania', huid: 2, haar: 'lang', hk: 0, trui: 7, loop: 'magneet' },
+  { id: 'laila', name: 'Laila', huid: 1, haar: 'vlechten', hk: 2, trui: 4, loop: 'geluk' }
 ], kidOf = id => KIDS.find(k => k.id === id) || KIDS[0];
 // what the hair looks like under a hat
 const HATHAIR = { kuif: 'kort', stekels: 'kort', krullen: 'krulk', afro: 'krulk', pet: 'kort', knotjes: 'bob', kaal: 'kaal' };
@@ -114,7 +114,7 @@ function bouwGezichten() {
     wimp: mk(b => { for (const s of [-1, 1]) for (let k = 0; k < 3; k++) b.add(G.capsule(.009, .04, 5), T(s * (.16 + k * .03), .085 - k * .012, .388 - k * .01, 0, s * .36, s * (.5 + k * .45)), '#1d1512', MT.gloss); }) };
 }
 bouwGezichten();
-let KIDHAND = null, KIDHAND2 = null, KIDHEAD = null, HANDY = 0; const KOL = { ol: .022 };
+let KIDHAND = null, KIDHAND2 = null, KIDHEAD = null; const KOL = { ol: .022 };
 // more eyes: happy and closed, wide open, in love, squeezed, asleep
 const OGEN = { blij: mk(b => { for (const s of [-1, 1]) b.add(G.torus(.05, .013, .15 * Math.PI, .85 * Math.PI, 12, 5), T(s * .15, -.015, .392, 0, s * .36, 0), '#1d1512', MT.gloss); }), slaap: mk(b => { for (const s of [-1, 1]) b.add(G.torus(.05, .011, 1.15 * Math.PI, 1.85 * Math.PI, 12, 5), T(s * .15, .02, .392, 0, s * .36, 0), '#1d1512', MT.gloss); }), groot: mk(b => { for (const s of [-1, 1]) { b.add(SPHm, T(s * .15, .01, .365, 0, s * .36, 0, .088, .105, .035), '#ffffff', MT.gloss); b.add(SPHs, T(s * .152, .01, .392, 0, s * .36, 0, .042, .052, .02), '#1d1512', MT.gloss); b.add(SPHt, T(s * .15 + .014, .032, .41, 0, 0, 0, .014, .016, .008), '#ffffff', MT.glow); } }),
   hart: mk(b => { for (const s of [-1, 1]) b.add(G.heart(.085, .03), T(s * .155, .01, .392, 0, s * .36, 0), '#ff3a6a', MT.gloss); }), knijp: mk(b => { for (const s of [-1, 1]) for (const q of [-1, 1]) b.add(G.capsule(.012, .062, 6, 3), T(s * .15, q * .018, .395, 0, s * .36, s * (Math.PI / 2 - q * .5)), '#1d1512', MT.gloss); }) };
@@ -202,25 +202,11 @@ HATB.heks = b => { const at = (x, y, z, ...r) => T(x, y + .36, z, ...r); b.add(G
 HATB.stro = b => { const at = (x, y, z, ...r) => T(x, y + .36, z, ...r); b.add(G.sheet((u, v) => { const a = u * TAU, r = .4 + v * .36; return [Math.sin(a) * r, Math.sin(a * 3 + 1) * .035 * v - v * .03, Math.cos(a) * r]; }, 40, 5, .03), at(0, .2, -.05, -.1), '#f0cf7a', MT.thatch); b.add(G.lathe([[.43, 0], [.42, .16], [.33, .28], [0, .31]], 28), at(0, .2, -.05, -.1), '#f0cf7a', MT.thatch); b.add(G.lathe([[.435, .02], [.445, .03], [.43, .11], [.42, .11]], 28), at(0, .2, -.05, -.1), '#ea342b', MT.cloth); };
 HATB.bouw = b => { const at = (x, y, z, ...r) => T(x, y + .36, z, ...r); b.add(G.lathe([[.6, -.01], [.6, .015], [.47, .04], [.46, .14], [.37, .3], [.2, .38], [0, .4]], 30), at(0, .18, -.05, -.1), '#ffd21f', MT.gloss); for (const x of [-.13, 0, .13]) b.add(G.tube(Array.from({ length: 9 }, (_, k) => { const a = -.9 + k / 8 * 1.8; return [x, .04 + Math.cos(a) * .37, Math.sin(a) * .45]; }), .03, 6), at(0, .18, -.05, -.1), '#ffb01f', MT.gloss); };
 HATB.pietC = null; delete HATB.pietC;
-const INK_ = '#20244a', hatOf = id => once('hat_' + id, HATB[id]), HATS = Object.keys(HATB);
+const INK_ = '#20244a', hatOf = id => once('hat_' + id, HATB[id]);
 
 /* ---------- people. Every place has its own; the customers at the stand come from here as well. lang2: how tall, kop: size of the head ---------- */
-const VOLK = {
-  juf: { huid: 0, haar: 'bob', hk: 5, fit: 'jurk', top: '#3fae8a', stip: '#ffffff', glasses: '#c2262e', schoen: '#c2262e', lang2: 1.24, kop: .88 }, meester: { huid: 3, haar: 'kort', hk: 0, fit: 'pak', top: '#3a5a8a', das: '#ffb01f', broek: '#8a7a5a', beard: 'sik', glasses: 1, schoen: '#5a3a22', lang2: 1.3, kop: .86 },
-  boer: { huid: 0, haar: 'kort', hk: 4, fit: 'bib', top: '#e5392f', bib: '#3a62b0', broek: '#3a62b0', beard: 'vol', schoen: '#4a7a3a', dik: 1.12, lang2: 1.28, kop: .88, hoed: 'stro' }, boerin: { huid: 1, haar: 'vlechten', hk: 3, fit: 'bib', top: '#ffd21f', bib: '#4a8a5a', broek: '#4a8a5a', schoen: '#e5392f', lang2: 1.2, kop: .9, sproet: 1 },
-  bakker: { huid: 1, haar: 'kaal', hk: 1, fit: 'chef', top: '#ffffff', broek: '#8a94a8', beard: 'snor', dik: 1.18, schoen: '#2a2440', lang2: 1.24, kop: .9, hoed: 'chef' }, oma: { huid: 0, haar: 'knotjes', hk: 8, fit: 'jurk', top: '#a06ad0', stip: '#ffe0f0', glasses: '#ffb01f', lang: 1, schoen: '#5a3a6a', lang2: 1.12, kop: .92, dik: 1.08, trui: 7 }, opa: { huid: 2, haar: 'kaal', hk: 8, fit: 'blouse', top: '#7ab0a0', broek: '#6a5a4a', beard: 'snor', glasses: 1, schoen: '#5a3a22', lang2: 1.18, kop: .9 },
-  post: { huid: 4, haar: 'paard', hk: 0, fit: 'blouse', top: '#e5392f', broek: '#2a3560', riem: '#2a2440', schoen: '#2a2440', trui: 2, lang2: 1.24, kop: .88 }, bloemist: { huid: 2, haar: 'afro', hk: 0, fit: 'jurk', top: '#ff8a3a', stip: '#ffe27a', schoen: '#3fa34d', lang2: 1.22, kop: .88, oorbel: '#ffd21f' },
-  redder: { huid: 3, haar: 'kort', hk: 0, fit: 'shirt', top: '#e5392f', broek: '#ffd21f', kort: 1, schoen: '#ffffff', print: 'ster', shade: 1, glasses: 1, lang2: 1.3, kop: .85 }, surfer: { huid: 0, haar: 'lang', hk: 4, fit: 'shirt', top: '#38b6ff', bloem: '#ffffff', broek: '#ff8a1f', kort: 1, trui: 5, schoen: '#ffd21f', lang2: 1.2, kop: .88, sproet: 1 }, strandoma: { huid: 1, haar: 'bob', hk: 8, fit: 'jurk', top: '#ff6fa8', stip: '#ffffff', shade: 1, glasses: '#ff5fa8', schoen: '#38b6ff', lang2: 1.12, kop: .92, dik: 1.12, hoed: 'stro' },
-  omroeper: { huid: 0, haar: 'krullen', hk: 0, fit: 'pak', top: '#e5392f', strik: '#ffd21f', broek: '#ffffff', beard: 'snor', schoen: '#2a2440', lang2: 1.28, kop: .87 }, acrobaat: { huid: 2, haar: 'knotjes', hk: 0, fit: 'jurk', top: '#7a4fd0', zoom: '#ffd21f', rok: '#ff5fa8', schoen: '#ffd21f', trui: 2, lang2: 1.14, kop: .9 },
-  skileraar: { huid: 1, haar: 'kort', hk: 1, fit: 'blouse', top: '#e5392f', broek: '#2a3560', sjaal: '#ffd21f', want: '#2a3560', schoen: '#8a94a8', lang2: 1.26, kop: .87, hoed: 'muts' }, sneeuwkind: { huid: 0, haar: 'vlechten', hk: 4, fit: 'blouse', top: '#ff7ab0', broek: '#7a4fd0', sjaal: '#ffffff', want: '#ffffff', schoen: '#7a4fd0', hoed: 'muts' },
-  mijnwerker: { huid: 2, haar: 'kort', hk: 9, fit: 'bib', top: '#c9a06a', bib: '#6a5a8a', broek: '#6a5a8a', beard: 'vol', schoen: '#5a3a22', dik: 1.08, lang2: 1.2, kop: .9, hoed: 'bouw' }, sheriff: { huid: 4, haar: 'kort', hk: 0, fit: 'blouse', top: '#c98a4e', broek: '#3a4a7a', riem: '#5a3418', beard: 'snor', schoen: '#7a4a28', lang2: 1.3, kop: .86, hoed: 'cowboy' }, cowgirl: { huid: 1, haar: 'paard', hk: 5, fit: 'blouse', top: '#38b6a8', broek: '#5a4636', rok: '#c98a4e', trui: 0, riem: '#5a3418', schoen: '#a8502a', lang2: 1.2, kop: .88, hoed: 'cowboy' },
-  gids: { huid: 3, haar: 'bob', hk: 0, fit: 'blouse', top: '#c8b070', broek: '#a08a50', kort: 1, sok: '#f4ecd8', riem: '#6a4428', schoen: '#7a4a28', lang2: 1.22, kop: .88, hoed: 'explorer' }, prof: { huid: 0, haar: 'krullen', hk: 8, fit: 'blouse', top: '#ffffff', broek: '#c8b070', glasses: 1, beard: 'sik', strik: 0, schoen: '#7a4a28', lang2: 1.2, kop: .92 },
-  heks: { huid: 1, haar: 'lang', hk: 5, fit: 'mantel', top: '#4a3a7a', trui: 6, schoen: '#2a2440', zoom: '#ff8a1f', riem: '#ff8a1f', ster: '#ffd21f', lang2: 1.2, kop: .9, hoed: 'heks' }, graaf: { huid: 0, haar: 'kort', hk: 0, fit: 'pak', top: '#2a2440', hemd: '#ffffff', strik: '#e5392f', broek: '#2a2440', schoen: '#20202e', lang2: 1.3, kop: .86 },
-  coach: { huid: 2, haar: 'pet', hk: 1, trui: 0, fit: 'sport', top: '#e5392f', streep: '#ffd21f', broek: '#20243c', sok: '#e5392f', schoen: '#20243c', lang2: 1.26, kop: .87 }, keeper: { huid: 4, haar: 'kort', hk: 0, fit: 'sport', top: '#3fc85a', streep: '#2a9a4a', broek: '#20243c', want: '#ffb01f', sok: '#3fc85a', schoen: '#ffffff', lang2: 1.24, kop: .87 }, fan: { huid: 0, haar: 'krullen', hk: 5, fit: 'sport', top: '#e5392f', streep: '#ffd21f', broek: '#2a3560', sjaal: '#ffd21f', schoen: '#ffffff', lang2: 1.16, kop: .9 }, reporter: { huid: 1, haar: 'lang', hk: 1, trui: 5, fit: 'pak', top: '#2f6fe0', das: '#ffd21f', broek: '#20243c', schoen: '#20243c', lang2: 1.22, kop: .88 }
-};
+
 // children you don't know: always the same one for the same number
-const KTOP = ['#ff5a5a', '#ffb01f', '#3fae8a', '#38a8f0', '#a06ad0', '#ff7ab0', '#f4f4f0', '#7ac043', '#2f6fe0', '#ff8a3a'], KBROEK = ['#3a5a8a', '#5a6a7a', '#8a5a3a', '#2a3560', '#6a7a3a', '#c8b070', '#4a4a5a'], KSCH = ['#e5392f', '#ffffff', '#ffd21f', '#38b6ff', '#2a2440', '#3fa34d'];
-const kindje = n => { const r = rng(n * 77 + 5), h = Object.keys(HAARNAAM), P = L => L[Math.floor(r() * L.length)]; r(); const k = { huid: Math.floor(r() * 5), haar: P(h), hk: Math.floor(r() * 6), trui: Math.floor(r() * 8), sproet: r() < .25 ? 1 : 0, glasses: r() < .16 ? '#2f6fe0' : 0 }, m = ['lang', 'bob', 'paard', 'knotjes', 'vlechten'].includes(k.haar), q = Math.floor(r() * 6), top = P(KTOP), licht = top === '#f4f4f0' ? '#38a8f0' : '#ffffff'; Object.assign(k, { top, broek: P(KBROEK), schoen: P(KSCH) }, n >= 25 && n <= 27 ? { fit: 'blouse', sjaal: P(['#ffd21f', '#e5392f', '#38b6ff']), want: licht, hoed: 'muts' } : m && q < 3 ? { fit: 'jurk', [q ? 'stip' : 'zoom']: q ? licht : P(KTOP) } : q === 3 ? { fit: 'bib', bib: P(KBROEK) } : q === 4 ? { fit: 'shirt', bloem: licht, kort: 1 } : q === 5 ? { fit: 'blouse' } : { fit: 'shirt', [q === 1 ? 'print' : 'stip']: q === 1 ? 'ster' : licht, kort: q ? 1 : 0 }); if (k.fit === 'bib') k.broek = k.bib; return k; }, KINDM = {}, kindOf = n => KINDM[n] || (KINDM[n] = kindje(n));
+
 // somebody by name ('boer'), by number (a child) or a friend ('k:alvin')
-const wieOf = w => typeof w === 'number' ? kindOf(w) : typeof w === 'object' ? w : w.startsWith('k:') ? kidLook(w.slice(2)) : VOLK[w] || kindOf(1);
-const drawWie = (w, M, t, o = {}) => { const l = wieOf(w); return drawKid(l, { M, t, hat: l.hoed, ...o }); };
+

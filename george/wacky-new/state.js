@@ -28,7 +28,7 @@ const TRX = t => window.TR ? window.TR(t) : t, roept = t => window.LP_LANG === '
 const qs = id => { let q = S.quest[id]; if (!isObj(q)) q = S.quest[id] = {}; if (!Array.isArray(q.d)) { q.d = []; q.on = 0; q.n = 0; } if (!Array.isArray(q.got)) q.got = []; return q; };
 for (const w of WORLDS) qs(w.id);
 const curQ = (id = W && W.id) => { const w = id && wOf(id); return w && w.quests.find(q => !qs(id).d.includes(q.k)) || null; }, doneIn = id => { const w = wOf(id), d = qs(id).d; return w.quests.filter(q => d.includes(q.k)).length; }, doneCount = () => WORLDS.reduce((a, w) => a + doneIn(w.id), 0);
-const visitedN = () => WORLDS.filter(w => S.visited[w.id]).length, rankOf = n => RANKS.reduce((r, x) => n >= x[0] ? x : r, RANKS[0]);
+const rankOf = n => RANKS.reduce((r, x) => n >= x[0] ? x : r, RANKS[0]);
 
 /* ---------- state ---------- */
 let QBUSY = 0, RACE = null, time = 0, MODE = 'title', shake = 0, paused = false, peekT = 0, MINI = null, camYaw = Math.PI, bakeNow = 1, camE = [0, 6, 12], camA = [0, 1, 0], use = null;
@@ -79,7 +79,6 @@ function ask(Q, done, o = {}) {
     b.onclick = () => { if (!QZ || QZ.ok) return; if (!ok) { QZ.tries++; b.classList.add('fout'); b.disabled = true; SND.bad(); return; } QZ.ok = 1; b.classList.add('goed'); SND.good(); const tr = QZ.tries; setTimeout(() => { quizOp(0); QZ = null; done(tr === 0, tr); }, 750); }; box.append(b); }
   quizOp(1); landB.hidden = true; SND.pop(); return QZ;
 }
-const askStop = () => { quizOp(0); QZ = null; };
 
 /* ---------- controls: the joystick appears wherever you touch the game ---------- */
 const input = { x: 0, y: 0, hold: false, down: false, keys: {}, jumpHit: false };

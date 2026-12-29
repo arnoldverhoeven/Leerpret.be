@@ -3,8 +3,7 @@
    Soft toy look: baked sky with matching haze, shiny materials that mirror the sky, soft shadows, glow, instanced crowds and plants, particles, trails. */
 const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
 const sst = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
-const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
-const angD = (a, b) => { let d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
+
 const M4 = {
   id: () => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]),
   mul(a, b) { const o = new Float32Array(16); for (let c = 0; c < 16; c += 4) { const x = b[c], y = b[c + 1], z = b[c + 2], w = b[c + 3]; o[c] = a[0] * x + a[4] * y + a[8] * z + a[12] * w; o[c + 1] = a[1] * x + a[5] * y + a[9] * z + a[13] * w; o[c + 2] = a[2] * x + a[6] * y + a[10] * z + a[14] * w; o[c + 3] = a[3] * x + a[7] * y + a[11] * z + a[15] * w; } return o; },
@@ -39,9 +38,6 @@ const lin = h => (typeof h === 'string' ? hx(h) : h.map(v => v * 255)).map(v => 
 const mixc = (a, b, t) => { const A = typeof a === 'string' ? hx(a) : a, B = typeof b === 'string' ? hx(b) : b; return '#' + [0, 1, 2].map(k => Math.round(clamp(A[k] + (B[k] - A[k]) * t, 0, 255)).toString(16).padStart(2, '0')).join(''); };
 const shade = (c, k) => k < 0 ? mixc(c, '#0a1030', -k) : mixc(c, '#ffffff', k);
 // smooth noise for landscapes
-const n2 = (() => { const h = (x, y) => { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
-  return (x, y) => { const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); return lerp(lerp(h(i, j), h(i + 1, j), f), lerp(h(i, j + 1), h(i + 1, j + 1), f), g); }; })();
-const fbm = (x, y, o = 4) => { let a = 0, w = .5; for (let k = 0; k < o; k++) { a += w * n2(x, y); x = x * 2.03 + 7.1; y = y * 2.03 + 3.7; w *= .5; } return a; };
 
 /* ---------- materials ---------- */
 const MT = { matte: 0, gloss: 1, metal: 2, candy: 3, glow: 4, soft: 5, grass: 6, rock: 7, snow: 8, wood: 9, tile: 10, road: 11, ice: 12, cloth: 13, lava: 14, water: 15, leaf: 16, arrows: 17, check: 18, holo: 19, flag: 20, foam: 21, sand: 22, brick: 23, choc: 24, stone: 25, roof: 26, blade: 27, plank: 28, paint: 29, strata: 30, jelly: 31, crust: 32, pane: 33, flat: 34, pitch: 35, conc: 36, led: 37, street: 38, paving: 39, rubber: 40, hedge: 41, turf: 42, hair: 43, paper: 44, marble: 45, lamp: 46, land: 47, skin: 48, fur: 49, bark: 50, thatch: 51, mesa: 52, sea: 53, rust: 54, plate: 55, dough: 56, tower: 57, plum: 58, glyph: 59, carpet: 60, mosaic: 61, brass: 62, earth: 63, coral: 64, fish: 65, plan: 66, halo: 67 };
@@ -779,7 +775,6 @@ const PT = {
 };
 const rr = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
 const CONF = ['#ff4a5a', '#ffb01f', '#ffe14d', '#4fdc6a', '#38d6ff', '#7a6bff', '#ff6fb8'].map(c => hx(c).map(v => v / 255));
-const spray = (p, n, o) => { for (let k = 0; k < n; k++) { const a = rr(0, TAU), u = rr(-1, 1), s = Math.sqrt(1 - u * u), q = rr(.4, 1) * (o.sp || 4); PT.add({ ...o, p, v: [Math.cos(a) * s * q + (o.vx || 0), Math.abs(u) * q * (o.up ?? 1) + (o.vy || 0), Math.sin(a) * s * q + (o.vz || 0)], c: o.cs ? pick(o.cs) : o.c }); } };
 
 /* ---------- painting skies (panorama from 20 degrees below to straight up) ---------- */
 const SKY = {

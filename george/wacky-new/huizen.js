@@ -1,10 +1,10 @@
 'use strict';
 /* Wacky Isle: houses with windows, doors and roofs, autumn trees, roads and other things that stand in more than one place. */
 // for the ground: how far outside a rounded square, a line; EDG makes the soft number that the ground needs (above .5 = inside)
-const SDR = (m, x, z, w, d, r = 1.5) => { const a = Math.abs(m.dx(x)) - w / 2 + r, b = Math.abs(m.dz(z)) - d / 2 + r; return Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - r; }, EDG = (d, e = 4) => clamp(.5 - d / e, 0, 1);
+const EDG = (d, e = 4) => clamp(.5 - d / e, 0, 1);
 // paths of earth: L = squares [x, z, w, d, turned] or lines { p: [[x, z] …], w }. Gives how much of a path there is (0..1)
 const PADEN = (m, L, e = 1.5) => { let b = 9; for (const q of L) { let d; if (q.p) d = m.line(q.p) - q.w / 2; else if (q.r) d = m.d(q.x, q.z) - q.r; else { const dx = m.dx(q[0]), dz = m.dz(q[1]), c = Math.cos(q[4] || 0), s = Math.sin(q[4] || 0), a = Math.abs(dx * c - dz * s) - q[2] / 2 + .6, f = Math.abs(dx * s + dz * c) - q[3] / 2 + .6; d = Math.hypot(Math.max(a, 0), Math.max(f, 0)) + Math.min(Math.max(a, f), 0) - .6; } if (d < b) b = d; } return EDG(b, e); };
-const GRAS = ['#86b83e', '#7fae3a'], herfst = [['#e8842a', '#ffc64a'], ['#d2451c', '#ff8a3a'], ['#e0a01c', '#ffe06a'], ['#b8b03a', '#f0dc5a']];
+
 /* a window in a wall that looks to +z. o: { k: frame, g: glass, s: sill, lit: light inside, cur: curtains, box: flowers, lu: shutters, n: 0 = no cross, rnd: round top } */
 function WIN(A, M, w, h, o = {}) {
   const q = (g, m, c, mt = MT.paint, e) => A(g, X(M, m), c, mt, e), k = o.k || '#ffffff', gl = o.lit ? '#ffd98a' : o.g || '#7cc4ec'; if (o.rnd) { q(G.slab([[-w / 2 - .12, -h / 2 - .1], [w / 2 + .12, -h / 2 - .1], [w / 2 + .12, h / 2], ...Array.from({ length: 9 }, (_, i) => [Math.cos(i / 8 * Math.PI) * (w / 2 + .12), h / 2 + Math.sin(i / 8 * Math.PI) * (w / 2 + .12)]), [-w / 2 - .12, h / 2]], .14, .03, [0, 0]), T(0, 0, .03), k); q(G.slab([[-w / 2, -h / 2], [w / 2, -h / 2], ...Array.from({ length: 11 }, (_, i) => [Math.cos(i / 10 * Math.PI) * w / 2, h / 2 + Math.sin(i / 10 * Math.PI) * w / 2])], .06, .01, [0, 0]), T(0, 0, .1), gl, o.lit ? MT.lamp : MT.gloss); }
@@ -31,7 +31,6 @@ const CHIM = (A, M, h = 1.6, c = '#b8583a', w = .8) => { A(G.box(w, h, w), X(M, 
 // a façade with steps, like in the old towns. w: wide, h: where the steps begin, n: steps at every side, t: how high one step is
 const TRAP = (w, h, n, t, th) => { const P = [], sw = (w - w * .24) / 2 / n; P.push([-w / 2, 0], [w / 2, 0], [w / 2, h]); for (let i = 0; i < n; i++) { P.push([w / 2 - i * sw, h + (i + 1) * t], [w / 2 - (i + 1) * sw, h + (i + 1) * t]); } P.push([w * .12, h + (n + .9) * t], [-w * .12, h + (n + .9) * t]); for (let i = n - 1; i >= 0; i--) { P.push([-w / 2 + (i + 1) * sw, h + (i + 1) * t], [-w / 2 + i * sw, h + (i + 1) * t]); } P.push([-w / 2, h]); return G.slab(P, th, .03, [0, h * .7]); };
 Object.assign(BLD, {
-  /* a house. The front looks to +z. o: { w, d, h, c: walls, m: material, roof: 'zadel' | 'trap' | 'plat', rc, rh, fl: floors, nw: windows per floor, k, dc: door, dx: where the door is, lu, box, awn: [colours], cur, chim, lit, side } */
   huis(b, M, o = {}) {
     const A = adder(b, M), w = o.w || 6, d = o.d || 6, h = o.h || 5.6, c = o.c || '#e8c8a0', m = o.m || MT.paint, fl = o.fl || 2, k = o.k || '#ffffff', rf = o.roof || 'zadel', rh = o.rh || d * .42, fh = h / fl, dx = o.dx ?? -w * .24, W_ = { k, cur: o.cur, lu: o.lu, box: o.box, lit: o.lit, rnd: o.rnd };
     if (o.roof !== 'trap') A(G.rbox(w, h, d, .06, 1), T(0, h / 2, 0), c, m); else { A(G.box(w - .1, h, d - .3), T(0, h / 2, -.15), shade(c, -.06), m); A(TRAP(w, h, o.st || 4, o.sh || .72, .5), T(0, 0, d / 2 - .25), c, m); for (let i = 0; i < (o.st || 4); i++) for (const s of [-1, 1]) { const sw = (w - w * .24) / 2 / (o.st || 4); A(G.rbox(sw + .14, .14, .66, .03, 1), T(s * (w / 2 - (i + .5) * sw), h + (i + 1) * (o.sh || .72) + .05, d / 2 - .25), '#f0e8d8', MT.stone); } A(G.rbox(w * .24 + .16, .16, .66, .04, 1), T(0, h + ((o.st || 4) + .9) * (o.sh || .72) + .05, d / 2 - .25), '#f0e8d8', MT.stone); }
@@ -41,29 +40,20 @@ Object.assign(BLD, {
     if (o.awn) { const [c1, c2] = o.awn, n = Math.round(w / .5); for (let i = 0; i < n; i++) A(G.sheet((u, v) => [-w * .48 + (i + v) / n * w * .96, fh * .98 - u * .55 - (u > .8 ? (u - .8) * 1.1 : 0), z + .1 + Math.min(u, .84) * 1.5], 5, 1, .035), T(), i % 2 ? c2 : c1, MT.cloth); } if (o.side !== 0) for (const s of [-1, 1]) for (let f = 0; f < fl; f++) for (let i = 0; i < Math.max(1, Math.round(d / 3.4)); i++) WIN(A, T(s * w / 2, (f + .54) * fh, ((i + .5) / Math.max(1, Math.round(d / 3.4)) - .5) * d * .9, 0, s * Math.PI / 2, 0), 1.0, wh * .92, { ...W_, box: 0, lu: 0 });
     if (o.chim) CHIM(A, T(w * .26, h + (rf === 'plat' ? .2 : rh * .3), -d * .16), rf === 'plat' ? 1.4 : rh * .95 + .6);
   },
-  // a street light, a park light
-  straat(b, M, c = '#3a4a5c', h = 5) { const A = adder(b, M); A(G.lathe([[0, 0], [.26, 0], [.22, .3], [.1, .5], [.075, h], [0, h + .02]], 12), T(), c, MT.gloss); A(G.tube([[0, h - .1, 0], [.05, h + .3, 0], [.5, h + .55, 0], [1.3, h + .5, 0]], .055, 7), T(), c, MT.gloss); A(G.rbox(.9, .14, .34, .06, 2), T(1.55, h + .46, 0, 0, 0, -.06), c, MT.gloss); A(G.rbox(.7, .06, .24, .03, 1), T(1.55, h + .38, 0, 0, 0, -.06), '#fff0c0', MT.lamp); },
-  // a hedge, a low wall, a fence of planks
-  haag(b, M, l = 4, h = 1.1, c = ['#3f8f3a', '#86c84e']) { b.add(G.warp(G.rbox(l, h, .9, .24, 4), (x, y, z) => [x, y + Math.sin(x * 5) * .04, z + Math.sin(x * 6 + y * 5) * .05]), X(M, T(0, h / 2, 0)), c[0], MT.leaf, { top: c[1], ao: .3 }); },
   muur(b, M, l = 4, h = 1, c = '#c8603e', m = MT.brick) { const A = adder(b, M); A(G.box(l, h, .34), T(0, h / 2, 0), c, m); A(G.rbox(l + .08, .14, .5, .04, 1), T(0, h + .04, 0), '#e0d8c8', MT.stone); },
-  // a heap of autumn leaves
-  bladhoop(b, M, r = 1.5, k = 0) { const A = adder(b, M), q = rng(k + 9); A(G.blob(k, .16, 18, 11), T(0, 0, 0, 0, k, 0, r, r * .5, r), '#d8782a', MT.soft, { top: '#f0a83a' }); for (let i = 0; i < 46; i++) { const a = i * 2.4, u = Math.sqrt(i / 46), x = Math.cos(a) * u * r * 1.05, z = Math.sin(a) * u * r * 1.05; A(leafG(), T(x, Math.max(.03, r * .5 * Math.sqrt(Math.max(0, 1 - u * u * .98))) + .05, z, q() * 1.2 - .6 + (u > .8 ? .6 : 0), q() * 6, q() * .8 - .4, .5 + q() * .3), ['#e5342a', '#ff8a1f', '#ffc62a', '#c85a1c', '#ffdf5a'][i % 5], MT.soft); } },
-  // a wooden arrow sign
-  wijzer(b, M, C = ['#ffd23a', '#e5342a']) { const A = adder(b, M); A(G.cyl(.09, .11, 2.7, 9), T(0, 1.35, 0), '#9a6a3a', MT.wood); C.forEach((c, i) => A(G.slab([[-.85, -.2], [.65, -.2], [.98, 0], [.65, .2], [-.85, .2]], .1, .02, [0, 0]), T(i % 2 ? -.3 : .3, 2.35 - i * .52, .1, 0, i % 2 ? Math.PI + .2 : -.2, 0), c, MT.paint)); },
   trede(b, M, w = 1.6, d = .9, c = '#c98a4e') { const A = adder(b, M); A(G.rbox(w, .12, d, .04, 1), T(0, 0, 0), c, MT.wood); A(G.rbox(.1, .5, .1, .03, 1), T(-w * .4, -.26, 0, 0, 0, .5), '#a8703a', MT.wood); },
-  postbox(b, M) { ST.postbox(b, M); }, planter(b, M, c, k) { ST.planter(b, M, c, k); }, cafe(b, M, c) { ST.cafe(b, M, c); }, fiets(b, M, c) { ST.bike(b, M, c); }, fontein(b, M) { ST.fountain(b, M); },
-  vuilbak(b, M, c = '#3fae4a') { const A = adder(b, M); A(G.lathe([[0, 0], [.32, 0], [.4, .9], [.44, .94], [.44, 1.02], [.34, 1.02], [.3, .3], [0, .3]], 18), T(), c, MT.paint); for (const y of [.25, .7]) A(G.torus(.35 + y * .06, .03, 0, TAU, 20, 5), T(0, y, 0, Math.PI / 2), '#ffffff', MT.gloss); },
-  // a row of bikes
-  fietsrek(b, M, n = 4, C = ['#e5342a', '#38a8f0', '#ffcf3a', '#3fae4a', '#ff5fa8']) { const A = adder(b, M); A(G.tube([[-n * .45, .02, 0], [-n * .45, .62, 0], [n * .45, .62, 0], [n * .45, .02, 0]], .04, 6), T(), '#c8d0dc', MT.metal); for (let i = 0; i < n; i++) if ((i * 7 + n) % 5) ST.bike(b, X(M, T((i - (n - 1) / 2) * .85, 0, .1, 0, (i % 3 - 1) * .08, .05, .92)), C[i % C.length]); }
+  postbox(b, M) { ST.postbox(b, M); },
+  planter(b, M, c, k) { ST.planter(b, M, c, k); },
+  cafe(b, M, c) { ST.cafe(b, M, c); }
 });
 let leafG_ = null; const leafG = () => leafG_ || (leafG_ = G.sheet((u, v) => { const w = Math.sin(Math.PI * Math.min(1, u * .96 + .04)) * .3 * (1 + .25 * Math.sin(u * 14)); return [(v - .5) * 2 * w, Math.abs(v - .5) * .12, (u - .5) * .7]; }, 5, 2, .01));
 // autumn trees; k: shape, c: which colour. Some are used as they are, for the woods
-const BOOMH = (k, c = k) => TREE.round(k % 4, herfst[c % 4]), kaleBoom = (k = 0) => once('kaal' + k, b => { const r = rng(k + 4), go = (p, d, l, w, n) => { const q = [p[0] + d[0] * l, p[1] + d[1] * l, p[2] + d[2] * l]; TUBE(b, p, q, w, w * .66, '#6a5a58', MT.wood, n > 2 ? 9 : 6); if (n > 0) for (let i = 0; i < (n > 2 ? 3 : 2); i++) { const a = r() * TAU, s = .55 + r() * .3; go(q, V.norm([d[0] + Math.cos(a) * s, d[1] * .9 + .12, d[2] + Math.sin(a) * s]), l * (.62 + r() * .16), w * .62, n - 1); } }; go([0, -.1, 0], [.04, 1, .02], 1.7, .34, 4); });
+
 // the ends of the thicker branches of the same bare tree
-const kaleTak = k => { const r = rng(k + 4), L = [], go = (p, d, l, n) => { const q = [p[0] + d[0] * l, p[1] + d[1] * l, p[2] + d[2] * l]; if (n === 2 || n === 1) L.push(q); if (n > 0) for (let i = 0; i < (n > 2 ? 3 : 2); i++) { const a = r() * TAU, s = .55 + r() * .3; go(q, V.norm([d[0] + Math.cos(a) * s, d[1] * .9 + .12, d[2] + Math.sin(a) * s]), l * (.62 + r() * .16), n - 1); } }; go([0, -.1, 0], [.04, 1, .02], 1.7, 4); return L; };
+
 /* ---------- along a line: fences, hedges, lamps ---------- */
 // copies of a mesh of 3 metres long from a to b, with something solid. o: { l: length of the mesh, h, s: scale, solid: 0 }
-function langs(K, m, a, b, o = {}) { const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), l = o.l || 3, n = Math.max(1, Math.round(L / l)), ry = Math.atan2(-dz, dx); for (let i = 0; i < n; i++) K.copy(m, a[0] + dx * (i + .5) / n, a[1] + dz * (i + .5) / n, ry, o.s || 1, { tint: o.tint, dy: o.dy || 0 }); if (o.solid !== 0) K.box((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, ry, L, o.w || .3, o.h || 1.2); for (let i = 0; i <= L; i += 1.5) K.keep(a[0] + dx * i / L, a[1] + dz * i / L, 1.2); }
+
 // white stripes on the road, a zebra crossing: flat on the ground, bent along with the world
 const verf = (b, x, z, w, d, ry = 0, c = '#ffffff', y = .035, m = MT.paint) => { const n = Math.max(1, Math.ceil(w / 2.4)), k = Math.max(1, Math.ceil(d / 2.4)); b.add(G.sheet((u, v) => { const a = (u - .5) * w, e = (v - .5) * d, X_ = x + a * Math.cos(ry) + e * Math.sin(ry), Z_ = z - a * Math.sin(ry) + e * Math.cos(ry); return [X_, gh(X_, Z_) + y, Z_]; }, n, k, .012), ID, c, m); };
 BLD.lijnen = (b, M, L) => { for (const l of L) verf(b, l[0] + HP.c[0], l[1] + HP.c[1], l[2], l[3], l[4] || 0, l[5] || '#ffffff', l[6]); };
@@ -76,44 +66,21 @@ function zitOp(o) { let was = null; SND.tap(); landB.hidden = true; PL.vel = [0,
 function zitAf(o, p) { PL.ride = null; PL.pit = PL.roll = 0; PL.mood = null; const e = o.out ? o.out() : [PL.x + Math.sin(PL.yaw) * 1.4, PL.z + Math.cos(PL.yaw) * 1.4]; PL.vy = o.vy ?? 5; PL.air = true; PL.jt = 0; PL.fly = 0; PL.jp = 1; PL.vel = [wx(e[0] - PL.x) * 1.4, wx(e[1] - PL.z) * 1.4]; PL.y += .3; roamControls(); if (o.end) o.end(); }
 
 // a house with something solid around it and a roof you can stand on
-function huisAt(K, x, z, ry, o = {}, s = 1) { const w = (o.w || 6) * s, d = (o.d || 6) * s, h = (o.h || 5.6) * s, rf = o.roof || 'zadel', T_ = o.turn || rf === 'trap', rh = rf === 'trap' ? (o.st || 4) * (o.sh || .72) * .96 * s : (o.rh || (T_ ? o.w || 6 : o.d || 6) * .42) * s; K.put('huis', x, z, ry, s, o); K.box(x, z, ry, w, d, h); if (rf === 'plat') K.deck(x, z, ry, w, d, h + .29 * s); else K.deck(x, z, ry, w + .5, d + .5, (a, b) => h + .15 + rh * (1 - Math.min(1, Math.abs(T_ ? a : b) / ((T_ ? w : d) / 2)))); }
+
 // one leaf that lies on the ground
-const leafC = k => once('lc' + k, b => b.add(leafG(), T(), ['#e5342a', '#ff8a1f', '#ffc62a', '#c85a1c'][k % 4], MT.soft));
+
 // little flags from p to q (real heights)
 BLD.slingerv = (b, M, p, q, sag = 1, C = ['#e5342a', '#ffd23a', '#38a8f0', '#3fae4a', '#ff8a1f']) => PP.bunting(b, P3(M, p), P3(M, q), sag, C);
 // a football field with white lines. w is along x
 BLD.veld = (b, M, w, d, C = ['#5fae34', '#6fbf3e']) => { const x = M[12], z = M[14], l = (a, e, p, q) => verf(b, x + a, z + e, p, q, 0, '#ffffff', .055); for (let k = 0; k < 6; k++) verf(b, x + (k - 2.5) * w / 6, z, w / 6 + .01, d, 0, C[k % 2], .03, MT.turf); for (const s of [-1, 1]) { l(0, s * d / 2, w + .12, .12); l(s * w / 2, 0, .12, d); l(s * (w / 2 - 2.6), 0, .12, d * .5); for (const e of [-1, 1]) l(s * (w / 2 - 1.3), e * d * .25, 2.6, .12); } l(0, 0, .12, d); verfring(b, x, z, 2.4, .12, '#ffffff', 0, TAU, .055); verfring(b, x, z, .1, .2, '#ffffff', 0, TAU, .055); };
 /* ---------- footballs you can kick by walking into them. G_: goals [x, z, half the width, which way it looks] ---------- */
-const balM = once('voetbal', b => { b.add(SPH, T(), '#ffffff', MT.gloss); const f = (1 + Math.sqrt(5)) / 2; for (const [x, y, z] of [[0, 1, f], [0, 1, -f], [0, -1, f], [0, -1, -f], [1, f, 0], [1, -f, 0], [-1, f, 0], [-1, -f, 0], [f, 0, 1], [f, 0, -1], [-f, 0, 1], [-f, 0, -1]]) { const n = V.norm([x, y, z]), M = basis(V.mul(n, .955), n, Math.abs(n[1]) > .9 ? [1, 0, 0] : [0, 1, 0]); b.add(G.cyl(.36, .3, .1, 5), M, '#26262e', MT.gloss); } });
-function BALLEN(P, L, G_ = [], o = {}) { P.bal = L.map(([x, z]) => ({ x: x + P.c[0], z: z + P.c[1], x0: x + P.c[0], z0: z + P.c[1], y: 1, vx: 0, vz: 0, vy: 0, q: ID, r: o.r || .34 })); P.doel = G_.map(([x, z, w, s]) => [x + P.c[0], z + P.c[1], w, s]); P.balO = o; }
-function balTeken(P, dt) {
-  for (const b of P.bal || []) {
-    if (cDist(b.x, b.z) > 70) continue; const me = MODE === 'roam' && !PL.ride, px = PL.car ? CAR.x : PL.x, pz = PL.car ? CAR.z : PL.z, dx = wx(b.x - px), dz = wx(b.z - pz), l = Math.hypot(dx, dz) || 1, R = b.r + (PL.car ? 1.5 : .5), g = gh(b.x, b.z) + b.r; b.k = Math.max(0, (b.k || 0) - dt);
-    if (me && l < R && Math.abs(b.y - (PL.car ? CAR.y : PL.y) - .4) < 1.2 && !b.k) { const v = PL.car ? Math.abs(CAR.v) : Math.hypot(...PL.vel); b.k = .18; b.vx = dx / l * (v * 1.35 + 2.4); b.vz = dz / l * (v * 1.35 + 2.4); b.vy = 1.6 + v * .42; SND.bump(); }
-    b.vy -= 15 * dt; b.y += b.vy * dt; const d = Math.exp(-dt * (b.y > g + .05 ? .15 : .95)); b.vx *= d; b.vz *= d; if (b.y < g) { b.y = g; if (b.vy < -1.4) { b.vy *= -.56; if (b.vy > 1.4) SND.bump(); } else b.vy = 0; const e = 1.2, sx = gh(b.x - e, b.z) - gh(b.x + e, b.z), sz = gh(b.x, b.z - e) - gh(b.x, b.z + e); b.vx += sx * 3 * dt; b.vz += sz * 3 * dt; }
-    const q = { x: b.x + b.vx * dt, z: b.z + b.vz * dt }, h = pushOutOf(q, b.r, b.y - b.r, b.r * 2); if (h) { const n = b.vx * h.nx + b.vz * h.nz; if (n < 0) { b.vx -= 1.6 * n * h.nx; b.vz -= 1.6 * n * h.nz; } } const mx = q.x - b.x, mz = q.z - b.z; b.x = q.x; b.z = q.z; const m = Math.hypot(mx, mz); if (m > 1e-4) { const a = m / b.r, ax = [mz / m, 0, -mx / m]; b.q = X(rotAx(ax, a), b.q); }
-    if (!b.g) for (const [gx, gz, w, s] of P.doel) if (Math.abs(wx(b.z - gz)) < w && wx(b.x - gx) * s < 0 && wx(b.x - gx) * s > -1.4 && b.y < g + 2) { b.g = 2; SND.win(); banner('GOAL! ⚽', ''); burst([b.x, b.y + 1, b.z], 30); say(pick(['GOOOAL!', 'Top corner!', 'What a shot!']), 'me', 2); PL.happy = 2; }
-    if (b.g && (b.g -= dt) <= 0 || Math.hypot(wx(b.x - b.x0), wx(b.z - b.z0)) > (P.balO.max || 32) || b.y < (P.def.water ?? -99)) { Object.assign(b, { x: b.x0, z: b.z0, y: gh(b.x0, b.z0) + 3, vx: 0, vz: 0, vy: 0, g: 0 }); }
-    E.draw(balM, X(T(b.x, b.y, b.z), X(b.q, T(0, 0, 0, 0, 0, 0, b.r))), OL);
-  }
-}
-const rotAx = ([x, y, z], a) => { const c = Math.cos(a), s = Math.sin(a), t = 1 - c; return new Float32Array([t * x * x + c, t * x * y + s * z, t * x * z - s * y, 0, t * x * y - s * z, t * y * y + c, t * y * z + s * x, 0, t * x * z + s * y, t * y * z - s * x, t * z * z + c, 0, 0, 0, 0, 1]); };
 
 /* ---------- a bus, a boat or a train that goes all the way around the world (to the east). o: { x, z, stop: where it waits, sp: speed, w, d, h: how big (solid), dak: [w, d, y] a roof you can stand on,
    seat: [forward, up, to the side], uit: where you hop off, y, toet, water: 1 = it does not honk } ---------- */
-function ROND(K, o) { const V_ = { v: 0, a: 0, h: 0, w: 0, hon: 0, y: 0, ...o, wd: o.w, len: o.d, hg: o.h, w: 0, h: 0 }; if (o.dak) V_.D = K.mov({ x: o.x, z: o.z, w: o.dak[0], d: o.dak[1], ry: Math.PI / 2, y: V_.y + o.dak[2] }); if (o.w) { const n = K.P.used.length; V_.S = K.box(o.x, o.z, Math.PI / 2, o.w, o.d, o.h, undefined, V_.y); K.P.used.length = n; } return V_; }
-function rondTick(P, B, dt) {
-  const L = P.L, me = mePos(), dx = wx(me[0] - (B.x + P.c[0])), dz = Math.abs(wx(me[2] - (B.z + P.c[1]))), voor = B.S && MODE === 'roam' && !B.R && !PL.ride && dz < 2.2 && dx > 2 && dx < B.len / 2 + 6 && me[1] < B.y + 2.4, st = mod(B.stop - B.x, L); B.w = Math.max(0, B.w - dt); if (voor && !B.hon) { B.hon = 3; if (B.toet) B.toet(); else SND.toot(); say(pick(['Beep beep!', 'Mind the road, sweetie!']), [B.x + P.c[0], B.y + 4.4, B.z + P.c[1]], 2); } B.hon = Math.max(0, B.hon - dt); if (st < .4 && !B.h) { B.h = 1; B.w = 4; } if (st > 8) B.h = 0; const want = voor || B.w > 0 ? 0 : st < 9 && !B.h ? Math.max(1, st * .8) : B.sp; B.v = lerp(B.v, want, 1 - Math.exp(-dt * (want < B.v ? 5 : 1.2))); if (B.R && B.R.go) B.w = 0; B.x = mod(B.x + L / 2 + B.v * dt, L) - L / 2; B.a += B.v * dt;
-  if (B.D) B.D.x = B.x + P.c[0]; if (B.S) { B.S.x = B.x + P.c[0]; if (B.cx === undefined || Math.abs(B.cx - B.x) > 1) rondCel(P, B); }
-}
+
 // something solid that moves has to be in the right squares of the map
-function rondCel(P, B) { const s = B.S; B.cx = B.x; for (const k of B.K || []) { const L = WSOL.get(k), i = L ? L.indexOf(s) : -1; if (i >= 0) L.splice(i, 1); } const K_ = [], R = B.len / 2 + 1; for (let i = Math.floor((s.x - R) / 12); i <= Math.floor((s.x + R) / 12); i++) for (let j = Math.floor((s.z - 3) / 12); j <= Math.floor((s.z + 3) / 12); j++) { const k = i * 4096 + j; if (!WSOL.has(k)) WSOL.set(k, []); const L = WSOL.get(k); if (!L.includes(s)) L.push(s); K_.push(k); } B.K = K_; }
+
 // jump off something that rides: an arc to a free place, straight through the thing itself
-function afHop(x, z) { const q = { x, z }; pushOutOf(q, .42, gh(x, z) + .1, 1.7); const a = [PL.x, PL.y, PL.z], dx = wx(q.x - a[0]), dz = wx(q.z - a[2]), y = floorAt(q.x, q.z, Math.max(PL.y, gh(q.x, q.z)) + 1.2), d = Math.hypot(dx, dz), h = 1 + d * .16; PL.pit = PL.roll = 0; PL.mood = null; PL.yaw = Math.atan2(dx, dz); rideStart({ pts: Array.from({ length: 16 }, (_, k) => { const u = k / 15; return [a[0] + dx * u, lerp(a[1], y, u) + Math.sin(u * Math.PI) * h, a[2] + dz * u]; }), sp: Math.max(6, d * 1.15), k: 3, anim: 'spring', end: () => { SND.land(); puff([PL.x, PL.y, PL.z], 6, [1, .9, .7]); PL.vel = [0, 0]; PL.vy = 0; PL.air = false; roamControls(); } }); }
+
 // once around the world. o: { say, anim, einde }
-function rondMee(P, B, o = {}) {
-  B.R = { go: 0 }; const st = [PL.x, PL.y, PL.z], L = P.L, near_ = () => mod(B.stop - B.x + 2, L) < 4; let t = 0, on = 0, d = 0, tt = 0; say('Here it comes!', 'me', 1.8); if (B.toet) B.toet(); else SND.toot(); if (mod(B.stop - B.x, L) > 26) { B.x = mod(B.stop - 24 + L / 2, L) - L / 2; B.h = 0; } PL.vel = [0, 0]; landB.hidden = true; controls({ stick: 0, jump: '⬆' }); const zij = Math.sign(B.uit[1]) || 1;
-  PL.ride = { free: 1, k: o.k ?? 4, oog: () => on ? [[PL.x - 1.6, PL.y + (o.oy ?? 2.7), PL.z + zij * (o.od ?? 7.8)], [PL.x + 1.8, PL.y + .5, PL.z], .92] : null, tick(dt, R) {
-    const S_ = [B.x + P.c[0] + B.seat[0], B.y + B.seat[1] + (B.gol || 0), B.z + P.c[1] + B.seat[2]]; tt += dt; if (!on) { PL.anim = 'zwaai'; PL.yaw = zij < 0 ? 0 : Math.PI; if (B.v < .3 && near_() || tt > 9) { t += dt; const u = clamp(t / .8, 0, 1); PL.x = lerp(st[0], S_[0], u); PL.z = lerp(st[2], S_[2], u); PL.y = lerp(st[1], S_[1], u) + Math.sin(u * Math.PI) * 1.3; PL.anim = 'spring'; if (u >= 1) { on = 1; B.w = 0; B.R.go = 1; say(o.say || 'Once around the world, please!', 'me', 2.6); } } input.jumpHit = false; return; }
-    d += B.v * dt; R.t = (R.t || 0) + dt; PL.x = S_[0]; PL.y = S_[1] + Math.sin(R.t * 14) * .015; PL.z = S_[2]; PL.yaw = o.yaw ?? (zij < 0 ? Math.PI : 0); PL.anim = o.anim || 'zit'; PL.mood = 'lach'; camYaw += angDiff(Math.PI / 2 + zij * .5, camYaw) * (1 - Math.exp(-dt * 1.4)); if (o.tick) o.tick(dt); const rond = d > L - 12 && mod(B.stop - B.x, L) < 1; if (rond || input.jumpHit && d > 5) { input.jumpHit = false; if (rond) { starsUp(3, mePos()); say(o.einde || 'Once around the world! It really is round!', 'me', 3); } B.R = null; SND.engine(0); if (rond) afHop(st[0], st[2]); else afHop(PL.x + B.uit[0], PL.z + B.uit[1]); return; } input.jumpHit = false; if (!B.water) SND.engine(1, B.v / 14); } };
-}
+

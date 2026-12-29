@@ -4,16 +4,12 @@ const SPHx = G.sphere(34, 22), SPH = G.sphere(22, 14), SPHs = G.sphere(12, 7), S
 for (const [g, a, c] of [[SPHx, 14, 9], [SPH, 11, 7], [SPHm, 8, 5], [SPHs, 6, 4], [SPHl, 6, 4], [SPHt, 4, 3]]) g.big = () => { const q = G.q; G.q = 1; const l = G.sphere(a, c); G.q = q; return l; };
 const mulc = (c, k) => (typeof c === 'string' ? lin(c) : c).map(v => Math.min(1, v * k));
 /* ---------- modelling helpers ---------- */
-const EL = (b, x, y, z, rx, ry, rz, col, m = MT.soft, ax = 0, ay = 0, az = 0, o) => b.add(rx + ry + rz > .55 ? SPH : rx + ry + rz > .2 ? SPHm : SPHs, T(x, y, z, ax, ay, az, rx, ry, rz), col, m, o);
+
 const TUBE = (b, a, c, r0, r1, col, m = MT.soft, seg = 12, o) => { const d = V.sub(c, a); b.add(G.cyl(r0, r1, V.len(d), seg), basis(V.mix(a, c, .5), d, [0, 0, 1]), col, m, o); };
 const CONE = (b, a, c, r, col, m = MT.gloss, seg = 12) => TUBE(b, a, c, r, .001, col, m, seg);
 const PIPE = (b, pts, r, col, m = MT.gloss, seg = 8, o) => b.add(G.tube(pts, r, seg), T(), col, m, o);
-const BOX = (b, w, h, d, r, x, y, z, col, m = MT.gloss, rx = 0, ry = 0, rz = 0, o) => b.add(G.rbox(w, h, d, r, Math.min(w, h, d) > .17 ? 2 : 1), T(x, y, z, rx, ry, rz), col, m, o);
-const EYES = (b, x, y, z, r = .11, iris = '#2a2440') => { for (const s of [-1, 1]) { EL(b, s * x, y, z, r, r * 1.12, r * .7, '#ffffff', MT.gloss); EL(b, s * x, y + .005, z + r * .52, r * .62, r * .72, r * .3, iris, MT.gloss); EL(b, s * x, y + .005, z + r * .68, r * .36, r * .44, r * .2, '#0d0d1c', MT.gloss); EL(b, s * x + r * .22, y + r * .36, z + r * .8, r * .17, r * .17, r * .08, '#ffffff', MT.glow); } };
-const SMILE = (b, y, z, w = .15, col = '#3a1a2a', t = .025, rx = 0) => b.add(G.torus(w, t, Math.PI * 1.15, Math.PI * 1.85, 14, 6), T(0, y, z, rx), col, MT.gloss);
-const BLUSH = (b, x, y, z, r = .07) => { for (const s of [-1, 1]) EL(b, s * x, y, z, r, r * .62, r * .3, '#ff8fae', MT.soft); };
-const bump = p => p < 0 || p > 1 ? 0 : Math.sin(Math.PI * p);
 
+const bump = p => p < 0 || p > 1 ? 0 : Math.sin(Math.PI * p);
 
 const PR = {}, once = (k, f) => { if (!PR[k]) { PR[k] = mk(f); PR[k].key = k; } return PR[k]; };
 const spike = { p: [-.5, 0, -.29, .5, 0, -.29, 0, 0, .58, 0, 1, 0], n: [-.8, .3, -.5, .8, .3, -.5, 0, .3, .9, 0, 1, 0], i: [0, 3, 1, 1, 3, 2, 2, 3, 0], t: null };
@@ -22,7 +18,7 @@ const petal = { p: [0, 0, 0, .5, .12, .3, 1, 0, 0, .5, .12, -.3], n: [0, 1, 0, 0
 const petal2 = { p: [0, 0, 0, .42, .1, .27, .84, .15, .21, 1, .11, 0, .84, .15, -.21, .42, .1, -.27, .55, .03, 0], n: [0, 1, 0, -.2, .9, .3, -.3, .9, .2, -.3, .95, 0, -.3, .9, -.2, -.2, .9, -.3, 0, 1, 0], i: [0, 1, 6, 1, 2, 6, 2, 3, 6, 3, 4, 6, 4, 5, 6, 5, 0, 6, 0, 6, 5, 6, 4, 5], t: null, y0: 0, y1: .15 };
 const flat = (w, d) => ({ p: [-w / 2, 0, -d / 2, w / 2, 0, -d / 2, w / 2, 0, d / 2, -w / 2, 0, d / 2], n: [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], t: [0, 0, 1, 0, 1, 1, 0, 1], i: [0, 2, 1, 0, 3, 2] });
 // block with (almost) sharp edges: few triangles, still catches light on its rim
-const BLK = (b, w, h, d, x, y, z, col, m = MT.matte, rx = 0, ry = 0, rz = 0, o) => b.add(Math.max(w, h, d) > 1.1 ? G.rbox(w, h, d, .05, 1) : G.box(w, h, d), T(x, y, z, rx, ry, rz), col, m, o);
+
 const SP = (b, x, y, z, r, col, m = MT.leaf, o, g = SPHm) => b.add(g, T(x, y, z, 0, 0, 0, ...(typeof r === 'number' ? [r] : r)), col, m, o);
 
 const TREE = {
@@ -35,7 +31,6 @@ const TREE = {
   hedge: () => once('hedge', b => { b.add(G.warp(G.rbox(3, 1.1, .8, .22, 4), (x, y, z) => [x, y + Math.sin(x * 5) * .03, z + Math.sin(x * 7 + y * 5) * .04]), T(0, .55, 0), '#3f9a45', MT.leaf, { top: '#86d65a', ao: .3 }); })
 };
 const GROW = {
-  // a clump of real grass (its light comes from above, like the ground around it): many thin blades, light at the tips
   grass: (c = ['#3f8f34', '#a6e25c'], n = 13) => once('grass' + c.join('') + n, b => { const r = rng(n * 7 + 1); for (let k = 0; k < n; k++) { const a = k * 2.4, d = .44 * Math.sqrt((k + .5) / n), h = .26 + r() * .3; b.add(blade3, T(Math.cos(a) * d, -.02, Math.sin(a) * d, (r() - .5) * .9, r() * 6, (r() - .5) * .9, .062, h, .045), c[0], MT.blade, { top: c[1], s: .85, ao: .5 }); } }),
   fern: () => once('fern', b => { for (let k = 0; k < 8; k++) b.add(G.sheet((u, v) => { const w = Math.sin(Math.PI * Math.min(1, u + .08)) * .13 * (1 - u * .4) * (1 + .5 * Math.sin(u * 40)); return [u * .85, .06 + Math.sin(u * 2.3) * .4 - u * .1, (v - .5) * 2 * w]; }, 8, 2, .015), T(0, 0, 0, 0, k / 8 * TAU, 0), '#3d8f3a', MT.blade, { top: '#9be065', s: .5 }); }),
   reed: () => once('reed', b => { for (let k = 0; k < 6; k++) { const a = k * 2.4, d = .1 * Math.sqrt(k), x = Math.cos(a) * d, z = Math.sin(a) * d, h = 1.2 + (k % 3) * .3; b.add(spike, T(x, 0, z, (k % 3 - 1) * .12, k, (k % 2 - .5) * .2, .05, h, .04), '#5f8f3a', MT.blade, { top: '#c9dc6a', s: .7 }); if (k % 2) b.add(G.capsule(.045, .2, 6, 2), T(x * 1.4, h * .86, z * 1.4), '#7a4a22', MT.soft, { s: .6 }); } }),
@@ -44,7 +39,6 @@ const GROW = {
   tuft: (c = ['#4a9e3a', '#a8e05a']) => once('tuft' + c[0], b => { for (let k = 0; k < 7; k++) { const a = k * 2.4, r = .09 * Math.sqrt(k); b.add(blade3, T(Math.cos(a) * r, 0, Math.sin(a) * r, Math.sin(a) * .35, k, -Math.cos(a) * .35, .075, .42 + (k % 3) * .13, .05), c[0], MT.leaf, { top: c[1], s: .9 }); } }),
   flower: (c = '#ffffff', m = '#ffc51f', n = 6) => once('fl' + c + m + n, b => { b.add(spike, T(0, 0, 0, 0, 0, 0, .05, .62, .05), '#4a9e3a', MT.leaf, { s: .8, x: 255 }); for (let k = 0; k < n; k++) b.add(G.q < 1 ? petal : petal2, X(T(0, .56, 0, 0, k / n * TAU, 0), T(.02, 0, 0, 0, 0, .2, .25, .3, n > 5 ? .25 : .32)), c, MT.leaf, { s: .8 }); b.add(SPHl, T(0, .585, 0, 0, 0, 0, .078, .055, .078), m, MT.soft, { s: .8, x: 255 }); b.add(spike, T(.01, .02, 0, 0, .8, -.75, .09, .3, .03), '#5fb045', MT.leaf, { s: .5, x: 255 }); }),
   tulip: () => once('tulip', b => { b.add(spike, T(0, 0, 0, 0, 0, 0, .05, .6, .05), '#4a9e3a', MT.leaf, { s: .8, x: 255 }); b.add(spike, T(.05, 0, 0, 0, 0, -.5, .1, .4, .04), '#5fb045', MT.leaf, { s: .6, x: 255 }); b.add(spike, T(-.04, 0, .01, 0, .6, .42, .1, .36, .04), '#4fa840', MT.leaf, { s: .6, x: 255 }); const lo = G.q < 1, cup = (r, t, h) => G.warp(G.lathe([[0, 0], [r * .62, .012], [r * .98, .07], [r, .15], [r * .84, .235], [r * .7, .21], [r * .5, .09], [0, .06]], lo ? 7 : 15, 0, TAU, true), (x, y, z) => { const a = Math.atan2(z, x) + t, k = Math.abs(Math.cos(a * 1.5)), q = 1 + (k - .5) * .16; return [x * q, y + (y > .14 ? (y - .14) * k * h : 0), z * q]; }); if (!lo) b.add(cup(.1, Math.PI / 3, .75), T(0, .545, 0), '#f0e4e4', MT.leaf, { s: .8, top: '#ffffff' }); b.add(cup(.122, 0, .5), T(0, .52, 0), '#e2d2d2', MT.leaf, { s: .8, top: '#ffffff' }); }),
-  sunflower: () => once('sunfl', b => { b.add(G.tube([[0, 0, 0], [.03, .9, 0], [0, 1.75, .05]], .04, 6), T(), '#4a9e3a', MT.leaf, { s: .5 }); for (const s of [-1, 1]) b.add(G.sphere(8, 4), T(s * .22, .85 + s * .15, 0, 0, 0, s * .5, .24, .03, .13), '#5fb045', MT.leaf, { s: .4 }); for (let k = 0; k < 13; k++) { const a = k / 13 * TAU; b.add(G.sphere(6, 4), T(Math.cos(a) * .31, 1.82 + Math.sin(a) * .31, .13 + (k % 2) * .02, .15, 0, a, .185, .078, .03), k % 2 ? '#ffd21f' : '#ffe14d', MT.soft, { s: .6, e: .34 }); } b.add(G.sphere(12, 6), T(0, 1.82, .15, 0, 0, 0, .185, .185, .09), '#7a4a22', MT.soft, { s: .6 }); b.add(G.sphere(8, 4), T(0, 1.82, .2, 0, 0, 0, .1, .1, .06), '#a8713a', MT.soft, { s: .6 }); }),
   rock: (k = 0, c = '#9aa0b0') => once('rock' + k + c, b => b.add(G.blob(k * 3 + 1, .22, 11, 8), T(0, .3, 0, 0, k, 0, 1, .72, .85), shade(c, -.2), MT.rock, { top: shade(c, .15) })),
   mush: (c = '#ff4a4a') => once('mush' + c, b => { b.add(G.lathe([[0, 0], [.2, 0], [.15, .3], [.17, .55], [0, .6]], 12), T(), '#fff4e0', MT.soft, { ao: .3 }); b.add(G.lathe([[0, .42], [.4, .44], [.5, .52], [.4, .78], [.2, .92], [0, .96]], 18), T(), c, MT.gloss); for (let k = 0; k < 7; k++) { const a = k * 2.4, r = .12 + k * .045; SP(b, Math.cos(a) * r, .93 - r * r * 1.6, Math.sin(a) * r, [.07, .03, .07], '#ffffff', MT.soft, null, SPHs); } })
 };
@@ -60,7 +54,6 @@ const PP = {
   bunting(b, a, c, sag = 1.1, cols = CF) { const n = Math.max(4, Math.round(V.dist(a, c) / .85)), at = u => { const p = V.mix(a, c, u); p[1] -= Math.sin(Math.PI * u) * sag; return p; }, d = V.norm(V.sub(c, a)); PIPE(b, Array.from({ length: n + 1 }, (_, k) => at(k / n)), .03, '#ffffff', MT.cloth, 4); for (let k = 0; k < n; k++) { const p = at((k + .5) / n), q = V.mul(d, .3), z = V.cross(d, [0, 1, 0]); for (const s of [-1, 1]) b.add({ p: [p[0] - q[0], p[1], p[2] - q[2], p[0] + q[0], p[1], p[2] + q[2], p[0], p[1] - .62, p[2]], n: [z[0] * s, 0, z[2] * s, z[0] * s, 0, z[2] * s, z[0] * s, 0, z[2] * s], i: [0, 1, 2], t: null }, ID, cols[k % cols.length], MT.soft); } },
 };
 const CF = ['#ff4a5a', '#ffd21f', '#38b6ff', '#4fdc6a', '#ff8a1f', '#b46bff'];
-const FANC = [[1, .28, .3], [1, .62, .1], [1, .86, .16], [.3, .82, .36], [.2, .62, 1], [.62, .36, .96], [1, .45, .7], [.25, .82, .8], [.95, .95, .98]].map(c => c.map(v => Math.pow(v, 1.6)));
 
 /* ---------- street furniture ---------- */
 const BX = (A, w, h, d, x, y, z, c, m = MT.wood, rx = 0, ry = 0, rz = 0) => A(Math.max(w, h, d) > 1.2 ? G.rbox(w, h, d, .04, 1) : G.box(w, h, d), T(x, y, z, rx, ry, rz), c, m);
@@ -88,9 +81,8 @@ const cvs = (w, h, f) => { const c = document.createElement('canvas'); c.width =
 const FONT = "'Baloo 2','Arial Rounded MT Bold',Arial,sans-serif", TX = {};
 // thick white letters with a dark rim (and colour if you like)
 function txt(s, o = {}) { const k = s + '|' + JSON.stringify(o); if (TX[k]) return TX[k]; const W = o.w || 256, H = o.h || 256; const c = cvs(W, H, g => { let f = o.size || H * .72; g.font = `800 ${f}px ${FONT}`; const mw = W * .9, w = g.measureText(s).width; if (w > mw) { f *= mw / w; g.font = `800 ${f}px ${FONT}`; } g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; if (o.bg) { g.fillStyle = o.bg; g.beginPath(); g.roundRect(4, 4, W - 8, H - 8, o.rad ?? 40); g.fill(); if (o.bd) { g.lineWidth = o.bw || 10; g.strokeStyle = o.bd; g.stroke(); } } g.lineWidth = f * (o.rim ?? .24); g.strokeStyle = o.st || '#14204a'; if (o.rim !== 0) g.strokeText(s, W / 2, H * .54); g.fillStyle = o.col || '#ffffff'; g.fillText(s, W / 2, H * .54); }); const n = Object.keys(TX).length; if (n > 160) for (const q of Object.keys(TX).slice(0, 60)) { if (!TX[q].keep) { E.gl.deleteTexture(TX[q]); delete TX[q]; } } const t = E.texture(c); t.asp = W / H; if (o.keep) t.keep = 1; return TX[k] = t; }
-const SPRQ = { m: null };
+
 // a picture that always looks at the camera
-function sprite(tex, p, s, cam, o = {}) { if (!SPRQ.m) SPRQ.m = mk(b => { b.add(G.quad(1, 1), T(), '#ffffff', MT.glow); }); const f = V.norm(V.sub(cam.eye, p)), r = V.norm(V.cross(cam.up || [0, 1, 0], f)), u = V.cross(f, r), k = s * (tex.asp || 1), c = Math.cos(o.rot || 0), d = Math.sin(o.rot || 0); const R = V.add(V.mul(r, c), V.mul(u, d)), U = V.sub(V.mul(u, c), V.mul(r, d)); E.draw(SPRQ.m, new Float32Array([R[0] * k, R[1] * k, R[2] * k, 0, U[0] * s, U[1] * s, U[2] * s, 0, f[0], f[1], f[2], 0, p[0], p[1], p[2], 1]), { tex, alpha: o.alpha ?? .9999, noSh: true, only: o.only, z: o.z || 0, top: o.top, two: true }); }
 
 /* ---------- houses with stepped gables, like at home in Antwerp ---------- */
 function house(b, M, o) { let Q = null;
@@ -105,21 +97,20 @@ function house(b, M, o) { let Q = null;
 }
 
 /* ---------- colours and parts that many things use ---------- */
-const CH = '#cfd8e4', DK = '#2b3146', DK2 = '#434b66', YE = '#ffcc1f', OR = '#ff8a1f', RD = '#f0403a', GN = '#3fbf5a', BL = '#2f8af0', PU = '#8a55e8', PK = '#ff5fa8', CY = '#2fd4e8', WH = '#fffcf2';
+const CH = '#cfd8e4';
 // a gear with n teeth, flat in the xy plane
 G.gear = (n = 12, R = 1, r = .8, d = .3, hole = .25) => { const q = [], N = n * 4; for (let k = 0; k < N; k++) { const a = (k + .5) / N * TAU, l = k % 4 < 2 ? R : r; q.push([Math.cos(a) * l, Math.sin(a) * l]); } return G.slab(q, d, Math.min(.05, d * .2)); };
 G.hex = (R = 1, d = .4) => { const q = []; for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; q.push([Math.cos(a) * R, Math.sin(a) * R]); } return G.slab(q, d, d * .18); };
 // a spring: n turns, radius R, length L along y, wire r
 G.coil = (n = 5, R = .1, L = .4, r = .022, seg = 9) => { const p = [], N = n * seg; for (let k = 0; k <= N; k++) { const a = k / seg * TAU; p.push([Math.cos(a) * R, L * k / N, Math.sin(a) * R]); } return G.tube(p, r, 6); };
-const GEARS = {}, gearM = (c = YE, n = 12, mt = MT.brass) => once('gear' + c + n + mt, b => { b.add(G.gear(n, 1, .82, .26), T(), c, mt); b.add(G.torus(.55, .06, 0, TAU, 28, 7), T(0, 0, .12), shade(c, .2), mt); b.add(G.torus(.55, .06, 0, TAU, 28, 7), T(0, 0, -.12), shade(c, .2), mt); for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; for (const s of [-1, 1]) b.add(SPHs, T(Math.cos(a) * .36, Math.sin(a) * .36, s * .14, 0, 0, 0, .06, .06, .04), DK2, MT.metal); } b.add(G.puck(.2, .4, .05, 18), T(0, 0, 0, Math.PI / 2), DK2, MT.metal); });
+
 // a cable that hangs between two points
-const CABLE = (b, a, c, sag = .5, r = .03, col = DK, mt = MT.rubber, n = 10) => PIPE(b, Array.from({ length: n + 1 }, (_, k) => { const u = k / n, p = V.mix(a, c, u); p[1] -= Math.sin(Math.PI * u) * sag; return p; }), r, col, mt, 6);
+
 // bolts in a ring / a row of rivets
-const RIV = (A, n, r, y, z, s = .03, c = CH) => { for (let k = 0; k < n; k++) { const a = k / n * TAU; A(SPHt, T(Math.cos(a) * r, y, z + Math.sin(a) * r, 0, 0, 0, s), c, MT.metal); } };
+
 // a light bulb on a post, or a string of them
-const bulbs = (b, a, c, n = 9, sag = 1, cols = CF, s = .16) => { const at = u => { const p = V.mix(a, c, u); p[1] -= Math.sin(Math.PI * u) * sag; return p; }; PIPE(b, Array.from({ length: 13 }, (_, k) => at(k / 12)), .025, DK, MT.rubber, 5); for (let k = 0; k < n; k++) { const p = at((k + .5) / n); b.add(G.cyl(.05, .06, .1, 7), T(p[0], p[1] - .05, p[2]), DK2, MT.matte); b.add(SPHl, T(p[0], p[1] - .19, p[2], 0, 0, 0, s * .85, s, s * .85), cols[k % cols.length], MT.lamp); } };
+
 // arrow slab, points along +z when it lies flat
-const ARROW = [[-.16, -.5], [.16, -.5], [.16, .02], [.42, .02], [0, .52], [-.42, .02], [-.16, .02]];
 
 /* ---------- decor: things glued together per square of the map, copies grouped per square ---------- */
 class Decor {

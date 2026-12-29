@@ -6,7 +6,7 @@
 const weg = (P, n = 9, off = 0) => spline(P.map(p => p.length === 2 ? [p[0], null, p[1]] : p).map(p => [p[0], p[1] ?? gl_(p[0], p[2]) + off, p[2]]), n), rechts = d => { const l = Math.hypot(d[0], d[2]) || 1; return [-d[2] / l, 0, d[0] / l]; };
 const bordTx = {}, bordTex = (s, c, bg) => { const k = s + c + bg; return bordTx[k] || (bordTx[k] = textTex(String(s), { c, bg: bg === '#fff6df' ? null : bg, r: 40, w: 256, h: 160, fs: String(s).length > 3 ? 74 : 122 })); };
 const POORTC = ['#e5342a', '#38a8f0', '#ffb01f', '#4fb83e'], poortM = c => once('rpoort' + c, b => { for (const s of [-1, 1]) { b.add(G.rbox(.22, 3.1, .22, .08, 2), T(s * 1.2, 1.55, 0), c, MT.gloss); b.add(G.rbox(.46, .2, .5, .07, 2), T(s * 1.2, .1, 0), '#ffffff', MT.gloss); } b.add(G.rbox(2.84, 1.5, .2, .24, 3), T(0, 3.5, 0), c, MT.gloss); b.add(G.rbox(2.5, 1.16, .36, .2, 3), T(0, 3.5, 0), '#fff6df', MT.gloss); });
-const ringG = once('rring', b => { b.add(G.torus(1.3, .15, 0, TAU, 34, 9), T(0, 1.4, 0), '#ffd23a', MT.lamp); });
+
 function RUN(o) {
   const N = o.pts.length, L = [0]; for (let k = 1; k < N; k++) L.push(L[k - 1] + V.dist(o.pts[k], o.pts[k - 1])); const len_ = L[N - 1], w = o.w || 3.4, lanes = o.lanes || [-2.6, 0, 2.6], Q = { s: 0, v: 0, x: o.x0 || 0, vx: 0, y: 0, vy: 0, air: 0, duck: 0, lean: 0, stun: 0, t: 0, yaw: 0, a: 0 };
   let k0 = 0; const at = s => { s = clamp(s, 0, len_ - .01); let k = k0; if (L[k] > s) k = 0; while (L[k + 1] < s) k++; k0 = k; const u = (s - L[k]) / Math.max(.001, L[k + 1] - L[k]), d = V.sub(o.pts[k + 1], o.pts[k]), e = o.pts[k + 2] ? V.sub(o.pts[k + 2], o.pts[k + 1]) : d; return [V.mix(o.pts[k], o.pts[k + 1], u), V.norm(V.mix(d, e, u))]; };

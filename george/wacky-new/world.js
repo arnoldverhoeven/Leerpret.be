@@ -4,7 +4,7 @@
 const SUN = V.norm([.46, .74, .42]), HGS = 1, WDEF = {}, BLD = {};
 const sstep = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); }, mod = (a, n) => (a % n + n) % n;
 const hash2 = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
-const vnoise = (x, z) => { const i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j, u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz); return lerp(lerp(hash2(i, j), hash2(i + 1, j), u), lerp(hash2(i, j + 1), hash2(i + 1, j + 1), u), v); };
+
 // noise that fits all around a planet. u, v: place on the map (1 = once around), n: how many bumps go around
 const pn = (u, v, n, s = 0) => { const X = mod(u, 1) * n, Z = mod(v, 1) * n, i = Math.floor(X), j = Math.floor(Z), fx = X - i, fz = Z - j, a = fx * fx * (3 - 2 * fx), b = fz * fz * (3 - 2 * fz), i1 = (i + 1) % n + s * 131, j1 = (j + 1) % n + s * 71, i0 = i + s * 131, j0 = j + s * 71; return lerp(lerp(hash2(i0, j0), hash2(i1, j0), a), lerp(hash2(i0, j1), hash2(i1, j1), a), b); };
 const C3 = h => { const v = hx(h); return [v[0], v[1], v[2]]; }, mix3c = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
@@ -18,7 +18,7 @@ let HP = null; // the planet whose map is in use now (nothing: you are in space)
 const wrapD = (d, L) => d - L * Math.round(d / L), near2 = (x, z) => { if (HP) { if (x - HP.c[0] >= HP.L / 2) x -= HP.L; else if (x - HP.c[0] < -HP.L / 2) x += HP.L; if (z - HP.c[1] >= HP.L / 2) z -= HP.L; else if (z - HP.c[1] < -HP.L / 2) z += HP.L; } return [x, z]; };
 // height of the ground at a place, exactly as it is drawn
 function gh(x, z) { const P = HP; if (!P) return -999; const n = P.n, G_ = P.hg, fx = mod((x - P.c[0]) / HGS + n / 2, n), fz = mod((z - P.c[1]) / HGS + n / 2, n), i = Math.min(n - 1, fx | 0), j = Math.min(n - 1, fz | 0), u = fx - i, w = fz - j, i1 = i + 1 === n ? 0 : i + 1, j1 = j + 1 === n ? 0 : j + 1, b = G_[j * n + i1], c = G_[j1 * n + i]; if (u + w < 1) { const a = G_[j * n + i]; return a + (b - a) * u + (c - a) * w; } const d = G_[j1 * n + i1]; return d + (c - d) * (1 - u) + (b - d) * (1 - w); }
-const gn = (x, z, e = 1.2) => V.norm([gh(x - e, z) - gh(x + e, z), 2 * e, gh(x, z - e) - gh(x, z + e)]), flatAt = (x, z, k = .8) => gn(x, z, 1.8)[1] > k, atG = (x, z, off = 0) => [x, gh(x, z) + off, z];
+const gn = (x, z, e = 1.2) => V.norm([gh(x - e, z) - gh(x + e, z), 2 * e, gh(x, z - e) - gh(x, z + e)]), flatAt = (x, z, k = .8) => gn(x, z, 1.8)[1] > k;
 // what a planet can use to make its hills and colours: N(n, s) = noise with n bumps around the planet, d(x, z) = how far a place is (also the other way round)
 function mapAt(P, dx, dz) { const L = P.L, u = dx / L + .5, v = dz / L + .5; return { x: dx, z: dz, L, N: (n, s) => pn(u, v, n, s), d: (x, z) => Math.hypot(wrapD(dx - x, L), wrapD(dz - z, L)), dx: x => wrapD(dx - x, L), dz: z => wrapD(dz - z, L), crater(x, z, r, dep, rim = .3) { const d = this.d(x, z) / r; return d > 1.7 ? 0 : (d < 1 ? -dep * (1 - d * d) * (1 - d * d * .35) : 0) + dep * rim * Math.exp(-Math.pow((d - 1.06) / .2, 2)); }, hill(x, z, r, h, p = 1) { const d = this.d(x, z) / r; return d >= 1 ? 0 : h * Math.pow(1 - d * d, 1 + p); }, table(x, z, r, h, e = 2.4) { return h * sstep(r + e, r, this.d(x, z)); }, line(pts) { let b = 1e9; for (let k = 0; k < pts.length - 1; k++) { const ax = wrapD(dx - pts[k][0], L), az = wrapD(dz - pts[k][1], L), vx = pts[k + 1][0] - pts[k][0], vz = pts[k + 1][1] - pts[k][1], t = clamp((ax * vx + az * vz) / (vx * vx + vz * vz || 1), 0, 1); b = Math.min(b, Math.hypot(ax - vx * t, az - vz * t)); } return b; },
   // how far from a way through the hills [x, y, z] and how high that way is there: to lay a flat road, a river or a ski run in the ground
@@ -67,14 +67,14 @@ function ceilAt(x, z, y) { let c = 1e9; const L = WSOL.get(wkey(x, z)); if (L) f
 
 /* ---------- places. Each one has its own lists; P = one of the eight islands or the sea. Only one of them is there at a time ---------- */
 const mkPlace = (id, D, c, L) => ({ id, def: D, c, L, r: L / 2, ground: [], act: [], bounce: [], infos: [], stars: [], stamp: null, chest: null, little: [], qi: [], lucht: null, npc: null, mov: [], lamps: [], signs: [], flags: [], use: [], winds: [], used: [], fish: [], t: 0 });
-const PLACES = {}; let SEA = null, W = null, ACT = [], OX = 0, OZ = 0, NEAR = false; // W: the place you are in (or the closest one), NEAR: are you really in it?
+const PLACES = {}; let W = null, ACT = [], OX = 0, OZ = 0, NEAR = false; // W: the place you are in (or the closest one), NEAR: are you really in it?
 const setO = P => { OX = P ? P.c[0] : 0; OZ = P ? P.c[1] : 0; }, TL = (x, y, z, ...a) => T(x + OX, y, z + OZ, ...a), gl_ = (x, z) => gh(x + OX, z + OZ), LX = x => x + OX, LZ = z => z + OZ; // a place counts from its own middle
 /* ---------- what stands where is remembered per square of 20 metres, and made when you land ---------- */
 const JC = 20, CC_ = 20, JCELL = new Map(), CCELL = new Map(); let DEC = null;
 const cellOf = (M, s, x, z) => { const i = Math.floor(x / s), j = Math.floor(z / s), k = i * 4096 + j; let c = M.get(k); if (!c) M.set(k, c = { k, i, j, x: (i + .5) * s, z: (j + .5) * s, s, L: [], m: null, n: 0, dec: null }); return c; };
 const job = (nm, M, a, r = 0) => { const c = cellOf(JCELL, JC, M[12], M[14]); c.L.push([nm, M, a]); c.R = Math.max(c.R || 0, r); return M; };
 const copyAt = (m, q, o = {}) => cellOf(CCELL, CC_, q[0], q[2]).L.push([m, q, o]);
-const LAY = (l, M) => DEC.b(M[12], M[14], l); // a second pile for glass and other things without a shadow
+ // a second pile for glass and other things without a shadow
 function planner(P) {
   const D = P.def, R = rng(D.seed || P.id.length * 977 + P.id.charCodeAt(1) * 13), [cx, cz] = P.c, L_ = P.L, K = {
     P, D, R, cx, cz, L: L_, y: (x, z) => gh(x + cx, z + cz),

@@ -123,7 +123,7 @@ const AU = (() => {
     k: 1, o(type, f0, f1, d, v, t = 0, q) { if (live()) osc(type, f0, f1, now() + .001 + t, d, v * this.k, sfx, q); }, n(d, v, f0, f1, t = 0, q = {}) { if (live()) noise(now() + .001 + t, d, v * this.k, sfx, { f0, f1, ...q }); }, a(d, v, f0, f1, t = 0, q = {}) { if (live()) noise(now() + .001 + t, d, v * this.k, amb, { f0, f1, ...q }); }, I, mtof, get mus() { return mus; },
     async offline(sec, f) { const C = new OfflineAudioContext(2, 44100 * sec, 44100); setup(C); f({ step, SONGS }); return C.startRendering(); } };
 })();
-const tone = (f0, f1, dur, type = 'sine', vol = .15, delay = 0, vib = 0) => AU.o(type, f0, f1, dur, vol, delay, vib ? { vib: f0 * .06, vr: vib } : undefined), noise = (dur, vol = .2, f0 = 900, f1 = 1400, delay = 0, q = .7) => AU.n(dur, vol, f0, f1, delay, { q });
+const noise = (dur, vol = .2, f0 = 900, f1 = 1400, delay = 0, q = .7) => AU.n(dur, vol, f0, f1, delay, { q });
 const SND = {
   clap() { AU.n(.05, .55, 1900, 1500); AU.n(.09, .3, 3200, 1400); },
   rustle() { AU.n(.22, .34, 5200, 1800); AU.n(.16, .22, 3000, 900); },

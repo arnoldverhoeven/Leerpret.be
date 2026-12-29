@@ -17,8 +17,8 @@ function SC(b, name, M = T(), mat = MT.skin, o = {}) {
 }
 
 /* ---------- small helpers ---------- */
-const HI = { ol: .028 }, ftr = (t, period, dur, off = 0) => { const c = (t + off) % period; return c < dur ? c / dur : -1; }; // a little timed gimmick: 0..1 or -1
-const starGeo = (R = 1, r = .45, d = .28) => G.star(5, R, r, d);
+const HI = { ol: .028 }; // a little timed gimmick: 0..1 or -1
+
 let DGR = 1; // parts of one body share a number, so no dark line runs between them
 const PS = (W, m, M, o = HI) => E.draw(m, M ? X(W, M) : W, o);
 const sk = (name, s = 0, f, mat = MT.skin) => mk(b => { if (name) SC(b, name, T(), mat, { s }); if (f) f(b); });
@@ -35,35 +35,17 @@ const FIT = (name, f, nu, nv, off = .04, th = .03, soft = 2) => { const P = []; 
   const at = (u, v) => { const x = clamp(u, 0, 1) * nu, y = clamp(v, 0, 1) * nv, i = Math.min(nu - 1, Math.floor(x)), j = Math.min(nv - 1, Math.floor(y)), a = x - i, b = y - j, q = (i, j) => { const w = P[i][j]; return V.mad(w.o, w.e, w.r + off + w.x); }; return V.mix(V.mix(q(i, j), q(i, j + 1), b), V.mix(q(i + 1, j), q(i + 1, j + 1), b), a); };
   const g = G.sheet(at, nu, nv, th); g.at = at; return g; };
 // a ring on the skin, in the plane through c that looks along ax: n places
-const NECK = (name, c, ax, n = 20, off = .02) => { const A = V.norm(ax), X_ = [1, 0, 0], Y_ = V.norm(V.cross(A, X_)); return Array.from({ length: n }, (_, k) => { const a = k / n * TAU, d = V.add ? V.add(V.mul(X_, Math.cos(a)), V.mul(Y_, Math.sin(a))) : add(mul(X_, Math.cos(a)), mul(Y_, Math.sin(a))), h = SKINAT(name, c, d); return h ? V.mad(h.p, h.n, off) : null; }).filter(Boolean); };
-const LOOP = (b, pts, r, c, m = MT.cloth, seg = 9) => b.add(G.tube(pts, r, seg, false, true), T(), c, m);
-const BEADS = (b, pts, r, c = '#fff6f0') => { for (const q of pts) b.add(SPHs, T(...q, 0, 0, 0, r), c, MT.gloss); };
-let LIDOL = .012; const LIDM = {}, lidM = c => LIDM[c] || (LIDM[c] = mk(b => { b.add(G.lathe([[1, -.02], [.98, .2], [.87, .5], [.64, .77], [.34, .94], [0, 1]], 18), T(), c, MT.soft); b.add(G.torus(.99, .05, 0, TAU, 22, 5), T(0, 0, 0, Math.PI / 2), shade(c, -.22), MT.soft); }));
-// F: { e: [x, y, z, r, yaw, pitch], lid: colour, up: how far the lids are open }
-const LIDS = (H_, F, t, off = 0, squint = 0) => { const [x, y, z, r, yaw, pitch = 0] = F.e, b = (t * .29 + off) % 1, k = Math.max(squint, b < .035 ? Math.sin(b / .035 * Math.PI) : 0), a = lerp(F.up ?? -1.02, 1.42, k); for (const s of [-1, 1]) E.draw(lidM(F.lid), X(H_, X(T(s * x, y, z, pitch, s * yaw, -s * .3), T(0, 0, 0, a, 0, 0, r * 1.09, r * 1.17, r * 1.05))), { ol: LIDOL }); };
-const CLAWS = (b, L, r = .05, c = '#fff3dc') => { for (const [x, y, z, dx = 0, dy = -.02, dz = .16] of L) for (const s of x ? [-1, 1] : [1]) CONE(b, [s * x, y, z], [s * (x + dx), y + dy, z + dz], r, c, MT.gloss, 9); };
-const TOES = (b, L, r = .08, c = '#fff3dc') => { for (const [x, y, z] of L) for (const s of x ? [-1, 1] : [1]) EL(b, s * x, y, z, r, r * .72, r * .62, c, MT.gloss, -.5); };
-const TEETH = (b, n, R, y, z0, h, r, dir = -1, a = 1.25, zz = 1.15) => { for (let k = 0; k < n; k++) { const q = (k / (n - 1) - .5) * 2 * a, x = Math.sin(q) * R, z = z0 + Math.cos(q) * R * zz; CONE(b, [x, y, z], [x * 1.0, y + dir * h * (k % 2 ? .75 : 1), z + .01], r, '#fffaf0', MT.gloss, 8); } };
-const TONGUE = (b, y, z, w, l) => b.add(G.warp(G.sphere(16, 10), (x, yy, zz) => [x, yy + zz * zz * .4, zz]), T(0, y, z, 0, 0, 0, w, .05, l), '#ff7a8a', MT.gloss);
-const SPOTEGG = (b, x, y, z, rx, ry, dot, base = '#fbf6ea') => { b.add(SPH, T(x, y, z, 0, 0, 0, rx, ry, rx), base, MT.gloss); for (let k = 0; k < 11; k++) { const u = 1 - 2 * (k + .5) / 11, a = k * 2.4, q = Math.sqrt(1 - u * u); b.add(SPHs, basis([x + Math.cos(a) * q * rx * .97, y + u * ry * .97, z + Math.sin(a) * q * rx * .97], [Math.cos(a) * q, u * rx / ry, Math.sin(a) * q], [0, 1, .1], rx * (.2 + .07 * (k % 3))).map((v, i) => i > 3 && i < 7 ? v * .3 : v), dot, MT.gloss); } };
-// glasses around the eyes of a head. o: { col: frame, lens: colour or nothing, shape: round | star | heart, up: pushed up on the forehead (radians), k: size }
-const GLASSES = (b, name, F, o = {}) => { const [x, y, z, r, yaw, pitch] = F.e, k = o.k || 1.3, R = r * k, c = o.col || '#ff5fa8', cy = o.cy || .05, U = o.up ? X(T(0, cy, 0, -o.up, 0, 0), T(0, -cy, 0)) : T(), ds = r * (o.out ?? .62), P = (M, q) => M4.pt(M, q).slice(0, 3), IN = [], OUT = [];
-  for (const s of [-1, 1]) { const M = X(U, X(T(s * x, y, z, pitch, s * yaw * .85, 0), T(0, 0, ds))); if (o.only) { if (o.shape === 'star') b.add(starGeo(R * 1.15, R * .6, r * .1), M, o.lens, MT.gloss); else if (o.shape === 'heart') b.add(G.heart(R * .98, r * .1), M, o.lens, MT.gloss); else b.add(SPH, X(M, T(0, 0, 0, 0, 0, 0, R, R, r * .22)), o.lens, MT.gloss); b.add(SPHs, X(M, T(-R * .35, R * .38, r * .2, 0, 0, .6, R * .26, R * .12, r * .05)), '#ffffff', MT.glow); continue; }
-    if (o.shape === 'star') { for (let k = 0; k < 10; k++) { const q = k => { const a = k / 10 * TAU + Math.PI / 2, l = k % 2 ? R * .68 : R * 1.3; return P(M, [Math.cos(a) * l, Math.sin(a) * l, 0]); }; b.add(G.tube([q(k), q(k + 1)], r * .14, 7), T(), c, MT.gloss); } } else if (o.shape === 'heart') { const q = []; for (let k = 0; k < 28; k++) { const t = k / 28 * TAU, h = .06 * R * 1.12; q.push(P(M, [h * 16 * Math.sin(t) ** 3, h * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)), 0])); } b.add(G.tube(q, r * .15, 7, false, true), T(), c, MT.gloss); } else { b.add(G.torus(R, r * .13, 0, TAU, 26, 8), M, c, MT.gloss); if (o.lens) b.add(SPH, X(M, T(0, 0, 0, 0, 0, 0, R, R, r * .22)), o.lens, MT.gloss); }
-    if (o.lens) b.add(SPHs, X(M, T(-R * .35, R * .38, r * .2, 0, 0, .6, R * .26, R * .12, r * .05)), '#ffffff', MT.glow); IN.push(P(M, [-s * R * .92, R * .3, 0])); OUT.push([P(M, [s * R * .98, R * .1, 0]), P(U, [s * (o.side || .3), y + r * .3, o.back ?? -.05])]); }
-  if (o.only) return; const m = V.mix(IN[0], IN[1], .5); PIPE(b, [IN[0], [m[0], m[1] + r * .22, m[2] + r * .1], IN[1]], r * .11, c, MT.gloss, 6); for (const [a, e] of OUT) TUBE(b, a, e, r * .1, r * .09, c, MT.gloss, 6); };
 
-const BOWTIE = (b, x, y, z, w, col = '#e8332a', dot = '#ffffff', rx = 0) => { for (const s of [-1, 1]) { b.add(G.cyl(w * .55, 0, w, 4), T(x + s * w * .5, y, z, rx, 0, s * Math.PI / 2, 1, 1, .35), col, 5); EL(b, x + s * w * .55, y + w * .12, z + w * .1, w * .08, w * .08, w * .04, dot, 5); } EL(b, x, y, z + w * .05, w * .22, w * .22, w * .18, col, 5); };
-const FLOWER = (b, x, y, z, r, petal = '#ff5fa8', mid = '#ffd21f', rx = 0, ry = 0) => { for (let k = 0; k < 5; k++) { const a = k / 5 * TAU; EL(b, x + Math.cos(a) * r * Math.cos(ry), y + Math.sin(a) * r * Math.cos(rx), z + Math.sin(a) * r * Math.sin(rx) + Math.cos(a) * r * Math.sin(ry), r * .6, r * .6, r * .25, petal, 5, rx, ry); } EL(b, x, y, z + r * .1, r * .45, r * .45, r * .3, mid, 5, rx, ry); };
-const sparkM = mk(b => { b.add(starGeo(.16, .04, .02), T(), '#ffffff', MT.glow); b.add(starGeo(.1, .025, .025), T(0, 0, .01, 0, 0, .4), '#fff6a0', MT.glow); });
-const GLINT = (M, x, y, z, t, off = 0) => { const g = ftr(t, 3.5, .45, off); if (g >= 0) E.draw(sparkM, X(M, T(x, y, z, 0, 0, g * 3, .4 + bump(g) * 1.2)), { noSh: true }); };
+ 
+// F: { e: [x, y, z, r, yaw, pitch], lid: colour, up: how far the lids are open }
+
+// glasses around the eyes of a head. o: { col: frame, lens: colour or nothing, shape: round | star | heart, up: pushed up on the forehead (radians), k: size }
 
 /* ---------- what several friends use ---------- */
-const chat = (o, t, k = .24) => o.talk ? k * (.3 + .7 * Math.abs(Math.sin(t * 11) * Math.sin(t * 4.3))) : 0, headK = o => o.baby ? 1.2 : 1, lookY = (o, W, t, a = .22) => Math.sin(t * .9) * a;
-const LASH = (b, F, c = '#2a1a2a') => { const [x, y, z, r, yaw, pitch] = F.e; for (const s of [-1, 1]) { const M = T(s * x, y, z, pitch, s * yaw, 0); for (let k = 0; k < 3; k++) { const a = .55 + k * .34, p = q => M4.pt(M, [s * Math.cos(a) * r * q, Math.sin(a) * r * q * 1.08, r * (.42 - (q - 1) * .3)]).slice(0, 3); TUBE(b, p(1.0), p(1.42), r * .07, r * .02, c, MT.gloss, 5); } } };
+const chat = (o, t, k = .24) => o.talk ? k * (.3 + .7 * Math.abs(Math.sin(t * 11) * Math.sin(t * 4.3))) : 0;
+
 const pair = (name, mt = 0, f, mat = MT.plum) => [mk(b => { if (name) SC(b, name, T(), mat, { s: mt }); if (f) f(b, T()); }), mk(b => { if (name) SC(b, name, MIRX, mat, { s: mt }); if (f) f(b, MIRX); })];
 const side = (W, m, s, a, g) => { const M = s > 0 ? T(...a) : T(-a[0], a[1], a[2], a[3] || 0, -(a[4] || 0), -(a[5] || 0), ...a.slice(6)), Q = X(W, M); E.draw(m[s > 0 ? 0 : 1], Q, g); return Q; }, both = (W, m, a, g) => { side(W, m, 1, a, g); side(W, m, -1, a, g); };
-const PLU = MT.plum, bub1 = mk(b => b.add(G.sphere(14, 9), T(), '#dff6ff', MT.pane)), bubbleAt = (p, s = .1, v = 1) => PT.add({ p, v: [rr(-.2, .2), rr(1.1, 2) * v, rr(-.2, .2)], k: 3, c: [.85, .97, 1], a: .85, s0: s * .5, s1: s, life: rr(1.6, 2.6), fl: .5 });
-const mouthM = (w, t, c = '#5a1a2a') => mk(b => b.add(G.torus(w, t, Math.PI * 1.12, Math.PI * 1.88, 18, 6), T(), c, MT.gloss)), mouthO = mk(b => { b.add(SPHm, T(0, 0, 0, 0, 0, 0, 1, 1, .3), '#5a1024', MT.soft); b.add(SPHs, T(0, -.42, .16, 0, 0, 0, .62, .36, .2), '#ff7a8a', MT.soft); });
+
 // a mouth that talks: closed line or an open one
-const MOUTH = (H, line, x, y, z, r, o, t, rx = 0) => { const k = chat(o, t, 1); if (k > .3) E.draw(mouthO, X(H, T(x, y, z, rx, 0, 0, r, r * (.35 + k * .7), r)), { noSh: true }); else E.draw(line, X(H, T(x, y + r * .5, z, rx)), { noSh: true }); };
+

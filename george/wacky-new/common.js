@@ -92,4 +92,4 @@ function drawCommon(P, dt) {
   for (const m of P.mov) if (m.draw && near(m.x, m.z, m.vis || 85)) m.draw(m, t); for (const a of P.act) if (a.d && (a.far || cDist((a.x || 0) + P.c[0], (a.z || 0) + P.c[1]) < (a.vis || 70))) a.d(t, dt, a);
   for (const l of P.lamps) { const d = Math.hypot(cDist(l.p[0], l.p[2]), l.p[1] - camE[1]); if (d < 52 && (!l.on || l.on())) E.light(l.p, l.r, l.fl ? mul(l.c, .75 + .25 * Math.sin(t * 9 + l.p[0])) : l.c); }
 }
-const balloonM = k => once('q_ball' + (k % 6), b => { const c = CF[k % 6]; b.add(G.warp(G.sphere(24, 16), (x, y, z) => [x * (1 + y * .08), y * 1.14, z * (1 + y * .08)]), T(0, .1, 0, 0, 0, 0, .68), c, MT.gloss); b.add(SPHs, T(-.24, .46, .46, 0, 0, .6, .13, .07, .05), '#ffffff', MT.glow); CONE(b, [0, -.78, 0], [0, -.62, 0], .09, c, MT.gloss, 9); b.add(G.tube([[0, -.78, 0], [.08, -1.1, .02], [-.05, -1.4, 0], [.04, -1.75, .02]], .015, 5), T(), '#ffffff', MT.cloth); });
+

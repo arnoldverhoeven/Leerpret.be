@@ -7,7 +7,7 @@ function closeCard(sel) { $(sel).hidden = true; PICQ.length = 0; if (!anyOpen())
 for (const [k, done] of Object.entries(CARDS)) if (done) { const b = document.createElement('button'); b.className = 'sluit'; b.setAttribute('aria-label', 'Close'); b.textContent = '✕'; b.onclick = () => $(done).click(); $('#' + k).prepend(b); }
 
 /* ---------- a fact, next to the thing it is about ---------- */
-let factT = 0; const feit = $('#feit');
+ const feit = $('#feit');
 function showFact(I) { feit.hidden = false; feit.querySelector('b').textContent = `💡 ${TRX(I.name)}`; feit.querySelector('p').textContent = I.fact; feit.classList.remove('weg'); requestAnimationFrame(() => feit.classList.add('in')); clearTimeout(showFact.t); if (I.id) showFact.t = setTimeout(hideFact, Math.max(6000, String(TRX(I.fact)).length * 75)); }
 function hideFact() { feit.classList.remove('in'); }
 

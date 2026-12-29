@@ -9,7 +9,7 @@ function want(fz) { const [sx, sy] = fz ? [0, 0] : stickXY(), c = Math.sin(camYa
 function shiftAll(dx, dz) { for (const o of [PL, CAR.on || PL.car ? CAR : null, MINI && MINI.Q]) if (o) { o.x += dx; o.z += dz; } for (const v of [camE, camA]) { v[0] += dx; v[2] += dz; } for (let k = 0; k < PT.n; k++) { PT.a[k].x += dx; PT.a[k].z += dz; } if (PL.ride && PL.ride.pts && !PL.ride.fix) for (const p of PL.ride.pts) { p[0] += dx; p[2] += dz; } }
 function wrapMe(q = PL) { if (!HP) return; const h = HP.L / 2, x = q.x - HP.c[0], z = q.z - HP.c[1], dx = x >= h ? -HP.L : x < -h ? HP.L : 0, dz = z >= h ? -HP.L : z < -h ? HP.L : 0; if (dx || dz) shiftAll(dx, dz); }
 const splash = (p, n = 10, s = 1, c = [.86, .95, 1]) => { for (let k = 0; k < n; k++) { const a = Math.random() * TAU; PT.add({ p: [p[0] + Math.cos(a) * .3 * s, p[1] + .05, p[2] + Math.sin(a) * .3 * s], v: [Math.cos(a) * 1.8 * s, rr(2, 4.6) * s, Math.sin(a) * 1.8 * s], k: 1, c, a: .85, s0: .1 * s, s1: .03, life: .7, gr: 9 }); } PT.add({ p: [p[0], p[1] + .05, p[2]], k: 8, c: [1, 1, 1], a: .55, s0: .25 * s, s1: 1.7 * s, life: .9 }); };
-const bubs = (p, n = 8, s = .6, r = .15) => { for (let k = 0; k < n; k++) bubbleAt([p[0] + rr(-s, s), p[1] + rr(-s, s) * .6, p[2] + rr(-s, s)], rr(r * .5, r * 1.3)); };
+
 // the floor for your feet: in water you float with your head above it
 const footAt = (x, z, y) => { const f = floorAt(x, z, y), w = waterY() - .82; return f < w && y < waterY() + .6 ? w : f; };
 
@@ -124,7 +124,7 @@ function shotGrab() { if (!SHOT || !SHOT.want) return; SHOT.want = 0; SHOT.done 
 /* ---------- riding along: over a path of points. o: { pts [[x, y, z]], sp, anim, k (camera), end, tick, face } ---------- */
 function rideStart(o) { const L = [0]; for (let k = 1; k < o.pts.length; k++) L.push(L[k - 1] + V.dist(o.pts[k], o.pts[k - 1])); PL.ride = { ...o, L, s: 0, v: o.v0 ?? o.sp }; PL.vel = [0, 0]; PL.air = false; PL.vy = 0; PL.mv = 0; PL.pit = 0; PL.jet = 0; PL.jp = 1; landB.hidden = true; turbo.hidden = !o.jump; duikB.hidden = true; if (o.jump) turbo.textContent = o.jump; PL.anim = o.anim || 'zit'; }
 const ridePos = (R, s) => { const L = R.L; s = clamp(s, 0, L[L.length - 1] - .001); let k = R.k0 || 0; if (L[k] > s) k = 0; while (L[k + 1] < s) k++; R.k0 = k; const u = (s - L[k]) / Math.max(.001, L[k + 1] - L[k]); return [V.mix(R.pts[k], R.pts[k + 1], u), V.sub(R.pts[k + 1], R.pts[k])]; };
-function rideOff() { PL.ride = null; roamControls(); }
+
 function rideTick(dt) { const R = PL.ride; if (R.free) { R.tick(dt, R); return; } const [p, d] = ridePos(R, R.s), l = Math.hypot(...d) || 1; if (R.grav) R.v = clamp(R.v - d[1] / l * R.grav * dt - R.v * (R.drag ?? .12) * dt, R.min ?? 3, R.max ?? 26); R.s += R.v * dt; const [q] = ridePos(R, R.s); PL.x = q[0]; PL.y = q[1]; PL.z = q[2]; if (R.face !== 0) PL.yaw += angDiff(Math.atan2(d[0], d[2]) + (R.back ? Math.PI : 0), PL.yaw) * (1 - Math.exp(-dt * 9)); if (R.pitch) PL.pit = lerp(PL.pit, clamp(-Math.atan2(d[1], Math.hypot(d[0], d[2])), -1.3, 1.3) * R.pitch, 1 - Math.exp(-dt * 7)); camYaw += angDiff(PL.yaw + (R.back ? Math.PI : 0), camYaw) * (1 - Math.exp(-dt * 2.4)); if (R.tick) R.tick(dt, R); worldTouch(mePos(), 0); if (PL.ride === R && R.s >= R.L[R.L.length - 1]) { PL.ride = null; PL.pit = 0; roamControls(); PL.vel = [d[0] / l * Math.min(R.v, 9), d[2] / l * Math.min(R.v, 9)]; PL.air = true; PL.jt = .3; PL.vy = R.hop || 0; if (R.end) R.end(R); } }
 
 /* ---------- Wally the whale: he lands on the round deck, and flies off again. l: how far he is from the deck ---------- */

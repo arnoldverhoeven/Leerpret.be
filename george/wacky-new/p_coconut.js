@@ -2,7 +2,7 @@
 /* Wacky Isle: Coconut Cove. A real treasure island: palm trees, a rock with a waterfall and a lagoon, a crocodile with a toothache, a shipwreck, stone giants, bongos to bounce on,
    hammocks, a zip line and big waves to surf on. */
 const kokL = m => 47 + (m.N(5, 3) - .5) * 13 + (m.N(11, 4) - .5) * 5 - m.d(0, 0), KROKP = [-12.4, 15.4, .5], KOKP = [31, -13];
-const trapP = (p, q, n) => Array.from({ length: n + 1 }, (_, k) => V.mix(p, q, k / n));
+
 Object.assign(BLD, {
   // wooden stairs from p to q (seen from the place where they stand)
   trap(b, M, p, q, w = 1.8, c = '#c98a4e') { const d = V.sub(q, p), l = Math.hypot(d[0], d[2]), n = Math.max(3, Math.round(d[1] / .32)), ry = Math.atan2(d[0], d[2]), A = adder(b, M); for (let k = 0; k < n; k++) { const v = V.mix(p, q, (k + .5) / n); A(G.rbox(w, .12, l / n + .16, .03, 1), T(v[0], v[1], v[2], 0, ry, 0), k % 3 ? c : shade(c, -.08), MT.wood); } const s = [Math.cos(ry), 0, -Math.sin(ry)]; for (const e of [-1, 1]) { A(G.tube([p, q].map(v => [v[0] + s[0] * e * w * .5, v[1] - .12, v[2] + s[2] * e * w * .5]), .11, 6), T(), shade(c, -.2), MT.wood); A(G.tube([p, V.mix(p, q, .5), q].map(v => [v[0] + s[0] * e * w * .5, v[1] + 1.0, v[2] + s[2] * e * w * .5]), .055, 6), T(), '#e8d2a0', MT.thatch); for (let k = 0; k <= 4; k++) { const v = V.mix(p, q, k / 4); A(G.cyl(.06, .07, 1.2, 7), T(v[0] + s[0] * e * w * .5, v[1] + .45, v[2] + s[2] * e * w * .5), shade(c, -.2), MT.wood); } } },

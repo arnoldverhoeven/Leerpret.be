@@ -5,7 +5,7 @@ const MAATK = 1.42, SEAV = 21;
 // what a critter can do. Some clothes help: a float or a diving mask to swim, wings or a rocket to fly, skates to go faster
 function kunst(w) { const d = DIER[w.a], g = w.g || {}, k = x => d.kan.includes(x); return { zwem: k('zwem') || g.l === 'donut' || g.f === 'duik', vlieg: k('vlieg') || g.l === 'vleugels' || g.l === 'raket', klim: k('klim'), spring: k('spring'), graaf: k('graaf'), top: (5 + 15 * Math.pow(Math.min(1, d.kmh / 90), .6)) * (g.v === 'skates' ? 1.3 : g.v === 'sneakers' ? 1.12 : 1), nat: LIJF[w.a].mv === 'swim' || LIJF[w.a].mv === 'rob' ? 1 : 0 }; }
 const kunstL = w => { const K = kunst(w); return Object.keys(KAN).filter(k => K[k]); }, kunstE = w => kunstL(w).map(k => KAN[k][0]).join(' '), kmuW = w => { const g = w.g || {}; return Math.max(.05, Math.round(DIER[w.a].kmh * (g.v === 'skates' ? 1.3 : g.v === 'sneakers' ? 1.12 : 1) * 10) / 10); };
-const snelst = () => { let b = null; for (const w of S.zoo) if (!b || kunst(w).top > kunst(b).top) b = w; return b; };
+
 // where your buddy starts: next to the landing place
 function carHome(P = W) {
   if (!P) return; if (P.id === 'sea') { const c = P.car; Object.assign(CAR, { x: c.x, z: c.z, yaw: c.yaw, v: 0, st: 0, air: 0, vy: 0, pit: 0, roll: 0, wet: 1, on: 1, truck: 1, tur: 0, bf: 1, y: waterY() }); return; }

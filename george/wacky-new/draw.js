@@ -1,6 +1,6 @@
 'use strict';
 /* Wacky Isle: drawing the world, the camera, the labels, the picture quality, travelling between places and the main loop. */
-const merkDiv = $('#merkers'), pool = []; let poolN = 0, VIEW = null, camF = .95, camCut = 1, READY = false, BUSY = 1, camBig = 0;
+const merkDiv = $('#merkers'), pool = []; let poolN = 0, VIEW = null, camF = .95, camCut = 1, READY = false, BUSY = 1;
 
 /* ---------- you, your leaf, Wally, the title ---------- */
 const bladM = once('zweefblad', b => { for (let k = 0; k < 9; k++) { const a = k / 9 * TAU; b.add(G.sheet((u, v) => { const q = a + (v - .5) * .72 * (1 - u * .12), r = .06 + u * 1.35; return [Math.sin(q) * r, .34 - u * u * .5 + Math.cos((v - .5) * Math.PI) * .07 * u, Math.cos(q) * r]; }, 7, 5, .03), T(), k % 2 ? '#5cc23e' : '#48ac36', MT.leaf, { top: '#a8e86a' }); b.add(G.tube([[0, .36, 0], [Math.sin(a) * .7, .26, Math.cos(a) * .7], [Math.sin(a) * 1.3, -.08, Math.cos(a) * 1.3]], .022, 5), T(), '#d8f4a0', MT.leaf); } b.add(G.tube([[0, .34, 0], [.03, -.3, 0], [0, -.95, 0]], .045, 7), T(), '#7ac84a', MT.leaf); });
@@ -34,7 +34,7 @@ function drawTiles() { if (!W || !W.tiles || MINI || SHOT) return; const st = qs
 // slide the camera closer when a wall is in between
 function camClip(p, eye) { const n = 10; let best = 1; for (let i = 2; i <= n; i++) { const u = i / n, q = mix3(p, eye, u), L = WSOL.get(wkey(q[0], q[2])); if (gh(q[0], q[2]) + .4 > q[1]) { best = (i - 1) / n; break; } let hit = false; if (L) for (const s of L) { if (q[1] > s.h || s.off || s.y0 !== undefined && q[1] < s.y0 || s.thru || (s.r && s.r < 1.5)) continue; const dx = q[0] - s.x, dz = q[2] - s.z; if (s.r ? dx * dx + dz * dz < s.r * s.r : Math.abs(dx * s.c - dz * s.s) < s.w / 2 + .2 && Math.abs(dx * s.s + dz * s.c) < s.d / 2 + .2) { hit = true; break; } } if (hit) { best = Math.max(.3, (i - 1) / n); break; } } return best < 1 ? mix3(p, eye, best) : eye; }
 // for a moment the camera looks at something else: f gives [eye, looks at, fov]
-let KIJK = null; const kijkNaar = (sec, f) => { KIJK = { t: sec, f, P: W }; };
+let KIJK = null; 
 function camera(dt) {
   if (KIJK && ((KIJK.t -= dt) <= 0 || KIJK.P !== W || MODE !== 'roam' || PL.car)) KIJK = null;
   let eye, at_, f = .95, k = 6; const tall = innerWidth < innerHeight;
@@ -99,7 +99,6 @@ function perf(raw) {
   if (f > 24 && f < 33 && E.scale <= pfFloor() + .03 && E.q === 0) PF.base = 30; if (f < PF.base * .7) { PF.ok = PF.top = 0; if (++PF.bad >= 2) { PF.bad = 0; pfDown(f); } return false; } PF.bad = 0; if (f < PF.base * .92) { PF.ok = PF.top = 0; return false; }
   if (E.scale < .99) { if ((PF.ok += 1.1) > PF.wait) { PF.ok = 0; PF.up = { s: E.scale, t: PF.t }; E.scale = Math.min(1, E.scale + .12); PF.skip = .4; } } else if (autoQ() && S.qa !== undefined && S.qa < (coarse ? 1 : 2) && (S.qaUp || 0) < 2 && ++PF.top > 40) { PF.top = 0; S.qaUp = (S.qaUp || 0) + 1; S.qa++; save(); PF.next = S.qa; } return false;
 }
-
 
 /* ---------- going somewhere: the picture with the road that rushes by, while the next place is being built ---------- */
 const gat = $('#gat'); let gatOn = 0;
