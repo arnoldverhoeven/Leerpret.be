@@ -255,7 +255,7 @@ float hTi(vec2 b){b.x+=mod(floor(b.y),2.)*.5;vec2 f=fract(b);float cu=f.y-.34*(1
 float hWa(vec2 g){vec2 f=fract(g),e=min(f,1.-f);return smoothstep(.2,.07,min(e.x,e.y));}
 void main(){gX=dFdx(vP);gY=dFdy(vP);gW=vec4(dFdx(vU),dFdy(vU));vec3 vd=vP-uEye;float D=length(vd);vec3 V=-vd/D;
  float fa=1.-exp(-pow(max(D-uFogMin,0.)*uFog,1.6));
- if(uFoc.w>0.&&int(vM.x+.5)!=53){vec3 a=uFoc.xyz-uEye;float L=length(a),t=dot(vd,a)/L;if(t<L-1.1&&D<L){float f=max(smoothstep(uFoc.w*.55,uFoc.w,length(vd-a*(t/L))),smoothstep(L-2.,L-1.1,t))*smoothstep(1.,2.,D);if(f<.98&&f<fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;}}
+ if(uFoc.w>0.&&int(vM.x+.5)!=53&&int(vM.x+.5)!=15){vec3 a=uFoc.xyz-uEye;float L=length(a),t=dot(vd,a)/L;if(t<L-1.1&&D<L){float f=max(smoothstep(uFoc.w*.55,uFoc.w,length(vd-a*(t/L))),smoothstep(L-2.,L-1.1,t))*smoothstep(1.,2.,D);if(f<.98&&f<fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;}}
  if(uOut.a>0.){vec3 c=uOut.rgb;if(fa>.01)c=mix(c,sk(-V,4.5),fa);o=vec4(pow(tm(c),vec3(.4545)),0.);return;}
  vec3 n=normalize(vN),n0=n,c=vC.rgb*uTint.rgb;float ao=vC.a,al=uTint.a,gl=.05,pw=24.,rim=.4,env=0.,em=vM.y/255.+uEm,bl=.75,wrap=.25,H=0.,bk=0.,tl=0.,rf=0.;int k=int(vM.x+.5);
 #ifdef LITE
@@ -551,7 +551,7 @@ void main(){vec3 d=normalize(uF+v.x*uTan.x*uR+v.y*uTan.y*uU);if(uUw.x>.5){vec3 q
  if(uTw>0.){float el=asin(clamp(d.y,-1.,1.)),rw=floor(el*78.);vec2 q=vec2((atan(d.x,d.z)*.15915494+.5)*floor(520.*cos(rw/78.)),el*78.);vec2 i=floor(q);float h=hs(i);float r=length(fract(q)-.5-(vec2(hs(i+3.),hs(i+7.))-.5)*.6);c+=vec3(1.,.96,.88)*step(.955,h)*smoothstep(.1+.16*fract(h*77.),0.,r)*(.55+.45*sin(uT*2.5+h*90.))*uTw*(.5+1.4*fract(h*31.));}
  if(uAt.a>0.){float h=(asin(clamp(dot(d,uUv),-1.,1.))+uHz.x)/uHz.y,a=exp(-max(h,0.)*2.6),b=exp(-max(h,0.)*7.);c=mix(c,uAt.rgb,clamp(a*uAt.a,0.,1.));c=mix(c,uA2.rgb,clamp(b*uA2.a,0.,1.));}
  o=vec4(pow(c/(1.+c*.06),vec3(.4545)),uDisc*pow(s,300.)*.6);}`);
-    this.pP = prog(`layout(location=0) in vec4 iA;layout(location=1) in vec4 iB;layout(location=2) in vec4 iC;uniform mat4 uVP;uniform vec3 uR,uU;${BEND}out vec2 v;out vec4 c;flat out float k;void main(){vec2 q=vec2(gl_VertexID%2,gl_VertexID/2)*2.-1.;v=q;c=iB;k=iC.y;float a=cos(iC.x),b=sin(iC.x);vec2 r=vec2(a*q.x-b*q.y,b*q.x+a*q.y)*iA.w;r.y*=iC.z;gl_Position=uVP*vec4(bend(iA.xyz)+uR*r.x+uU*r.y,1.);c.a*=smoothstep(.5,3.2,gl_Position.w);}`,
+    this.pP = prog(`layout(location=0) in vec4 iA;layout(location=1) in vec4 iB;layout(location=2) in vec4 iC;uniform mat4 uVP;uniform vec3 uR,uU;${BEND}out vec2 v;out vec4 c;flat out float k;void main(){vec2 q=vec2(gl_VertexID%2,gl_VertexID/2)*2.-1.;v=q;c=iB;k=iC.y;float a=cos(iC.x),b=sin(iC.x);vec2 r=vec2(a*q.x-b*q.y,b*q.x+a*q.y)*iA.w;r.y*=iC.z;gl_Position=uVP*vec4(iC.y>7.5&&iC.y<8.5?bend(iA.xyz+vec3(r.x,.1,r.y)):bend(iA.xyz)+uR*r.x+uU*r.y,1.);c.a*=smoothstep(.5,3.2,gl_Position.w);}`,
       `in vec2 v;in vec4 c;flat in float k;out vec4 o;uniform float uT;void main(){float r=length(v),a=0.;vec3 q=c.rgb;int s=int(k);float ad=0.;
  if(s==0)a=smoothstep(1.,.0,r);else if(s==1){a=smoothstep(1.,.8,r);q*=.82+.3*smoothstep(-.6,.8,v.y);}
  else if(s==2){float g=abs(atan(v.y,v.x));float st=pow(max(0.,1.-abs(v.x)),6.)*pow(max(0.,1.-abs(v.y)*6.),1.)+pow(max(0.,1.-abs(v.y)),6.)*pow(max(0.,1.-abs(v.x)*6.),1.)+smoothstep(.35,0.,r);a=clamp(st,0.,1.);ad=1.;}
