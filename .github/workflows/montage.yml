@@ -1,0 +1,18 @@
+name: Promo videos editing
+on: { push: { branches: [film-klaar-job] } }
+permissions: { contents: write, actions: read }
+jobs:
+  montage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { run-id: 52508350050, github-token: "${{ github.token }}", path: art }
+      - run: |
+          sudo apt-get install -y -q ffmpeg >/dev/null; sudo mkdir -p /home/claude/film/out && sudo chown -R $USER /home/claude
+          cp -r art/*/* /home/claude/film/out/; cp -r extra/* /home/claude/film/out/; ls /home/claude/film/out/*
+          for g in tc wi ph ss ck rw rr ff tt; do bash monteer.sh $g & [ $(jobs -r | wc -l) -ge 2 ] && wait -n; done; wait
+          cd /home/claude/film/klaar && for f in *_breed.mp4; do ffmpeg -y -loglevel error -i $f -vf "fps=1,scale=320:-1,tile=8x4" -frames:v 1 ${f%_breed.mp4}_strip.jpg; done; ls -la
+          git init -q && git checkout -q -b film-klaar && git add . && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "Promo videos"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" film-klaar
