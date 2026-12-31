@@ -183,6 +183,17 @@
   @media (max-width:900px){.schools{grid-template-columns:1fr}}
   .schools>*{min-width:0}
   @media (max-width:520px){.schools .btn{white-space:normal;text-align:center}.schools .card{padding:22px}}
+  /* uitgelicht: kloklezen (gratis, zonder login) */
+  .klokband{padding:8px 0 34px}
+  .klokband .card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:30px;align-items:center;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;border:3px solid #ffe7a3}
+  .klokband img{width:100%;height:auto;border-radius:16px;display:block}
+  .klokband .kicker{color:var(--orange)}
+  .klokband h2{font-size:clamp(1.6rem,3vw,2.3rem);margin:.2em 0 .35em}
+  .klokband p{color:var(--muted);font-weight:700;margin:0 0 16px}
+  .klokband .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .klokband .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .klokband .tags span{background:#f1f4ff;color:var(--navy);font-weight:700;font-size:.9rem;padding:.3em .8em;border-radius:99px}
+  @media (max-width:820px){.klokband .card{grid-template-columns:1fr;gap:16px;padding:16px}}
 </style>
 </head>
 <body>
@@ -232,6 +243,25 @@
       <a class="gcard" href="/games#wackyisle"><img src="/assets/games/wackyisle.jpg" alt="Wacky Isle" loading="lazy"><span class="t"><b>Wacky Isle</b><small>Broed, mix en rij op gekke beestjes</small></span></a>
       <a class="gcard" href="/games#tacotijd"><img src="/assets/games/tacotijd.jpg" alt="Taco Team" loading="lazy"><span class="t"><b>Taco Team</b><small>Rekenen aan de tacokraam</small></span></a>
       <a class="gcard all" href="/games"><span class="big">🎮</span><b>Alle games</b><small>App Store en Google Play</small></a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ UITGELICHT: KLOKLEZEN ============ -->
+<section class="klokband" id="kloklezen">
+  <div class="wrap">
+    <div class="card">
+      <a href="/klok"><img src="/assets/og-klok.png?v=2" alt="Leren kloklezen met Tiktak de klok" width="1200" height="630" loading="lazy"></a>
+      <div>
+        <span class="kicker">Nieuw · gratis · zonder login</span>
+        <h2>Klok leren lezen met Tiktak</h2>
+        <p>Eerst legt Tiktak de kleine en de grote wijzer uit. Daarna oefen je zelf: de klok aflezen, de wijzers verslepen en digitale tijd herkennen. Van hele uren tot per vijf minuten.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="/klok">🕒 Start met kloklezen</a>
+        </div>
+        <div class="tags"><span>2de – 4de leerjaar</span><span>Digibord, computer &amp; gsm</span><span>Hele uren · halve uren · kwartieren · minuten</span></div>
+      </div>
     </div>
   </div>
 </section>
